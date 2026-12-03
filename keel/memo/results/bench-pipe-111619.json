@@ -1,0 +1,84 @@
+[
+ {
+  "case": "npx tsc in pipe, type error",
+  "step": 0,
+  "cmd": "(timeout 900 npx tsc 2>&1 | tail -20; echo \"EXIT=$?\")",
+  "how": "warm-proc",
+  "ms": 155,
+  "cold_ms": 10804,
+  "exit": 0,
+  "cold_exit": 0,
+  "identical": true,
+  "pipe": "npx tsc",
+  "machine": 1
+ },
+ {
+  "case": "typecheck to /tmp then tail",
+  "step": 0,
+  "cmd": "pnpm test:typecheck >/tmp/tc.log 2>&1; echo \"tc exit $?\"",
+  "how": "warm-proc",
+  "ms": 129,
+  "cold_ms": 13017,
+  "exit": 0,
+  "cold_exit": 0,
+  "identical": true,
+  "pipe": "pnpm test:typecheck",
+  "machine": 2
+ },
+ {
+  "case": "typecheck to /tmp then tail",
+  "step": 1,
+  "cmd": "tail -5 /tmp/tc.log",
+  "how": "cold",
+  "ms": 9,
+  "cold_ms": 6,
+  "exit": 0,
+  "cold_exit": 0,
+  "identical": true,
+  "pipe": null,
+  "machine": 2
+ },
+ {
+  "case": "typecheck | tail, clean",
+  "step": 0,
+  "cmd": "timeout 600000 pnpm test:typecheck 2>&1 | tail -40",
+  "how": "warm-proc",
+  "ms": 189,
+  "cold_ms": 10296,
+  "exit": 0,
+  "cold_exit": 0,
+  "identical": true,
+  "pipe": "pnpm test:typecheck",
+  "machine": 2
+ },
+ {
+  "case": "lint to /tmp then tail",
+  "step": 0,
+  "cmd": "timeout 900000 pnpm test:code >/tmp/lint.log 2>&1; echo \"lint exit $?\"",
+  "how": "memo-file",
+  "ms": 1605,
+  "cold_ms": 45102,
+  "exit": 0,
+  "cold_exit": 0,
+  "identical": true,
+  "pipe": "pnpm test:code",
+  "machine": 0
+ },
+ {
+  "case": "lint to /tmp then tail",
+  "step": 1,
+  "cmd": "tail -8 /tmp/lint.log",
+  "how": "cold",
+  "ms": 9,
+  "cold_ms": 6,
+  "exit": 0,
+  "cold_exit": 0,
+  "identical": false,
+  "pipe": null,
+  "machine": 0,
+  "diff": {
+   "a": "ESLint found too many warnings (maximum: 0).\n\n/home/user/excalidraw/packages/excalidraw/components/Card.tsx\n  40:7  warning  'keelUnused6b114f30' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\n\u2716 1 problem (0 errors, 1 warning)\n\n[ELIFECYCLE] Command failed with exit code 1.\n|",
+   "c": "\n/home/user/excalidraw/packages/excalidraw/components/Card.tsx\n  40:7  warning  'keelUnused6b114f30' is assigned a value but never used  @typescript-eslint/no-unused-vars\n\n\u2716 1 problem (0 errors, 1 warning)\n\nESLint found too many warnings (maximum: 0).\n[ELIFECYCLE] Command failed with exit code 1.\n|"
+  }
+ }
+]

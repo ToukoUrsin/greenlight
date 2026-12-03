@@ -1,0 +1,108 @@
+import path from "path";
+
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  resolve: {
+    // resolve workspace packages (linked through node_modules) to their
+    // sources: see the "excalidraw-source" condition in their `exports`
+    conditions: ["excalidraw-source"],
+  },
+  //@ts-ignore
+  test: {
+    // Since hooks are running in stack in v2, which means all hooks run serially whereas
+    // we need to run them in parallel
+    sequence: {
+      hooks: "parallel",
+    },
+    setupFiles: [".<ROOT>/setupTests.ts"],
+    globals: true,
+    environment: "jsdom",
+    // don't list skipped tests in the failure tree — keeps output readable
+    hideSkippedTests: true,
+    coverage: {
+      reporter: ["text", "json-summary", "json", "html", "lcovonly"],
+      // Since v2, it ignores empty lines by default and we need to disable it as it affects the coverage
+      // Additionally the thresholds also needs to be updated slightly as a result of this change
+      ignoreEmptyLines: false,
+      thresholds: {
+        lines: 60,
+        branches: 70,
+        functions: 63,
+        statements: 60,
+      },
+    },
+  },
+});
+setupTests.ts:60:  configure({
+    const initialViewport = this.props.initialState?.viewport;
+
+    if (initialViewport) {
+      const restoredNonDeletedElements = restoredElements.filter(
+        (element) => !element.isDeleted,
+      ) as readonly NonDeletedExcalidrawElement[];
+      const restoredElementsMap = arrayToMap(
+        restoredNonDeletedElements,
+      ) as NonDeletedSceneElementsMap;
+
+      const initialViewportState = this.viewport.resolveInitialViewport(
+        initialViewport,
+        restoredElementsMap,
+        viewportAppState,
+      );
+
+      if (initialViewportState) {
+        restoredAppState = {
+          ...restoredAppState,
+          ...initialViewportState,
+        };
+      }
+    } else if (initialData?.scrollToContent) {
+      restoredAppState = {
+        ...restoredAppState,
+        ...getScrollToContentState(restoredElements, viewportAppState),
+      };
+    }
+
+    this.resetStore();
+    this.resetHistory();
+    this.syncActionResult({
+      elements: restoredElements,
+      appState: restoredAppState,
+      files: initialData?.files,
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+
+    // clear the shape and image cache so that any images in initialData
+    // can be loaded fresh
+    this.clearImageShapeCache();
+
+    // manually loading the font faces seems faster even in browsers that do fire the loadingdone event
+    this.fonts.refreshSceneFonts(restoredAppState.currentItemFontFamily);
+
+    if (isElementLink(this.ownerWindow.location.href)) {
+      this.viewport.setViewport({
+        target: this.ownerWindow.location.href,
+        fit: "scale-down",
+        animation: false,
+      });
+    }
+  };
+
+  private getFormFactor = (editorWidth: number, editorHeight: number) => {
+    return (
+      this.props.UIOptions.getFormFactor?.(editorWidth, editorHeight) ??
+      getFormFactor(editorWidth, editorHeight)
+    );
+  };
+
+  public refreshEditorInterface = () => {
+    const container = this.excalidrawContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const { width: editorWidth, height: editorHeight } =
+      container.getBoundingClientRect();
+
+    const storedDesktopUIMode = loadDesktopUIModePreference();

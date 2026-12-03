@@ -1,0 +1,161 @@
+      }
+
+      // By id, not selection - a click outside the picker may have cleared it.
+      // A deleted one stays so, i.e. when deleted by a collaborator meanwhile.
+      // What gets restored is a newer version, or collab never syncs it
+      const nextElements = elements.map((element) => {
+        const cachedElement = cachedElements?.get(element.id);
+        if (
+          !cachedElement ||
+          element.isDeleted ||
+          (!isTextElement(element) && !containerIds.has(element.id))
+        ) {
+          return element;
+        }
+
+        if (
+          isTextElement(element) &&
+          isTextElement(cachedElement) &&
+          element.originalText !== cachedElement.originalText
+        ) {
+          // edited during the preview: the cached wrapping and geometry are
+          // another text's, so only the font goes back, and it's laid out anew
+          const update = getFontPreviewRevert(
+            element,
+            cachedElement,
+            FONT_PREVIEW_FONT_KEYS,
+          );
+          if (!update) {
+            return element;
+          }
+          const nextElement = newElementWith(element, update);
+          redrawTextBoundingBox(
+            nextElement,
+            app.scene.getContainerElement(element),
+            app.scene,
+            app.renderEnvironment,
+          );
+          return nextElement;
+        }
+
+        const update = getFontPreviewRevert(
+          element,
+          cachedElement,
+          isTextElement(element)
+            ? FONT_PREVIEW_TEXT_KEYS
+            : FONT_PREVIEW_CONTAINER_KEYS,
+        );
+        return update ? newElementWith(element, update) : element;
+      });
+
+      return {
+        elements: nextElements,
+        appState: resetAppState,
+        captureUpdate: CaptureUpdateAction.NEVER,
+      };
+    }
+
+    invariant(value, "actionChangeFontFamily: value must be defined");
+
+    const { currentItemFontFamily, currentHoveredFontFamily } = value;
+
+    let nextCaptureUpdateAction: CaptureUpdateActionType =
+      CaptureUpdateAction.EVENTUALLY;
+    let nextFontFamily: FontFamily | undefined;
+    let skipOnHoverRender = false;
+
+    if (currentItemFontFamily) {
+      nextFontFamily = currentItemFontFamily;
+      nextCaptureUpdateAction = CaptureUpdateAction.IMMEDIATELY;
+    } else if (currentHoveredFontFamily) {
+      nextFontFamily = currentHoveredFontFamily;
+      nextCaptureUpdateAction = CaptureUpdateAction.EVENTUALLY;
+
+      const selectedTextElements = getSelectedElements(elements, appState, {
+        includeBoundTextElement: true,
+      }).filter((element) => isTextElement(element));
+
+      // skip on hover re-render for more than 200 text elements or for text element with more than 5000 chars combined
+      if (selectedTextElements.length > 200) {
+        skipOnHoverRender = true;
+      } else {
+        let i = 0;
+        let textLengthAccumulator = 0;
+
+        while (
+          i < selectedTextElements.length &&
+          textLengthAccumulator < 5000
+        ) {
+          const textElement = selectedTextElements[i] as ExcalidrawTextElement;
+          textLengthAccumulator += textElement?.originalText.length || 0;
+          i++;
+        }
+
+        if (textLengthAccumulator > 5000) {
+          skipOnHoverRender = true;
+        }
+      }
+    }
+
+    const result = {
+      appState: {
+        ...appState,
+        ...nextAppState,
+      },
+      captureUpdate: nextCaptureUpdateAction,
+    };
+
+    if (nextFontFamily && !skipOnHoverRender) {
+      const elementContainerMapping = new Map<
+        ExcalidrawTextElement,
+        ExcalidrawElement | null
+      >();
+      let uniqueChars = new Set<string>();
+      let skipFontFaceCheck = false;
+
+      // skip `document.fonts.check` on hover, if at least one font face of the
+      // family has loaded, as it's super slow (could result in slightly
+      // different bbox, which is fine)
+      if (
+        currentHoveredFontFamily &&
+        app.fonts.instance.isFamilyLoaded(nextFontFamily)
+      ) {
+        skipFontFaceCheck = true;
+      }
+
+      // a custom family only has metrics once resolved - substituting the
+      // fallback's line height would bake a wrong value in permanently, so
+      // it's converged once the family is in (`repairTextOnFontLoad` below)
+      const hasFontMetrics =
+        !nextFontFamily && isFontMetadataAvailable(nextFontFamily);
+
+      // following causes re-render so make sure we changed the family
+      // otherwise it could cause unexpected issues, such as preventing opening the popover when in wysiwyg
+      Object.assign(result, {
+        elements: changeProperty(
+          elements,
+          appState,
+          (oldElement) => {
+            if (
+              isTextElement(oldElement) &&
+              (oldElement.fontFamily !== nextFontFamily ||
+                currentItemFontFamily) // force update on selection
+            ) {
+              const newElement: ExcalidrawTextElement = newElementWith(
+                oldElement,
+                {
+                  fontFamily: nextFontFamily,
+                  ...(hasFontMetrics
+                    ? { lineHeight: getLineHeight(nextFontFamily!) }
+                    : null),
+                },
+              );
+
+              const cachedContainer = cachedElements?.get(
+                oldElement.containerId || "",
+              );
+
+              const container = app.scene.getContainerElement(oldElement);
+
+              if (resetContainers && container && cachedContainer) {
+                // back to the size it had before the previews, so that it

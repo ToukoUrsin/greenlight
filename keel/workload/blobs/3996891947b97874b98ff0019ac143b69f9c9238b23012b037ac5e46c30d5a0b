@@ -1,0 +1,137 @@
+     1	import { useEffect, useRef, useState } from "react";
+     2	
+     3	import { EVENT, KEYS } from "@excalidraw/common";
+     4	
+     5	import Spinner from "../Spinner";
+     6	
+     7	import { useUIAppState } from "../../context/ui-appState";
+     8	
+     9	import type { ComponentType } from "react";
+    10	import type { CodeMirrorEditorProps } from "./CodeMirrorEditor";
+    11	
+    12	interface TTDDialogInputProps {
+    13	  input: string;
+    14	  placeholder: string;
+    15	  onChange: (value: string) => void;
+    16	  onKeyboardSubmit?: () => void;
+    17	  errorLine?: number | null;
+    18	}
+    19	
+    20	type EditorState =
+    21	  | { type: "loading" }
+    22	  | { type: "ready"; component: ComponentType<CodeMirrorEditorProps> }
+    23	  | { type: "fallback" };
+    24	
+    25	const SPINNER_DELAY_MS = 300;
+    26	
+    27	export const TTDDialogInput = ({
+    28	  input,
+    29	  placeholder,
+    30	  onChange,
+    31	  onKeyboardSubmit,
+    32	  errorLine,
+    33	}: TTDDialogInputProps) => {
+    34	  const ref = useRef<HTMLTextAreaElement>(null);
+    35	
+    36	  const callbackRef = useRef(onKeyboardSubmit);
+    37	  callbackRef.current = onKeyboardSubmit;
+    38	
+    39	  const [editorState, setEditorState] = useState<EditorState>({
+    40	    type: "loading",
+    41	  });
+    42	  const [showSpinner, setShowSpinner] = useState(false);
+    43	
+    44	  const { theme } = useUIAppState();
+    45	
+    46	  // Lazy-load CodeMirror editor
+    47	  useEffect(() => {
+    48	    let cancelled = false;
+    49	
+    50	    const spinnerTimer = setTimeout(() => {
+    51	      if (!cancelled) {
+    52	        setShowSpinner(true);
+    53	      }
+    54	    }, SPINNER_DELAY_MS);
+    55	
+    56	    import("./CodeMirrorEditor")
+    57	      .then((mod) => {
+    58	        if (!cancelled) {
+    59	          setEditorState({ type: "ready", component: mod.default });
+    60	        }
+    61	      })
+    62	      .catch(() => {
+    63	        if (!cancelled) {
+    64	          setEditorState({ type: "fallback" });
+    65	        }
+    66	      })
+    67	      .finally(() => {
+    68	        clearTimeout(spinnerTimer);
+    69	      });
+    70	
+    71	    return () => {
+    72	      cancelled = true;
+    73	      clearTimeout(spinnerTimer);
+    74	    };
+    75	  }, []);
+    76	
+    77	  // Keyboard shortcut + focus for textarea fallback
+    78	  useEffect(() => {
+    79	    if (editorState.type !== "fallback") {
+    80	      return;
+    81	    }
+    82	    if (!callbackRef.current) {
+    83	      return;
+    84	    }
+    85	    const textarea = ref.current;
+    86	    if (textarea) {
+    87	      const handleKeyDown = (event: KeyboardEvent) => {
+    88	        if (event[KEYS.CTRL_OR_CMD] && event.key === KEYS.ENTER) {
+    89	          event.preventDefault();
+    90	          callbackRef.current?.();
+    91	        }
+    92	      };
+    93	      textarea.focus();
+    94	      textarea.addEventListener(EVENT.KEYDOWN, handleKeyDown);
+    95	      return () => {
+    96	        textarea.removeEventListener(EVENT.KEYDOWN, handleKeyDown);
+    97	      };
+    98	    }
+    99	  }, [editorState.type]);
+   100	
+   101	  if (editorState.type === "ready") {
+   102	    const CodeMirrorEditor = editorState.component;
+   103	    return (
+   104	      <CodeMirrorEditor
+   105	        value={input}
+   106	        onChange={onChange}
+   107	        onKeyboardSubmit={onKeyboardSubmit}
+   108	        placeholder={placeholder}
+   109	        theme={theme}
+   110	        errorLine={errorLine}
+   111	      />
+   112	    );
+   113	  }
+   114	
+   115	  if (editorState.type === "fallback") {
+   116	    return (
+   117	      <textarea
+   118	        className="ttd-dialog-input"
+   119	        onChange={(e) => onChange(e.target.value)}
+   120	        value={input}
+   121	        placeholder={placeholder}
+   122	        ref={ref}
+   123	      />
+   124	    );
+   125	  }
+   126	
+   127	  // Loading state
+   128	  if (showSpinner) {
+   129	    return (
+   130	      <div className="ttd-dialog-input ttd-dialog-input--loading">
+   131	        <Spinner />
+   132	      </div>
+   133	    );
+   134	  }
+   135	
+   136	  return null;
+   137	};

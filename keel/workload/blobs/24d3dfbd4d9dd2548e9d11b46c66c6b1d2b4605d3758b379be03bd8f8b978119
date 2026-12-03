@@ -1,0 +1,22 @@
+import React from "react";
+import { Excalidraw, MainMenu } from "../index";
+import { render } from "./test-utils";
+
+it("debug init", async () => {
+  const errs: any[] = [];
+  const origErr = console.error;
+  console.error = (...a: any[]) => { errs.push(a.map((x) => String(x?.stack ?? x)).join(" ").slice(0, 600)); };
+  const start = Date.now();
+  const r = await render(
+    <div>
+      <Excalidraw>
+        <MainMenu>test</MainMenu>
+      </Excalidraw>
+      <Excalidraw />
+    </div>,
+  ).catch((e) => e);
+  console.error = origErr;
+  process.stdout.write(`RESULT ${r instanceof Error ? r.message : "ok"} after ${Date.now() - start}ms\n`);
+  process.stdout.write(`ERRS ${JSON.stringify(errs, null, 1).slice(0, 4000)}\n`);
+  process.stdout.write(`LOADING ${(window as any).h?.state?.isLoading}\n`);
+});

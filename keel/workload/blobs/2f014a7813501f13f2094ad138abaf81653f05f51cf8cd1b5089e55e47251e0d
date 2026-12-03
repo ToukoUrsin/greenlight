@@ -1,0 +1,109 @@
+ RUN  v3.0.6 /work/ws/0cea894edf52/excalidraw
+stderr | packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+Linear element is not normalized Error: 
+    at new LinearElementEditor (/work/ws/0cea894edf52/excalidraw/packages/element/src/linearElementEditor.ts:229:57)
+    at /work/ws/0cea894edf52/excalidraw/packages/excalidraw/tests/element/linearElementEditor.test.tsx:182:5
+    at file:///work/ws/0cea894edf52/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:174:14
+    at file:///work/ws/0cea894edf52/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:558:28
+    at file:///work/ws/0cea894edf52/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:61:24
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///work/ws/0cea894edf52/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:41:12)
+    at runTest (file:///work/ws/0cea894edf52/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:1137:17)
+    at runSuite (file:///work/ws/0cea894edf52/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:1291:15)
+    at runSuite (file:///work/ws/0cea894edf52/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:1291:15)
+stderr | packages/excalidraw/tests/lasso.test.tsx > Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection
+<<< WARNING: test "Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection" does not wrap some state update in act() >>>
+ ✓ packages/excalidraw/tests/lasso.test.tsx (17 tests) 8828ms
+   ✓ Basic lasso selection tests > None should be selected 1037ms
+   ✓ Basic lasso selection tests > Intersects some, does not enclose/intersect the rest 1028ms
+   ✓ Basic lasso selection tests > Intersects some and encloses some 837ms
+   ✓ Basic lasso selection tests > Single linear element 488ms
+   ✓ Special cases > Select only frame if its children are also selected 336ms
+   ✓ Special cases > Selects group if any group from group is selected 742ms
+   ✓ Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection 650ms
+   ✓ Box selection mode (through the lasso tool) > does not treat an element as contained when the lasso cuts through it 515ms
+   ✓ Box selection mode (through the lasso tool) > does not select a container whose label alone is enclosed 376ms
+   ✓ Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed 368ms
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects only enclosed elements with the default mode ('contain') 504ms
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects intersected elements as well in 'overlap' mode 501ms
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects nothing in 'contain' mode, as the group isn't complete 337ms
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group in 'overlap' mode 330ms
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group once all its members are enclosed 337ms
+ ✓ packages/excalidraw/tests/flip.test.tsx (46 tests | 8 skipped) 17832ms
+   ✓ rectangle > flips an unrotated rectangle horizontally correctly 1567ms
+   ✓ rectangle > flips an unrotated rectangle vertically correctly 610ms
+   ✓ rectangle > flips a rotated rectangle horizontally correctly 517ms
+   ✓ rectangle > flips a rotated rectangle vertically correctly 513ms
+   ✓ diamond > flips an unrotated diamond horizontally correctly 652ms
+   ✓ diamond > flips an unrotated diamond vertically correctly 771ms
+   ✓ diamond > flips a rotated diamond horizontally correctly 708ms
+   ✓ diamond > flips a rotated diamond vertically correctly 619ms
+   ✓ ellipse > flips an unrotated ellipse horizontally correctly 656ms
+   ✓ ellipse > flips an unrotated ellipse vertically correctly 622ms
+   ✓ ellipse > flips a rotated ellipse horizontally correctly 481ms
+   ✓ ellipse > flips a rotated ellipse vertically correctly 496ms
+   ✓ arrow > flips an unrotated arrow horizontally with line inside min/max points bounds 307ms
+   ✓ arrow > flips an unrotated arrow vertically with line inside min/max points bounds 336ms
+   ✓ arrow > flips a rotated arrow horizontally with line inside min/max points bounds 310ms
+   ✓ arrow > flips a rotated arrow vertically with line inside min/max points bounds 314ms
+   ✓ arrow > flips an unrotated arrow horizontally correctly 440ms
+   ✓ arrow > flips a two points arrow horizontally correctly 368ms
+   ✓ arrow > flips a two points arrow vertically correctly 376ms
+   ✓ line > flips an unrotated line horizontally correctly 384ms
+   ✓ line > flips an unrotated line vertically correctly 342ms
+   ✓ line > flips a rotated line horizontally with line inside min/max points bounds 313ms
+   ✓ line > flips a rotated line vertically with line inside min/max points bounds 305ms
+   ✓ line > flips a two points line horizontally correctly 352ms
+   ✓ freedraw > flips an unrotated drawing vertically correctly 395ms
+   ✓ freedraw > flips a rotated drawing horizontally correctly 561ms
+   ✓ freedraw > flips a rotated drawing vertically correctly 319ms
+   ✓ image > flips an unrotated image vertically correctly 341ms
+   ✓ mutliple elements > with bound text flip correctly 1554ms
+ ✓ packages/excalidraw/tests/element/linearElementEditor.test.tsx (60 tests | 1 skipped) 27677ms
+   ✓ Test Linear Elements > should normalize the element points at creation 976ms
+   ✓ Test Linear Elements > should not drag line and add midpoint until dragged beyond a threshold 1558ms
+   ✓ Test Linear Elements > should allow dragging line from midpoint in 2 pointer lines outside editor 1064ms
+   ✓ Test Linear Elements > should hide the bounding box while creating or dragging a point 1306ms
+   ✓ Test Linear Elements > should allow entering and exiting line editor via context menu 844ms
+   ✓ Test Linear Elements > should allow editing an arrow from the context menu when its bound text appears earlier in the elements array 755ms
+   ✓ Test Linear Elements > should enter line editor via enter (line) 314ms
+   ✓ Test Linear Elements > should enter line editor via ctrl+enter (line) 399ms
+   ✓ Test Linear Elements > should enter line editor via ctrl+enter (arrow) 793ms
+   ✓ Test Linear Elements > should enter line editor on ctrl+dblclick (simple arrow) 424ms
+   ✓ Test Linear Elements > should enter line editor on ctrl+dblclick (line) 531ms
+   ✓ Test Linear Elements > should enter line editor on dblclick (line) 403ms
+   ✓ Test Linear Elements > should not enter line editor on dblclick (arrow) 424ms
+   ✓ Test Linear Elements > updates the hovered handles together (midpoint, then endpoint) 399ms
+   ✓ Test Linear Elements > doesn't highlight the arrow's midpoint while its label is edited 451ms
+   ✓ Test Linear Elements > should not toggle the start arrowhead from null on endpoint dblclick 462ms
+   ✓ Test Linear Elements > should not toggle the start arrowhead from triangle on endpoint dblclick 484ms
+   ✓ Test Linear Elements > should not toggle the end arrowhead from null on endpoint dblclick 366ms
+   ✓ Test Linear Elements > should not toggle the end arrowhead from triangle on endpoint dblclick 379ms
+   ✓ Test Linear Elements > shouldn't create text element on double click in line editor (arrow) 425ms
+   ✓ Test Linear Elements > Inside editor > should not drag line and add midpoint when dragged irrespective of threshold 572ms
+   ✓ Test Linear Elements > Inside editor > should allow dragging line from midpoint in 2 pointer lines 477ms
+   ✓ Test Linear Elements > Inside editor > should update the midpoints when element roundness changed 390ms
+   ✓ Test Linear Elements > Inside editor > should update all the midpoints when element position changed 475ms
+   ✓ Test Linear Elements > Inside editor > in-editor dragging a line point covered by another element 392ms
+   ✓ Test Linear Elements > Inside editor > When edges are round > should allow dragging lines from midpoints in between segments 647ms
+   ✓ Test Linear Elements > Inside editor > When edges are round > should update only the first segment midpoint when its point is dragged 421ms
+   ✓ Test Linear Elements > Inside editor > When edges are round > should hide midpoints in the segment when points moved close 402ms
+   ✓ Test Linear Elements > Inside editor > When edges are round > should remove the midpoint when one of the points in the segment is deleted 1074ms
+   ✓ Test Linear Elements > Inside editor > When edges are round > should allow dragging lines from midpoints in between segments 815ms
+   ✓ Test Linear Elements > Inside editor > When edges are round > should update all the midpoints when its point is dragged 467ms
+   ✓ Test Linear Elements > Inside editor > When edges are round > should hide midpoints in the segment when points moved close 411ms
+   ✓ Test Linear Elements > Inside editor > When edges are round > should update all the midpoints when a point is deleted 561ms
+   ✓ Test Linear Elements > Test bound text element > should match styles for text editor 352ms
+   ✓ Test Linear Elements > Test bound text element > should bind text to arrow when double clicked 364ms
+   ✓ Test Linear Elements > Test bound text element > should wrap the bound text when arrow bound container moves 445ms
+   ✓ Test Linear Elements > Test bound text element > should update label coords when a label binded via context menu is unbinded 471ms
+   ✓ Test Linear Elements > Test bound text element > should not update label position when arrow dragged 659ms
+   ✓ Test Linear Elements > Test bound text element > Test getBoundTextElementPosition > should return correct position for arrow with odd points 365ms
+   ✓ Test Linear Elements > Test bound text element > Test getBoundTextElementPosition > should return correct position for arrow with even points 516ms
+   ✓ Test Linear Elements > Test bound text element > dragging the label along the arrow > treats a point handle under the label as the handle, on hover and on pointer down 415ms
+   ✓ Test Linear Elements > Test bound text element > dragging the label along the arrow > keeps the arrow selected when a point handle is grabbed beyond the arrow's tip 351ms
+   ✓ Test Linear Elements > Test moving linear element points > should preserve original angle when dragging endpoint with SHIFT key 417ms
+ Test Files  3 passed (3)
+      Tests  114 passed | 8 skipped | 1 todo (123)
+   Start at  12:52:26
+   Duration  43.39s (transform 10.30s, setup 1.51s, collect 41.58s, tests 54.34s, environment 1.58s, prepare 433ms)

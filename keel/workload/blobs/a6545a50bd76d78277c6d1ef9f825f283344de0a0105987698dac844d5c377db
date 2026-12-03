@@ -1,0 +1,58 @@
+        preferredSelectionTool: {
+          type: "selection",
+          initialized: true,
+        },
+      }));
+    }
+  };
+
+  /** TO BE USED LATER */
+  private setDesktopUIMode = (mode: EditorInterface["desktopUIMode"]) => {
+    const nextMode = setDesktopUIMode(mode);
+    this.editorInterface = updateObject(this.editorInterface, {
+      desktopUIMode: nextMode,
+    });
+    this.reconcileStylesPanelMode(this.editorInterface);
+  };
+
+        };
+      });
+    }
+
+    if (
+      !this.editorInterface.isTouchScreen &&
+      ["pen", "touch"].includes(event.pointerType)
+    ) {
+      this.editorInterface = updateObject(this.editorInterface, {
+        isTouchScreen: true,
+      });
+    }
+
+    if (this.pan.isActive()) {
+      return;
+packages/common/src/utils.ts:655:export const updateObject = <T extends Record<string, any>>(
+packages/common/src/utils.ts-656-  obj: T,
+packages/common/src/utils.ts-657-  updates: Partial<T>,
+packages/common/src/utils.ts-658-): T => {
+packages/common/src/utils.ts-659-  let didChange = false;
+packages/common/src/utils.ts-660-  for (const key in updates) {
+packages/common/src/utils.ts-661-    const value = (updates as any)[key];
+packages/common/src/utils.ts-662-    if (typeof value !== "undefined") {
+packages/common/src/utils.ts-663-      if (
+packages/common/src/utils.ts-664-        (obj as any)[key] === value &&
+packages/common/src/utils.ts-665-        // if object, always update because its attrs could have changed
+packages/common/src/utils.ts-666-        (typeof value !== "object" || value === null)
+packages/common/src/utils.ts-667-      ) {
+packages/common/src/utils.ts-668-        continue;
+packages/common/src/utils.ts-669-      }
+packages/common/src/utils.ts-670-      didChange = true;
+packages/common/src/utils.ts-671-    }
+packages/common/src/utils.ts-672-  }
+packages/common/src/utils.ts-673-
+packages/common/src/utils.ts-674-  if (!didChange) {
+packages/common/src/utils.ts-675-    return obj;
+packages/common/src/utils.ts-676-  }
+packages/common/src/utils.ts-677-
+packages/common/src/utils.ts-678-  return {
+packages/common/src/utils.ts-679-    ...obj,
+packages/common/src/utils.ts-680-    ...updates,

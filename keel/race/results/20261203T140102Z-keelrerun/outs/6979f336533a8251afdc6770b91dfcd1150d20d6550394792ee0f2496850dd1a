@@ -1,0 +1,81 @@
+  1960	  }
+  1961	  let ids = simultaneouslyUpdatedElementIdsCache.get(simultaneouslyUpdated);
+  1962	  if (!ids) {
+  1963	    ids = new Set(simultaneouslyUpdated.map((element) => element.id));
+  1964	    simultaneouslyUpdatedElementIdsCache.set(simultaneouslyUpdated, ids);
+  1965	  }
+  1966	  return ids;
+  1967	};
+  1968
+  1969	export const getHeadingForElbowArrowSnap = (
+  1970	  p: Readonly<GlobalPoint>,
+  1971	  otherPoint: Readonly<GlobalPoint>,
+  1972	  bindableElement: ExcalidrawBindableElement | undefined | null,
+  1973	  aabb: Bounds | undefined | null,
+  1974	  origPoint: GlobalPoint,
+  1975	  elementsMap: ElementsMap,
+  1976	  zoom?: ElementsState["zoom"],
+  1977	): Heading => {
+  1978	  const otherPointHeading = vectorToHeading(vectorFromPoint(otherPoint, p));
+  1979
+  1980	  if (!bindableElement || !aabb) {
+  1981	    return otherPointHeading;
+  1982	  }
+  1983
+  1984	  const distance = getDistanceForBinding(
+  1985	    origPoint,
+  1986	    bindableElement,
+  1987	    elementsMap,
+  1988	    zoom,
+  1989	  );
+  1990
+  1991	  if (!distance) {
+  1992	    return vectorToHeading(
+  1993	      vectorFromPoint(p, elementCenterPoint(bindableElement, elementsMap)),
+  1994	    );
+  1995	  }
+  1996
+  1997	  return headingForPointFromElement(bindableElement, aabb, p);
+  1998	};
+  1999
+  2000	const getDistanceForBinding = (
+  2001	  point: Readonly<GlobalPoint>,
+  2002	  bindableElement: ExcalidrawBindableElement,
+  2003	  elementsMap: ElementsMap,
+  2004	  zoom?: ElementsState["zoom"],
+  2005	) => {
+  2006	  const distance = distanceToElement(bindableElement, elementsMap, point);
+  2007	  const bindDistance = maxBindingDistance_simple(zoom);
+  2008
+  2009	  return distance > bindDistance ? null : distance;
+  2010	};
+  2011
+  2012	export const bindPointToSnapToElementOutline = (
+  2013	  arrowElement: ExcalidrawArrowElement,
+  2014	  bindableElement: ExcalidrawBindableElement,
+  2015	  startOrEnd: "start" | "end",
+  2016	  elementsMap: ElementsMap,
+  2017	  zoom: ElementsState["zoom"],
+  2018	  customIntersector?: LineSegment<GlobalPoint>,
+  2019	  isMidpointSnappingEnabled = true,
+  2020	): GlobalPoint => {
+  2021	  const elbowed = isElbowArrow(arrowElement);
+  2022	  const point = LinearElementEditor.getPointAtIndexGlobalCoordinates(
+  2023	    arrowElement,
+  2024	    startOrEnd === "start" ? 0 : -1,
+  2025	    elementsMap,
+  2026	  );
+  2027
+  2028	  if (arrowElement.points.length < 2) {
+  2029	    // New arrow creation, so no snapping
+  2030	    return point;
+  2031	  }
+  2032
+  2033	  const edgePoint =
+  2034	    isRectanguloidElement(bindableElement) && elbowed
+  2035	      ? avoidRectangularCorner(
+  2036	          arrowElement,
+  2037	          bindableElement,
+  2038	          elementsMap,
+  2039	          point,
+  2040	        )

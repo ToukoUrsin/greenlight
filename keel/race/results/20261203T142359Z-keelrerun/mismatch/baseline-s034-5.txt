@@ -1,0 +1,43 @@
+packages/excalidraw/actions/actionFinalize.tsx:79:        "Arrow element should exist if selectedLinearElement is set",
+packages/element/src/linearElementEditor.ts:364:    invariant(element, "Element being dragged must exist in the scene");
+packages/element/src/linearElementEditor.ts:529:    invariant(element, "Element being dragged must exist in the scene");
+3427- × packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui > starting an elbow arrow inside an element > keeps start orbiting when Ctrl is held after dragging outside the start shape
+3428-   → expected true to be false // Object.is equality
+3429-stderr | packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui > starting an elbow arrow inside an element > keeps the orbiting start on the start shape's outline when a neighboring shape is closer to it
+3430:Error: Uncaught [Error: Element being dragged must exist in the scene]
+3431-    at reportException (<ROOT>/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+3432-    at innerInvokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+3433-    at invokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+--
+3437-    at <ROOT>/node_modules/@testing-library/dom/dist/events.js:19:20
+3438-    at <ROOT>/node_modules/@testing-library/react/dist/pure.js:108:16
+3439-    at <ROOT>/node_modules/@testing-library/react/dist/act-compat.js:48:24
+3440:    at process.env.NODE_ENV.exports.act (<ROOT>/node_modules/react/cjs/react.development.js:1081:22) Error: Element being dragged must exist in the scene
+3441-    at Proxy.invariant (<ROOT>/packages/common/src/utils.ts:857:11)
+3442-    at LinearElementEditor.handlePointDragging (<ROOT>/packages/element/src/linearElementEditor.ts:529:5)
+3443-    at <ROOT>/packages/excalidraw/components/App.tsx:9215:48
+--
+3448-    at innerInvokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25)
+3449-    at invokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+3450-    at HTMLCanvasElementImpl._dispatch (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9) {
+3451:  stackStr: 'Error: Element being dragged must exist in the scene\n' +
+3452-    '    at Proxy.invariant (<ROOT>/packages/common/src/utils.ts:857:11)\n' +
+3453-    '    at LinearElementEditor.handlePointDragging (<ROOT>/packages/element/src/linearElementEditor.ts:529:5)\n' +
+3454-    '    at <ROOT>/packages/excalidraw/components/App.tsx:9215:48\n' +
+--
+3463-  expected: 'undefined',
+3464-  actual: 'undefined'
+3465-}
+3466:Error: Uncaught [Error: Element being dragged must exist in the scene]
+3467-    at reportException (<ROOT>/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+3468-    at innerInvokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+3469-    at invokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+--
+3473-    at <ROOT>/node_modules/@testing-library/dom/dist/events.js:19:20
+3474-    at <ROOT>/node_modules/@testing-library/react/dist/pure.js:108:16
+3475-    at <ROOT>/node_modules/@testing-library/react/dist/act-compat.js:48:24
+3476:    at process.env.NODE_ENV.exports.act (<ROOT>/node_modules/react/cjs/react.development.js:1081:22) Error: Element being dragged must exist in the scene
+3477-    at Proxy.invariant (<ROOT>/packages/common/src/utils.ts:857:11)
+3478-    at LinearElementEditor.handlePointDragging (<ROOT>/packages/element/src/linearElementEditor.ts:529:5)
+3479-    at <ROOT>/packages/excalidraw/components/App.tsx:9215:48
+--

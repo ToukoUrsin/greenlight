@@ -1,0 +1,21 @@
+KT-START
+6.1.155
+-r--r--r-- 1 root root 4832232 Dec  3 11:39 /sys/kernel/btf/vmlinux
+{"loaded_now":1,"ms":208,"missing_hooks":[]}
+keel-trace: setup ms: args 0.03 pins 0.01 claim+rbcreate 73.28 slot+cgroup 0.07 rbmap 0.34
+ubuntu-fc-uvm
+cat: /nonexistent: No such file or directory
+keel-trace: 6032 events, 2418 unique, 0 lost, 130 ms
+keel-trace: teardown ms: rbfree 0.31 rmdir 0.02; total since start 207.71
+{"t":1796297952.216600,"pid":276,"op":"r","kind":"e","path":"/usr/sbin/sh","ok":false,"sc":"exec"}
+{"t":1796297952.216664,"pid":276,"op":"r","kind":"e","path":"/usr/bin/sh","ok":true,"sc":"exec"}
+{"t":1796297952.216664,"pid":276,"op":"r","kind":"e","path":"/usr/bin/dash","ok":true,"sc":"exec"}
+{"t":1796297952.216678,"pid":276,"op":"r","kind":"e","path":"/lib64/ld-linux-x86-64.so.2","ok":true,"sc":"exec"}
+{"op":"summary","exit":1,"wall_ms":130.2,"events":6032,"unique":2418,"failed_probes":7,"lost":0,"truncated":0,"net":0,"left_procs":0,"stdio_fstat_ignored":2,"setup_ms":75.8,"loaded_now":0,"slot":0,"ring_bytes":596087,"events_per_s":46346,"by_hook":{"open":1219,"lookup":1209,"fstat":1211,"readdir":2390,"fork":3},"missing_hooks":[],"pids":[276,277,278,279]}
+guest untraced:    {"n":200000,"stat_ok_ns":489,"stat_enoent_ns":410,"open_close_ns":994,"getppid_ns":46}
+guest keel-trace:  {"n":200000,"stat_ok_ns":3394,"stat_enoent_ns":2411,"open_close_ns":4596,"getppid_ns":44}
+{"op":"summary","exit":0,"wall_ms":2091.1,"events":600002,"unique":4,"failed_probes":1,"lost":0,"truncated":0,"net":0,"left_procs":0,"stdio_fstat_ignored":0,"setup_ms":0.4,"loaded_now":0,"slot":0,"rin
+guest strace --seccomp-bpf %file: {"n":200000,"stat_ok_ns":69961,"stat_enoent_ns":62806,"open_close_ns":42399,"getppid_ns":62}
+guest ls -R /usr ms: untraced 20 keel 25 strace 132
+{"op":"summary","exit":0,"wall_ms":21.3,"events":6846,"unique":2748,"failed_probes":4,"lost":0,"truncated":0,"net":0,"left_procs":0,"stdio_fstat_ignored":1,"set
+KT-END

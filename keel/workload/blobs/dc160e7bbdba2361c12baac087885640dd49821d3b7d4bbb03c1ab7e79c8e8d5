@@ -1,0 +1,41 @@
+739:const CARDINALITY_MARKER_SIZE = 20;
+740:const CROWFOOT_ARROWHEAD_SIZE = 15;
+744:export const CARDINALITY_ONE_OR_MANY_BAR_OFFSET = -0.25;
+745:export const CARDINALITY_INNER_BAR_OFFSET = -0.5;
+746:export const CARDINALITY_ZERO_CIRCLE_OFFSET = 1.5;
+747:export const CARDINALITY_ZERO_CIRCLE_SCALE = 0.8;
+750:export const getArrowheadSize = (arrowhead: Arrowhead): number => {
+760:      return CROWFOOT_ARROWHEAD_SIZE;
+764:      return CARDINALITY_MARKER_SIZE;
+770:const ARROW_ARROWHEAD_ANGLE = 20;
+772:// collapse into the line, reaching it at ARROW_ARROWHEAD_WIDEST_SIZE
+773:const ARROW_ARROWHEAD_WIDEST_ANGLE = 30;
+774:const ARROW_ARROWHEAD_WIDEST_SIZE = 10;
+777:export const getArrowheadAngle = (
+780:  size = getArrowheadSize(arrowhead),
+786:      const fullSize = getArrowheadSize(arrowhead);
+788:        (fullSize - size) / (fullSize - ARROW_ARROWHEAD_WIDEST_SIZE),
+792:      return (ARROW_ARROWHEAD_ANGLE +
+793:        (ARROW_ARROWHEAD_WIDEST_ANGLE - ARROW_ARROWHEAD_ANGLE) *
+891:    const angle = degreesToRadians(getArrowheadAngle("cardinality_one"));
+894:      (getArrowheadSize("cardinality_one") *
+902:  const crowsFoot = () => length / getArrowheadSize("cardinality_many");
+906:      ((strokeWidth - 2) * CARDINALITY_ZERO_CIRCLE_SCALE) / 2 -
+908:    (getArrowheadSize("circle_outline") *
+909:      (CARDINALITY_ZERO_CIRCLE_OFFSET + CARDINALITY_ZERO_CIRCLE_SCALE / 2));
+917:      return Math.min(1, crowsFoot(), bar(CARDINALITY_ONE_OR_MANY_BAR_OFFSET));
+919:      return Math.min(1, bar(CARDINALITY_INNER_BAR_OFFSET), bar(0));
+921:      return Math.min(1, circle(), bar(CARDINALITY_INNER_BAR_OFFSET));
+934:const getArrowheadSizeBeyondLastSegment = (
+959:      : getArrowheadSize(arrowhead) *
+987:        getSidesClearSize(corner, getArrowheadAngle(arrowhead), 0),
+992:      const legibleSize = getArrowheadSize(arrowhead) / 2;
+1000:          getArrowheadAngle(arrowhead, legibleSize),
+1005:          getArrowheadAngle(arrowhead, 0),
+1015:export const getArrowheadPoints = (
+1081:  const size = getArrowheadSize(arrowhead);
+1111:        getArrowheadSizeBeyondLastSegment(element, position, arrowhead),
+1125:  const angle = getArrowheadAngle(arrowhead, minSize);
+packages/element/src/bounds.ts:744:export const CARDINALITY_ONE_OR_MANY_BAR_OFFSET = -0.25;
+packages/element/src/bounds.ts:750:export const getArrowheadSize = (arrowhead: Arrowhead): number => {
+packages/element/src/bounds.ts:777:export const getArrowheadAngle = (

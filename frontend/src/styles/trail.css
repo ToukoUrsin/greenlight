@@ -1,0 +1,298 @@
+/* The paper trail's own rules. Imported by pages/Trail.tsx only.
+   Tokens (--ink, --line, --mono ...) and the page shell come from paper.css.
+
+   The shape is a case note: clock times hang in a fixed left column in mono, the date
+   is set once, each entry is a bold verb phrase, then plain text, then its sources as
+   links. No tiles, no large numbers, no uppercase labels. */
+
+.trail .tr-list {
+  margin-top: 34px;
+}
+
+/* The date, set once. A second date only appears if the record crosses midnight,
+   and then one hairline separates the days. */
+.trail .tr-day {
+  font: 600 15px/1.4 var(--sans);
+  color: var(--ink);
+}
+
+.trail .tr-day span {
+  margin-left: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.trail .tr-list > .tr-day:not(:first-child) {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.trail .tr-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  column-gap: 20px;
+  margin-top: 20px;
+  scroll-margin: 96px 0;
+}
+
+.trail .tr-time {
+  padding-top: 3px;
+  font: 400 14px/1.6 var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink-3);
+}
+
+.trail .tr-what {
+  margin: 0;
+  font: 700 17px/1.5 var(--sans);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.trail .tr-body p {
+  margin: 4px 0 0;
+  max-width: 36em;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.trail .tr-body ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 36em;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.trail .tr-body li + li {
+  margin-top: 2px;
+}
+
+/* Sources: plain links with the host shown. */
+.trail .tr-body .tr-src {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.trail .tr-src a,
+.trail .tr-quote cite a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.trail .tr-src a:hover,
+.trail .tr-quote cite a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* One line per thing that was read. */
+.trail .tr-sub {
+  margin-top: 12px;
+}
+
+.trail .tr-sub .tr-body {
+  margin: -4px -10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  transition: background-color 420ms var(--ease);
+}
+
+.trail .tr-sub.is-flash .tr-body {
+  background: rgba(43, 228, 122, 0.16);
+}
+
+.trail .tr-body .tr-fact {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* An evidence id, in the same face as the clock times. */
+.trail .tr-id,
+.trail .tr-ref {
+  font: 400 13px/1 var(--mono);
+  color: var(--ink-3);
+}
+
+.trail .tr-id {
+  margin-left: 6px;
+}
+
+.trail .tr-ref {
+  margin-right: 6px;
+}
+
+.trail a.tr-ref {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+.trail a.tr-ref:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* A customer's words: indented, a hairline on the left, the source under them. */
+.trail .tr-quote {
+  margin: 12px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--line);
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.trail .tr-quote cite {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-style: normal;
+  color: var(--ink-3);
+}
+
+/* The brief: what the film was asked to say. */
+.trail .tr-brief {
+  margin: 12px 0 0;
+  max-width: 36em;
+}
+
+.trail .tr-brief dt {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.trail .tr-brief dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.trail .tr-brief dd ul {
+  margin: 0;
+  color: var(--ink);
+}
+
+.trail .tr-gloss {
+  color: var(--ink-3);
+}
+
+/* The receipt: a ruled table, item on the left, amount on the right. */
+.trail .tr-receipt {
+  width: 100%;
+  max-width: 36em;
+  margin: 16px 0 0;
+  border-collapse: collapse;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.trail .tr-receipt caption {
+  padding-bottom: 8px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.trail .tr-receipt th,
+.trail .tr-receipt td {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.trail .tr-receipt tr:first-child th,
+.trail .tr-receipt tr:first-child td {
+  border-top: 0;
+}
+
+.trail .tr-receipt th {
+  padding-right: 20px;
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.trail .tr-receipt td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.trail .tr-receipt tr:first-child th {
+  color: var(--ink);
+}
+
+.trail .tr-receipt tr:first-child td {
+  font-weight: 600;
+}
+
+.trail .tr-receipt .tr-key {
+  font: 500 14px/1.6 var(--mono);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .trail .tr-row {
+    grid-template-columns: 68px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+
+  .trail .tr-time {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail .tr-sub .tr-body {
+    transition: none;
+  }
+}
+
+/* One revision of the sheet inside "The owner changed the sheet". */
+.trail .tr-rev {
+  margin-top: 14px;
+}
+
+.trail .tr-rev .tr-id {
+  margin-right: 8px;
+}
+
+/* The file's own additions: a label beside a heading, and the note under a take that is playing. */
+.trail .tr-what .tag {
+  margin-left: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+  vertical-align: 2px;
+}
+
+.trail .tr-playing {
+  margin: 12px 0 0;
+  max-width: 300px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.trail .tr-rev .link {
+  color: var(--ink);
+}
+

@@ -1,0 +1,67 @@
+  };
+
+  private initialPointerDownState(
+    event: React.PointerEvent<HTMLElement>,
+  ): PointerDownState {
+    const origin = viewportCoordsToSceneCoords(event, this.state);
+    const selectedElements = this.scene.getSelectedElements(this.state);
+    const [minX, minY, maxX, maxY] = getCommonBounds(selectedElements);
+    const isElbowArrowOnly = selectedElements.findIndex(isElbowArrow) === 0;
+
+    return {
+      origin,
+      withCmdOrCtrl: event[KEYS.CTRL_OR_CMD],
+      originInGrid: tupleToCoors(
+        getGridPoint(
+          origin.x,
+          origin.y,
+          event[KEYS.CTRL_OR_CMD] || isElbowArrowOnly
+            ? null
+            : this.getEffectiveGridSize(),
+        ),
+      ),
+      scrollbars: isOverScrollBars(
+        currentScrollBars,
+        event.clientX - this.state.offsetLeft,
+        event.clientY - this.state.offsetTop,
+      ),
+      // we need to duplicate because we'll be updating this state
+      lastCoords: { ...origin },
+      originalElements: this.scene
+        .getNonDeletedElements()
+----
+    }, this.ownerWindow);
+  }
+
+  // Returns whether the pointer move happened over either scrollbar
+  private handlePointerMoveOverScrollbars(
+    event: PointerEvent,
+    pointerDownState: PointerDownState,
+  ): boolean {
+    if (pointerDownState.scrollbars.isOverHorizontal) {
+      const x = event.clientX;
+      const dx = x - pointerDownState.lastCoords.x;
+      this.viewport.translate({
+        scrollX:
+          this.state.scrollX -
+          (dx * (currentScrollBars.horizontal?.deltaMultiplier || 1)) /
+            this.state.zoom.value,
+      });
+      pointerDownState.lastCoords.x = x;
+      return true;
+    }
+
+    if (pointerDownState.scrollbars.isOverVertical) {
+      const y = event.clientY;
+      const dy = y - pointerDownState.lastCoords.y;
+      this.viewport.translate({
+        scrollY:
+          this.state.scrollY -
+          (dy * (currentScrollBars.vertical?.deltaMultiplier || 1)) /
+            this.state.zoom.value,
+      });
+      pointerDownState.lastCoords.y = y;
+      return true;
+    }
+    return false;
+  }

@@ -1,0 +1,48 @@
+packages/element/src/Scene.ts
+378:  getElementIndex(elementId: string) {
+379-    return this.elements.findIndex((element) => element.id === elementId);
+380-  }
+381-
+382-  getContainerElement = (
+383-    element:
+384-      | (ExcalidrawElement & {
+385-          containerId: ExcalidrawElement["id"] | null;
+386-        })
+387-      | null,
+388-  ) => {
+  getElementsAtPosition(
+    x: number,
+    y: number,
+    opts?: {
+      includeBoundTextElement?: boolean;
+      includeLockedElements?: boolean;
+    },
+  ): NonDeleted<ExcalidrawElement>[] {
+    const iframeLikes: Ordered<NonDeleted<ExcalidrawIframeLikeElement>>[] = [];
+
+    const elements = (
+      opts?.includeBoundTextElement && opts?.includeLockedElements
+        ? this.scene.getNonDeletedElements()
+        : this.scene
+            .getNonDeletedElements()
+            .filter(
+              (element) =>
+                (opts?.includeLockedElements || !element.locked) &&
+                (opts?.includeBoundTextElement ||
+                  !(isTextElement(element) && element.containerId)),
+            )
+    )
+      .filter((el) => this.hitElement(x, y, el))
+      .filter((element) => !this.isClippedByFrameAt(x, y, element))
+      .filter((el) => {
+        // The parameter elements comes ordered from lower z-index to higher.
+        // We want to preserve that order on the returned array.
+        // Exception being embeddables which should be on top of everything else in
+        // terms of hit testing.
+        if (isIframeLikeElement(el)) {
+          iframeLikes.push(el);
+          return false;
+        }
+        return true;
+      })
+      .concat(iframeLikes) as NonDeleted<ExcalidrawElement>[];

@@ -1,0 +1,74 @@
+          bindableElement,
+          binding.mode,
+          startOrEnd,
+          scene,
+          DEFAULT_ZOOM,
+        );
+      }
+    }
+    if (
+      ![arrow.startBinding, arrow.endBinding].some(
+        (binding) => binding && placedElementsMap.has(binding.elementId),
+      )
+    ) {
+      continue;
+    }
+    // also wraps and measures its label, along it as placed. Nothing it's
+    // bound to moved, so it keeps its midpoints where given, even if it's
+    // bound to one element at both ends
+    updateBoundArrow(
+      arrow,
+      scene,
+      placedElementsMap,
+      opts?.renderEnvironment,
+      false,
+    );
+
+    const label = getBoundTextElement(arrow, placedElementsMap);
+    if (!label) {
+      continue;
+    }
+    unmeasuredArrowLabels.delete(label.id);
+----
+      ...calculateFixedPointForNonElbowArrowBinding(
+        arrow,
+        hoveredElement,
+        startOrEnd,
+        elementsMap,
+        focusPoint,
+      ),
+    };
+  }
+
+  applyBinding(arrow, hoveredElement, binding, startOrEnd, scene);
+};
+
+/**
+ * Whether the arrow's end is bound to an element it's beyond the binding area
+ * of, i.e. that it couldn't be bound to in the editor (e.g. a participant's
+ * header in a sequence diagram, as laid out by mermaid)
+ */
+export const isEndBoundBeyondBindingArea = (
+  arrow: ExcalidrawArrowElement,
+  startOrEnd: "start" | "end",
+  elementsMap: NonDeletedSceneElementsMap,
+  zoom: ElementsState["zoom"],
+): boolean => {
+  const binding =
+    startOrEnd === "start" ? arrow.startBinding : arrow.endBinding;
+  const bindableElement = binding && elementsMap.get(binding.elementId);
+  return (
+    !!bindableElement &&
+    isBindableElement(bindableElement) &&
+    !isPointInBindingArea(
+      LinearElementEditor.getPointAtIndexGlobalCoordinates(
+        arrow,
+        startOrEnd === "start" ? 0 : -1,
+        elementsMap,
+      ),
+      bindableElement,
+      elementsMap,
+      zoom,
+    )
+  );
+};

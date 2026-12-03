@@ -1,0 +1,61 @@
+  NonDeletedSceneElementsMap,
+  Ordered,
+} from "./types";
+import type { FrameNameBounds } from "./types";
+import type { ElementsState } from "./types";
+
+export const shouldTestInside = (element: ExcalidrawElement) => {
+  if (element.type === "arrow") {
+    return false;
+  }
+
+  const isDraggableFromInside =
+    (hasBackground(element.type) && !isTransparent(element.backgroundColor)) ||
+    hasBoundTextElement(element) ||
+    isIframeLikeElement(element) ||
+    isTextElement(element);
+
+  if (element.type === "line") {
+    return isDraggableFromInside && isPathALoop(element.points);
+  }
+
+  if (element.type === "freedraw") {
+    return isDraggableFromInside && isPathALoop(element.points);
+  }
+
+  return isDraggableFromInside || isImageElement(element);
+};
+
+export type HitTestArgs = {
+  point: GlobalPoint;
+  element: ExcalidrawElement;
+type BindingCandidate = {
+  element: NonDeleted<ExcalidrawBindableElement>;
+  /** distance to the outline: positive inside, negative outside */
+  distance: number;
+};
+
+/**
+ * Whether the element hides what is behind it from binding — an arrow's or a
+ * text label's. Images count as opaque, and frames once they support a
+ * background.
+ */
+export const isOpaqueForBinding = (element: ExcalidrawElement) =>
+  isImageElement(element) ||
+  (hasBackground(element.type) && !isTransparent(element.backgroundColor));
+
+/**
+ * Bindable elements within binding distance of the point, front to back.
+ * Stops at the first opaque element containing the point, since it hides
+ * everything behind it. Locked elements can't be bound to, but still hide
+ * what is behind them.
+ */
+packages/common/src/colors.ts:389:export const isTransparent = (color: string) => {
+packages/common/src/colors.ts-390-  return tinycolor(color).getAlpha() === 0;
+packages/common/src/colors.ts-391-};
+packages/common/src/colors.ts-392-
+packages/common/src/colors.ts-393-/**
+packages/common/src/colors.ts-394- * Whether the color is fully opaque (alpha exactly 1).
+packages/common/src/colors.ts-395- *
+packages/common/src/colors.ts-396- * NOT the negation of `isTransparent`, which is true only at alpha 0 — a
+packages/common/src/colors.ts-397- * partial-alpha color (`#RRGGBBAA`, `rgba(…, 0.5)`) is neither transparent

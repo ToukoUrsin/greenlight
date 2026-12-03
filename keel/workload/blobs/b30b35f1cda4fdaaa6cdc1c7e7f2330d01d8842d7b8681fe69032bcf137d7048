@@ -1,0 +1,218 @@
+    268|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > keeps panning while the pointer is held outside of the minimap
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ packages/excalidraw/tests/minimap.test.tsx:298:63
+    296|     await waitFor(() => {
+    297|       fireEvent.pointerDown(minimap, { clientX: 50, clientY: 30, butto…
+    298|       expect(minimap.classList.contains("minimap--dragging")).toBe(tru…
+       |                                                               ^
+    299|     });
+    300|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > holds the rubberband overscroll until the drag ends
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ packages/excalidraw/tests/minimap.test.tsx:352:63
+    350|     await waitFor(() => {
+    351|       fireEvent.pointerDown(minimap, { clientX: 100, clientY: 70, butt…
+    352|       expect(minimap.classList.contains("minimap--dragging")).toBe(tru…
+       |                                                               ^
+    353|     });
+    354|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > doesn't refit itself while the released overscroll snaps back
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ packages/excalidraw/tests/minimap.test.tsx:413:63
+    411|     await waitFor(() => {
+    412|       fireEvent.pointerDown(minimap, { clientX: 100, clientY: 70, butt…
+    413|       expect(minimap.classList.contains("minimap--dragging")).toBe(tru…
+       |                                                               ^
+    414|     });
+    415|     // past the left edge, into the overscroll zone
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+ Test Files  1 failed (1)
+      Tests  5 failed | 9 passed (14)
+import React from "react";
+import { vi } from "vitest";
+
+import { THEME, viewportCoordsToSceneCoords } from "@excalidraw/common";
+
+import { actionToggleMinimap } from "../actions";
+import { Excalidraw } from "../index";
+import { AnimationController } from "../renderer/animation";
+
+import { API } from "./helpers/api";
+import {
+  act,
+  fireEvent,
+  mockBoundingClientRect,
+  render,
+  restoreOriginalGetBoundingClientRect,
+  waitFor,
+} from "./test-utils";
+
+const { h } = window;
+
+const MINIMAP_WIDTH = 200;
+const MINIMAP_HEIGHT = 140;
+// see minimap-shared.chunk.ts
+const MINIMAP_PADDING = 8;
+
+const getMinimap = () => document.querySelector<HTMLElement>(".minimap");
+const getToggle = () =>
+  document.querySelector<HTMLElement>("[data-testid='button-minimap']")!;
+
+describe("minimap", () => {
+  beforeEach(() => {
+    mockBoundingClientRect({
+      top: 0,
+      left: 0,
+      bottom: 1080,
+      right: 1920,
+      width: 1920,
+      height: 1080,
+      x: 0,
+      y: 0,
+    });
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(
+      MINIMAP_WIDTH,
+    );
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(
+      MINIMAP_HEIGHT,
+    );
+  });
+
+  afterEach(() => {
+    restoreOriginalGetBoundingClientRect();
+    vi.restoreAllMocks();
+  });
+
+  describe("announcement dot (temporary)", () => {
+    const getDot = () => document.querySelector(".minimap-announcement-dot");
+    const withContent = {
+      elements: [API.createElement({ type: "rectangle" })],
+    };
+
+    beforeEach(() => {
+      localStorage.clear();
+      // before the announcement ends
+      vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 12));
+    });
+
+    it("is shown until the minimap is opened", async () => {
+      await render(<Excalidraw initialData={withContent} />);
+      expect(getDot()).not.toBe(null);
+
+      fireEvent.click(getToggle());
+      expect(getDot()).toBe(null);
+
+      // nor in later sessions
+      fireEvent.click(getToggle());
+      expect(getDot()).toBe(null);
+      await render(<Excalidraw initialData={withContent} />);
+      expect(getDot()).toBe(null);
+    });
+
+    it("isn't shown in a session that loaded an empty canvas", async () => {
+      await render(<Excalidraw />);
+      expect(getDot()).toBe(null);
+
+      act(() => {
+        API.setElements([API.createElement({ type: "rectangle" })]);
+      });
+      expect(getDot()).toBe(null);
+
+      await render(<Excalidraw initialData={withContent} />);
+      expect(getDot()).not.toBe(null);
+    });
+
+    it("isn't shown once the announcement is over", async () => {
+      vi.spyOn(Date, "now").mockReturnValue(Date.UTC(2026, 10, 20));
+      await render(<Excalidraw initialData={withContent} />);
+      expect(getDot()).toBe(null);
+    });
+  });
+
+  it("is removed with every way to toggle it by ui.disabled.minimap", async () => {
+    await render(
+      <Excalidraw
+        ui={{ disabled: { minimap: true } }}
+        initialData={{ appState: { minimapEnabled: true } }}
+      />,
+    );
+
+    expect(getMinimap()).toBe(null);
+    expect(document.querySelector("[data-testid='button-minimap']")).toBe(null);
+    // the Preferences item, command palette and context menu go by it
+    expect(h.app.actionManager.isActionEnabled(actionToggleMinimap)).toBe(
+      false,
+    );
+    // the rest of the default UI stays
+    expect(document.querySelector(".main-menu-trigger")).not.toBe(null);
+  });
+
+  it("is toggled by the footer button", async () => {
+    await render(<Excalidraw />);
+
+    expect(getMinimap()).toBe(null);
+    expect(getToggle().getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(getToggle());
+    expect(h.state.minimapEnabled).toBe(true);
+    expect(getMinimap()).not.toBe(null);
+    expect(getToggle().getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(getToggle());
+    expect(h.state.minimapEnabled).toBe(false);
+    expect(getMinimap()).toBe(null);
+  });
+
+  it("pans the canvas when dragging the viewport, or pressing outside of it", async () => {
+    // larger than the viewport, so that the minimap is fitted to it alone
+    const content = { width: 4000, height: 2800 };
+    await render(
+      <Excalidraw
+        initialData={{
+          elements: [
+            API.createElement({ type: "rectangle", x: 0, y: 0, ...content }),
+          ],
+          appState: { minimapEnabled: true, scrollX: 0, scrollY: 0 },
+        }}
+      />,
+    );
+
+    const scale = Math.min(
+      (MINIMAP_WIDTH - MINIMAP_PADDING * 2) / content.width,
+      (MINIMAP_HEIGHT - MINIMAP_PADDING * 2) / content.height,
+    );
+    const translateX = MINIMAP_WIDTH / 2 - (content.width / 2) * scale;
+    const translateY = MINIMAP_HEIGHT / 2 - (content.height / 2) * scale;
+
+    const minimap = getMinimap()!;
+
+    // inside of the viewport (wait until the minimap is rendered)
+    await waitFor(() => {

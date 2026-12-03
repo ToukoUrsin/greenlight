@@ -1,0 +1,61 @@
+packages/element/src/collision.ts:607:export const intersectElementWithLineSegment = (
+packages/element/src/collision.ts-608-  element: ExcalidrawElement,
+packages/element/src/collision.ts-609-  elementsMap: ElementsMap,
+packages/element/src/collision.ts-610-  line: LineSegment<GlobalPoint>,
+packages/element/src/collision.ts-611-  offset: number = 0,
+packages/element/src/collision.ts-612-  onlyFirst = false,
+packages/element/src/collision.ts-613-): GlobalPoint[] => {
+packages/element/src/collision.ts-614-  // First check if the line intersects the element's axis-aligned bounding box
+packages/element/src/collision.ts-615-  // as it is much faster than checking intersection against the element's shape
+packages/element/src/collision.ts-616-  const intersectorBounds = [
+packages/element/src/collision.ts-617-    Math.min(line[0][0] - offset, line[1][0] - offset),
+packages/element/src/collision.ts-618-    Math.min(line[0][1] - offset, line[1][1] - offset),
+packages/element/src/collision.ts-619-    Math.max(line[0][0] + offset, line[1][0] + offset),
+packages/element/src/collision.ts-620-    Math.max(line[0][1] + offset, line[1][1] + offset),
+packages/element/src/collision.ts-621-  ] as Bounds;
+packages/element/src/collision.ts-622-  const elementBounds = getElementBounds(element, elementsMap);
+packages/element/src/collision.ts-623-
+packages/element/src/collision.ts-624-  if (!doBoundsIntersect(intersectorBounds, elementBounds)) {
+packages/element/src/collision.ts-625-    return [];
+packages/element/src/collision.ts-626-  }
+packages/element/src/collision.ts-627-
+packages/element/src/collision.ts-628-  // Do the actual intersection test against the element's shape
+packages/element/src/collision.ts-629-  switch (element.type) {
+packages/element/src/collision.ts-630-    case "rectangle":
+packages/element/src/collision.ts-631-    case "stickynote":
+packages/element/src/collision.ts-632-    case "image":
+packages/element/src/collision.ts-633-    case "text":
+packages/element/src/collision.ts-634-    case "iframe":
+packages/element/src/collision.ts-635-    case "embeddable":
+packages/element/src/collision.ts-636-    case "frame":
+packages/element/src/collision.ts-637-    case "selection":
+packages/element/src/collision.ts-638-    case "magicframe":
+packages/element/src/collision.ts-639-      return intersectRectanguloidWithLineSegment(
+packages/element/src/collision.ts-640-        element,
+packages/element/src/collision.ts-641-        elementsMap,
+packages/element/src/collision.ts-642-        line,
+packages/element/src/collision.ts-643-        offset,
+packages/element/src/collision.ts-644-        onlyFirst,
+packages/element/src/collision.ts-645-      );
+packages/element/src/collision.ts-646-    case "diamond":
+packages/element/src/collision.ts-647-      return intersectDiamondWithLineSegment(
+packages/element/src/collision.ts-648-        element,
+packages/element/src/collision.ts-649-        elementsMap,
+packages/element/src/collision.ts-650-        line,
+packages/element/src/collision.ts-651-        offset,
+packages/element/src/collision.ts-652-        onlyFirst,
+packages/element/src/collision.ts-653-      );
+packages/element/src/collision.ts-654-    case "ellipse":
+packages/element/src/collision.ts-655-      return intersectEllipseWithLineSegment(
+packages/element/src/collision.ts-656-        element,
+packages/element/src/collision.ts-657-        elementsMap,
+packages/element/src/collision.ts-658-        line,
+packages/element/src/collision.ts-659-        offset,
+packages/element/src/collision.ts-660-      );
+packages/element/src/collision.ts-661-    case "line":
+packages/element/src/collision.ts-662-    case "freedraw":
+packages/element/src/collision.ts-663-    case "arrow":
+packages/element/src/collision.ts-664-      return intersectLinearOrFreeDrawWithLineSegment(
+packages/element/src/collision.ts-665-        element,
+packages/element/src/collision.ts-666-        line,
+packages/element/src/collision.ts-667-        elementsMap,

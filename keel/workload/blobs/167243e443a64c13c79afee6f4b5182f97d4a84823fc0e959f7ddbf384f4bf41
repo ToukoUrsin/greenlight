@@ -1,0 +1,85 @@
+    for (const startOrEnd of ["start", "end"] as const) {
+      if (
+        !isEndBoundBeyondBindingArea(
+          arrow,
+          startOrEnd,
+          placedElementsMap,
+          DEFAULT_ZOOM,
+        )
+      ) {
+        continue;
+      }
+      const extendedEnd = getBoundEndExtension(
+        arrow,
+        startOrEnd,
+        placedElementsMap,
+      );
+      if (extendedEnd) {
+        extendedEndPoints.set(startOrEnd, extendedEnd);
+        extendedEnds.set(startOrEnd === "start" ? 0 : arrow.points.length - 1, {
+          point: LinearElementEditor.pointFromAbsoluteCoords(
+            arrow,
+            extendedEnd,
+            placedElementsMap,
+          ),
+        });
+        continue;
+      }
+      const elementId = unbindBindingElement(arrow, startOrEnd, scene);
+      if (elementId) {
+        unboundArrowIds.set(elementId, [
+          ...(unboundArrowIds.get(elementId) ?? []),
+          arrow.id,
+        ]);
+      }
+    }
+    if (extendedEnds.size) {
+      // moving an end reroutes elbow arrows from both their bindings, which
+      // may have been made before what they're bound to was sized (see below),
+      // so rebind them first: extended ends where they're extended to
+      if (isElbowArrow(arrow)) {
+        for (const startOrEnd of ["start", "end"] as const) {
+          const binding =
+            startOrEnd === "start" ? arrow.startBinding : arrow.endBinding;
+          const bindableElement =
+            binding && placedElementsMap.get(binding.elementId);
+          if (!bindableElement || !isBindableElement(bindableElement)) {
+            continue;
+          }
+          const extendedEnd = extendedEndPoints.get(startOrEnd);
+          if (extendedEnd) {
+            bindBindingElementToFixedPoint(
+              arrow,
+              bindableElement,
+              startOrEnd,
+              calculateFixedPointForNonElbowArrowBinding(
+                arrow,
+                bindableElement,
+                startOrEnd,
+                placedElementsMap,
+                extendedEnd,
+              ).fixedPoint,
+              scene,
+            );
+          } else {
+            bindBindingElement(
+              arrow,
+              bindableElement,
+              binding.mode,
+              startOrEnd,
+              scene,
+              DEFAULT_ZOOM,
+            );
+          }
+        }
+      }
+      // once unbound, so elbow arrows aren't rerouted to what they were
+      // bound to
+      LinearElementEditor.movePoints(arrow, scene, extendedEnds);
+    }
+    for (const startOrEnd of ["start", "end"] as const) {
+      // it was bound before what it's bound to was sized if that came later
+----
+986:    // both ends as given, as moving either end of an elbow arrow reroutes it
+1026:      // moving an end reroutes elbow arrows from both their bindings, which
+1065:      // once unbound, so elbow arrows aren't rerouted to what they were

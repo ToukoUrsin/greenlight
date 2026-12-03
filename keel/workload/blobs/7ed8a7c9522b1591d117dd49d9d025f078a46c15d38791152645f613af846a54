@@ -1,0 +1,34 @@
+packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:2:  getMermaidDiagramType,
+packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:542:    const type = getMermaidDiagramType(sourceText);
+packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:5:  getMermaidDiagramType,
+packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:287:describe("getMermaidDiagramType", () => {
+packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:290:      getMermaidDiagramType(`---
+packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:299:    expect(getMermaidDiagramType("graph LR\n  A --> B")).toBe("flowchart");
+packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:300:    expect(getMermaidDiagramType("stateDiagram-v2\n  [*] --> A")).toBe("state");
+packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:301:    expect(getMermaidDiagramType('pie\n  "A": 1')).toBeNull();
+packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:72:export const getMermaidDiagramType = (
+packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:195:  const type = sourceText ? getMermaidDiagramType(sourceText) : null;
+        summary: "Unknown diagram type.",
+        likelyCauses: [expect.stringContaining("`flowchart TD`")],
+      });
+    }
+  });
+});
+
+describe("getMermaidDiagramType", () => {
+  it("reads the diagram type past comments, directives and front matter", () => {
+    expect(
+      getMermaidDiagramType(`---
+title: Example
+---
+%%{init: {"theme": "dark"}}%%
+%% a comment
+
+sequenceDiagram
+  Alice->>Bob: hi`),
+    ).toBe("sequence");
+    expect(getMermaidDiagramType("graph LR\n  A --> B")).toBe("flowchart");
+    expect(getMermaidDiagramType("stateDiagram-v2\n  [*] --> A")).toBe("state");
+    expect(getMermaidDiagramType('pie\n  "A": 1')).toBeNull();
+  });
+});

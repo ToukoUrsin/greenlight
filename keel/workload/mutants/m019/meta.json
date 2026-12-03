@@ -1,0 +1,40 @@
+{
+ "id": "m019",
+ "file": "packages/math/src/pca.ts",
+ "line": 153,
+ "op": "rel-flip",
+ "description": "rel-flip at packages/math/src/pca.ts:153: 'return axes.majorVariance > 0 ? axes.minorVariance / axes.majorVariance : 1;' -> 'return axes.majorVariance < 0 ? axes.minorVariance / axes.majorVariance : 1;'",
+ "package": "math",
+ "orig_line": "  return axes.majorVariance > 0 ? axes.minorVariance / axes.majorVariance : 1;",
+ "new_line": "  return axes.majorVariance < 0 ? axes.minorVariance / axes.majorVariance : 1;",
+ "failing_tests": [
+  "packages/element/tests/recognizeShape.test.ts > recognizeShape is invariant to where, how big and how rotated a shape is drawn recognizes a line",
+  "packages/element/tests/recognizeShape.test.ts > recognizeShape is invariant to where, how big and how rotated a shape is drawn recognizes an arrow with a small head",
+  "packages/element/tests/recognizeShape.test.ts > recognizeShape is invariant to where, how big and how rotated a shape is drawn recognizes an arrow with a large head",
+  "packages/element/tests/recognizeShape.test.ts > recognizeShape tells an arrow from a line by the points its head piles up",
+  "packages/element/tests/recognizeShape.test.ts > recognizeShape still reads a lazily bowed or squiggly stroke as a line",
+  "packages/element/tests/recognizeShape.test.ts > recognizeShape only extends an arrow with another arrow",
+  "packages/element/tests/recognizeShape.test.ts > recognizeShape gates on apparent (screen) size, so zoom decides what is too small",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool does not select a recognized arrow, yet still binds it",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool does not select a recognized arrow that binds nothing",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool upgrades a line drawn between two bindable shapes to a bound arrow",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool orbit-binds arrows sketched from inside one shape into another, endpoints on the outlines",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool keeps inside-bindings for an arrow sketched within a single shape",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool keeps a line sketched within a single shape a line",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool upgrades a line from inside a shape to blank canvas into an arrow orbit-bound at the shape",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool upgrades a line from blank canvas into a shape into an arrow orbit-bound at the shape",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool keeps a line touching no shape a line",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape styles panel & selection (preview path) does not select a recognized arrow drawn with a live preview",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape styles panel & selection (preview path) shows no preview for lines (noise), yet still commits them on release",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape styles panel & selection (preview path) upgrades a line between two bindable shapes identically with a live preview",
+  "packages/math/tests/pca.test.ts > elongation is 0 for a straight spread and 1 for an isotropic one"
+ ],
+ "tests_run": [
+  "packages/math/tests/pca.test.ts",
+  "packages/element/tests/recognizeShape.test.ts",
+  "packages/excalidraw/tests/drawShape.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 9.0,
+ "miner_tsc_s": 13.8
+}

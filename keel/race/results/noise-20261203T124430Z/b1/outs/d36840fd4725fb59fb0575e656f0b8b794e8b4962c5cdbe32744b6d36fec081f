@@ -1,0 +1,26 @@
+38:const STEP_SIZE = 10;
+39:const _shouldKeepAspectRatio = (element: ExcalidrawElement) => {
+43:const handleDimensionChange: DragInputCallbackType<
+287:const handleDragFinished: DragFinishedCallbackType = ({
+320:const DimensionDragInput = ({
+  return element.type === "image";
+};
+
+const handleDimensionChange: DragInputCallbackType<
+  DimensionDragInputProps["property"]
+> = ({
+  accumulatedChange,
+  originalElements,
+  originalElementsMap,
+  shouldKeepAspectRatio,
+  shouldChangeByStepSize,
+  nextValue,
+  property,
+  originalAppState,
+  instantChange,
+  scene,
+  app,
+  setAppState,
+}) => {
+  const elementsMap = scene.getNonDeletedElementsMap();
+  const origElement = originalElements[0];

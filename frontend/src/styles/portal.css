@@ -1,0 +1,1266 @@
+/* Our own console. The owner's pages are paper and sentences; this is software and looks like it:
+   a sidebar, panels, tables, a map. It wears BRAND.md's own dark tokens (one lit dot on a dark
+   stage), with a light set behind a switch. Green still means one thing here: bought, or serving.
+   Numbers and machine-made things are in Plex Mono; text never wears a series colour. */
+
+.portal {
+  --c-bg: #0B0D0C;
+  --c-panel: #121514;
+  --c-well: #1B1F1D;
+  --c-line: #262B28;
+  --c-text: #F3F1EA;
+  --c-text-2: #A9ADA6;
+  --c-text-3: #737A74;
+  --c-bar: #A9ADA6;
+  --c-bar-dim: #2C332F;
+  --c-go: #2BE47A;
+  --c-warn: #E4B62B;
+  --c-ring: #0B0D0C;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  background: var(--c-bg);
+  color: var(--c-text);
+  font: 400 14px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.portal[data-theme='light'] {
+  --c-bg: #F3F1EA;
+  --c-panel: #FBFAF6;
+  --c-well: #EAE7DC;
+  --c-line: #D9D5C8;
+  --c-text: #0B0D0C;
+  --c-text-2: #4A504B;
+  --c-text-3: #6B716B;
+  --c-bar: #4A504B;
+  --c-bar-dim: #D9D5C8;
+  --c-warn: #7A5D00;
+  --c-ring: #0B0D0C;
+}
+
+.portal button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.portal a {
+  color: inherit;
+}
+
+.portal :focus-visible {
+  outline: 2px solid var(--c-text);
+  outline-offset: 2px;
+}
+
+.portal small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--c-text-3);
+}
+
+.po-mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.po-quiet,
+.po-empty {
+  color: var(--c-text-3);
+}
+
+.po-label {
+  margin: 0;
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+/* ---------------------------------------------------------------- the sidebar */
+
+.po-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px 12px 14px;
+  border-right: 1px solid var(--c-line);
+  background: var(--c-panel);
+}
+
+.po-brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 8px 18px;
+}
+
+.po-mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  font: 700 16px/1 var(--sans);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.po-mark i {
+  width: 0.58em;
+  height: 0.58em;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-go);
+  box-shadow: 0 0 0.7em rgba(43, 228, 122, 0.55);
+}
+
+.portal[data-theme='light'] .po-mark i {
+  box-shadow: 0 0 0 1.5px var(--c-text);
+}
+
+.po-kind {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.po-side nav {
+  display: grid;
+  gap: 2px;
+}
+
+.po-side nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-weight: 500;
+  color: var(--c-text-2);
+}
+
+.po-side nav button:hover {
+  background: var(--c-well);
+  color: var(--c-text);
+}
+
+.po-side nav button.on {
+  background: var(--c-well);
+  color: var(--c-text);
+  box-shadow: inset 2px 0 0 var(--c-text);
+}
+
+.po-side nav em {
+  font: 500 11.5px/1 var(--mono);
+  font-style: normal;
+  color: var(--c-text-3);
+}
+
+.po-side-foot {
+  margin-top: auto;
+  padding: 14px 10px 0;
+  border-top: 1px solid var(--c-line);
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.po-side-foot p {
+  margin: 0 0 6px;
+}
+
+.po-led {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-text-3);
+  vertical-align: 1px;
+}
+
+.po-led.up {
+  border-color: var(--c-go);
+  background: var(--c-go);
+}
+
+.po-foot-links {
+  display: flex;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.po-foot-links button,
+.po-foot-links a {
+  color: var(--c-text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- the working area */
+
+.po-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.po-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.po-top h1 {
+  margin: 0;
+  font: 700 19px/1.2 var(--sans);
+  letter-spacing: -0.015em;
+}
+
+.po-top p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--c-text-3);
+}
+
+.po-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(340px, 40vw);
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-panel);
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.po-search:focus-within {
+  border-color: var(--c-text-2);
+}
+
+.po-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 400 13.5px/1 var(--sans);
+  color: var(--c-text);
+}
+
+.po-search input::placeholder {
+  color: var(--c-text-3);
+}
+
+.po-search kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  font: 500 11px/1.4 var(--mono);
+}
+
+.po-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px 40px;
+}
+
+.po-source {
+  margin: 18px 0 0;
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+/* ---------------------------------------------------------------- tiles and panels */
+
+.po-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: 12px;
+}
+
+.po-tile,
+.po-panel {
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-panel);
+}
+
+.po-tile {
+  padding: 14px 16px 15px;
+  min-width: 0;
+}
+
+.po-value {
+  margin: 8px 0 0;
+  font: 600 27px/1.1 var(--sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.po-note {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--c-text-2);
+}
+
+.po-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  align-items: start;
+}
+
+.po-grid.po-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.po-grid .po-tall {
+  grid-row: span 2;
+}
+
+.po-panel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.po-panel > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.po-panel h2 {
+  margin: 0;
+  font: 600 14px/1.3 var(--sans);
+}
+
+.po-panel > header span,
+.po-panel > header span button {
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.po-panel > header span button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.po-foot {
+  margin: 0;
+  padding: 0 16px 14px;
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+/* ---------------------------------------------------------------- marks */
+
+.po-dot {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  vertical-align: 0;
+}
+
+.po-dot.bought {
+  width: 9px;
+  height: 9px;
+  background: var(--c-go);
+}
+
+.portal[data-theme='light'] .po-dot.bought {
+  box-shadow: 0 0 0 1.5px var(--c-text);
+}
+
+.po-dot.film {
+  background: var(--c-text);
+}
+
+.po-dot.making {
+  width: 6px;
+  height: 6px;
+  background: var(--c-text-2);
+}
+
+.po-dot.found {
+  border: 1.5px solid var(--c-text-3);
+}
+
+.po-dot.failed {
+  border-radius: 1px;
+  border: 1.5px solid var(--c-warn);
+}
+
+.po-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+/* Ranked bars: one tone, thin, square at the baseline and rounded at the data end. */
+.po-bars {
+  display: grid;
+  gap: 9px;
+  padding: 14px 16px;
+}
+
+.po-bar {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+
+.po-bar > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.po-bar b {
+  font: 500 12.5px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--c-text);
+}
+
+.po-bar b small {
+  display: inline;
+  font: inherit;
+  color: var(--c-text-3);
+}
+
+.po-track {
+  position: relative;
+  display: block;
+  height: 8px;
+}
+
+.po-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--c-bar);
+}
+
+.po-track i.lit {
+  background: var(--c-go);
+}
+
+.po-track i.dim {
+  background: var(--c-bar-dim);
+}
+
+.po-track i.over {
+  box-shadow: 2px 0 0 var(--c-panel);
+}
+
+/* A meter: the track is a quieter step of the fill, so the share reads across the whole bar. */
+.po-meter {
+  display: inline-grid;
+  grid-template-columns: 84px 38px;
+  align-items: center;
+  gap: 8px;
+}
+
+.po-meter .po-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-bar-dim);
+  overflow: hidden;
+}
+
+.po-meter .po-track i {
+  border-radius: 3px;
+}
+
+.po-meter .po-track i.hot {
+  background: var(--c-warn);
+}
+
+.po-meter b {
+  font: 500 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------- lists on the overview */
+
+.po-todo,
+.po-feed {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+
+.po-todo li,
+.po-feed li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.po-feed li {
+  grid-template-columns: 44px 9px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 6px 16px;
+}
+
+.po-todo li + li {
+  border-top: 1px solid var(--c-line);
+}
+
+.po-todo time,
+.po-feed time {
+  padding-top: 1px;
+  font: 400 12px/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text-3);
+}
+
+.po-todo b,
+.po-feed b {
+  font-weight: 600;
+}
+
+.po-feed b {
+  font-weight: 500;
+}
+
+.po-todo button:hover b,
+.po-feed button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.po-todo li.po-empty {
+  display: block;
+}
+
+.po-feed {
+  max-height: 560px;
+  overflow: auto;
+}
+
+/* The mark beside a happening repeats the stage marks: found is a ring, a film a solid dot, bought the green one. */
+.po-feed i {
+  display: block;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-text-3);
+  transform: translateY(-1px);
+}
+
+.po-feed .k-film i {
+  border-color: var(--c-text);
+  background: var(--c-text);
+}
+
+.po-feed .k-bought i {
+  border-color: var(--c-go);
+  background: var(--c-go);
+}
+
+.po-feed .k-change i,
+.po-feed .k-order i {
+  border-radius: 1px;
+  border-color: var(--c-text-2);
+}
+
+/* ---------------------------------------------------------------- tables */
+
+.po-tablewrap {
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-panel);
+  overflow: auto;
+  max-height: 100%;
+}
+
+.po-count {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--c-text-3);
+  border-bottom: 1px solid var(--c-line);
+  position: sticky;
+  left: 0;
+}
+
+.po-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.po-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 9px 12px;
+  background: var(--c-panel);
+  box-shadow: inset 0 -1px 0 var(--c-line);
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--c-text-3);
+}
+
+.po-table th button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.po-table th button:hover,
+.po-table th[aria-sort='ascending'],
+.po-table th[aria-sort='descending'] {
+  color: var(--c-text);
+}
+
+.po-table td {
+  padding: 9px 12px;
+  border-top: 1px solid var(--c-line);
+  vertical-align: middle;
+}
+
+.po-table th:first-child,
+.po-table td:first-child {
+  padding-left: 16px;
+}
+
+.po-table .num {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.po-table th.num button {
+  text-align: right;
+}
+
+.po-table tbody tr[tabindex] {
+  cursor: pointer;
+}
+
+.po-table tbody tr[tabindex]:hover,
+.po-table tbody tr.on {
+  background: var(--c-well);
+}
+
+.po-table b {
+  font-weight: 600;
+}
+
+.po-table td.po-empty {
+  padding: 18px 16px;
+}
+
+.po-under {
+  margin-top: 1px;
+  font-family: var(--mono);
+}
+
+.po-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+
+.po-who span:last-child {
+  min-width: 0;
+}
+
+.po-push {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-text-2);
+}
+
+.po-thumb {
+  flex: none;
+  display: block;
+  width: 26px;
+  height: 46px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--c-well);
+  box-shadow: 0 0 0 1px var(--c-line);
+}
+
+.po-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------------------------------------------------------------- the pipeline board */
+
+.po-pipeline {
+  padding-bottom: 20px;
+}
+
+.po-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(200px, 1fr));
+  gap: 12px;
+  min-height: 100%;
+  align-items: start;
+}
+
+.po-board section {
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-panel);
+  min-width: 0;
+}
+
+.po-board header {
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.po-board h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 600 14px/1.3 var(--sans);
+}
+
+.po-board h2 b {
+  margin-left: auto;
+  font: 500 13px/1 var(--mono);
+  color: var(--c-text-2);
+}
+
+.po-board header p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--c-text-3);
+}
+
+.po-cards {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+}
+
+.po-cards .po-empty {
+  margin: 0;
+  padding: 10px 8px;
+  font-size: 12.5px;
+}
+
+.po-card {
+  display: grid !important;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px !important;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.po-card:hover,
+.po-card.on {
+  background: var(--c-well);
+}
+
+.po-card b {
+  display: block;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.po-card small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.po-card em {
+  font: 500 12px/1 var(--mono);
+  font-style: normal;
+  color: var(--c-text-3);
+}
+
+/* ---------------------------------------------------------------- the map */
+
+.po-body.po-map {
+  padding: 0;
+  overflow: hidden;
+}
+
+.po-mapwrap {
+  position: relative;
+  height: 100%;
+  background: #0B0D0C;
+}
+
+.pm-map {
+  position: absolute;
+  inset: 0;
+}
+
+.pm-wait {
+  display: grid;
+  place-items: center;
+  color: #737A74;
+  font-size: 13px;
+}
+
+.po-maplegend {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 232px;
+  padding: 12px 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+  background: var(--c-panel);
+  font-size: 13px;
+}
+
+.po-maplegend p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0 0;
+  color: var(--c-text-2);
+}
+
+.po-maplegend p.po-label {
+  display: block;
+  margin: 0 0 10px;
+}
+
+.po-maplegend p b {
+  margin-left: auto;
+  font: 500 12.5px/1 var(--mono);
+  color: var(--c-text);
+}
+
+.po-maplegend .po-else {
+  display: block;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-line);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--c-text-3);
+}
+
+.po-maplegend .po-else button {
+  color: var(--c-text-2);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.po-mapkeys {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  display: flex;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-panel);
+  overflow: hidden;
+}
+
+.portal .po-mapkeys button {
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--c-text-3);
+}
+
+.portal .po-mapkeys button.on {
+  background: var(--c-well);
+  color: var(--c-text);
+}
+
+/* Pins. The map is always the dark stage, so the pins use the dark tokens in both themes. */
+.pm-pin {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.pm-pin::before {
+  content: '';
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #F3F1EA;
+  box-shadow: 0 0 0 2px #0B0D0C;
+}
+
+.pm-pin.pm-bought::before {
+  width: 13px;
+  height: 13px;
+  background: #2BE47A;
+  box-shadow: 0 0 0 2px #0B0D0C, 0 0 16px rgba(43, 228, 122, 0.8);
+}
+
+.pm-pin.pm-making::before {
+  width: 7px;
+  height: 7px;
+  background: #A9ADA6;
+}
+
+.pm-pin.pm-found::before {
+  background: #0B0D0C;
+  border: 1.5px solid #A9ADA6;
+  box-shadow: none;
+}
+
+.pm-pin.pm-failed::before {
+  border-radius: 1px;
+  background: #0B0D0C;
+  border: 1.5px solid #E4B62B;
+  box-shadow: none;
+}
+
+.pm-pin.pm-on::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #F3F1EA;
+}
+
+.pm-pin:hover::before {
+  transform: scale(1.25);
+}
+
+.portal .maplibregl-ctrl-group {
+  background: #121514;
+  border: 1px solid #262B28;
+  box-shadow: none;
+}
+
+.portal .maplibregl-ctrl-group button + button {
+  border-top: 1px solid #262B28;
+}
+
+.portal .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(0.85);
+}
+
+.portal .maplibregl-ctrl-attrib {
+  background: rgba(18, 21, 20, 0.8);
+  color: #737A74;
+  font-size: 10.5px;
+}
+
+.portal .maplibregl-ctrl-attrib a {
+  color: #A9ADA6;
+}
+
+.portal .maplibregl-ctrl-attrib-button {
+  filter: invert(0.8);
+}
+
+/* ---------------------------------------------------------------- one business, beside the work */
+
+.po-detail {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: min(452px, 100vw);
+  border-left: 1px solid var(--c-line);
+  background: var(--c-panel);
+  box-shadow: -24px 0 60px -30px rgba(0, 0, 0, 0.7);
+}
+
+.po-detail > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.po-detail h2 {
+  margin: 0;
+  font: 700 19px/1.2 var(--sans);
+  letter-spacing: -0.015em;
+}
+
+.po-detail > header p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--c-text-3);
+}
+
+.portal .po-detail > header button,
+.portal .po-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--c-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.portal .po-detail > header button:hover,
+.portal .po-btn:hover {
+  background: var(--c-well);
+  border-color: var(--c-text-3);
+}
+
+.po-detail-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 18px 28px;
+}
+
+.po-d-top {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.po-d-top video,
+.po-nofilm {
+  width: 124px;
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--c-well);
+  box-shadow: 0 0 0 1px var(--c-line);
+}
+
+.po-nofilm {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: #F3F1EA;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+.po-d-top dl {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.po-d-top dt {
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.po-d-top dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+.po-d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.po-detail h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--c-line);
+  font: 600 13.5px/1.3 var(--sans);
+}
+
+.po-detail h3 span {
+  font: 400 12px/1.3 var(--sans);
+  color: var(--c-text-3);
+}
+
+.po-why,
+.po-reads,
+.po-quotes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.po-why li {
+  padding: 3px 0 3px 14px;
+  position: relative;
+  color: var(--c-text-2);
+}
+
+.po-why li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 5px;
+  height: 1.5px;
+  background: var(--c-text-3);
+}
+
+.po-d-line {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+}
+
+.po-reads li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.po-reads li:first-child {
+  border-top: 0;
+}
+
+.po-reads time {
+  padding-top: 1px;
+  font: 400 12px/1.5 var(--mono);
+  color: var(--c-text-3);
+}
+
+.po-reads span {
+  overflow-wrap: anywhere;
+}
+
+.po-quotes li {
+  padding: 8px 0 8px 12px;
+  border-left: 2px solid var(--c-line);
+  color: var(--c-text-2);
+}
+
+.po-quotes li + li {
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- narrower windows */
+
+@media (max-width: 1280px) {
+  .po-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .portal {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .po-side {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--c-line);
+    overflow-x: auto;
+  }
+
+  .po-brand {
+    padding: 0 4px;
+  }
+
+  .po-kind,
+  .po-side-foot {
+    display: none;
+  }
+
+  .po-side nav {
+    display: flex;
+  }
+
+  .po-side nav button.on {
+    box-shadow: none;
+  }
+
+  .po-grid,
+  .po-grid.po-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .po-top p {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-pin:hover::before {
+    transform: none;
+  }
+}

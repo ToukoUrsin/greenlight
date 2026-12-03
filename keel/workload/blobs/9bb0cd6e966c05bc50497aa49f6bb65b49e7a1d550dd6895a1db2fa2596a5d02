@@ -1,0 +1,35 @@
+            element.type === "arrow",
+        );
+        expect(arrow).toBeDefined();
+        expect(arrow!.endBinding?.elementId).toBe(ellipse.id);
+
+        const startY = arrow!.y + arrow!.points[0][1];
+        const endY = arrow!.y + arrow!.points.at(-1)![1];
+        expect(endY).toBeCloseTo(startY, 1);
+      });
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Ctrl / Cmd key toggle
+  // -------------------------------------------------------------------------
+
+  describe("Ctrl key toggle when binding preference is disabled", () => {
+    it("Ctrl keydown temporarily enables binding when preference is disabled", () => {
+      API.setAppState({
+        bindingPreference: "disabled",
+        isBindingEnabled: false,
+      });
+
+      ctrlKeyDown();
+
+      expect(h.state.isBindingEnabled).toBe(true);
+41:const ctrlKeyDown = (extra: Partial<KeyboardEventInit> = {}) =>
+42-  fireEvent.keyDown(document, {
+43-    key: "Control",
+44-    code: "ControlLeft",
+45-    ctrlKey: true,
+46-    repeat: false,
+47-    ...extra,
+48-  });
+49-

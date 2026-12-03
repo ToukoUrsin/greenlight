@@ -1,0 +1,49 @@
+<template>
+<style>
+@font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:400 900;font-style:normal}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500}
+#root{position:absolute;inset:0;overflow:hidden;background:#0B0D0C;font-family:'Schibsted Grotesk',sans-serif;color:#F3F1EA}
+.lay{position:absolute;inset:0;visibility:hidden}
+.media{position:absolute;overflow:hidden;transform-origin:50% 50%}
+.media video,.media img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.mono{font-family:'Plex Mono GL',monospace;font-weight:500;font-variant-numeric:tabular-nums}
+.T{font-weight:750;letter-spacing:-0.028em;line-height:1.04;margin:0;white-space:nowrap}
+.chip{position:absolute;left:96px;top:64px;display:flex;align-items:center;gap:16px;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:14px 22px 14px 18px;visibility:hidden}
+.chip i{width:16px;height:16px;border-radius:50%;background:#2BE47A;box-shadow:0 0 14px rgba(43,228,122,.55)}
+.chip b{font-family:'Plex Mono GL',monospace;font-weight:500;font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#F3F1EA}
+.chip span{font-size:28px;font-weight:500;color:#A9ADA6}
+.fact{position:absolute;left:96px;font-family:'Plex Mono GL',monospace;font-weight:500;font-size:28px;letter-spacing:.02em;color:#F3F1EA;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:12px 20px;visibility:hidden;white-space:nowrap}
+.fact em{font-style:normal;color:#2BE47A}
+.tok{font-family:'Plex Mono GL',monospace;color:#E4B62B;border:1px dashed #E4B62B;border-radius:4px;padding:0 .25em;font-size:.72em;letter-spacing:0;vertical-align:.1em}
+.T .tok{font-size:.26em;vertical-align:middle}
+.ph{position:absolute;inset:0;background:#121514;border:3px dashed #E4B62B;border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:28px;text-align:center}
+.ph b{font-family:'Plex Mono GL',monospace;font-weight:500;font-size:30px;letter-spacing:.06em;color:#E4B62B;text-transform:uppercase}
+.ph span{font-size:26px;line-height:1.3;color:#A9ADA6;max-width:92%}
+.ph small{font-family:'Plex Mono GL',monospace;font-size:20px;color:#737A74;max-width:92%;word-break:break-all}
+.test{position:absolute;font-family:'Plex Mono GL',monospace;font-size:28px;letter-spacing:.04em;color:#E4B62B;visibility:hidden;white-space:nowrap}
+.sweep{position:absolute;top:0;left:0;width:4px;height:1080px;background:#2BE47A;box-shadow:0 0 28px 6px rgba(43,228,122,.55);opacity:0}
+.standin{position:absolute;right:10px;top:10px;font-family:'Plex Mono GL',monospace;font-size:20px;letter-spacing:.06em;color:#04140B;background:#E4B62B;padding:3px 10px;border-radius:2px;z-index:5}
+.frame916{position:absolute;border-radius:10px;border:1px solid #262B28;overflow:hidden;background:#121514}
+#close-term{position:absolute;left:96px;top:168px;width:1728px;display:grid;grid-template-columns:780px 1fr;column-gap:56px;row-gap:0}#close-t0{grid-row:1 / span 2}#close-t2{border-radius:10px;border:1px solid #262B28;background:#121514;padding:26px 32px}#close-t2 .rl{font-size:26px;line-height:1.38}#close-t0 .tl{font-size:25px}#close-t0 .tl.wrap{white-space:normal}#close-h{position:absolute;left:96px;top:64px;font-size:48px;font-weight:700;letter-spacing:-0.02em}#close-hs{position:absolute;right:96px;top:92px;font-size:26px;color:#E4B62B}.rl{font-size:29px;line-height:1.42;margin-bottom:10px}.rl.c{color:#F3F1EA}.rl.b{color:#A9ADA6}.rl.hi{color:#2BE47A;font-weight:600}.tl{font-family:"Plex Mono GL",monospace;font-size:26px;line-height:1.52;white-space:nowrap}.tl.c{color:#F3F1EA}.tl.b{color:#A9ADA6}.tl.hi{color:#2BE47A}.tl.ok{color:#2BE47A;margin-top:6px}.tl.no{color:#E4B62B;margin-top:6px}.tb{visibility:hidden;margin-bottom:22px}.tb:last-child{margin-bottom:6px}#close-nums{position:absolute;left:96px;top:300px;width:1728px;display:flex;justify-content:space-between}.close-n{width:410px;visibility:hidden}.close-n .T{font-size:112px}.close-n div.l{font-size:32px;font-weight:500;color:#A9ADA6;margin-top:14px}#close-row{position:absolute;left:96px;top:640px;font-size:28px;color:#A9ADA6;visibility:hidden;white-space:nowrap}#close-B{top:120px}#close-made{position:absolute;left:96px;top:170px;font-size:56px;font-weight:700;letter-spacing:-0.025em;visibility:hidden}#close-logo{position:absolute;left:0;top:380px;width:1920px;display:flex;align-items:center;justify-content:center;gap:38px;visibility:hidden}#close-dot{width:84px;height:84px;border-radius:50%;background:#2BE47A;box-shadow:0 0 60px rgba(43,228,122,.55)}#close-word{font-size:150px;font-weight:700;letter-spacing:-0.02em;line-height:1}#close-tag{position:absolute;left:0;width:1920px;top:600px;text-align:center;font-size:52px;font-weight:500;visibility:hidden}#close-url{position:absolute;left:0;width:1920px;top:720px;text-align:center;font-size:32px;color:#A9ADA6;visibility:hidden}
+</style>
+<div id="root" data-composition-id="close" data-width="1920" data-height="1080" data-duration="13.500">
+<div class="lay" id="close-A"><div id="close-h">Who to write to, and how.</div><div id="close-hs" class="mono">shown, never sent · the agent's own words</div><div id="close-term"><div class="tb" id="close-t0"><div class="rl b">Rye Chocolates · 2 people found · 7 ways to reach them</div><div class="tl hi">▸ co-founder and director ×2</div><div class="tl b wrap">Instagram · Facebook · e-mail · contact form · phone · LinkedIn · in person</div></div><div class="tb" id="close-t1"><div class="rl hi">Chosen: the co-founders and directors, by Instagram DM</div><div class="rl b">Their own shared Instagram is where they run their ads and their rhubarb post, their privacy policy says they handle Instagram messages, and a DM from a studio with a film reads as their world.</div></div><div class="tb" id="close-t2"><div class="rl c">Hi, we're a small video studio. We made your rhubarb bar a 17-second film to run next to your "outselling every other bar" ad: it opens on the break, spins through your wrappers and lands on rhubarb.</div><div class="rl hi">It's €99, or €79.20 within 48 hours of opening the link: greenlight-arctic.fly.dev/v/ryechocolates</div><div class="rl c">Touko, Greenlight</div></div></div></div>
+<div class="lay" id="close-B"><div id="close-made">Made today. Measured.</div><div id="close-nums"><div class="close-n" id="close-n0"><div class="T mono">35</div><div class="l">films finished today</div></div><div class="close-n" id="close-n1"><div class="T mono">415</div><div class="l">businesses found</div></div><div class="close-n" id="close-n2"><div class="T mono">1366</div><div class="l">GPU jobs on Verda</div></div><div class="close-n" id="close-n3"><div class="T mono">€99</div><div class="l">to buy one · €79.20 in the first 48 h</div></div></div><div id="close-row" class="mono">8 Verda GPUs · 23.9 GPU-hours of jobs · 2692 Keenable calls · 45 films started by film agents</div></div>
+<div class="lay" id="close-C"><div id="close-logo"><div id="close-dot"></div><div id="close-word">Greenlight</div></div><div id="close-tag">The ad is already made.</div><div id="close-url" class="mono">greenlight-arctic.fly.dev</div></div>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const E='expo.out';
+const show=(s,t)=>tl.set(s,{visibility:'visible',opacity:1},t);
+const hide=(s,t)=>tl.set(s,{visibility:'hidden',opacity:0},t);
+const rise=(s,t,d=0.42,y=24)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0,y:y},{opacity:1,y:0,duration:d,ease:E},t)};
+const fade=(s,t,d=0.3)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0},{opacity:1,duration:d,ease:'power2.out'},t)};
+const out=(s,t,d=0.25)=>{tl.to(s,{opacity:0,duration:d,ease:'power2.in'},t-d);tl.set(s,{visibility:'hidden'},t)};
+const push=(s,t0,t1,a=1,b=1.04)=>tl.fromTo(s,{scale:a},{scale:b,duration:t1-t0,ease:'none'},t0);
+show('#close-A',0);show('#close-t0',0.15);show('#close-t1',0.600);show('#close-t2',1.300);hide('#close-A',4.700);show('#close-B',4.700);rise('#close-made',4.750);rise('#close-n0',4.900);rise('#close-n1',5.213);rise('#close-n2',5.525);rise('#close-n3',5.838);rise('#close-row',5.500);hide('#close-B',9.400);show('#close-C',9.400);show('#close-logo',9.400);tl.fromTo('#close-dot',{scale:0,opacity:0},{scale:1,opacity:1,duration:0.42,ease:E},9.400);tl.fromTo('#close-word',{opacity:0,x:-30},{opacity:1,x:0,duration:0.42,ease:E},9.520);rise('#close-tag',10.355);fade('#close-url',11.600);
+tl.set({}, {}, 13.500);
+window.__timelines["close"] = tl;
+</script>
+</template>

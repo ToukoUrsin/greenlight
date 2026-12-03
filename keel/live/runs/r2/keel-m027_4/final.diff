@@ -1,0 +1,12 @@
+diff -ru -x node_modules -x .git /bulk2/runs/arctichack/src/excalidraw/packages/excalidraw/components/Stats/Dimension.tsx /bulk2/runs/arctichack/live/ws/r2/keel-m027_4/excalidraw/packages/excalidraw/components/Stats/Dimension.tsx
+--- /bulk2/runs/arctichack/src/excalidraw/packages/excalidraw/components/Stats/Dimension.tsx	2026-12-03 09:45:12.789752795 +0000
++++ /bulk2/runs/arctichack/live/ws/r2/keel-m027_4/excalidraw/packages/excalidraw/components/Stats/Dimension.tsx	2026-12-03 13:03:37.295097990 +0000
+@@ -64,7 +64,7 @@
+       shouldKeepAspectRatio || _shouldKeepAspectRatio(origElement);
+     const aspectRatio = origElement.width / origElement.height;
+ 
+-    if (originalAppState.croppingElementId === origElement.id) {
++    if (originalAppState.croppingElementId !== origElement.id) {
+       const element = elementsMap.get(origElement.id);
+ 
+       if (!element || !isImageElement(element) || !element.crop) {

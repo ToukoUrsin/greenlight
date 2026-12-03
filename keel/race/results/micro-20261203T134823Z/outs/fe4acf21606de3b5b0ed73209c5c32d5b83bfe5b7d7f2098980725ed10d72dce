@@ -1,0 +1,113 @@
+packages/excalidraw/components/App.clipboard.ts:46:  MERMAID_TO_EXCALIDRAW_CONFIG,
+packages/excalidraw/components/App.clipboard.ts:47:} from "../mermaid";
+packages/excalidraw/components/App.clipboard.ts:222:          await api.parseMermaidToExcalidraw(
+packages/excalidraw/components/App.clipboard.ts:224:            MERMAID_TO_EXCALIDRAW_CONFIG,
+packages/excalidraw/components/TTDDialog/common.test.ts:8:>["parseMermaidToExcalidraw"];
+packages/excalidraw/components/TTDDialog/common.test.ts:12:  parseMermaidToExcalidraw: ParseMermaidToExcalidraw,
+packages/excalidraw/components/TTDDialog/common.test.ts:22:      api: Promise.resolve({ parseMermaidToExcalidraw }),
+packages/excalidraw/components/TTDDialog/common.test.ts:41:    const parseMermaidToExcalidraw = vi
+packages/excalidraw/components/TTDDialog/common.test.ts:50:      createConvertArgs(mermaidDefinition, parseMermaidToExcalidraw),
+packages/excalidraw/components/TTDDialog/common.test.ts:53:    expect(parseMermaidToExcalidraw).toHaveBeenCalledTimes(2);
+packages/excalidraw/components/TTDDialog/common.test.ts:54:    expect(parseMermaidToExcalidraw).toHaveBeenNthCalledWith(
+packages/excalidraw/components/TTDDialog/common.test.ts:58:    expect(parseMermaidToExcalidraw).toHaveBeenNthCalledWith(
+packages/excalidraw/components/TTDDialog/common.test.ts:71:    const parseMermaidToExcalidraw = vi
+packages/excalidraw/components/TTDDialog/common.test.ts:78:      createConvertArgs(mermaidDefinition, parseMermaidToExcalidraw),
+packages/excalidraw/components/TTDDialog/common.test.ts:81:    expect(parseMermaidToExcalidraw).toHaveBeenCalledTimes(1);
+packages/excalidraw/components/TTDDialog/common.test.ts:82:    expect(parseMermaidToExcalidraw).toHaveBeenCalledWith(mermaidDefinition);
+packages/excalidraw/components/TTDDialog/common.ts:78:      ret = await api.parseMermaidToExcalidraw(mermaidDefinition);
+packages/excalidraw/components/TTDDialog/common.ts:87:        ret = await api.parseMermaidToExcalidraw(
+packages/excalidraw/components/TTDDialog/MermaidToExcalidraw.tsx:206:            await api.parseMermaidToExcalidraw(current.text);
+packages/excalidraw/components/TTDDialog/TextToDiagram.tsx:90:        openDialog: { name: "ttd", tab: "mermaid" },
+packages/excalidraw/components/TTDDialog/TextToDiagram.tsx:100:        openDialog: { name: "ttd", tab: "mermaid" },
+packages/excalidraw/components/TTDDialog/TTDDialogTabs.tsx:13:  } & { dialog: "ttd"; tab: "text-to-diagram" | "mermaid" },
+packages/excalidraw/components/TTDDialog/TTDDialogTabs.tsx:43:          isMemberOf(["text-to-diagram", "mermaid"], tab)
+packages/excalidraw/components/TTDDialog/TTDDialog.tsx:7:import { MERMAID_TO_EXCALIDRAW_CONFIG } from "../../mermaid";
+packages/excalidraw/components/TTDDialog/TTDDialog.tsx:59:    parseMermaidToExcalidraw: async (
+packages/excalidraw/components/TTDDialog/TTDDialog.tsx:61:      config = MERMAID_TO_EXCALIDRAW_CONFIG,
+packages/excalidraw/components/TTDDialog/TTDDialog.tsx:64:        return await lib.parseMermaidToExcalidraw(definition, config);
+packages/excalidraw/components/TTDDialog/TTDDialog.tsx:89:    tab: "text-to-diagram" | "mermaid";
+packages/excalidraw/components/TTDDialog/TTDDialog.tsx:197:              <TTDDialogTabTrigger tab="mermaid">
+packages/excalidraw/components/TTDDialog/TTDDialog.tsx:215:          <TTDDialogTab className="ttd-dialog-content" tab="mermaid">
+----
+    const text = "flowchart TD\nA";
+
+    pasteWithCtrlCmdV(text);
+    await waitFor(() => {
+      expect(h.elements.length).toEqual(2);
+      expect(h.elements).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ type: "rectangle" }),
+          expect.objectContaining({ type: "text", text: "A" }),
+        ]),
+      );
+    });
+    expect(
+      MermaidToExcalidrawLib.parseMermaidToExcalidraw,
+    ).toHaveBeenCalledWith(text, { elbow: { flowchart: true } });
+  });
+
+  it("should support directives", async () => {
+    const text = "%%{init: { **config** } }%%\nflowchart TD\nA";
+
+    pasteWithCtrlCmdV(text);
+----
+import { describe, expect, it, vi } from "vitest";
+
+import { convertMermaidToExcalidraw } from "./common";
+
+type ConvertMermaidArgs = Parameters<typeof convertMermaidToExcalidraw>[0];
+type ParseMermaidToExcalidraw = Awaited<
+  ConvertMermaidArgs["mermaidToExcalidrawLib"]["api"]
+>["parseMermaidToExcalidraw"];
+
+const createConvertArgs = (
+  mermaidDefinition: string,
+  parseMermaidToExcalidraw: ParseMermaidToExcalidraw,
+): ConvertMermaidArgs => {
+  const parent = document.createElement("div");
+  const canvas = document.createElement("div");
+  parent.appendChild(canvas);
+
+  return {
+    canvasRef: { current: canvas },
+    mermaidToExcalidrawLib: {
+      status: "loaded" as const,
+      api: Promise.resolve({ parseMermaidToExcalidraw }),
+    },
+    mermaidDefinition,
+    setError: vi.fn(),
+    data: {
+      current: {
+        elements: [],
+        files: null,
+      },
+    },
+    theme: "light",
+  };
+};
+
+describe("convertMermaidToExcalidraw", () => {
+  it("returns the original parse error when quote-normalized fallback also fails", async () => {
+    const originalError = new Error("Parse error on line 9: ...");
+    const fallbackError = new Error("Parse error on line 6: ...");
+
+    const parseMermaidToExcalidraw = vi
+      .fn<ParseMermaidToExcalidraw>()
+      .mockRejectedValueOnce(originalError)
+      .mockRejectedValueOnce(fallbackError);
+
+    const mermaidDefinition =
+      'graph TD\nA["One"]\nB["Two"]x\nC["Three"]\nD["Four"]';
+
+    const result = await convertMermaidToExcalidraw(
+      createConvertArgs(mermaidDefinition, parseMermaidToExcalidraw),
+    );
+
+    expect(parseMermaidToExcalidraw).toHaveBeenCalledTimes(2);
+    expect(parseMermaidToExcalidraw).toHaveBeenNthCalledWith(
+      1,
+      mermaidDefinition,
+    );
+    expect(parseMermaidToExcalidraw).toHaveBeenNthCalledWith(
+      2,
+      mermaidDefinition.replace(/"/g, "'"),

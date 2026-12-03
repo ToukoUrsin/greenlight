@@ -1,0 +1,89 @@
+      pointerDownState.lastCoords.x = pointerCoords.x;
+      pointerDownState.lastCoords.y = pointerCoords.y;
+      this.app.maybeDragNewGenericElement(pointerDownState, event);
+    }
+  };
+
+  /**
+   * The click has been acted on: drop the affordance, revert the tool unless
+   * it is locked, restore the cursor.
+   */
+  private finish = () => {
+    this.clearHover();
+    if (!this.app.isToolLocked()) {
+      this.app.setState(
+        {
+          activeTool: updateActiveTool(this.app.state, {
+            type: this.app.state.preferredSelectionTool.type,
+          }),
+        },
+        // reset once the tool revert has settled
+        () => this.app.cursor.reset(),
+      );
+    } else {
+      this.app.cursor.reset();
+    }
+  };
+}
+----
+280:  handlePointerDown = (
+281:    event: React.PointerEvent<HTMLElement>,
+282:    pointerDownState: PointerDownState,
+283:  ): void => {
+284:    // while editing, a click outside only finalizes the edit — it doesn't
+285:    // create another text (irrespective of state.activeTool.locked)
+286:    if (this.app.state.editingTextElement) {
+287:      return;
+288:    }
+289:    const sceneX = pointerDownState.origin.x;
+290:    const sceneY = pointerDownState.origin.y;
+291:    const target = this.getTargetAt({ x: sceneX, y: sceneY }, event);
+292:
+293:    switch (target.type) {
+294:      case "endpoint":
+295:        this.app.text.startTextEditing({
+296:          sceneX,
+297:          sceneY,
+298:          // the binding fixes the position, but the width is still the
+299:          // user's to drag out (see `getEndpointBoundTextDragAnchor`)
+300:          autoEdit: false,
+301:          arrowEndpoint: target.endpoint,
+302:          textElement: null,
+303:        });
+304:        break;
+305:      case "text":
+306:        this.app.text.startTextEditing({
+307:          sceneX,
+308:          sceneY,
+309:          textElement: target.element,
+310:          autoEdit: false,
+311:          initialCaretSceneCoords: { x: sceneX, y: sceneY },
+312:        });
+313:        break;
+314:      case "container":
+315:        // decided on the way out (see handlePointerMove / handlePointerUp).
+316:        // The affordance stays up meanwhile — set explicitly, since a tap
+317:        // has no hover before it
+318:        this.pending = {
+319:          containerId: target.element.id,
+320:          origin: { x: sceneX, y: sceneY },
+321:        };
+322:        this.setHover(toHoverState(target));
+323:        return;
+324:      case "free":
+325:        this.app.text.startTextEditing({
+326:          sceneX,
+327:          sceneY,
+328:          container: null,
+329:          textElement: null,
+330:          insertAtParentCenter: false,
+331:          autoEdit: false,
+332:        });
+333:        break;
+334:    }
+335:
+336:    this.finish();
+337:  };
+338:
+339:  /**
+340:   * The pointer-move half of a pending center click. Once the pointer has

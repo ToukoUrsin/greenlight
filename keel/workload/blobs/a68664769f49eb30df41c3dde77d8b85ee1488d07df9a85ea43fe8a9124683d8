@@ -1,0 +1,81 @@
+          },
+        });
+        return;
+      }
+
+      // We need to initialize dragOffsetXY only after we've updated
+      // `state.selectedElementIds` on pointerDown. Doing it here in pointerMove
+      // event handler should hopefully ensure we're already working with
+      // the updated state.
+      if (pointerDownState.drag.offset === null) {
+        pointerDownState.drag.offset = tupleToCoors(
+          getDragOffsetXY(
+            this.scene.getSelectedElements(this.state),
+            pointerDownState.origin.x,
+            pointerDownState.origin.y,
+          ),
+        );
+      }
+      const target = event.target;
+      if (!(target instanceof this.ownerWindow.HTMLElement)) {
+        return;
+      }
+
+      if (this.handlePointerMoveOverScrollbars(event, pointerDownState)) {
+        return;
+      }
+
+      if (this.textTool.handlePointerMove(event, pointerDownState)) {
+        return;
+      }
+
+      if (isEraserActive(this.state)) {
+        this.handleEraser(event, pointerCoords);
+        return;
+      }
+
+      if (this.state.activeTool.type === "laser") {
+        this.laserTrails.addPointToPath(pointerCoords.x, pointerCoords.y);
+      }
+
+      if (this.drawShape.handlePointerMove(pointerCoords)) {
+        return;
+      }
+
+      const [gridX, gridY] = getGridPoint(
+        pointerCoords.x,
+        pointerCoords.y,
+        event[KEYS.CTRL_OR_CMD] ? null : this.getEffectiveGridSize(),
+      );
+
+      if (pointerDownState.resize.isResizing) {
+        pointerDownState.lastCoords.x = pointerCoords.x;
+        pointerDownState.lastCoords.y = pointerCoords.y;
+        if (this.selectionTool.maybeHandleResize(pointerDownState, event)) {
+          return true;
+        }
+      }
+      const elementsMap = this.scene.getNonDeletedElementsMap();
+
+      if (this.state.selectedLinearElement) {
+        const linearElementEditor = this.state.selectedLinearElement;
+
+        // Handle focus point dragging if needed
+        if (linearElementEditor.draggedFocusPointBinding) {
+          handleFocusPointDrag(
+            linearElementEditor,
+            elementsMap,
+            pointerCoords,
+            this.scene,
+            this.state,
+            this.getEffectiveGridSize(),
+            event.altKey,
+          );
+          this.setState({
+            selectedLinearElement: {
+              ...linearElementEditor,
+              isDragging: false,
+              selectedPointsIndices: [],
+              initialState: {
+                ...linearElementEditor.initialState,
+                lastClickedPoint: -1,

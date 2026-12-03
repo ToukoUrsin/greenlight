@@ -1,0 +1,65 @@
+packages/excalidraw/data/validate.ts:20:export const isValidLibrary = (json: any): json is ImportedLibraryData => {
+packages/excalidraw/data/blob.ts:25:import { isValidExcalidrawData, isValidLibrary } from "./validate";
+packages/excalidraw/data/blob.ts:189:    } else if (isValidLibrary(data)) {
+packages/excalidraw/data/blob.ts:229:  if (!isValidLibrary(data)) {
+    throw new Error("Error: invalid file");
+  }
+};
+
+export const loadFromBlob = async (
+  blob: Blob,
+  /** @see restore.localAppState */
+  localAppState: AppState | null,
+  localElements: readonly ExcalidrawElement[] | null,
+  /** FileSystemFileHandle. Defaults to `blob.handle` if defined, otherwise null. */
+  fileHandle?: FileSystemFileHandle | null,
+) => {
+  const ret = await loadSceneOrLibraryFromBlob(
+    blob,
+    localAppState,
+    localElements,
+    fileHandle,
+  );
+  if (ret.type !== MIME_TYPES.excalidraw) {
+    throw new Error("Error: invalid file");
+  }
+  return ret.data;
+};
+
+export const parseLibraryJSON = (
+  json: string,
+  defaultStatus: LibraryItem["status"] = "unpublished",
+) => {
+  const data: ImportedLibraryData | undefined = JSON.parse(json);
+  if (!isValidLibrary(data)) {
+    throw new Error("Invalid library");
+  }
+  const libraryItems = data.libraryItems || data.library;
+  return restoreLibraryItems(libraryItems, defaultStatus);
+};
+
+export const loadLibraryFromBlob = async (
+  blob: Blob,
+  defaultStatus: LibraryItem["status"] = "unpublished",
+) => {
+  return parseLibraryJSON(await parseFileContents(blob), defaultStatus);
+};
+
+export const canvasToBlob = async (
+  canvas: HTMLCanvasElement | Promise<HTMLCanvasElement>,
+): Promise<Blob> => {
+  return new Promise(async (resolve, reject) => {
+    try {
+      if (isPromiseLike(canvas)) {
+        canvas = await canvas;
+      }
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          return reject(
+            new CanvasError("Error: Canvas too big", "CANVAS_POSSIBLY_TOO_BIG"),
+          );
+        }
+        resolve(blob);
+      });
+    } catch (error: any) {
+      reject(error);

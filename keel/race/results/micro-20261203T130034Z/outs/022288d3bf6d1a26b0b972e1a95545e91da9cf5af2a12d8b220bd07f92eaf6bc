@@ -1,0 +1,82 @@
+import type { MermaidConfig } from "@excalidraw/mermaid-to-excalidraw";
+
+/**
+ * How Mermaid diagrams are converted: flowchart edges as elbow arrows, which
+ * are easier to edit (unless the definition sets its own curve in its front
+ * matter or `%%{init}%%`).
+ */
+export const MERMAID_TO_EXCALIDRAW_CONFIG: MermaidConfig = {
+  elbow: { flowchart: true },
+};
+
+// What may precede a definition's diagram type: whitespace, front matter,
+// directives (`%%{...}%%`, possibly over several lines) and comment lines.
+// A directive doesn't run past the next `%%{`, so an unclosed one is searched
+// for its end only up to there, not to the end of the text, every time (which
+// is quadratic in the number of unclosed directives).
+const MERMAID_PREAMBLE =
+  /^(?:\s|---[ \t]*\r?\n[\s\S]*?\r?\n[ \t]*---[ \t]*(?=\r?\n|$)|%%\{(?:(?!%%\{)[\s\S])*?\}%%|%%[^\n]*)*/;
+
+const MERMAID_DIAGRAM_TYPES = [
+  "flowchart",
+  "graph",
+  "sequenceDiagram",
+  "classDiagram",
+  "stateDiagram",
+  "stateDiagram-v2",
+  "erDiagram",
+  "journey",
+  "gantt",
+  "pie",
+  "quadrantChart",
+  "requirementDiagram",
+  "gitGraph",
+  "C4Context",
+  "mindmap",
+  "timeline",
+  "zenuml",
+  "sankey",
+  "xychart",
+  "block",
+  // `swimlane-beta`, which Pele (unlike Mermaid) renders, as a flowchart
+  "swimlane",
+];
+
+const MERMAID_DIAGRAM_TYPE = new RegExp(
+  `^(?:${MERMAID_DIAGRAM_TYPES.join("|")})(-beta)?\\b`,
+);
+
+/** heuristically checks whether the text may be a mermaid diagram definition */
+export const isMaybeMermaidDefinition = (text: string) =>
+  MERMAID_DIAGRAM_TYPE.test(text.replace(MERMAID_PREAMBLE, ""));
+----
+packages/common/src/constants.ts:705:  MERMAID_TO_EXCALIDRAW: "mermaid-to-excalidraw",
+packages/excalidraw/mermaid.test.ts:1:import { isMaybeMermaidDefinition } from "./mermaid";
+packages/excalidraw/types.ts:408:    | { name: "ttd"; tab: "text-to-diagram" | "mermaid" }
+packages/excalidraw/components/MobileToolbar.tsx:353:            onSelect={() => app.setOpenDialog({ name: "ttd", tab: "mermaid" })}
+packages/excalidraw/components/TTDDialog/TTDDialogTabs.tsx:13:  } & { dialog: "ttd"; tab: "text-to-diagram" | "mermaid" },
+packages/excalidraw/components/TTDDialog/TTDDialogTabs.tsx:43:          isMemberOf(["text-to-diagram", "mermaid"], tab)
+packages/excalidraw/components/TTDDialog/common.test.ts:8:>["parseMermaidToExcalidraw"];
+packages/excalidraw/components/TTDDialog/common.test.ts:12:  parseMermaidToExcalidraw: ParseMermaidToExcalidraw,
+packages/excalidraw/components/TTDDialog/common.test.ts:22:      api: Promise.resolve({ parseMermaidToExcalidraw }),
+packages/excalidraw/components/TTDDialog/common.test.ts:41:    const parseMermaidToExcalidraw = vi
+packages/excalidraw/components/TTDDialog/common.test.ts:50:      createConvertArgs(mermaidDefinition, parseMermaidToExcalidraw),
+packages/excalidraw/components/TTDDialog/common.test.ts:53:    expect(parseMermaidToExcalidraw).toHaveBeenCalledTimes(2);
+packages/excalidraw/components/TTDDialog/common.test.ts:54:    expect(parseMermaidToExcalidraw).toHaveBeenNthCalledWith(
+packages/excalidraw/components/TTDDialog/common.test.ts:58:    expect(parseMermaidToExcalidraw).toHaveBeenNthCalledWith(
+packages/excalidraw/components/TTDDialog/common.test.ts:71:    const parseMermaidToExcalidraw = vi
+packages/excalidraw/components/TTDDialog/common.test.ts:78:      createConvertArgs(mermaidDefinition, parseMermaidToExcalidraw),
+packages/excalidraw/components/TTDDialog/common.test.ts:81:    expect(parseMermaidToExcalidraw).toHaveBeenCalledTimes(1);
+packages/excalidraw/components/TTDDialog/common.test.ts:82:    expect(parseMermaidToExcalidraw).toHaveBeenCalledWith(mermaidDefinition);
+packages/excalidraw/components/TTDDialog/types.ts:90:    parseMermaidToExcalidraw: (
+packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.test.ts:3:import { getMermaidAutoFixCandidates } from "./mermaidAutoFix";
+packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:10:  MERMAID_END_LINE,
+packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:11:} from "./mermaidError";
+packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:13:import type { MermaidDiagramType } from "./mermaidError";
+packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:185:    closeUnclosedBlocks(sourceText, opener, MERMAID_END_LINE, "end", {
+packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:319:  MERMAID_END_LINE.test(line)
+packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:1:import { isValidMermaidSyntax } from "./mermaidValidation";
+packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:1:const MERMAID_SYNTAX_ERROR_LINE = /(?:Parse|Lexical) error on line (\d+)[.:]/i;
+packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:2:const MERMAID_INACTIVE_PARTICIPANT_ERROR =
+packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:4:const MERMAID_CARET_LINE = /^\s*-+\^\s*$/;
+packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:7:const MERMAID_UNKNOWN_DIAGRAM_ERROR = /No diagram type detected/i;

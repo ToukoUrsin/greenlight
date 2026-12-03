@@ -1,0 +1,79 @@
+98-
+99-  const [searchInputValue, setSearchInputValue] = useState("");
+100-
+101:  const IS_LIBRARY_EMPTY = !libraryItems.length && !pendingElements.length;
+102-
+103:  const IS_SEARCHING = !IS_LIBRARY_EMPTY && !!searchInputValue.trim();
+104-
+105-  const filteredItems = useMemo(() => {
+106-    const searchQuery = deburr(searchInputValue.trim().toLowerCase());
+--
+266-
+267-  const JSX_whenNotSearching = !IS_SEARCHING && (
+268-    <>
+269:      {!IS_LIBRARY_EMPTY && (
+270-        <div className="library-menu-items-container__header">
+271-          {t("labels.personalLib")}
+272-        </div>
+--
+394-      }
+395-    >
+396-      <div className="library-menu-items-header">
+397:        {!IS_LIBRARY_EMPTY || (
+398-          <TextField
+399-            ref={searchInputRef}
+400-            type="search"
+--
+427-        gap={1}
+428-        style={{
+429-          flex: publishedItems.length > 0 ? 1 : "0 1 auto",
+430:          margin: IS_LIBRARY_EMPTY ? "auto" : 0,
+431-        }}
+432-        ref={libraryContainerRef}
+433-      >
+--
+447-        {JSX_whenNotSearching}
+448-        {JSX_whenSearching}
+449-
+450:        {IS_LIBRARY_EMPTY && (
+451-          <LibraryMenuControlButtons
+452-            style={{ padding: "16px 0", width: "100%" }}
+----
+288-    libraryItems,
+289-    prompt = false,
+290-    merge = false,
+291:    openLibraryMenu = false,
+292-    defaultStatus = "unpublished",
+293-  }: {
+294-    libraryItems: LibraryItemsSource;
+295-    merge?: boolean;
+296-    prompt?: boolean;
+297:    openLibraryMenu?: boolean;
+298-    defaultStatus?: "unpublished" | "published";
+299-  }): Promise<LibraryItems> => {
+300:    if (openLibraryMenu) {
+301-      this.app.setState({
+302-        openSidebar: { name: DEFAULT_SIDEBAR.name, tab: LIBRARY_SIDEBAR_TAB },
+303-      });
+304-    }
+305-
+306-    return this.setLibrary(() => {
+307-      return new Promise<LibraryItems>(async (resolve, reject) => {
+308-        try {
+309-          const source = await (typeof libraryItems === "function" &&
+310-          !(libraryItems instanceof Blob)
+--
+756-          prompt: shouldPrompt,
+757-          merge: true,
+758-          defaultStatus: "published",
+759:          openLibraryMenu: true,
+760-        });
+761-      } catch (error: any) {
+762-        excalidrawAPI.updateScene({
+763-          appState: {
+764-            errorMessage: error.message,
+765-          },
+766-        });
+767-        throw error;
+768-      } finally {
+769-        if (window.location.hash.includes(URL_HASH_KEYS.addLibrary)) {

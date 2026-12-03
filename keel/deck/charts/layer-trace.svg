@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Recording every file a full ESLint run reads: 41.8 s with keel-trace, 96.1 s with strace, 40.8 s with no tracer.">
+<title>Recording every file a full ESLint run reads: 41.8 s with keel-trace, 96.1 s with strace, 40.8 s with no tracer.</title>
+<style>.s{font-family:Geist,'Inter Tight',Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}.m{font-family:'Geist Mono','Plex Mono','IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;font-variant-numeric:tabular-nums}text{font-kerning:normal}</style>
+<g id="headline"><text x="120.0" y="128.0" class="s" font-size="50" fill="#ffffff" font-weight="600">Recording every file a full ESLint run reads: <tspan class="m">41.8</tspan> s with</text><text x="120.0" y="192.0" class="s" font-size="50" fill="#ffffff" font-weight="600">keel-trace, <tspan class="m">96.1</tspan> s with strace, <tspan class="m">40.8</tspan> s with no tracer.</text></g>
+<g id="plot">
+<line x1="559.5" y1="288.0" x2="559.5" y2="682.0" stroke="#fff" stroke-opacity="0.10" stroke-width="1"/>
+<text x="120.0" y="355.0" class="s" font-size="38" fill="#ffffff" font-weight="600">no tracer</text>
+<text x="120.0" y="389.0" class="s" font-size="24" fill="#adb0b9">full ESLint run</text>
+<path class="bar" d="M560.0,318.0H930.05Q934.05,318.0 934.05,322.0V392.0Q934.05,396.0 930.05,396.0H560.0Z" fill="#5a5d66"><title>no tracer: 40.8 s</title></path>
+<text x="958.1" y="373.0" class="s val" font-size="48" fill="#ffffff" font-weight="500"><tspan class="m">40.8</tspan> s</text>
+<text x="120.0" y="483.0" class="s" font-size="38" fill="#ffffff" font-weight="600">keel-trace</text>
+<text x="120.0" y="517.0" class="s" font-size="24" fill="#adb0b9">eBPF, in the kernel</text>
+<path class="bar" d="M560.0,446.0H938.94Q942.94,446.0 942.94,450.0V520.0Q942.94,524.0 938.94,524.0H560.0Z" fill="#3df2c2"><title>keel-trace: 41.8 s</title></path>
+<text x="966.9" y="501.0" class="s val" font-size="48" fill="#ffffff" font-weight="500"><tspan class="m">41.8</tspan> s</text>
+<text x="120.0" y="611.0" class="s" font-size="38" fill="#ffffff" font-weight="600">strace</text>
+<text x="120.0" y="645.0" class="s" font-size="24" fill="#adb0b9">strace -f --seccomp-bpf</text>
+<path class="bar" d="M560.0,574.0H1436.00Q1440.00,574.0 1440.00,578.0V648.0Q1440.00,652.0 1436.00,652.0H560.0Z" fill="#5a5d66"><title>strace: 96.1 s</title></path>
+<text x="1464.0" y="629.0" class="s val" font-size="48" fill="#ffffff" font-weight="500"><tspan class="m">96.1</tspan> s</text>
+<text x="560.0" y="712.0" class="m" font-size="22" fill="#adb0b9" text-anchor="middle">0</text>
+<text x="582.0" y="712.0" class="s" font-size="22" fill="#adb0b9">seconds, both bars on one scale from zero</text>
+<text x="560.0" y="832.0" class="m ratio" font-size="84" fill="#3df2c2" font-weight="600">2.3x</text>
+<text x="788.3" y="832.0" class="s" font-size="40" fill="#ffffff">less time than strace</text>
+<rect x="1311.9" y="776.0" width="434.0" height="68" rx="34" fill="none" stroke="#3df2c2" stroke-width="1.5"/>
+<text x="1339.9" y="822.0" class="s" font-size="34" fill="#ffffff">+0.97 s over no tracer</text>
+</g>
+<g id="source"><text x="120.0" y="956.0" class="s" font-size="22" fill="#adb0b9">Read-set tracing of a full ESLint run (pnpm test:code): eBPF keel-trace vs strace -f --seccomp-bpf (what memo used), wall s, median of 3 vs 1 runs on</text><text x="120.0" y="986.0" class="s" font-size="22" fill="#adb0b9">sb1. Measured 3.12.2026 11:55 UTC. Identical outputs: lost events 0; read-set: see trace.reads. Claim trace.vs_strace, trace/results/sb1/speed.jsonl.</text><text x="120.0" y="1016.0" class="s" font-size="22" fill="#adb0b9">Price of tracing at all: full ESLint run under keel-trace vs untraced, wall s, median of 3 vs 3 runs on sb1. Measured 3.12.2026 11:55 UTC. Identical</text><text x="120.0" y="1046.0" class="s" font-size="22" fill="#adb0b9">outputs: exit 0 both. Claim trace.overhead, trace/results/sb1/speed.jsonl.</text></g>
+</svg>

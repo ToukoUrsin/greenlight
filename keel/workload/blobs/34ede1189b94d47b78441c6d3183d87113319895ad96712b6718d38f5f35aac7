@@ -1,0 +1,190 @@
+     1	import { CLASSES, KEYS, MIN_ZOOM, ZOOM_STEP } from "@excalidraw/common";
+     2	
+     3	import { resolveInputDevice } from "../appState";
+     4	import { withBatchedUpdates } from "../reactUtils";
+     5	import { getNormalizedZoom } from "../scene";
+     6	import { getViewportForZoomWithScrollConstraints } from "../viewport";
+     7	
+     8	import type App from "./App";
+     9	
+    10	/** `MouseEvent.buttons` bit of the wheel (middle) button */
+    11	const WHEEL_BUTTON_MASK = 4;
+    12	
+    13	/**
+    14	 * Wheel input over the editor: pans the canvas, or zooms it around the
+    15	 * pointer (`viewport.lastPosition`) — on ctrl/cmd+wheel (which is also how
+    16	 * a trackpad pinch is delivered), while the wheel button itself is held
+    17	 * down, or on a plain wheel when the input device is a mouse
+    18	 * (`appState.inputDevice`). Shift+wheel pans horizontally;
+    19	 * ctrl/cmd+shift+wheel pans vertically.
+    20	 */
+    21	export class AppWheel {
+    22	  constructor(private app: App) {}
+    23	
+    24	  /** the editor surfaces whose wheel input the editor consumes; everywhere
+    25	   * else (menus, sidebars, …) the DOM keeps scrolling. The frame-name labels
+    26	   * are DOM, but sit inside the container this listener is attached to */
+    27	  private isOverEditorSurface = (event: WheelEvent) => {
+    28	    const { ownerWindow } = this.app;
+    29	    return (
+    30	      event.target instanceof ownerWindow.HTMLCanvasElement ||
+    31	      event.target instanceof ownerWindow.HTMLTextAreaElement ||
+    32	      event.target instanceof ownerWindow.HTMLIFrameElement ||
+    33	      (event.target instanceof ownerWindow.HTMLElement &&
+    34	        event.target.classList.contains(CLASSES.FRAME_NAME))
+    35	    );
+    36	  };
+    37	
+    38	  handle = withBatchedUpdates((event: WheelEvent) => {
+    39	    // NOTE no preventDefault so the page can scroll over the editor
+    40	    if (!this.app.isNavigationEnabled()) {
+    41	      return;
+    42	    }
+    43	    if (!this.isOverEditorSurface(event)) {
+    44	      // prevent zooming the browser (but allow scrolling DOM)
+    45	      if (event[KEYS.CTRL_OR_CMD]) {
+    46	        event.preventDefault();
+    47	      }
+    48	
+    49	      return;
+    50	    }
+    51	
+    52	    event.preventDefault();
+    53	
+    54	    // scrolling with the wheel button held down zooms: the wheel sits under
+    55	    // the same finger, so a wheel-button pan can be zoomed without reaching
+    56	    // for a modifier — hence it wins over any modifier, and over the
+    57	    // drag-pan the button itself started
+    58	    const isWheelButtonHeld = !!(event.buttons & WHEEL_BUTTON_MASK);
+    59	
+    60	    // a drag-pan (wheel button, space+drag, hand tool) in progress owns the
+    61	    // viewport; wheel input is ignored meanwhile — except for the wheel
+    62	    // button's own zoom
+    63	    if (this.app.pan.isActive()) {
+    64	      if (!isWheelButtonHeld) {
+    65	        return;
+    66	      }
+    67	      // the drag-pan applies pointer movement once per frame; a move still
+    68	      // waiting for its frame has to land before the zoom, or it lands after
+    69	      // it — at the new zoom, on a viewport the zoom anchored without it —
+    70	      // and the point grabbed by the pan drifts from under the cursor a
+    71	      // little on every tick
+    72	      this.app.pan.flushMove();
+    73	    }
+    74	
+    75	    const { deltaX, deltaY } = event;
+    76	    if (!deltaX && !deltaY) {
+    77	      return;
+    78	    }
+    79	    // note that event.ctrlKey is necessary to handle pinch zooming
+    80	    const hasZoomModifier = event.metaKey || event.ctrlKey;
+    81	    const shouldZoom =
+    82	      // a horizontal-only wheel (tilt wheel, sideways two-finger scroll)
+    83	      // has nothing to zoom by; it follows the pan mappings below instead
+    84	      deltaY !== 0 &&
+    85	      (isWheelButtonHeld ||
+    86	        (!event.shiftKey &&
+    87	          (hasZoomModifier ||
+    88	            resolveInputDevice(this.app.state.inputDevice) === "mouse")));
+    89	    if (shouldZoom) {
+    90	      this.zoomBy(deltaY);
+    91	      return;
+    92	    }
+    93	
+    94	    // Shift pans horizontally; ctrl/cmd+shift pans vertically.
+    95	    if (event.shiftKey) {
+    96	      // on Mac, shift+wheel tends to result in deltaX
+    97	      const delta = deltaY || deltaX;
+    98	      this.app.viewport.translate(({ zoom, scrollX, scrollY }) => ({
+    99	        scrollX: hasZoomModifier ? scrollX : scrollX - delta / zoom.value,
+   100	        scrollY: hasZoomModifier ? scrollY - delta / zoom.value : scrollY,
+   101	      }));
+   102	      return;
+   103	    }
+   104	
+   105	    this.app.viewport.translate(({ zoom, scrollX, scrollY }) => ({
+   106	      scrollX: scrollX - deltaX / zoom.value,
+   107	      scrollY: scrollY - deltaY / zoom.value,
+   108	    }));
+   109	  });
+   110	
+   111	  /**
+   112	   * Prevents the browser's own zoom over the non-interactive editor while
+   113	   * letting regular scroll through (trackpad pinch is delivered as
+   114	   * ctrl+wheel).
+   115	   */
+   116	  preventBrowserZoom = (event: WheelEvent) => {
+   117	    if (event[KEYS.CTRL_OR_CMD]) {
+   118	      event.preventDefault();
+   119	    }
+   120	  };
+   121	
+   122	  /**
+   123	   * Zooms by a wheel delta (positive = zoom out) — around the pointer, or
+   124	   * around the center of the viewport (when wheeling elsewhere than over
+   125	   * the canvas, e.g. over the minimap).
+   126	   */
+   127	  zoomBy = (deltaY: number, anchor: "pointer" | "center" = "pointer") => {
+   128	    const { viewport } = this.app;
+   129	
+   130	    const sign = Math.sign(deltaY);
+   131	    const MAX_STEP = ZOOM_STEP * 100;
+   132	    const absDelta = Math.abs(deltaY);
+   133	    let delta = deltaY;
+   134	    if (absDelta > MAX_STEP) {
+   135	      delta = MAX_STEP * sign;
+   136	    }
+   137	
+   138	    // where the pointer is now — the updater below runs when React flushes,
+   139	    // by which time the pointer may have moved on (`lastPosition` is live)
+   140	    const pointer = { ...viewport.lastPosition };
+   141	
+   142	    const didTranslate = viewport.translate(
+   143	      // computed from the state the zoom applies to, not `app.state`: wheel
+   144	      // ticks arriving before React has flushed the previous one would
+   145	      // otherwise all start from the same zoom and collapse into one step
+   146	      (state) => {
+   147	        let newZoom = state.zoom.value - delta / 100;
+   148	        // increase zoom steps the more zoomed-in we are (applies to >100% only)
+   149	        newZoom +=
+   150	          Math.log10(Math.max(1, state.zoom.value)) *
+   151	          -sign *
+   152	          // reduced amplification for small deltas (small movements on a trackpad)
+   153	          Math.min(1, absDelta / 20);
+   154	
+   155	        const minZoom = state.scrollConstraints?.lockZoom
+   156	          ? state.scrollConstraints.zoom
+   157	          : MIN_ZOOM;
+   158	        const nextZoom = getNormalizedZoom(Math.max(newZoom, minZoom));
+   159	        if (nextZoom === state.zoom.value) {
+   160	          // at a zoom limit there is nothing to do; flipping the bitmap-cache
+   161	          // flag would only redraw the scene on every tick
+   162	          return null;
+   163	        }
+   164	
+   165	        const { x: viewportX, y: viewportY } =
+   166	          anchor === "center"
+   167	            ? {
+   168	                x: state.width / 2 + state.offsetLeft,
+   169	                y: state.height / 2 + state.offsetTop,
+   170	              }
+   171	            : pointer;
+   172	
+   173	        return {
+   174	          ...getViewportForZoomWithScrollConstraints(
+   175	            { viewportX, viewportY, nextZoom },
+   176	            state,
+   177	          ),
+   178	          shouldCacheIgnoreZoom: true,
+   179	        };
+   180	      },
+   181	      {
+   182	        zoomPreConstrained: true,
+   183	        preserveScrollConstraintsSnapBack: true,
+   184	      },
+   185	    );
+   186	    if (didTranslate) {
+   187	      this.app.resetShouldCacheIgnoreZoomDebounced();
+   188	    }
+   189	  };
+   190	}

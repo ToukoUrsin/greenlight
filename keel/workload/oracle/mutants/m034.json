@@ -1,0 +1,567 @@
+{
+ "id": "m034",
+ "kind": "mutant",
+ "changed_files": [
+  "packages/excalidraw/actions/actionZindex.tsx"
+ ],
+ "base_commit": "548eff0c3dedbee7a1839f66940098e65d9446a2",
+ "identical_to_base": false,
+ "changed_test_files": [
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+  "packages/excalidraw/tests/actionStyles.test.tsx",
+  "packages/excalidraw/tests/arrowBinding.test.tsx",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx",
+  "packages/excalidraw/tests/bucketFill.test.tsx",
+  "packages/excalidraw/tests/clipboard.test.tsx",
+  "packages/excalidraw/tests/contextmenu.test.tsx",
+  "packages/excalidraw/tests/created.test.tsx",
+  "packages/excalidraw/tests/drawShape.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/duplicate.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+  "packages/excalidraw/tests/fileDrop.test.tsx",
+  "packages/excalidraw/tests/history.test.tsx",
+  "packages/excalidraw/tests/interactivity.test.tsx",
+  "packages/excalidraw/tests/onDuplicate.test.tsx",
+  "packages/excalidraw/tests/regressionTests.test.tsx",
+  "packages/excalidraw/tests/renderEnvironmentLabels.test.tsx",
+  "packages/excalidraw/tests/search.test.tsx",
+  "packages/excalidraw/tests/shortcuts.test.tsx",
+  "packages/excalidraw/tests/stickyNotes.test.tsx",
+  "packages/excalidraw/tests/toolDrag.test.tsx",
+  "packages/excalidraw/tests/wrap.test.tsx",
+  "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx",
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx"
+ ],
+ "detail": {
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "FontPicker lets a font be undone which was picked after a font repair landed on its preview": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/actionStyles.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "actionStyles should copy & paste styles via keyboard": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/arrowBinding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 7,
+   "examples": {
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Ctrl key toggle when binding preference is disabled Ctrl keydown temporarily enables binding when preference is disabled": [
+     "passed",
+     "failed"
+    ],
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Ctrl key toggle when binding preference is disabled Ctrl keyup restores isBindingEnabled to false after the temporary toggle": [
+     "passed",
+     "failed"
+    ],
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Ctrl key toggle when binding preference is disabled full round-trip can be repeated after Ctrl release resets state": [
+     "passed",
+     "failed"
+    ],
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Ctrl key toggle when binding preference is disabled full round-trip: off \u2192 Ctrl down \u2192 on \u2192 Ctrl up \u2192 off": [
+     "passed",
+     "failed"
+    ],
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Ctrl key toggle when binding starts ON Ctrl keydown temporarily disables binding when it was on": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "binding text to an arrow endpoint binding toggle (ctrl/cmd) clears the highlight the moment ctrl is pressed, restores on release": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint history removes the text and its binding in a single undo": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/bucketFill.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "bucket fill tool re-clicking with a changed color restyles the existing fill": [
+     "passed",
+     "failed"
+    ],
+    "bucket fill tool undo removes the generated fill in one step": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/clipboard.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "paste multiline text should paste a single element, and offer to split it into an element per line": [
+     "passed",
+     "failed"
+    ],
+    "paste multiline text should paste split into lines once a text's been split (an app state preference), and as one again once they've been joined": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/contextmenu.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 12,
+   "examples": {
+    "contextMenu element selecting 'Add to library' in context menu adds element to library": [
+     "passed",
+     "failed"
+    ],
+    "contextMenu element selecting 'Bring forward' in context menu brings element forward": [
+     "passed",
+     "failed"
+    ],
+    "contextMenu element selecting 'Bring to front' in context menu brings element to front": [
+     "passed",
+     "failed"
+    ],
+    "contextMenu element selecting 'Copy styles' in context menu copies styles": [
+     "passed",
+     "failed"
+    ],
+    "contextMenu element selecting 'Delete' in context menu deletes element": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/created.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 5,
+   "examples": {
+    "element creation timestamps continues to a visible undo change after replaying creation metadata": [
+     "passed",
+     "failed"
+    ],
+    "element creation timestamps preserves 'rectangle' created=123 through capture, edits, and creation undo/redo": [
+     "passed",
+     "failed"
+    ],
+    "element creation timestamps preserves 'rectangle' created=null through capture, edits, and creation undo/redo": [
+     "passed",
+     "failed"
+    ],
+    "element creation timestamps preserves 'stickynote' created=123 through capture, edits, and creation undo/redo": [
+     "passed",
+     "failed"
+    ],
+    "element creation timestamps preserves 'stickynote' created=null through capture, edits, and creation undo/redo": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/drawShape.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "autoshape double-click to type undo after submit removes only the text": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/binding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "binding for simple arrows additional binding behavior editing arrow and moving its head to bind it to element A, finalizing theediting by clicking on element A should end up selecting A": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/cropElement.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "Crop an image In the crop editor, double-clicking a handle uncrops its side(s), mirrored with alt": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/duplicate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "duplicating list items alt-drag advances the markers from the start of the drag, undoably": [
+     "passed",
+     "failed"
+    ],
+    "duplicating list items undo reverts the marker before the duplication": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "elbow arrow ui starting an elbow arrow inside an element keeps start orbiting when Ctrl is held after dragging outside the start shape": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui starting an elbow arrow inside an element snaps the orbiting start to the start shape's outline when dropped outside it with Ctrl held and no move outside before": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 16,
+   "examples": {
+    "Test Linear Elements Inside editor When edges are round should allow dragging lines from midpoints in between segments": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Inside editor When edges are round should hide midpoints in the segment when points moved close": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Inside editor When edges are round should remove the midpoint when one of the points in the segment is deleted": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Inside editor When edges are round should update all the midpoints when a point is deleted": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Inside editor When edges are round should update all the midpoints when its point is dragged": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/fileDrop.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "dropping scenes Shift-drop keeps existing content and settings, remaps IDs, and can be undone": [
+     "passed",
+     "failed"
+    ],
+    "dropping scenes replaces the scene by default, removes the overlay, and toasts how to undo": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/history.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 57,
+   "examples": {
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind bindings when both are updated through the history and the arrow got bound to a different element in the meantime": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind bindings when both are updated through the history and there are no conflicting updates in the meantime": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind remotely added arrow when it's bindable elements are added through the history": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind remotely added bindable elements when it's arrow is added through the history": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should update bound element points when rectangle was remotely moved and arrow is added back through the history": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/interactivity.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "baseline (interactive & ui enabled by default) user input mechanisms used in this suite actually affect the editor": [
+     "passed",
+     "failed"
+    ],
+    "interaction={{ enabled: { navigation } }} supports canvas zoom & zoom-to-fit keyboard shortcuts": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/onDuplicate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "props.onDuplicate vetoing duplicates all, by omitting them paste over a frame": [
+     "passed",
+     "failed"
+    ],
+    "props.onDuplicate vetoing duplicates all, by returning false paste over a frame": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/regressionTests.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 13,
+   "examples": {
+    "given element A and group of elements B and given both are selected when user clicks on B, on pointer up only elements from B should be selected": [
+     "passed",
+     "failed"
+    ],
+    "given element A and group of elements B and given both are selected when user shift-clicks on B, on pointer up only element A should be selected": [
+     "passed",
+     "failed"
+    ],
+    "regression tests Cmd/Ctrl-click exclusively select element under pointer": [
+     "passed",
+     "failed"
+    ],
+    "regression tests adjusts z order when grouping": [
+     "passed",
+     "failed"
+    ],
+    "regression tests deleting last but one element in editing group should unselect the group": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/renderEnvironmentLabels.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "bound labels re-measured with the host's render environment when undoing and redoing a drag of a bound shape": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/search.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 5,
+   "examples": {
+    "search should match frame names": [
+     "passed",
+     "failed"
+    ],
+    "search should match text and cycle through matches on Enter": [
+     "passed",
+     "failed"
+    ],
+    "search should match text split across multiple lines": [
+     "passed",
+     "failed"
+    ],
+    "search should refocus search input with cmd+f when search sidebar is still open": [
+     "passed",
+     "failed"
+    ],
+    "search should toggle search on cmd+f": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/shortcuts.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "shortcuts Clear canvas shortcut should display confirm dialog": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/stickyNotes.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 6,
+   "examples": {
+    "sticky notes ceiling lifecycle duplicates a note with its label's ceiling and base height": [
+     "passed",
+     "failed"
+    ],
+    "sticky notes creation keeps an empty note escaped from editing and removes it on undo": [
+     "passed",
+     "failed"
+    ],
+    "sticky notes history skips empty-label cleanup after a font change captures creation": [
+     "passed",
+     "failed"
+    ],
+    "sticky notes history skips the empty label's history entry when clicking out": [
+     "passed",
+     "failed"
+    ],
+    "sticky notes history undoes an abandoned note when the editor is escaped": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/toolDrag.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "dragging a tool out of the toolbar previews while dragging without touching the scene, and drops one note": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/wrap.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "wrap (w) frames restores the stacking order when undoing wraps": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "text editor & the world outside it takes a change of the text from outside, and edits go on from it": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 4,
+   "examples": {
+    "textWysiwyg Test container-bound text should refresh the container hover when ctrl/cmd is pressed or released without moving": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg Test container-bound text should update font family correctly on undo/redo by selecting bounded text when font family was updated": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg Test container-bound text undo should work": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg history removes a plain text in a single undo": [
+     "passed",
+     "failed"
+    ]
+   }
+  }
+ },
+ "exit": 1,
+ "wall_s": 43.1,
+ "files_seen": 161,
+ "host": "box-node-484a8dd45c6f2855"
+}

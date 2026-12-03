@@ -1,0 +1,21 @@
+275:  static getElement<T extends ExcalidrawLinearElement>(
+276-    id: InstanceType<typeof LinearElementEditor>["elementId"],
+277-    elementsMap: ElementsMap,
+278-  ): NonDeleted<T> | null {
+279-    const element = elementsMap.get(id);
+280-    if (element) {
+281-      return element as NonDeleted<T>;
+282-    }
+283-    return null;
+284-  }
+285-
+286-  static handleBoxSelection(
+287-    event: PointerEvent,
+288-    appState: Pick<ElementsState, "selectedLinearElement" | "selectionElement">,
+289-    setState: (state: Pick<ElementsState, "selectedLinearElement">) => void,
+290-    elementsMap: NonDeletedSceneElementsMap,
+291-  ) {
+292-    if (
+293-      !appState.selectedLinearElement?.isEditing ||
+294-      !appState.selectionElement
+295-    ) {

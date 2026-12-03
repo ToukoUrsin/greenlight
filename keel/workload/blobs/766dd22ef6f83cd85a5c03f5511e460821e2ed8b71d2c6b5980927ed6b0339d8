@@ -1,0 +1,160 @@
+    "lint-staged": "12.3.7",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix": "pnpm fix:other && pnpm fix:code",
+ ❯ packages/excalidraw/tests/element/align.test.tsx:567:44
+    565|     API.executeAction(actionAlignVerticallyCentered);
+    566|
+    567|     expect(API.getSelectedElements()[0].y).toEqual(50);
+       |                                            ^
+    568|     expect(API.getSelectedElements()[1].y).toEqual(150);
+    569|     expect(API.getSelectedElements()[2].y).toEqual(250);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > centers nested group and other element correctly horizontally
+AssertionError: expected 650 to deeply equal 50
+- Expected
++ Received
+- 50
++ 650
+ ❯ packages/excalidraw/tests/element/align.test.tsx:583:44
+    581|     API.executeAction(actionAlignHorizontallyCentered);
+    582|
+    583|     expect(API.getSelectedElements()[0].x).toEqual(50);
+       |                                            ^
+    584|     expect(API.getSelectedElements()[1].x).toEqual(150);
+    585|     expect(API.getSelectedElements()[2].x).toEqual(250);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements within a group while in group edit mode correctly to the vertical center
+AssertionError: expected 350 to deeply equal 50
+- Expected
++ Received
+- 50
++ 350
+ ❯ packages/excalidraw/tests/element/align.test.tsx:670:44
+    668|     API.executeAction(actionAlignVerticallyCentered);
+    669|
+    670|     expect(API.getSelectedElements()[0].y).toEqual(50);
+       |                                            ^
+    671|     expect(API.getSelectedElements()[1].y).toEqual(50);
+    672|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements within a group while in group edit mode correctly to the horizontal center
+AssertionError: expected 350 to deeply equal 50
+- Expected
++ Received
+- 50
++ 350
+ ❯ packages/excalidraw/tests/element/align.test.tsx:681:44
+    679|     API.executeAction(actionAlignHorizontallyCentered);
+    680|
+    681|     expect(API.getSelectedElements()[0].x).toEqual(50);
+       |                                            ^
+    682|     expect(API.getSelectedElements()[1].x).toEqual(50);
+    683|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the vertical center
+AssertionError: expected 500 to deeply equal 50
+- Expected
++ Received
+- 50
++ 500
+ ❯ packages/excalidraw/tests/element/align.test.tsx:792:44
+    790|     API.executeAction(actionAlignVerticallyCentered);
+    791|
+    792|     expect(API.getSelectedElements()[0].y).toEqual(50);
+       |                                            ^
+    793|     expect(API.getSelectedElements()[1].y).toEqual(150);
+    794|     expect(API.getSelectedElements()[2].y).toEqual(100);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements and nested group within a group while in group edit mode correctly to the horizontal center
+AssertionError: expected 500 to deeply equal 50
+- Expected
++ Received
+- 50
++ 500
+ ❯ packages/excalidraw/tests/element/align.test.tsx:805:44
+    803|     API.executeAction(actionAlignHorizontallyCentered);
+    804|
+    805|     expect(API.getSelectedElements()[0].x).toEqual(50);
+       |                                            ^
+    806|     expect(API.getSelectedElements()[1].x).toEqual(150);
+    807|     expect(API.getSelectedElements()[2].x).toEqual(100);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements within a single-selected group correctly to the vertical center
+AssertionError: expected 350 to deeply equal 50
+- Expected
++ Received
+- 50
++ 350
+ ❯ packages/excalidraw/tests/element/align.test.tsx:882:44
+    880|     API.executeAction(actionAlignVerticallyCentered);
+    881|
+    882|     expect(API.getSelectedElements()[0].y).toEqual(50);
+       |                                            ^
+    883|     expect(API.getSelectedElements()[1].y).toEqual(50);
+    884|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements within a single-selected group correctly to the horizontal center
+AssertionError: expected 350 to deeply equal 50
+- Expected
++ Received
+- 50
++ 350
+ ❯ packages/excalidraw/tests/element/align.test.tsx:893:44
+    891|     API.executeAction(actionAlignHorizontallyCentered);
+    892|
+    893|     expect(API.getSelectedElements()[0].x).toEqual(50);
+       |                                            ^
+    894|     expect(API.getSelectedElements()[1].x).toEqual(50);
+    895|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements within a single-selected group containing a nested group correctly to the vertical center
+AssertionError: expected 500 to deeply equal 50
+- Expected
++ Received
+- 50
++ 500
+ ❯ packages/excalidraw/tests/element/align.test.tsx:991:44
+    989|     API.executeAction(actionAlignVerticallyCentered);
+    990|
+    991|     expect(API.getSelectedElements()[0].y).toEqual(50);
+       |                                            ^
+    992|     expect(API.getSelectedElements()[1].y).toEqual(150);
+    993|     expect(API.getSelectedElements()[2].y).toEqual(100);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/42]⎯
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements within a single-selected group containing a nested group correctly to the horizontal center
+AssertionError: expected 500 to deeply equal 50
+- Expected
++ Received
+- 50
++ 500
+ ❯ packages/excalidraw/tests/element/align.test.tsx:1004:44
+    1002|     API.executeAction(actionAlignHorizontallyCentered);
+    1003|
+    1004|     expect(API.getSelectedElements()[0].x).toEqual(50);
+       |                                            ^
+    1005|     expect(API.getSelectedElements()[1].x).toEqual(150);
+    1006|     expect(API.getSelectedElements()[2].x).toEqual(100);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/42]⎯
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > bring forward
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/42]⎯
+  Snapshots  1 failed
+             4 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > draw every type of shape > [end of test] appState 1
+               · regression tests > draw every type of shape > [end of test] number of elements 1
+               · regression tests > draw every type of shape > [end of test] redo stack 1
+               · regression tests > draw every type of shape > [end of test] undo stack 1
+ Test Files  24 failed | 137 passed (161)
+      Tests  41 failed | 2929 passed | 47 skipped | 1 todo (3018)
+[ELIFECYCLE] Command failed with exit code 1.

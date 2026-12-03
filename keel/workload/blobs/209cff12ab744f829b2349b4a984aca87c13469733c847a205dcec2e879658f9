@@ -1,0 +1,70 @@
+5995:  getElementsAtPosition(
+5996-    x: number,
+5997-    y: number,
+5998-    opts?: {
+5999-      includeBoundTextElement?: boolean;
+6000-      includeLockedElements?: boolean;
+6001-    },
+6002-  ): NonDeleted<ExcalidrawElement>[] {
+6003-    const iframeLikes: Ordered<NonDeleted<ExcalidrawIframeLikeElement>>[] = [];
+6004-
+6005-    const elements = (
+6006-      opts?.includeBoundTextElement && opts?.includeLockedElements
+6007-        ? this.scene.getNonDeletedElements()
+6008-        : this.scene
+6009-            .getNonDeletedElements()
+6010-            .filter(
+6011-              (element) =>
+6012-                (opts?.includeLockedElements || !element.locked) &&
+6013-                (opts?.includeBoundTextElement ||
+6014-                  !(isTextElement(element) && element.containerId)),
+6015-            )
+6016-    )
+6017-      .filter((el) => this.hitElement(x, y, el))
+6018-      .filter((element) => !this.isClippedByFrameAt(x, y, element))
+6019-      .filter((el) => {
+6020-        // The parameter elements comes ordered from lower z-index to higher.
+6021-        // We want to preserve that order on the returned array.
+6022-        // Exception being embeddables which should be on top of everything else in
+6023-        // terms of hit testing.
+6024-        if (isIframeLikeElement(el)) {
+6025-          iframeLikes.push(el);
+6026-          return false;
+6027-        }
+6028-        return true;
+6029-      })
+6030-      .concat(iframeLikes) as NonDeleted<ExcalidrawElement>[];
+6031-
+6032-    return elements;
+6033-  }
+6034-
+6035-  /**
+--
+6679:    const hitElement = this.getElementsAtPosition(
+6680-      sceneCoords.x,
+6681-      sceneCoords.y,
+6682-      {
+6683-        includeLockedElements: true,
+6684-      },
+6685-    ).findLast((element) => !opts?.excludeElementIds?.[element.id]);
+6686-
+6687-    if (hitElement) {
+6688-      if (
+6689-        isFrameLikeElement(hitElement) &&
+6690-        // case: we're hitting a locked frame itself (frame's outline
+6691-        // or later its bg once implemented)
+6692-        !hitElement.locked
+6693-      ) {
+6694-        return topLayerFrame;
+6695-      }
+6696-
+6697-      const hitElementIndex = this.scene.getElementIndex(hitElement.id);
+6698-      const topLayerFrameIndex = this.scene.getElementIndex(topLayerFrame.id);
+6699-
+6700-      if (
+6701-        hitElementIndex !== -1 &&
+6702-        topLayerFrameIndex !== -1 &&
+6703-        hitElementIndex <= topLayerFrameIndex
+6704-      ) {
+6705-        return topLayerFrame;
+6706-      }

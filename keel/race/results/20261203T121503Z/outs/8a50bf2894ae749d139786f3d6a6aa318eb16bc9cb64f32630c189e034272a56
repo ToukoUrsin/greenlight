@@ -1,0 +1,25 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+Linear element is not normalized Error:
+Error: Image cache update resulted with an error.
+Error restoring element: Error: FORBIDDEN!
+   × wrap (w) > frames > removes a selected frame along with its children <D>
+   × wrap (w) > frames > removes the frame when all its children are selected <D>
+Error: Image cache update resulted with an error.
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > frames > removes a selected frame along with its children
+AssertionError: expected false to be true // Object.is equality
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > frames > removes the frame when all its children are selected
+AssertionError: expected false to be true // Object.is equality
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  2 failed | 2968 passed | 47 skipped | 1 todo (3018)

@@ -1,0 +1,70 @@
+176:      this.replaceAllElements(elements, options);
+177-    }
+178-  }
+179-
+180-  getSelectedElements(opts: {
+181-    // NOTE can be ommitted by making Scene constructor require App instance
+182-    selectedElementIds: ElementsState["selectedElementIds"];
+183-    /**
+184-     * for specific cases where you need to use elements not from current
+185-     * scene state. This in effect will likely result in cache-miss, and
+186-     * the cache won't be updated in this case.
+187-     */
+188-    elements?: ElementsMapOrArray;
+189-    // selection-related options
+190-    includeBoundTextElement?: boolean;
+191-    includeElementsInFrames?: boolean;
+192-  }): NonDeletedExcalidrawElement[] {
+193-    const hash = hashSelectionOpts(opts);
+194-
+195-    const elements = opts?.elements || this.nonDeletedElements;
+196-    if (
+197-      this.selectedElementsCache.elements === elements &&
+198-      this.selectedElementsCache.selectedElementIds === opts.selectedElementIds
+199-    ) {
+200-      const cached = this.selectedElementsCache.cache.get(hash);
+201-      if (cached) {
+202-        return cached;
+203-      }
+204-    } else if (opts?.elements == null) {
+205-      // if we're operating on latest scene elements and the cache is not
+206-      //  storing the latest elements, clear the cache
+207-      this.selectedElementsCache.cache.clear();
+208-    }
+209-
+210-    const selectedElements = getSelectedElements(
+211-      elements,
+212-      { selectedElementIds: opts.selectedElementIds },
+213-      opts,
+214-    );
+215-
+216-    // cache only if we're not using custom elements
+217-    if (opts?.elements == null) {
+218-      this.selectedElementsCache.selectedElementIds = opts.selectedElementIds;
+219-      this.selectedElementsCache.elements = this.nonDeletedElements;
+220-      this.selectedElementsCache.cache.set(hash, selectedElements);
+221-    }
+222-
+223-    return selectedElements;
+224-  }
+225-
+226-  getNonDeletedFramesLikes(): readonly NonDeleted<ExcalidrawFrameLikeElement>[] {
+--
+268:      this.replaceAllElements(newElements);
+269-    }
+270-    return didChange;
+271-  }
+272-
+273:  replaceAllElements(
+274-    nextElements: ElementsMapOrArray,
+275-    options?: {
+276-      skipValidation?: true;
+277-    },
+278-  ) {
+279-    // we do trust the insertion order on the map, though maybe we shouldn't and should prefer order defined by fractional indices
+280-    const _nextElements = toArray(nextElements);
+281-    const nextFrameLikes: ExcalidrawFrameLikeElement[] = [];
+282-
+283-    if (!options?.skipValidation) {
+284-      validateIndicesThrottled(_nextElements);
+285-    }

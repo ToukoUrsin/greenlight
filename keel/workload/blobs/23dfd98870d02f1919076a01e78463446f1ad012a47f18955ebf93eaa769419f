@@ -1,0 +1,135 @@
+            angleLocked: shouldRotateWithDiscreteAngle(event.nativeEvent),
+          },
+        );
+      }
+
+      const elbowDragEnclosingIds = isElbowArrow(element)
+        ? getElbowDragEnclosingIds(
+            pointFrom<GlobalPoint>(gridX, gridY),
+            element.startBinding,
+            this.scene.getNonDeletedElements(),
+            elementsMap,
+            this.state.zoom,
+          )
+        : null;
+
+      // An elbow arrow's start bound inside (Alt held, or started inside an
+      // enclosing element) has no midpoints to snap to
+      const startsInside =
+        isElbowArrow(element) && element.startBinding?.mode === "inside";
+
+      // NOTE: We need the flushSync here for the
+      // delayed bind mode change to see the right state
+      // (specifically the `newElement`)
+      flushSync(() => {
+        this.setState((prevState) => {
+          let linearElementEditor = null;
+          let nextSelectedElementIds = prevState.selectedElementIds;
+          if (isLinearElement(element)) {
+            linearElementEditor = new LinearElementEditor(
+              element,
+              this.scene.getNonDeletedElementsMap(),
+            );
+
+            const endIdx = element.points.length - 1;
+            linearElementEditor = {
+              ...linearElementEditor,
+              selectedPointsIndices: [endIdx],
+              initialState: {
+                ...linearElementEditor.initialState,
+                arrowStartIsInside: event.altKey,
+                lastClickedPoint: endIdx,
+                origin: pointFrom<GlobalPoint>(
+                  pointerDownState.origin.x,
+                  pointerDownState.origin.y,
+                ),
+                elbowDragEnclosingIds,
+              },
+            };
+          }
+
+          nextSelectedElementIds = !this.isToolLocked()
+----
+    // never selects anything)
+    if (
+      this.state.activeTool.type !== this.state.preferredSelectionTool.type &&
+      this.state.activeTool.type !== "autoshape"
+    ) {
+      return;
+    }
+
+    const selectedElements = this.scene.getSelectedElements(this.state);
+
+    let { x: sceneX, y: sceneY } = viewportCoordsToSceneCoords(
+      event,
+      this.state,
+    );
+
+    if (selectedElements.length === 1 && isLinearElement(selectedElements[0])) {
+      const selectedLinearElement: ExcalidrawLinearElement =
+        selectedElements[0];
+
+      if (
+        ((event[KEYS.CTRL_OR_CMD] && isSimpleArrow(selectedLinearElement)) ||
+          isLineElement(selectedLinearElement)) &&
+        (!this.state.selectedLinearElement?.isEditing ||
+          this.state.selectedLinearElement.elementId !==
+            selectedLinearElement.id)
+      ) {
+        // Use the proper action to ensure immediate history capture
+        this.actionManager.executeAction(actionToggleLinearEditor);
+        return;
+      } else if (
+        this.state.selectedLinearElement &&
+        isElbowArrow(selectedElements[0])
+      ) {
+        const hitCoords = LinearElementEditor.getSegmentMidpointHitCoords(
+          this.state.selectedLinearElement,
+          { x: sceneX, y: sceneY },
+----
+import {
+  pointCenter,
+  pointFrom,
+  pointRotateRads,
+  pointsEqual,
+220:  constructor(
+221-    element: NonDeleted<ExcalidrawLinearElement>,
+222-    elementsMap: ElementsMap,
+223-    isEditing: boolean = false,
+224-  ) {
+225-    this.elementId = element.id as string & {
+226-      _brand: "excalidrawLinearElementId";
+227-    };
+228-    if (!pointsEqual(element.points[0], pointFrom(0, 0))) {
+229-      console.error("Linear element is not normalized", Error().stack);
+230-      mutateElement(
+231-        element,
+232-        elementsMap,
+233-        LinearElementEditor.getNormalizeElementPointsAndCoords(element),
+234-      );
+235-    }
+236-    this.selectedPointsIndices = null;
+237-    this.lastUncommittedPoint = null;
+238-    this.lastCommittedPoint = null;
+239-    this.isDragging = false;
+240-    this.pointerOffset = { x: 0, y: 0 };
+241-    this.initialState = {
+242-      prevSelectedPointsIndices: null,
+243-      lastClickedPoint: -1,
+244-      origin: null,
+245-
+246-      segmentMidpoint: {
+247-        value: null,
+248-        index: null,
+249-        added: false,
+250-      },
+251-      arrowStartIsInside: false,
+252-      arrowOtherEndpointInitialBinding: null,
+253-      altFocusPoint: null,
+254-      elbowDragEnclosingIds: null,
+255-    };
+256-    this.hoverPointIndex = -1;
+257-    this.segmentMidPointHoveredCoords = null;
+258-    this.hoveredFocusPointBinding = null;
+259-    this.draggedFocusPointBinding = null;
+260-    this.elbowed = isElbowArrow(element) && element.elbowed;

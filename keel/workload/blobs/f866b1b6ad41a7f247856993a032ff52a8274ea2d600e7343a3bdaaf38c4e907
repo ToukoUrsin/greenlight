@@ -1,0 +1,223 @@
+      focusPoint?: undefined;
+    }
+  // Keep the existing binding
+  | {
+      mode: undefined;
+      element?: undefined;
+      focusPoint?: undefined;
+    };
+
+/**
+ * gaps exclude element strokeWidth
+ *
+ * IMPORTANT: currently must be > 0 (this also applies to the computed gap)
+ */
+export const BASE_BINDING_GAP = 5;
+export const BASE_ARROW_MIN_LENGTH = 10;
+export const FOCUS_POINT_SIZE = 10 / 1.5;
+
+// Below this size (in px) a bindable element has no meaningful interior to
+// anchor a proportional fixedPoint into
+const MIN_BINDABLE_SIZE = 1;
+
+export const getBindingGap = (
+  // only the stroke width is needed, so the gap can also be computed for a
+  // bind target that doesn't exist yet (see `getTextBindingForArrowEndpoint`)
+  bindTarget: Pick<ExcalidrawBindableElement, "strokeWidth">,
+): number => {
+  return BASE_BINDING_GAP + bindTarget.strokeWidth / 2;
+};
+
+export const maxBindingDistance_simple = (
+  zoom?: ElementsState["zoom"],
+): number => {
+  const BASE_BINDING_DISTANCE = Math.max(BASE_BINDING_GAP, 15);
+  const zoomValue = zoom?.value && zoom.value < 1 ? zoom.value : 1;
+  return clamp(
+    // reducing zoom impact so that the diff between binding distance and
+    // binding gap is kept to minimum when possible
+    BASE_BINDING_DISTANCE / (zoomValue * 1.5),
+    BASE_BINDING_DISTANCE,
+    BASE_BINDING_DISTANCE * 2,
+  );
+};
+
+export const isBindingEnabled = (appState: {
+  isBindingEnabled: ElementsState["isBindingEnabled"];
+}): boolean => {
+  return appState.isBindingEnabled;
+};
+
+export const bindOrUnbindBindingElement = (
+----
+    return point;
+  }
+
+  const edgePoint =
+    isRectanguloidElement(bindableElement) && elbowed
+      ? avoidRectangularCorner(
+          arrowElement,
+          bindableElement,
+          elementsMap,
+          point,
+        )
+      : point;
+  const adjacentPoint =
+    customIntersector && !elbowed
+      ? customIntersector[1]
+      : LinearElementEditor.getPointAtIndexGlobalCoordinates(
+          arrowElement,
+          startOrEnd === "start" ? 1 : -2,
+          elementsMap,
+        );
+  const bindingGap = getBindingGap(bindableElement);
+  const aabb = aabbForElement(bindableElement, elementsMap);
+  const bindableCenter = getCenterForBounds(aabb);
+
+  let intersection: GlobalPoint | null = null;
+  if (elbowed) {
+    const snap = isMidpointSnappingEnabled
+      ? getElbowArrowSnapMidPoint(edgePoint, bindableElement, elementsMap, zoom)
+      : undefined;
+    const resolved = snap?.point ?? point;
+    // A midpoint on the element's axes fixes the side to bind to. The pointer
+    // can report another side, e.g. horizontal when slightly inside a
+    // diamond's top vertex, which would bind next to the vertex.
+    const isHorizontal = headingIsHorizontal(
+      snap?.onAxis
+        ? vectorToHeading(vectorFromPoint(snap.point, bindableCenter))
+        : headingForPointFromElement(bindableElement, aabb, point),
+    );
+    const otherPoint = pointFrom<GlobalPoint>(
+      isHorizontal ? bindableCenter[0] : resolved[0],
+      !isHorizontal ? bindableCenter[1] : resolved[1],
+    );
+    const intersector =
+      customIntersector ??
+      lineSegment(
+        otherPoint,
+        pointFromVector(
+          vectorScale(
+            vectorNormalize(vectorFromPoint(resolved, otherPoint)),
+            Math.max(bindableElement.width, bindableElement.height) * 2,
+          ),
+          otherPoint,
+        ),
+      );
+    // The ray can cross the outline twice (e.g. a thin rotated diamond), so
+    // take the crossing nearest to the point we aim at
+    const byDistanceToResolved = (a: GlobalPoint, b: GlobalPoint) =>
+      pointDistanceSq(a, resolved) - pointDistanceSq(b, resolved);
+    intersection = intersectElementWithLineSegment(
+      bindableElement,
+      elementsMap,
+      intersector,
+      bindingGap,
+    ).sort(byDistanceToResolved)[0];
+
+    if (!intersection) {
+      const anotherPoint = pointFrom<GlobalPoint>(
+        !isHorizontal ? bindableCenter[0] : resolved[0],
+        isHorizontal ? bindableCenter[1] : resolved[1],
+      );
+      const anotherIntersector = lineSegment(
+        anotherPoint,
+        pointFromVector(
+          vectorScale(
+            vectorNormalize(vectorFromPoint(resolved, anotherPoint)),
+            Math.max(bindableElement.width, bindableElement.height) * 2,
+          ),
+          anotherPoint,
+        ),
+      );
+      intersection = intersectElementWithLineSegment(
+        bindableElement,
+        elementsMap,
+        anotherIntersector,
+        BASE_BINDING_GAP,
+      ).sort(byDistanceToResolved)[0];
+    }
+  } else {
+    let intersector = customIntersector;
+    if (!intersector) {
+      const halfVector = vectorScale(
+        vectorNormalize(vectorFromPoint(edgePoint, adjacentPoint)),
+        pointDistance(edgePoint, adjacentPoint) +
+          Math.max(bindableElement.width, bindableElement.height) +
+          bindingGap * 2,
+      );
+      intersector =
+        customIntersector ??
+        lineSegment(
+          pointFromVector(halfVector, adjacentPoint),
+          pointFromVector(vectorScale(halfVector, -1), adjacentPoint),
+        );
+    }
+
+    intersection =
+      pointDistance(edgePoint, adjacentPoint) < 1
+        ? edgePoint
+        : intersectElementWithLineSegment(
+            bindableElement,
+            elementsMap,
+            intersector,
+            bindingGap,
+          ).sort(
+            (g, h) =>
+              pointDistanceSq(g, adjacentPoint) -
+              pointDistanceSq(h, adjacentPoint),
+          )[0];
+  }
+
+  if (
+    !intersection ||
+    // Too close to determine vector from intersection to edgePoint
+    pointDistanceSq(edgePoint, intersection) < PRECISION
+  ) {
+    return edgePoint;
+  }
+
+  return intersection;
+};
+
+export const avoidRectangularCorner = (
+  arrowElement: ExcalidrawArrowElement,
+  bindTarget: ExcalidrawBindableElement,
+  elementsMap: ElementsMap,
+  p: GlobalPoint,
+): GlobalPoint => {
+  const center = elementCenterPoint(bindTarget, elementsMap);
+  const nonRotatedPoint = pointRotateRads(
+    p,
+    center,
+    -bindTarget.angle as Radians,
+  );
+
+  const bindingGap = getBindingGap(bindTarget);
+
+  if (nonRotatedPoint[0] < bindTarget.x && nonRotatedPoint[1] < bindTarget.y) {
+    // Top left
+    if (nonRotatedPoint[1] - bindTarget.y > -bindingGap) {
+      return pointRotateRads<GlobalPoint>(
+        pointFrom(bindTarget.x - bindingGap, bindTarget.y),
+        center,
+        bindTarget.angle,
+      );
+    }
+    return pointRotateRads(
+      pointFrom(bindTarget.x, bindTarget.y - bindingGap),
+      center,
+      bindTarget.angle,
+    );
+  } else if (
+    nonRotatedPoint[0] < bindTarget.x &&
+    nonRotatedPoint[1] > bindTarget.y + bindTarget.height
+  ) {
+    // Bottom left
+    if (nonRotatedPoint[0] - bindTarget.x > -bindingGap) {
+      return pointRotateRads(
+        pointFrom(bindTarget.x, bindTarget.y + bindTarget.height + bindingGap),
+        center,
+        bindTarget.angle,
+      );
+    }

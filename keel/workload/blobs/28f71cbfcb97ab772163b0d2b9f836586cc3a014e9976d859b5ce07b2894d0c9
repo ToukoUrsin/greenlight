@@ -1,0 +1,51 @@
+81:const queryContainer = (selector: string) =>
+82-  GlobalTestState.renderResult.container.querySelector(selector);
+83-
+84-beforeEach(() => {
+85-  localStorage.clear();
+86-  mouse.reset();
+87-});
+--
+698:  const scrollAwayFromContent = async () => {
+699-    act(() => {
+700-      h.app.setState({ scrollX: -10_000, scrollY: -10_000 });
+701-    });
+702-    await waitFor(() => expect(h.state.scrolledOutside).toBe(true));
+703-  };
+704-
+--
+732:    await scrollAwayFromContent();
+733-
+734-    const scrollBackButton = queryContainer(".scroll-back-to-content");
+735-    expect(scrollBackButton).not.toBe(null);
+736-    expect(scrollBackButton!.parentElement).toHaveClass(
+737-      "floating-status-stack",
+738-    );
+--
+754:    await scrollAwayFromContent();
+755-
+756-    expect(queryContainer(".zoom-actions")).toBe(null);
+757-    expect(queryContainer(".scroll-back-to-content")).toBe(null);
+758-  });
+759-
+760-  it("supports the scroll-back-to-content control on mobile", async () => {
+--
+771:    await scrollAwayFromContent();
+772-
+773-    expect(queryContainer(".scroll-back-to-content")).not.toBe(null);
+774-    expect(queryContainer(".mobile-toolbar")).toBe(null);
+775-  });
+776-});
+777-
+----
+48:import { MobileMenu } from "./MobileMenu";
+190:  const editorInterface = useEditorInterface();
+199:    editorInterface.formFactor !== "phone" &&
+567:                              editorInterface.formFactor === "phone",
+770:              editorInterface.formFactor === "phone" ? "mobile" : "desktop"
+782:    editorInterface.canFitSidebar
+806:                    editorInterface.formFactor === "phone"
+831:        editorInterface.formFactor !== "phone" && (
+927:      {editorInterface.formFactor === "phone" && (
+928:        <MobileMenu
+945:      {editorInterface.formFactor !== "phone" && (

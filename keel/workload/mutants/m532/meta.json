@@ -1,0 +1,27 @@
+{
+ "id": "m532",
+ "file": "packages/common/src/utils.ts",
+ "line": 398,
+ "op": "rel-boundary",
+ "description": "rel-boundary at packages/common/src/utils.ts:398: 'while (++index < array.length) {' -> 'while (++index <= array.length) {'",
+ "package": "common",
+ "orig_line": "  while (++index < array.length) {",
+ "new_line": "  while (++index <= array.length) {",
+ "failing_tests": [
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation bring forward",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation text-container binding should be atomic",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames moving whole frame by one (normalized)",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames moving whole frame by one (DENORMALIZED)",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames moving selected frame children by one (normalized)",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames moving selected frame children by one (DENORMALIZED)",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-index reordering with broken contiguity (invariant-violating input) discontiguous group, single member selected in group-editing mode"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/contextmenu.test.tsx",
+  "packages/excalidraw/tests/element/zindex.test.tsx",
+  "packages/excalidraw/tests/history.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 17.8,
+ "miner_tsc_s": 12.4
+}

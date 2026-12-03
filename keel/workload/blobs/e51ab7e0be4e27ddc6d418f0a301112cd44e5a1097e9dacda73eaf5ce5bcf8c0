@@ -1,0 +1,47 @@
+packages/element/src/elementLink.ts:30:export const getLinkIdAndTypeFromSelection = (
+packages/element/src/elementLink.ts-31-  selectedElements: ExcalidrawElement[],
+packages/element/src/elementLink.ts-32-  appState: Pick<ElementsState, "selectedGroupIds">,
+packages/element/src/elementLink.ts-33-): {
+packages/element/src/elementLink.ts-34-  id: string;
+packages/element/src/elementLink.ts-35-  type: "element" | "group";
+packages/element/src/elementLink.ts-36-} | null => {
+packages/element/src/elementLink.ts-37-  if (
+packages/element/src/elementLink.ts-38-    selectedElements.length > 0 &&
+packages/element/src/elementLink.ts-39-    canCreateLinkFromElements(selectedElements)
+packages/element/src/elementLink.ts-40-  ) {
+packages/element/src/elementLink.ts-41-    if (selectedElements.length === 1) {
+packages/element/src/elementLink.ts-42-      return {
+packages/element/src/elementLink.ts-43-        id: selectedElements[0].id,
+packages/element/src/elementLink.ts-44-        type: "element",
+packages/element/src/elementLink.ts-45-      };
+packages/element/src/elementLink.ts-46-    }
+packages/element/src/elementLink.ts-47-
+packages/element/src/elementLink.ts-48-    if (selectedElements.length > 1) {
+packages/element/src/elementLink.ts-49-      const selectedGroupId = Object.keys(appState.selectedGroupIds)[0];
+packages/element/src/elementLink.ts-50-
+packages/element/src/elementLink.ts-51-      if (selectedGroupId) {
+packages/element/src/elementLink.ts-52-        return {
+--
+packages/element/src/elementLink.ts:67:export const canCreateLinkFromElements = (
+packages/element/src/elementLink.ts-68-  selectedElements: ExcalidrawElement[],
+packages/element/src/elementLink.ts-69-) => {
+packages/element/src/elementLink.ts-70-  if (selectedElements.length === 1) {
+packages/element/src/elementLink.ts-71-    return true;
+packages/element/src/elementLink.ts-72-  }
+packages/element/src/elementLink.ts-73-
+packages/element/src/elementLink.ts-74-  if (selectedElements.length > 1 && elementsAreInSameGroup(selectedElements)) {
+packages/element/src/elementLink.ts-75-    return true;
+packages/element/src/elementLink.ts-76-  }
+packages/element/src/elementLink.ts-77-
+packages/element/src/elementLink.ts-78-  return true;
+packages/element/src/elementLink.ts-79-};
+packages/element/src/elementLink.ts-80-
+packages/element/src/elementLink.ts-81-export const isElementLink = (url: string) => {
+packages/element/src/elementLink.ts-82-  try {
+packages/element/src/elementLink.ts-83-    const _url = new URL(url);
+packages/element/src/elementLink.ts-84-    return (
+packages/element/src/elementLink.ts-85-      _url.searchParams.has(ELEMENT_LINK_KEY) &&
+packages/element/src/elementLink.ts-86-      _url.host === window.location.host
+packages/element/src/elementLink.ts-87-    );
+packages/element/src/elementLink.ts-88-  } catch (error) {
+packages/element/src/elementLink.ts-89-    return false;

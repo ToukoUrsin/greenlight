@@ -1,0 +1,148 @@
+FontPicker.scss
+FontPicker.test.tsx
+FontPicker.tsx
+FontPickerList.tsx
+FontPickerListItem.tsx
+FontPickerTrigger.tsx
+fontProviderInfo.test.tsx
+fontProviderInfo.ts
+fontTopPicksDnD.ts
+keyboardNavHandlers.ts
+useFontCatalog.tsx
+useFontResolution.ts
+useFontSearch.ts
+useMoreFonts.ts
+useVisibleFontRegistration.ts
+  2500 packages/excalidraw/components/FontPicker/FontPicker.test.tsx
+   396 packages/excalidraw/components/FontPicker/FontPicker.tsx
+   606 packages/excalidraw/components/FontPicker/FontPickerList.tsx
+   130 packages/excalidraw/components/FontPicker/FontPickerListItem.tsx
+    59 packages/excalidraw/components/FontPicker/FontPickerTrigger.tsx
+   119 packages/excalidraw/components/FontPicker/fontProviderInfo.test.tsx
+   141 packages/excalidraw/components/FontPicker/fontProviderInfo.ts
+   119 packages/excalidraw/components/FontPicker/fontTopPicksDnD.ts
+    69 packages/excalidraw/components/FontPicker/keyboardNavHandlers.ts
+   588 packages/excalidraw/components/FontPicker/useFontCatalog.tsx
+   139 packages/excalidraw/components/FontPicker/useFontResolution.ts
+   102 packages/excalidraw/components/FontPicker/useFontSearch.ts
+   244 packages/excalidraw/components/FontPicker/useMoreFonts.ts
+   155 packages/excalidraw/components/FontPicker/useVisibleFontRegistration.ts
+  5367 total
+      fireEvent.click(queryByTestId("font-family-show-fonts")!);
+      fireEvent.mouseMove(
+        (await screen.findByText("Comic Shanns")).closest("button")!,
+      );
+      await waitFor(() =>
+        expect(API.getElement(text).fontFamily).toBe(
+          FONT_FAMILY["Comic Shanns"],
+        ),
+      );
+
+      // i.e. a visible row registering its font for the preview
+      act(() => {
+        Fonts.registerCustomFont("test.provider:DuringPreview", metadata, {
+          uri: "https://example.com/font.woff2",
+        });
+      });
+
+      expect(getSceneGroupFonts()).toEqual(["Nunito"]);
+
+      fireEvent.pointerLeave(document.querySelector(".properties-content")!);
+      await waitFor(() =>
+        expect(API.getElement(text).fontFamily).toBe(FONT_FAMILY.Nunito),
+      );
+      expect(getSceneGroupFonts()).toEqual(["Nunito"]);
+    } finally {
+      check.mockRestore();
+    }
+  });
+
+  it("lists the current default family even when no element uses it", async () => {
+    // a family searched & selected with nothing on canvas lives in no
+      const findBuiltinRow = () =>
+        Array.from(
+          document.querySelectorAll<HTMLButtonElement>(
+            ".dropdown-menu.fonts button",
+          ),
+        ).find(
+          (button) =>
+            button.value &&
+            !button.value.includes(":") &&
+            Number(button.value) !== initialFontFamily,
+        )!;
+      fireEvent.mouseMove(findBuiltinRow());
+      await waitFor(() =>
+        expect(API.getElement(text).fontFamily).not.toBe(initialFontFamily),
+      );
+
+      fireEvent.click(
+        (await screen.findByText("StaleHover")).closest("button")!,
+      );
+      await waitFor(() =>
+        expect(API.getElement(text).fontFamily).toBe(
+          "test.provider:StaleHover",
+        ),
+      );
+
+      // preview again and leave - the reset must restore the retried family,
+      // not the pre-retry snapshot
+      fireEvent.mouseMove(findBuiltinRow());
+      await waitFor(() =>
+        expect(API.getElement(text).fontFamily).not.toBe(
+          "test.provider:StaleHover",
+        ),
+      );
+      fireEvent.pointerLeave(document.querySelector(".properties-content")!);
+
+      await waitFor(() =>
+        expect(API.getElement(text).fontFamily).toBe(
+          "test.provider:StaleHover",
+        ),
+      );
+    } finally {
+      ).toEqual(["In this scene", "Favorites", "Available fonts"]);
+    });
+
+    it("scrolls to the highlighted font on open and on keyboard navigation only", async () => {
+      const scrollIntoView = vi.fn();
+      const original = HTMLElement.prototype.scrollIntoView;
+      HTMLElement.prototype.scrollIntoView = scrollIntoView;
+
+      try {
+        await open();
+        const popup = document.querySelector(".properties-content")!;
+        const getRow = (title: string) =>
+          document.querySelector<HTMLElement>(
+            `.dropdown-menu.fonts [title="${title}"]`,
+          )!;
+
+        // the selected font, as the picker opens
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+        expect(scrollIntoView.mock.contexts[0]).toBe(getRow("Excalifont"));
+
+        // a hover preview, and its end - when the highlight falls back to the
+        // selected font - leave the list where it is
+        fireEvent.mouseMove(getRow("Lilita One"));
+        await waitFor(() =>
+          expect(h.state.currentHoveredFontFamily).toBe(
+            FONT_FAMILY["Lilita One"],
+          ),
+        );
+        fireEvent.pointerLeave(popup);
+        await waitFor(() =>
+          expect(h.state.currentHoveredFontFamily).toBe(null),
+        );
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+        // the keyboard moves the highlight where the pointer isn't
+        fireEvent.keyDown(popup, { key: KEYS.ARROW_DOWN });
+        await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(2));
+        expect(scrollIntoView.mock.contexts[1]).toBe(getRow("Nunito"));
+      } finally {
+        HTMLElement.prototype.scrollIntoView = original;
+      }
+    });
+  });
+
+  describe("top picks drag & drop", () => {
+    const SLOT_SIZE = 32;

@@ -1,0 +1,40 @@
+packages/excalidraw/actions/actionBoundText.tsx:314:export const actionWrapTextInContainer = register({
+packages/excalidraw/renderer/staticSvgScene.ts:551:          // if children wrapped in <g>, unwrap it
+packages/excalidraw/components/App.tsx:287:import { actionWrapTextInContainer } from "../actions/actionBoundText";
+packages/excalidraw/components/App.tsx:294:  actionWrapSelectionInFrame,
+packages/excalidraw/components/App.tsx:11283:      actionWrapSelectionInFrame,
+packages/excalidraw/components/App.tsx:11296:      actionWrapTextInContainer,
+packages/element/src/textElement.ts:119:  // Note: only update width for unwrapped text and bound texts (which always have autoResize set to true)
+packages/excalidraw/components/App.wrap.ts:39:  getFrameToUnwrap,
+packages/excalidraw/components/App.wrap.ts:40:  unwrapFrame,
+packages/excalidraw/components/App.wrap.ts:50:/** a container unwrapping freed the text of, and how the text sat in it */
+packages/excalidraw/components/App.wrap.ts:51:type UnwrappedContainer = {
+packages/excalidraw/components/App.wrap.ts:77: * Wraps the selection in what fits it, or unwraps it, preferring containers
+packages/excalidraw/components/App.wrap.ts:88: * the new containers (2) are removed rather than kept, and the unwrapped texts
+packages/excalidraw/components/App.wrap.ts:98:    /** the containers it unwrapped */
+packages/excalidraw/components/App.wrap.ts:99:    unwrapped?: readonly UnwrappedContainer[];
+packages/excalidraw/components/App.wrap.ts:114:    if (last?.unwrapped) {
+packages/excalidraw/components/App.wrap.ts:115:      const rewrapped = this.rewrap(elements, appState, last.unwrapped);
+packages/excalidraw/components/App.wrap.ts:161:      // the labeled containers stay selected, to unwrap next along with the
+packages/excalidraw/components/App.wrap.ts:177:      return this.unwrap(elements, appState, labeledContainers, last?.created);
+packages/excalidraw/components/App.wrap.ts:180:    const frameToUnwrap = getFrameToUnwrap(
+packages/excalidraw/components/App.wrap.ts:184:    if (frameToUnwrap) {
+packages/excalidraw/components/App.wrap.ts:185:      return unwrapFrame(elements, appState, frameToUnwrap, this.app);
+packages/excalidraw/components/App.wrap.ts:203:  private unwrap(
+packages/excalidraw/components/App.wrap.ts:213:    const unwrapped: UnwrappedContainer[] = [];
+packages/excalidraw/components/App.wrap.ts:230:      unwrapped.push({
+packages/excalidraw/components/App.wrap.ts:279:    // also drops the line editor of an unwrapped arrow
+packages/excalidraw/components/App.wrap.ts:287:      unwrapped,
+packages/excalidraw/components/App.wrap.ts:298:   * puts the unwrapped texts back into their containers as they sat in them,
+packages/excalidraw/components/App.wrap.ts:305:    unwrapped: readonly UnwrappedContainer[],
+packages/excalidraw/components/App.wrap.ts:311:    for (const entry of unwrapped) {
+packages/excalidraw/components/App.wrap.ts:384:        // a note's label keeps the size picked while it was unwrapped
+packages/excalidraw/components/App.wrap.ts:420:        unwrapped
+packages/excalidraw/actions/actionFrame.ts:155:export const getFrameToUnwrap = (
+packages/excalidraw/actions/actionFrame.ts:191:export const unwrapFrame = (
+packages/excalidraw/actions/actionFrame.ts:339:export const actionWrapSelectionInFrame = register({
+packages/excalidraw/actions/actionFrame.ts:342:    getFrameToUnwrap(
+packages/excalidraw/actions/actionFrame.ts:359:    // selecting all of a frame's children unwraps them instead
+packages/excalidraw/actions/actionFrame.ts:360:    const frameToUnwrap = getFrameToUnwrap(
+packages/excalidraw/actions/actionFrame.ts:365:    return frameToUnwrap
+packages/excalidraw/actions/actionFrame.ts:366:      ? unwrapFrame(elements, appState, frameToUnwrap, app)

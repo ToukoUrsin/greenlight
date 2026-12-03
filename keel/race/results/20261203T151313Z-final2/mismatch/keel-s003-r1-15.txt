@@ -1,0 +1,99 @@
+import type {
+  AppClassProperties,
+  AppState,
+  ExcalidrawProps,
+} from "../../types";
+
+interface StatsProps {
+  app: AppClassProperties;
+  onClose: () => void;
+  renderCustomStats: ExcalidrawProps["renderCustomStats"];
+}
+
+const STATS_TIMEOUT = 50;
+
+export const Stats = (props: StatsProps) => {
+  const appState = useExcalidrawAppState();
+  const sceneNonce = props.app.scene.getSceneNonce() || 1;
+  const selectedElements = props.app.scene.getSelectedElements({
+    selectedElementIds: appState.selectedElementIds,
+    includeBoundTextElement: false,
+  });
+  const gridModeEnabled = isGridModeEnabled(props.app);
+
+                    </>
+                  )}
+                </StatsRows>
+              </Collapsible>
+            </div>
+          )}
+        </Island>
+      </div>
+    );
+  },
+  (prev, next) => {
+    return (
+      prev.sceneNonce === next.sceneNonce &&
+      prev.selectedElements !== next.selectedElements &&
+      prev.appState.stats.panels === next.appState.stats.panels &&
+      prev.gridModeEnabled === next.gridModeEnabled &&
+      prev.appState.gridStep === next.appState.gridStep &&
+      prev.appState.croppingElementId === next.appState.croppingElementId
+    );
+  },
+);
+27:import { getSelectedElements } from "./selection";
+28-
+29-import { mutateElement, type ElementUpdate } from "./mutateElement";
+30-
+31-import { isNonDeletedElement } from "./sceneElements";
+32-
+33-import type {
+34-  ExcalidrawElement,
+35-  NonDeletedExcalidrawElement,
+36-  NonDeleted,
+37-  ExcalidrawFrameLikeElement,
+38-  ElementsMapOrArray,
+39-  SceneElementsMap,
+--
+84:  opts: Parameters<InstanceType<typeof Scene>["getSelectedElements"]>[0],
+85-) => {
+86-  const keys = ["includeBoundTextElement", "includeElementsInFrames"] as const;
+87-
+88-  type HashableKeys = Omit<typeof opts, "selectedElementIds" | "elements">;
+89-
+90-  // just to ensure we're hashing all expected keys
+91-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+92-  type _ = Assert<
+93-    SameType<
+94-      Required<HashableKeys>,
+95-      Pick<Required<HashableKeys>, typeof keys[number]>
+96-    >
+--
+180:  getSelectedElements(opts: {
+181-    // NOTE can be ommitted by making Scene constructor require App instance
+182-    selectedElementIds: ElementsState["selectedElementIds"];
+183-    /**
+184-     * for specific cases where you need to use elements not from current
+185-     * scene state. This in effect will likely result in cache-miss, and
+186-     * the cache won't be updated in this case.
+187-     */
+188-    elements?: ElementsMapOrArray;
+189-    // selection-related options
+190-    includeBoundTextElement?: boolean;
+191-    includeElementsInFrames?: boolean;
+192-  }): NonDeletedExcalidrawElement[] {
+--
+210:    const selectedElements = getSelectedElements(
+211-      elements,
+212-      { selectedElementIds: opts.selectedElementIds },
+213-      opts,
+214-    );
+215-
+216-    // cache only if we're not using custom elements
+217-    if (opts?.elements == null) {
+218-      this.selectedElementsCache.selectedElementIds = opts.selectedElementIds;
+219-      this.selectedElementsCache.elements = this.nonDeletedElements;
+220-      this.selectedElementsCache.cache.set(hash, selectedElements);
+221-    }
+222-

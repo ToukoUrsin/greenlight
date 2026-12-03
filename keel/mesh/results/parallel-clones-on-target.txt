@@ -1,0 +1,9 @@
+# on mesh-b (8 vCPU), pages already in the local cache, clones restored through userfaultfd (no traffic to A)
+# python3 remote_fork.py run --src <A> --tpl benchp --no-local --ws node --cmd 'node -e "console.log(6*7)"' --n 24 --parallel P --quiet
+8
+{"summary": true, "tpl": "benchp", "n": 24, "parallel": 1, "ok": 24, "wall_ms": 5246.4, "setup_ms": 0.3, "total_ms_p50": 219.71, "total_ms_max": 248.5, "total_ms_min": 142.52, "rx_bytes": 237688}
+{"summary": true, "tpl": "benchp", "n": 24, "parallel": 4, "ok": 24, "wall_ms": 2199.1, "setup_ms": 0.3, "total_ms_p50": 344.93, "total_ms_max": 383.19, "total_ms_min": 282.75, "rx_bytes": 475232}
+{"summary": true, "tpl": "benchp", "n": 24, "parallel": 8, "ok": 24, "wall_ms": 1944.3, "setup_ms": 0.3, "total_ms_p50": 576.88, "total_ms_max": 708.63, "total_ms_min": 452.7, "rx_bytes": 65544}
+true:
+{"summary": true, "tpl": "benchp", "n": 40, "parallel": 1, "ok": 40, "wall_ms": 1638.3, "setup_ms": 10.2, "total_ms_p50": 36.88, "total_ms_max": 45.02, "total_ms_min": 29.77, "rx_bytes": 16392}
+{"summary": true, "tpl": "benchp", "n": 40, "parallel": 8, "ok": 40, "wall_ms": 498.1, "setup_ms": 0.3, "total_ms_p50": 82.54, "total_ms_max": 136.28, "total_ms_min": 54.01, "rx_bytes": 131088}

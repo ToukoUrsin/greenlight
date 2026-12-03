@@ -1,0 +1,159 @@
+
+ RUN  v3.0.6 /home/user/excalidraw
+
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx (63 tests | 5 failed) 76324ms
+   ✓ FontPicker > should be able to open font picker 939ms
+   ✓ FontPicker > only reacts to provider key changes, not resolver identity 376ms
+   ✓ FontPicker > does not expose custom fonts cached by another editor
+   ✓ FontPicker > creates no IntersectionObserver without font providers 387ms
+   ✓ FontPicker > reverts a hover preview as a newer version, so collab syncs it 772ms
+   ✓ FontPicker > leaves the elements alone when the picker closes without a preview 4323ms
+   ✓ FontPicker > takes a preview back to where it started, not to where the picker opened 1302ms
+   ✓ FontPicker > restores the font size a preview refitted on a sticky note 676ms
+   ✓ FontPicker > lets a font be undone which was picked after a font repair landed on its preview
+   ✓ FontPicker > takes back the font alone when the text was edited during the preview
+   ✓ FontPicker > reverts a hover preview when clicking outside the picker
+   ✓ FontPicker > doesn't restore an element deleted during a hover preview
+   ✓ FontPicker > reverts a hover preview after a close request which keeps the popup open
+   ✓ FontPicker > closes on Escape, from the search too, taking a preview back
+   ✓ FontPicker > lists a family by its preview text in place of the provider's icon
+   ✓ FontPicker > lists a family by the icon our own fonts of its kind have
+   ✓ FontPicker > registers a visible available font before previewing it
+   ✓ FontPicker > shows the retry state when registering a visible font fails
+   ✓ FontPicker > ignores a resolution after the search query changes
+   ✓ FontPicker > ignores a resolution after the picker closes
+   ✓ FontPicker > moves keyboard navigation past a failed font
+   × FontPicker > preserves recalculated geometry after a keep-open selection 3170ms
+     → expected 5 to be 'test.provider:Tall' // Object.is equality
+   ✓ FontPicker > repairs a font change measured while `document.fonts.check` lied 653ms
+   ✓ FontPicker > preserves geometry recalculated after a deferred font face load 1224ms
+   ✓ FontPicker > drops an in-flight selection when the providers change 512ms
+   ✓ FontPicker > refreshes scene groups when a custom family arrives while open
+   ✓ FontPicker > keeps scene groups free of a hover preview while fonts register
+   ✓ FontPicker > lists the current default family even when no element uses it
+   ✓ FontPicker > shows a scene font it doesn't offer by the label its resolver gave
+   ✓ FontPicker > keeps a retried selection committed during a hover preview 853ms
+   ✓ FontPicker > lets a newer selection supersede an in-flight resolution
+   ✓ FontPicker > heals geometry when the font load settles during a hover preview 713ms
+   ✓ FontPicker > provider search > lists the first matches, selecting one applies it 424ms
+   ✓ FontPicker > provider search > suggests only when nothing matches, never on a bare Enter 373ms
+   × FontPicker > provider search > never tries a typed name as a font of its own 4376ms
+     → Unable to find an element with the text: No fonts found. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+   ✓ FontPicker > provider search > shows a font by its label, and saves it by its id 2800ms
+   ✓ FontPicker > provider search > shows a pending search as such 1419ms
+   × FontPicker > provider search > keeps focus in the popup after a keep-open selection while editing 5940ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ FontPicker > provider search > shares the result slots between providers 3052ms
+   × FontPicker > provider search > drops suggestions while another provider matches 6007ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ FontPicker > provider search > aborts a superseded search 1973ms
+   ✓ FontPicker > list > leads the available fonts with our own, ahead of a provider's 1127ms
+   ✓ FontPicker > list > counts a font as the scene's only once an element uses it 653ms
+   ✓ FontPicker > list > lists deprecated fonts of ours right below the current ones 3839ms
+   × FontPicker > list > lists a favorite once, below the scene's fonts 7281ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ FontPicker > list > scrolls to the highlighted font on open and on keyboard navigation only 1196ms
+   ✓ FontPicker > list > loading more > appends a provider's fonts on demand, then as the list's end is reached 1638ms
+   ✓ FontPicker > list > loading more > points at the search once a provider able to search has no more to load 1030ms
+   ✓ FontPicker > list > loading more > keeps what got loaded, and loading at the list's end, when the picker reopens 403ms
+   ✓ FontPicker > list > loading more > lists nothing on a scroll before it was asked for, nor offers it while searching 446ms
+   ✓ FontPicker > list > loading more > offers nothing more when a provider has no font beyond the listed ones
+   ✓ FontPicker > list > loading more > offers more also when the scene uses every available font
+   ✓ FontPicker > list > loading more > offers nothing more without a provider able to page
+   ✓ FontPicker > top picks drag & drop > pins a font dragged from the list, replacing the hovered slot 1412ms
+   ✓ FontPicker > top picks drag & drop > pins a custom font as its preview text, resolving it on select 557ms
+   ✓ FontPicker > top picks drag & drop > refuses pinning an already pinned font 4542ms
+   ✓ FontPicker > top picks drag & drop > reorders picks dragged within the strip 1924ms
+   ✓ FontPicker > top picks drag & drop > pads a short customized list with unpicked defaults 1059ms
+   ✓ FontPicker > top picks drag & drop > adds a font dropped on the favorites zone, and removes it the same way 918ms
+   ✓ FontPicker > top picks drag & drop > offers no favorites zone unless the host keeps favorites 600ms
+   ✓ FontPicker > top picks drag & drop > shows the host's tip in place of its own
+   ✓ FontPicker > top picks drag & drop > shows no tip text when the host passes null
+   ✓ FontPicker > top picks drag & drop > resets customized picks from the tip's reset link
+ ✓ packages/element/src/__tests__/transform.test.ts (48 tests) 4942ms
+   ✓ Test Transform > should create shapes for start / end without ids where arrows in any direction start / end 4344ms
+ ✓ packages/element/src/__tests__/stickyNote.test.ts (48 tests) 465ms
+ ✓ packages/excalidraw/components/Stats/stats.test.tsx (20 tests) 8453ms
+   ✓ binding with linear elements > should remain bound to linear element on small position change 1011ms
+   ✓ binding with linear elements > should unbind linear element on large position change 358ms
+   ✓ stats for a non-generic element > text element 3894ms
+   ✓ stats for a non-generic element > frame element 519ms
+ ✓ packages/element/tests/textWrapping.test.ts (53 tests) 42ms
+ ✓ packages/excalidraw/actions/actionDuplicateSelection.test.tsx (18 tests) 2630ms
+   ✓ actionDuplicateSelection > duplicating frames > frame selected only 370ms
+   ✓ actionDuplicateSelection > duplicating frames > frame selected only (with text container) 320ms
+ ✓ packages/excalidraw/components/TTDDialog/utils/chat.test.ts (27 tests) 18ms
+ ✓ packages/excalidraw/components/TTDDialog/utils/TTDstreamFetch.test.ts (21 tests) 15ms
+ ✓ packages/excalidraw/components/Sidebar/Sidebar.test.tsx (12 tests) 2225ms
+   ✓ Sidebar > General behavior > should render custom sidebar 521ms
+   ✓ Sidebar > General behavior > should toggle sidebar using excalidrawAPI.toggleSidebar() 520ms
+ ✓ packages/utils/tests/export.test.ts (19 tests) 522ms
+ ✓ packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.test.ts (19 tests) 16ms
+ ✓ packages/element/tests/recognizeShape.test.ts (21 tests) 3494ms
+   ✓ recognizeShape > is invariant to where, how big and how rotated a shape is drawn > recognizes a square 3052ms
+ ✓ packages/common/src/colors.test.ts (65 tests) 17ms
+ ✓ packages/element/tests/embeddable.test.ts (19 tests) 13ms
+ ✓ packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts (29 tests) 7ms
+ ✓ packages/excalidraw/actions/actionProperties.test.tsx (14 tests) 1740ms
+ ✓ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts (31 tests) 6ms
+ ✓ packages/excalidraw/actions/actionDeleteSelected.test.tsx (8 tests) 1417ms
+   ✓ deleting selected elements when frame selected should keep children + select them > frame only 375ms
+   ✓ deleting selected elements when frame selected should keep children + select them > frame + text container (text's frameId set) 361ms
+ ✓ packages/common/src/utils.test.ts (11 tests) 67ms
+ ✓ packages/common/tests/keys.test.ts (8 tests) 4ms
+ ✓ packages/excalidraw/actions/actionFlip.test.tsx (5 tests) 6454ms
+   ✓ flipping re-centers selection > elbow arrow touches group selection side yet it remains in place after multiple moves 584ms
+   ✓ flipping arrowheads > flipping bound arrow should flip arrowheads only 306ms
+   ✓ flipping arrowheads > flipping unbound arrow shouldn't flip arrowheads 4694ms
+   ✓ flipping arrowheads > flipping bound arrow shouldn't flip arrowheads if selected alongside non-arrow eleemnt 684ms
+ ✓ packages/math/tests/pca.test.ts (16 tests) 7ms
+ ✓ packages/common/tests/fontFamily.test.ts (17 tests) 5ms
+ ✓ packages/math/tests/ellipse.test.ts (8 tests) 4ms
+ ✓ packages/excalidraw/components/DefaultSidebar.test.tsx (7 tests) 1153ms
+   ✓ DefaultSidebar > when `docked={undefined}` & `onDock={undefined}`, should allow docking 404ms
+   ✓ DefaultSidebar > when `docked={undefined}` & `onDock`, should allow docking 302ms
+ ✓ packages/element/tests/geometricShapes.test.ts (5 tests) 4ms
+ ✓ packages/math/tests/polygon.test.ts (11 tests) 15ms
+ ✓ packages/excalidraw/components/FontPicker/fontProviderInfo.test.tsx (4 tests) 5ms
+ ✓ packages/common/tests/binary-heap.test.ts (11 tests) 8ms
+ ✓ packages/element/tests/renderEnvironmentCaches.test.ts (2 tests) 7ms
+ ✓ packages/excalidraw/components/hoc/withInternalFallback.test.tsx (4 tests) 1671ms
+   ✓ Test internal component fallback rendering > should render only one menu per excalidraw instance (custom menu first scenario) 475ms
+   ✓ Test internal component fallback rendering > should render only one menu per excalidraw instance (default menu first scenario) 842ms
+ ✓ packages/math/tests/curve.test.ts (6 tests) 4ms
+ ✓ packages/excalidraw/components/TTDDialog/common.test.ts (2 tests) 12ms
+ ✓ packages/excalidraw/components/Trans.test.tsx (1 test) 189ms
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) 53ms
+ ✓ packages/element/tests/sizeHelpers.test.ts (7 tests) 3ms
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) 592ms
+   ✓ UserList > retains the local dropdown when the same account has multiple clients 590ms
+ ✓ packages/common/src/appEventBus.test.ts (4 tests) 4ms
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) 903ms
+   ✓ element locking > should not show unlockAllElements action in contextMenu if no elements locked 442ms
+   ✓ element locking > should unlock all elements and select them when using unlockAllElements action in contextMenu 459ms
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) 42ms
+ ✓ packages/math/tests/range.test.ts (7 tests) 3ms
+ ❯ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests | 1 failed) 5499ms
+   × Test <DropdownMenu/> > closes on Escape 3728ms
+     → still loading
+   ✓ Test <DropdownMenu/> > closes main menu on outside pointer and touch events after reopening 1448ms
+   ✓ Test <DropdownMenu/> > closes more tools on outside pointer and touch events after reopening 322ms
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) 258ms
+ ✓ packages/common/tests/queue.test.ts (2 tests) 108ms
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) 3ms
+ ✓ packages/element/tests/selection.test.ts (2 tests) 2ms
+ ✓ packages/common/tests/url.test.tsx (1 test) 3ms
+ ✓ packages/math/tests/segment.test.ts (5 tests) 3ms
+ ✓ packages/math/tests/line.test.ts (3 tests) 2ms
+ ✓ packages/math/tests/point.test.ts (1 test) 3ms
+ ✓ packages/math/tests/vector.test.ts (1 test) 2ms
+
+ Test Files  2 failed | 49 passed (51)
+      Tests  6 failed | 695 passed | 1 skipped (702)
+   Start at  10:23:46
+   Duration  409.46s (transform 48.39s, setup 60.47s, collect 132.52s, tests 119.44s, environment 67.66s, prepare 7.05s)
+
+[ELIFECYCLE] Command failed with exit code 1.

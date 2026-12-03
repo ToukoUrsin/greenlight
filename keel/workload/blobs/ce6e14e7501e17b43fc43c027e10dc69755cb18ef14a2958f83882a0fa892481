@@ -1,0 +1,43 @@
+packages/element/src/frame.ts:6:  segmentsIntersectAt,
+packages/element/src/frame.ts:91:      segmentsIntersectAt(frameLineSegment, elementLineSegment),
+packages/math/src/segment.ts:72:export const segmentsIntersectAt = <Point extends GlobalPoint | LocalPoint>(
+packages/element/tests/geometricShapes.test.ts:7:  segmentsIntersectAt,
+packages/element/tests/geometricShapes.test.ts:143:    expect(segmentsIntersectAt(lineA, lineB)).toEqual([2, 4]);
+packages/element/tests/geometricShapes.test.ts:144:    expect(segmentsIntersectAt(lineA, lineC)).toBe(null);
+packages/element/tests/geometricShapes.test.ts:145:    expect(segmentsIntersectAt(lineB, lineC)).toBe(null);
+packages/element/tests/geometricShapes.test.ts:146:    expect(segmentsIntersectAt(lineC, lineD)).toBe(null); // Line overlapping line is not intersection!
+packages/element/tests/geometricShapes.test.ts:147:    expect(segmentsIntersectAt(lineE, lineD)).toBe(null);
+packages/element/tests/geometricShapes.test.ts:148:    expect(segmentsIntersectAt(lineF, lineG)).toBe(null);
+packages/element/src/geometricShapes.ts:28:  segmentsIntersectAt,
+packages/element/src/geometricShapes.ts:367:    .map((s) => segmentsIntersectAt(segment, s))
+  );
+  const lineC: LineSegment<GlobalPoint> = lineSegment(
+    pointFrom(1, 8),
+    pointFrom(3, 8),
+  );
+  const lineD: LineSegment<GlobalPoint> = lineSegment(
+    pointFrom(1, 8),
+    pointFrom(3, 8),
+  );
+  const lineE: LineSegment<GlobalPoint> = lineSegment(
+    pointFrom(1, 9),
+    pointFrom(3, 9),
+  );
+  const lineF: LineSegment<GlobalPoint> = lineSegment(
+    pointFrom(1, 2),
+    pointFrom(3, 4),
+  );
+  const lineG: LineSegment<GlobalPoint> = lineSegment(
+    pointFrom(0, 1),
+    pointFrom(2, 3),
+  );
+
+  it("intersection", () => {
+    expect(segmentsIntersectAt(lineA, lineB)).toEqual([2, 4]);
+    expect(segmentsIntersectAt(lineA, lineC)).toBe(null);
+    expect(segmentsIntersectAt(lineB, lineC)).toBe(null);
+    expect(segmentsIntersectAt(lineC, lineD)).toBe(null); // Line overlapping line is not intersection!
+    expect(segmentsIntersectAt(lineE, lineD)).toBe(null);
+    expect(segmentsIntersectAt(lineF, lineG)).toBe(null);
+  });
+});

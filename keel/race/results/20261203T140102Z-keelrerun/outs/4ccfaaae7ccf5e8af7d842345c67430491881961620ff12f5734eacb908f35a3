@@ -1,0 +1,146 @@
+  stacks: [
+    {
+      method: '',
+      file: '<ROOT>/packages/excalidraw/tests/drawShape.test.tsx',
+      line: 327,
+      column: 5
+    }
+  ]
+}
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:327:5
+    325|
+    326|     const arrow = h.elements.find((element) => element.type === "arrow…
+    327|     assert(isArrowElement(arrow));
+       |     ^
+    328|
+    329|     expect(arrow.startBinding).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > keeps a line touching no shape a line
+AssertionError: expected [] to deeply equal [ 'line' ]
+
+- Expected
++ Received
+
+- [
+-   "line",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:341:55
+    339|     sketch(seg([100, 100], [400, 400], 30));
+    340|
+    341|     expect(h.elements.map((element) => element.type)).toEqual(["line"]…
+       |                                                       ^
+    342|   });
+    343|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape styles panel & selection (preview path) > does not select a recognized arrow drawn with a live preview
+AssertionError: expected [] to deeply equal [ 'arrow' ]
+
+- Expected
++ Received
+
+- [
+-   "arrow",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:398:55
+    396|     sketchWithPreview(arrowPath(100, 100, 400, 300));
+    397|
+    398|     expect(h.elements.map((element) => element.type)).toEqual(["arrow"…
+       |                                                       ^
+    399|     expect(h.state.selectedElementIds).toEqual({});
+    400|     expect(h.state.selectedLinearElement).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape styles panel & selection (preview path) > shows no preview for lines (noise), yet still commits them on release
+AssertionError: expected [] to deeply equal [ 'line' ]
+
+- Expected
++ Received
+
+- [
+-   "line",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:425:55
+    423|
+    424|     mouse.upAt(400, 400);
+    425|     expect(h.elements.map((element) => element.type)).toEqual(["line"]…
+       |                                                       ^
+    426|   });
+    427|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape styles panel & selection (preview path) > upgrades a line between two bindable shapes identically with a live preview
+{
+  message: '',
+  actual: 'null',
+  expected: 'undefined',
+  showDiff: false,
+  stackStr: 'AssertionError: \n' +
+    '    at <ROOT>/packages/excalidraw/tests/drawShape.test.tsx:448:5\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:174:14\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:558:28\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:61:24\n' +
+    '    at new Promise (<anonymous>)\n' +
+    '    at runWithTimeout (<ROOT>/node_modules/@vitest/runner/dist/index.js:41:12)\n' +
+    '    at runTest (<ROOT>/node_modules/@vitest/runner/dist/index.js:1137:17)\n' +
+    '    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)\n' +
+    '    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)\n' +
+    '    at runFiles (<ROOT>/node_modules/@vitest/runner/dist/index.js:1348:5)',
+  nameStr: 'AssertionError',
+  name: 'AssertionError',
+  ok: false,
+  stack: 'AssertionError: \n' +
+    '    at <ROOT>/packages/excalidraw/tests/drawShape.test.tsx:448:5\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:174:14\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:558:28\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:61:24\n' +
+    '    at new Promise (<anonymous>)\n' +
+    '    at runWithTimeout (<ROOT>/node_modules/@vitest/runner/dist/index.js:41:12)\n' +
+    '    at runTest (<ROOT>/node_modules/@vitest/runner/dist/index.js:1137:17)\n' +
+    '    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)\n' +
+    '    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)\n' +
+    '    at runFiles (<ROOT>/node_modules/@vitest/runner/dist/index.js:1348:5)',
+  stacks: [
+    {
+      method: '',
+      file: '<ROOT>/packages/excalidraw/tests/drawShape.test.tsx',
+      line: 448,
+      column: 5
+    }
+  ]
+}
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:448:5
+    446|
+    447|     const arrow = h.elements.find((element) => element.type === "arrow…
+    448|     assert(isArrowElement(arrow));
+       |     ^
+    449|
+    450|     expect(arrow.startBinding?.elementId).toBe(start.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯
+
+ FAIL  packages/math/tests/pca.test.ts > elongation > is 0 for a straight spread and 1 for an isotropic one
+AssertionError: expected 1 to be close to +0, received difference is 1, but expected 0.005
+ ❯ packages/math/tests/pca.test.ts:127:57
+    125| describe("elongation", () => {
+    126|   it("is 0 for a straight spread and 1 for an isotropic one", () => {
+    127|     expect(elongation(principalAxes(horizontalSpread))).toBeCloseTo(0);
+       |                                                         ^
+    128|     expect(
+    129|       elongation(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/20]⎯
+
+ Test Files  3 failed | 158 passed (161)
+      Tests  20 failed | 2950 passed | 47 skipped | 1 todo (3018)

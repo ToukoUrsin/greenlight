@@ -1,0 +1,66 @@
+  }
+
+  /**
+   * Advances the list markers of the duplicated texts (`1.` -> `2.`) once
+   * the duplication is committed, as a separate undo step, so that undo
+   * reverts the markers first.
+   */
+  advanceListMarkers = (duplicatedElements: readonly ExcalidrawElement[]) => {
+    this.afterCommit(() => {
+      const duplicates = duplicatedElements.flatMap(
+        (element) => this.app.scene.getNonDeletedElement(element.id) ?? [],
+      );
+
+      return (
+        advanceDuplicatedListMarkers(
+          duplicates,
+          this.app.scene,
+          this.app.renderEnvironment,
+        ).length > 0
+      );
+    });
+  };
+
+  /**
+   * The text whose editing an alt-press on it ended, while the press is
+   * handed over to the canvas (see `handOverTextEditorPress()`).
+   */
+  handedOverTextId: ExcalidrawTextElement["id"] | null = null;
+
+  /**
+   * An alt-press on the text being edited, once it ended the editing, is
+   * handed over to the canvas, for the text to be alt-dragged (duplicated) as
+   * on the canvas — its duplicate is then edited on drop.
+   */
+  handOverTextEditorPress = (
+    event: PointerEvent,
+----
+        this.app.renderEnvironment,
+      );
+
+      // (after advancing the list markers, which may resize the duplicates)
+      duplicatedElements.forEach((element) => {
+        pointerDownState.originalElements.set(
+          element.id,
+          deepCopyElement(element),
+        );
+      });
+
+      selectedElements.forEach((element) => {
+        if (
+          isBindableElement(element) &&
+          element.boundElements?.some((other) => other.type === "arrow")
+        ) {
+          updateBoundElements(element, this.app.scene, {
+            renderEnvironment: this.app.renderEnvironment,
+          });
+        }
+      });
+
+      this.app.maybeCacheVisibleGaps(event, selectedElements, true);
+      this.app.maybeCacheReferenceSnapPoints(event, selectedElements, true);
+    });
+
+    this.app.fonts.onElementsDuplicated(duplicatedElements);
+  };
+}

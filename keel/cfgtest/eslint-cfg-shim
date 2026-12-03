@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""cfgtest/eslint-cfg-shim: drop-in for node_modules/.bin/eslint in runs whose session state touches a CONFIG file (keeld's
+guard; rw's eslint-shim stays the drop-in for every other run, unchanged). rw's certificates are proven for the base config;
+here they are keyed by a lint config hash = sha256 over (path, sha) of every .eslintrc*/.eslintignore/.prettierrc*/
+prettier.config.*/.prettierignore/.editorconfig/babel config/tsconfig*.json/package.json in the tree (node_modules, .git out).
+  hash == base hash (the config edit is not a lint config)  -> rw's eslint-shim as it is
+  hash has certificates (/home/user/rwlint/cfg/<hash>/)      -> rw's keel-lint with THAT manifest + certs ("warm")
+  no certificates, whole-tree lint (pnpm test:code argv)     -> real ESLint once with -f json (cold cost), printed through
+        ESLint's own stylish formatter (same bytes), then keel-lint certify turns its per-file results into the manifest of
+        this hash ("first (start-up)")
+  anything else (other argv before certificates, stderr noise that cannot be placed, ESLint crash) -> real ESLint.
+Every call appends {hash, call, ms} to /home/user/rwlint/cfg/log.jsonl. 8 hashes kept, least recently used out."""
+import os, sys, re, json, hashlib, time, subprocess, tempfile, shutil
+H = '/home/user/rwlint'; RW = H + '/eslint-shim'; KL = H + '/keel-lint'; CFG = H + '/cfg'; ROOT = '/home/user/excalidraw'
+HERE = '/home/user/rwlint/cfgsup'   # keeld hides /home/user/cfgtest inside its runs; /home/user/rwlint stays visible
+TAIL = 'ESLint found too many warnings (maximum: 0).\n'
+ENVK = ('TIMING', 'DEBUG', 'FORCE_COLOR', 'NO_COLOR', 'NODE_DISABLE_COLORS', 'CLICOLOR_FORCE', 'NODE_OPTIONS', 'NODE_ENV', 'BABEL_ENV', 'NODE_DEBUG', 'ESLINT_USE_FLAT_CONFIG')
+CRE = re.compile(r'^(\.eslintrc.*|\.eslintignore|\.prettierrc.*|prettier\.config\..*|\.prettierignore|\.editorconfig|\.babelrc.*|babel\.config\..*|tsconfig.*\.json|jsconfig.*\.json|package\.json)$')
+WHOLE = ['--max-warnings=0', '--ext', '.js,.ts,.tsx', '.']
+KEEP = 8
+def cfg_hash(root):
+    items = []
+    for d, dirs, files in os.walk(root):
+        dirs[:] = [x for x in dirs if x not in ('node_modules', '.git')]
+        for f in files:
+            if CRE.match(f):
+                p = os.path.join(d, f)
+                try: b = open(p, 'rb').read()
+                except OSError: b = b'?'
+                items.append((os.path.relpath(p, root), hashlib.sha256(b).hexdigest()))
+    items.sort()
+    return hashlib.sha256(json.dumps(items).encode()).hexdigest()[:12]
+T0 = time.time()
+def note(h, call, **kw):
+    try:
+        with open(CFG + '/log.jsonl', 'a') as f: f.write(json.dumps(dict(t=round(time.time(), 3), config_hash=h, config_call=call, ms=round((time.time() - T0) * 1000), argv=sys.argv[1:], **kw)) + '\n')
+    except OSError: pass
+def real_argv(args):
+    # the ORIGINAL pnpm shim (copy made at install) with $0 = the path it is bound over: it finds eslint relative to $0
+    return ['/bin/sh', '-c', open(HERE + '/eslint-orig.sh').read(), ROOT + '/node_modules/.bin/eslint'] + list(args)
+def rw(real):
+    sys.stdout.flush(); sys.stderr.flush()
+    if real:
+        os.environ['KEEL_LINT_INNER'] = '1'; a = real_argv(sys.argv[1:]); os.execv(a[0], a)
+    os.execv(RW, [RW] + sys.argv[1:])
+def main():
+    argv = sys.argv[1:]
+    if argv[:1] == ['--hash']: print(cfg_hash(argv[1])); return 0
+    if os.environ.get('KEEL_LINT_INNER') or any(k in os.environ for k in ENVK) or os.isatty(1) or os.isatty(2) \
+            or os.path.realpath(os.getcwd()) != ROOT or not os.path.exists(KL) or not os.path.exists(CFG + '/base-hash') or not os.path.exists(RW):
+        rw(True)
+    h = cfg_hash(ROOT)
+    if h == open(CFG + '/base-hash').read().strip(): note('base', 'base certificates (rw shim)'); rw(False)
+    D = CFG + '/' + h
+    if os.path.exists(D + '/manifest.json'):
+        try: os.utime(D)
+        except OSError: pass
+        os.environ.update(KEEL_LINT_INNER='1', KEEL_MANIFEST=D + '/manifest.json', KEEL_CERTS=D + '/certs')
+        note(h, 'warm'); sys.stdout.flush()
+        os.execv(KL, [KL, 'eslint'] + argv)
+    if argv != WHOLE or os.path.exists(D + '.no'): note(h, 'real ESLint (no certificates for this hash yet)'); rw(True)
+    tmp = tempfile.mkdtemp(prefix='new-', dir=CFG)
+    with open(tmp + '/base.json', 'wb') as fo:
+        p = subprocess.run(real_argv(argv + ['-f', 'json']), stdout=fo, stderr=subprocess.PIPE, env=dict(os.environ, KEEL_LINT_INNER='1'))
+    rc = p.returncode; err = p.stderr.decode('utf8', 'surrogateescape'); raw = open(tmp + '/base.json', 'rb').read()
+    def refuse(why):
+        shutil.rmtree(tmp, ignore_errors=True)
+        try: open(D + '.no', 'w').write(why)
+        except OSError: pass
+        note(h, 'first (start-up), NOT certified: ' + why)
+    try:
+        res = json.loads(raw); assert isinstance(res, list) and rc in (0, 1)
+    except Exception:
+        sys.stderr.write(err); sys.stderr.flush(); sys.stdout.buffer.write(raw); sys.stdout.flush(); refuse('real ESLint exit %s without a result list' % rc); return rc
+    tail = TAIL if err.endswith(TAIL) else ''; noise = err[:len(err) - len(tail)]
+    sys.stderr.write(noise); sys.stderr.flush()
+    f = subprocess.run(['node', HERE + '/lint_fmt.cjs', ROOT, tmp + '/base.json'])
+    sys.stderr.write(tail); sys.stderr.flush()
+    try:
+        bn = json.load(open(CFG + '/base-noise.json')); rels = [os.path.relpath(r['filePath'], ROOT) for r in res]
+        nm = {rel: bn[rel] for rel in rels if bn.get(rel)}
+        if ''.join(nm.get(rel, '') for rel in rels) != noise: refuse('stderr noise not attributable to files'); return rc
+        if f.returncode != 0: refuse('formatter failed'); return rc
+        json.dump(nm, open(tmp + '/noise.json', 'w'))
+        c = subprocess.run([KL, 'certify', '--root', ROOT, '--eslint-json', tmp + '/base.json', '--noise-json', tmp + '/noise.json', '--out', tmp + '/manifest.json'], capture_output=True)
+        if c.returncode != 0 or not os.path.exists(tmp + '/manifest.json'): refuse('keel-lint certify failed: ' + c.stderr.decode('utf8', 'replace')[-200:]); return rc
+        os.mkdir(tmp + '/certs'); os.chmod(tmp + '/certs', 0o1777); os.chmod(tmp, 0o755); os.remove(tmp + '/base.json')
+        try: os.rename(tmp, D)
+        except OSError: shutil.rmtree(tmp, ignore_errors=True)
+        ds = sorted((x for x in os.listdir(CFG) if re.fullmatch(r'[0-9a-f]{12}', x)), key=lambda x: os.path.getmtime(CFG + '/' + x), reverse=True)
+        for x in ds[KEEP:]: shutil.rmtree(CFG + '/' + x, ignore_errors=True)
+        note(h, 'first (start-up)', certified=True, files=len(res))
+    except Exception as e:
+        refuse('certify error %r' % e)
+    return rc
+if __name__ == '__main__': sys.exit(main())

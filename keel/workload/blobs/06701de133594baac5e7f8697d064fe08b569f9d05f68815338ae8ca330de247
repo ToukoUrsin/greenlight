@@ -1,0 +1,40 @@
+291:  it("two-finger scroll works", () => {
+292-    // scroll horizontally vertically
+293-
+294-    const startScrollY = h.state.scrollY;
+295-
+296-    finger1.downAt(0, 0);
+297-    finger2.downAt(10, 0);
+298-
+299-    finger1.clientY -= 10;
+300-    finger2.clientY -= 10;
+301-
+302-    finger1.moveTo();
+303-    finger2.moveTo();
+304-
+305-    finger1.upAt();
+306-    finger2.upAt();
+307-    expect(h.state.scrollY).toBeLessThan(startScrollY);
+308-
+309-    // scroll horizontally
+310-
+311-    const startScrollX = h.state.scrollX;
+312-
+313-    finger1.downAt();
+314-    finger2.downAt();
+315-
+316-    finger1.clientX += 10;
+317-    finger2.clientX += 10;
+318-
+319-    finger1.moveTo();
+320-    finger2.moveTo();
+321-
+9:packages/excalidraw/components/App.tsx:8103:            scrollY: zoomedViewport.scrollY + (2 * deltaY) / zoomValue,
+1184:        const deltaY = y - this.state.selectedLinearElement.pointerOffset.y;
+1190:              deltaY,
+1197:              deltaY,
+1307:        const deltaY = y - this.state.selectedLinearElement.pointerOffset.y;
+1313:              deltaY,
+1320:              deltaY,
+8069:      const deltaY = center.y - gesture.lastCenter.y;
+8103:            scrollY: zoomedViewport.scrollY + (2 * deltaY) / zoomValue,

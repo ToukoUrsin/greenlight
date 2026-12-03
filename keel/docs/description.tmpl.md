@@ -1,0 +1,5 @@
+# Submission description (about 150 words)
+
+keel: the tool call is the unit, not the VM.
+
+For anyone running coding agents on a repo with a slow test suite. In {{wl.tool_share:sessions}} recorded Claude Code sessions on excalidraw, tool calls were {{wl.tool_share:toolpct}}% of session time, mostly tests, typecheck and lint. On Boat each agent runs every check cold. keel sits under unmodified agents and makes each call do a fraction of the work: only the tests an edit can affect run ({{warm.vitest_cov:bs}} s -> {{warm.vitest_cov:ks}} s median), the type checker stays loaded ({{warm.tsc_body:bs}} s -> {{warm.tsc_body:k}} ms), lint answers what is proven unchanged ({{rw.lint_first_call:bs}} s -> {{rw.lint_first_call:k}} ms, equal to ESLint on {{rw.lint_first_call:eqs}} mutants). Less work means fewer machine-seconds: on the final 100-agent run keel waited {{race.final:r}}x less on tools and used {{race.final_cpu:r}}x less CPU, but its 20 machines cost ${{race.final_cost:k}} against ${{race.final_cost:b}} for a hundred sandboxes. Every number reruns with claims/run.sh.

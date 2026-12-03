@@ -1,0 +1,115 @@
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > export background > JPEG export paints the default background instead of `false`
+AssertionError: expected "warn" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st warn call:
+
+    Array [
+      "Excalidraw: no font resolver for "test.registered:First", so its text is exported in a fallback font. Register one for the "test.registered" provider with `registerFontResolvers()`, or pass it in `config.fontResolvers`.",
+    ]
+
+Number of calls: 1
+
+ ❯ packages/excalidraw/tests/scene/export.test.ts:666:22
+    664|     });
+    665|     // the default background needs no warning
+    666|     expect(warn).not.toHaveBeenCalled();
+       |                      ^
+    667|
+    668|     const canvasWithoutBackground = document.createElement("canvas");
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > export inputs > without a document font set (e.g. a DOM shim like linkedom) > exports without loading fonts, warning once
+AssertionError: expected "warn" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st warn call:
+
+    Array [
+      "Excalidraw: no font resolver for "test.registered:First", so its text is exported in a fallback font. Register one for the "test.registered" provider with `registerFontResolvers()`, or pass it in `config.fontResolvers`.",
+    ]
+
+Number of calls: 1
+
+ ❯ packages/excalidraw/tests/scene/export.test.ts:764:31
+    762|         },
+    763|       });
+    764|       expect(consoleWarn).not.toHaveBeenCalled();
+       |                               ^
+    765|
+    766|       for (let i = 0; i < 2; i++) {
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > registerFontResolvers > is shared with another copy of the package in the realm
+AssertionError: expected {} to match object { 'test.shared': [Function spy] }
+
+- Expected
++ Received
+
+- {
+-   "test.shared": [Function spy],
+- }
++ {}
+
+ ❯ packages/excalidraw/tests/scene/export.test.ts:548:48
+    546|
+    547|     expect(otherCopy.registerFontResolvers).not.toBe(registerFontResol…
+    548|     expect(otherCopy.getExportFontResolvers()).toMatchObject({
+       |                                                ^
+    549|       "test.shared": resolver,
+    550|     });
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > registerFontResolvers > resolves custom fonts in every export, until taken back
+AssertionError: expected "spy" to be called with arguments: [ 'First' ]
+
+Received:
+
+Number of calls: 0
+
+ ❯ packages/excalidraw/tests/scene/export.test.ts:490:22
+    488|
+    489|     await exportText("test.registered:First");
+    490|     expect(resolver).toHaveBeenCalledWith("First");
+       |                      ^
+    491|     expect(warn).not.toHaveBeenCalled();
+    492|
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  4 failed | 2966 passed | 47 skipped | 1 todo (3018)

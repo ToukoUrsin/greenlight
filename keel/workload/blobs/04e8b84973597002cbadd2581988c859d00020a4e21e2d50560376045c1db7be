@@ -1,0 +1,171 @@
+ ✓ packages/excalidraw/components/FontPicker/fontProviderInfo.test.tsx (4 tests) <D>
+   × FontPicker > reverts a hover preview as a newer version, so collab syncs it <D>
+   × FontPicker > takes a preview back to where it started, not to where the picker opened <D>
+   × FontPicker > restores the font size a preview refitted on a sticky note <D>
+   × FontPicker > lets a font be undone which was picked after a font repair landed on its preview <D>
+   × FontPicker > takes back the font alone when the text was edited during the preview <D>
+   × FontPicker > reverts a hover preview when clicking outside the picker <D>
+   × FontPicker > doesn't restore an element deleted during a hover preview <D>
+   × FontPicker > reverts a hover preview after a close request which keeps the popup open <D>
+   × FontPicker > closes on Escape, from the search too, taking a preview back <D>
+   × FontPicker > registers a visible available font before previewing it <D>
+   × FontPicker > ignores a resolution after the search query changes <D>
+   × FontPicker > ignores a resolution after the picker closes <D>
+   × FontPicker > moves keyboard navigation past a failed font <D>
+   × FontPicker > preserves recalculated geometry after a keep-open selection <D>
+   ✓ FontPicker > repairs a font change measured while `document.fonts.check` lied
+   × FontPicker > preserves geometry recalculated after a deferred font face load <D>
+   × FontPicker > drops an in-flight selection when the providers change <D>
+   ✓ FontPicker > refreshes scene groups when a custom family arrives while open
+   × FontPicker > keeps scene groups free of a hover preview while fonts register <D>
+   ✓ FontPicker > lists the current default family even when no element uses it
+   ✓ FontPicker > shows a scene font it doesn't offer by the label its resolver gave
+   × FontPicker > keeps a retried selection committed during a hover preview <D>
+   × FontPicker > lets a newer selection supersede an in-flight resolution <D>
+   × FontPicker > heals geometry when the font load settles during a hover preview <D>
+   × FontPicker > provider search > lists the first matches, selecting one applies it <D>
+   × FontPicker > provider search > shows a font by its label, and saves it by its id <D>
+   ✓ FontPicker > provider search > shows a pending search as such
+   ✓ FontPicker > list > leads the available fonts with our own, ahead of a provider's
+   ✓ FontPicker > list > counts a font as the scene's only once an element uses it
+   ✓ FontPicker > list > lists deprecated fonts of ours right below the current ones
+   ✓ FontPicker > list > lists a favorite once, below the scene's fonts
+   × FontPicker > list > scrolls to the highlighted font on open and on keyboard navigation only <D>
+   ✓ FontPicker > list > loading more > appends a provider's fonts on demand, then as the list's end is reached
+   ✓ FontPicker > list > loading more > points at the search once a provider able to search has no more to load
+   × FontPicker > list > loading more > keeps what got loaded, and loading at the list's end, when the picker reopens <D>
+   ✓ FontPicker > list > loading more > lists nothing on a scroll before it was asked for, nor offers it while searching
+   ✓ FontPicker > list > loading more > offers nothing more when a provider has no font beyond the listed ones
+   ✓ FontPicker > list > loading more > offers more also when the scene uses every available font
+   ✓ FontPicker > list > loading more > offers nothing more without a provider able to page
+---
+import { memo, useCallback } from "react";
+
+import { getFontFamilyString } from "@excalidraw/common";
+
+import type { FontFamily } from "@excalidraw/common";
+
+import { DropDownMenuItemBadge } from "../dropdownMenu/DropdownMenuItem";
+
+import MenuItemContent from "../dropdownMenu/DropdownMenuItemContent";
+import { getDropdownMenuItemClassName } from "../dropdownMenu/common";
+import { RetryIcon } from "../icons";
+
+import { useFontPickerDnD } from "./fontTopPicksDnD";
+
+import type { FontDescriptor } from "./useFontCatalog";
+
+interface FontPickerListItemProps {
+  font: FontDescriptor;
+  isHovered: boolean;
+  isSelected: boolean;
+  /** the callbacks must be stable - a changed one re-renders every row */
+  onSelect: (fontFamily: FontFamily) => void;
+  onHover: (fontFamily: FontFamily) => void;
+  setItemRef: (fontFamily: FontFamily, node: HTMLButtonElement | null) => void;
+}
+
+const FONT_DESCRIPTOR_KEYS: readonly (keyof FontDescriptor)[] = [
+  "value",
+  "text",
+  "icon",
+  "status",
+  "deprecated",
+];
+
+const getFontStatusClassName = (status: FontDescriptor["status"]) =>
+  status ? ` FontPicker__font--${status}` : "";
+
+const renderRetryIcon = (isLoading: boolean) => (
+  <span
+    className={`FontPicker__retry-icon${
+      isLoading ? " FontPicker__retry-icon--loading" : ""
+    }`}
+    aria-hidden="true"
+  >
+    {RetryIcon}
+  </span>
+);
+
+const FontPickerListItemComponent = ({
+  font,
+  isHovered,
+  isSelected,
+  onSelect,
+  onHover,
+  setItemRef,
+}: FontPickerListItemProps) => {
+  const dnd = useFontPickerDnD();
+  const isUnsupported = font.status === "unsupported";
+
+  const setRef = useCallback(
+    (node: HTMLButtonElement | null) => setItemRef(font.value, node),
+    [font.value, setItemRef],
+  );
+
+  return (
+    <button
+      ref={setRef}
+      type="button"
+      value={font.value}
+      className={`${getDropdownMenuItemClassName(
+        "",
+        isSelected,
+        isHovered,
+      )}${getFontStatusClassName(font.status)}`}
+      title={font.text}
+      disabled={isUnsupported}
+      aria-busy={font.status === "loading"}
+      // allow to tab between search and selected font
+      tabIndex={isSelected ? 0 : -1}
+      onClick={() => onSelect(font.value)}
+      onMouseMove={() => {
+        // don't live-preview fonts the dragged one merely passes over
+        if (!dnd?.dragState && !isHovered) {
+          onHover(font.value);
+        }
+      }}
+      onPointerDown={
+        dnd && !isUnsupported
+          ? (event) => dnd.startSourceDrag(event, font.value)
+          : undefined
+      }
+    >
+      <MenuItemContent
+        icon={font.icon}
+        badge={
+          font.status === "failed" || font.status === "loading" ? (
+            renderRetryIcon(font.status === "loading")
+          ) : font.badge ? (
+            <DropDownMenuItemBadge type={font.badge.type}>
+              {font.badge.placeholder}
+            </DropDownMenuItemBadge>
+          ) : null
+        }
+        textStyle={{
+          fontFamily: getFontFamilyString({ fontFamily: font.value }),
+        }}
+      >
+        {font.text}
+      </MenuItemContent>
+    </button>
+  );
+};
+
+/**
+ * A row re-renders only when what it shows changed. The list can get long
+ * ("Browse more fonts"), and it re-renders on every move of the highlight and
+ * on every font which registers.
+ */
+export const FontPickerListItem = memo(
+  FontPickerListItemComponent,
+  (prev, next) =>
+    prev.isHovered === next.isHovered &&
+    prev.isSelected === next.isSelected &&
+    prev.onSelect === next.onSelect &&
+    prev.onHover === next.onHover &&
+    prev.setItemRef === next.setItemRef &&
+    // the descriptors are rebuilt along with the list (the badge follows
+    // `deprecated`)
+    FONT_DESCRIPTOR_KEYS.every((key) => prev.font[key] === next.font[key]),
+);

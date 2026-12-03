@@ -1,0 +1,49 @@
+      }
+
+      return false;
+    }
+
+    let distance = pointDistance(startPoint, endPoint);
+    if (element.points.length > 2 && element.roundness) {
+      const [lines, curves] = deconstructLinearOrFreeDrawElement(
+        element,
+        elementsMap,
+      );
+
+      invariant(
+        lines.length === 0 && curves.length > 0,
+        "Only linears built out of curves are supported",
+      );
+      invariant(
+        lines.length + curves.length >= index,
+        "Invalid segment index while calculating mid point",
+      );
+
+      distance = curveLength<GlobalPoint>(curves[index]);
+    }
+
+    return distance * zoom.value < LinearElementEditor.POINT_HANDLE_SIZE * 4;
+  }
+
+----
+  }
+
+  static getEditorMidPoints = (
+    element: ExcalidrawLinearElement,
+    elementsMap: ElementsMap,
+    appState: Pick<ElementsState, "selectedLinearElement" | "zoom">,
+  ): (GlobalPoint | null)[] => {
+    const boundText = getBoundTextElement(element, elementsMap);
+
+    // Since its not needed outside editor unless 2 pointer lines or bound text
+    if (
+      !isElbowArrow(element) &&
+      !appState.selectedLinearElement?.isEditing &&
+      element.points.length > 2 &&
+      !boundText
+    ) {
+      return [];
+    }
+
+    const points = LinearElementEditor.getPointsGlobalCoordinates(
+      element,

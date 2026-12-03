@@ -1,0 +1,19 @@
+36:
+37: // faster atob alternative - https://github.com/evanw/esbuild/issues/1534#issuecomment-902738399
+38: const __toBinary = /* @__PURE__ */ (() => {
+39:   const table = new Uint8Array(128);
+40:   for (let i = 0; i < 64; i++)
+41:     {table[i < 52 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i * 4 - 205] = i;}
+42:   return (base64) => {
+43:     const n = base64.length; const bytes = new Uint8Array((n - (base64[n - 1] == "=") - (base64[n - 2] == "=")) * 3 / 4 | 0);
+44:     for (let i2 = 0, j = 0; i2 < n; ) {
+45:       const c0 = table[base64.charCodeAt(i2++)]; const c1 = table[base64.charCodeAt(i2++)];
+46:       const c2 = table[base64.charCodeAt(i2++)]; const c3 = table[base64.charCodeAt(i2++)];
+47:       bytes[j++] = c0 << 2 | c1 >> 4;
+48:       bytes[j++] = c1 << 4 | c2 >> 2;
+49:       bytes[j++] = c2 << 6 | c3;
+50:     }
+51:     return bytes;
+52:   };
+53: })();
+54:

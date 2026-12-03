@@ -1,0 +1,783 @@
+// The 3D pipes: stations joined by swept tubes, real items flowing through. One WebGL canvas per mounted view; only draws while on.
+// Layout comes from the flows (columns by longest path) and the lane numbers (parallel stations in one column split and join).
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import type { PipeStage, PipeFlow } from './types'
+
+const R = 0.34 // tube radius, the same everywhere
+const RA = 0.2 // radius of a return line
+const HL = 1.05 // half length of a station section
+const BELT_Y = -0.24 // belt surface under the tube axis
+const BELT_W = 0.31 // belt half width
+const SPEED = 1.4 // units a second
+const CARD = 0.46
+const MAX_ITEMS = 420
+const GRID = 8 // atlas cells per side
+const CELL = 128
+const EASE_MS = 900
+const UP = new THREE.Vector3(0, 1, 0)
+const EDGE = HL + 0.4 // first station from the end of the track
+const ZONE = HL + 0.9 // no station this close to the crossing
+const ARM = EDGE + ZONE + 0.7 // shortest straight run before the crossing, so it carries a station
+
+function bezier(x1: number, y1: number, x2: number, y2: number) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by
+  return (x: number) => {
+    if (x <= 0) return 0
+    if (x >= 1) return 1
+    let t = x
+    for (let i = 0; i < 8; i++) {
+      const fx = ((ax * t + bx) * t + cx) * t - x
+      const d = (3 * ax * t + 2 * bx) * t + cx
+      if (Math.abs(d) < 1e-6) break
+      t -= fx / d
+    }
+    return ((ay * t + by) * t + cy) * t
+  }
+}
+const ease = bezier(0.2, 0.8, 0.2, 1)
+function rng(seed: number) {
+  let a = seed >>> 0
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+}
+class Sub extends THREE.Curve<THREE.Vector3> {
+  constructor(private base: THREE.Curve<THREE.Vector3>, private a: number, private b: number) { super() }
+  getPoint(t: number, target = new THREE.Vector3()) { return this.base.getPointAt(this.a + (this.b - this.a) * t, target) }
+}
+/** equal arc length samples of a curve, for cheap position lookups every frame */
+class Path {
+  n: number; len: number; pts: Float32Array
+  constructor(curve: THREE.Curve<THREE.Vector3>, n = 72) {
+    this.n = n; this.len = curve.getLength(); this.pts = new Float32Array((n + 1) * 3)
+    const v = new THREE.Vector3()
+    for (let i = 0; i <= n; i++) { curve.getPointAt(i / n, v); this.pts[i * 3] = v.x; this.pts[i * 3 + 1] = v.y; this.pts[i * 3 + 2] = v.z }
+  }
+  at(d: number, out: THREE.Vector3) {
+    const f = Math.min(0.99999, Math.max(0, d / this.len)) * this.n, i = Math.floor(f), k = f - i, p = this.pts, o = i * 3
+    out.set(p[o] + (p[o + 3] - p[o]) * k, p[o + 1] + (p[o + 4] - p[o + 1]) * k, p[o + 2] + (p[o + 5] - p[o + 2]) * k)
+    return out
+  }
+  dir(d: number, out: THREE.Vector3) {
+    const f = Math.min(0.99999, Math.max(0, d / this.len)) * this.n, i = Math.floor(f), p = this.pts, o = i * 3
+    return out.set(p[o + 3] - p[o], p[o + 4] - p[o + 1], p[o + 5] - p[o + 2]).normalize()
+  }
+}
+
+/** The master track, seen from above: a long straight run from the back left to the front right, one generous U bend, and a straight run back
+ *  that passes under the first one. It starts high and ends low at the front left. s is the distance along it, o a sideways offset. */
+class Track {
+  L: number; p: number; p2: number; m: number; A: number; r: number; th = 0.56; x0 = 0; xc = 0; yH = 2.5; yL = 0.74
+  /** want: length wanted; split: share of the straight length that lies before the crossing on the first run */
+  constructor(want: number, split = 0.5) {
+    const t = this.th
+    this.r = Math.min(3.2, Math.max(2.4, want * 0.1))
+    this.m = this.r / Math.tan(t); this.A = this.r * (Math.PI + 2 * t)
+    const P = Math.max(2 * ARM, want - 2 * this.m - this.A)
+    this.p = Math.min(P - ARM, Math.max(ARM, P * split)); this.p2 = P - this.p
+    this.L = this.p + this.p2 + 2 * this.m + this.A
+    this.xc = this.m * Math.cos(t) + this.r * Math.sin(t)
+    this.x0 = -(this.xc + this.r - Math.max(this.p, this.p2) * Math.cos(t)) / 2 // centre the plan on x
+    this.xc += this.x0
+  }
+  get s1() { return this.p }
+  get s2() { return this.p + 2 * this.m + this.A }
+  onArc(s: number, pad = 0.6) { return s > this.p + this.m - pad && s < this.p + this.m + this.A + pad }
+  y(s: number) { const a = this.p + 1.5, b = this.p + this.m + this.A - 0.2, u = Math.min(1, Math.max(0, (s - a) / (b - a))); return this.yH + (this.yL - this.yH) * (u * u * u * (u * (u * 6 - 15) + 10)) }
+  at(s: number, o: number, out: THREE.Vector3, dy = 0) {
+    const t = this.th, c = Math.cos(t), sn = Math.sin(t)
+    let x: number, z: number, tx: number, tz: number
+    if (s < this.p + this.m) { tx = c; tz = sn; x = this.x0 + c * (s - this.p); z = sn * (s - this.p) }
+    else if (s < this.p + this.m + this.A) { const al = Math.PI / 2 + t - (s - this.p - this.m) / this.r; tx = Math.sin(al); tz = -Math.cos(al); x = this.xc + this.r * Math.cos(al); z = this.r * Math.sin(al) }
+    else { const q = s - this.p - this.m - this.A; tx = -c; tz = sn; x = this.xc - this.r * sn - c * q; z = -this.r * c + sn * q }
+    return out.set(x - tz * o, this.y(s) + dy, z + tx * o)
+  }
+}
+/** a path on the track from one station to the next; the sideways offset eases between them over the open part */
+class Lane extends THREE.Curve<THREE.Vector3> {
+  constructor(private tr: Track, private sa: number, private oa: number, private sb: number, private ob: number, private dy = 0, private doo = 0) { super() }
+  getPoint(t: number, target = new THREE.Vector3()) {
+    const s = this.sa + (this.sb - this.sa) * t, a = this.sa + HL + 0.15, b = this.sb - HL - 0.15
+    const u = b > a ? Math.min(1, Math.max(0, (s - a) / (b - a))) : t
+    return this.tr.at(s, this.oa + (this.ob - this.oa) * (u * u * (3 - 2 * u)) + this.doo, target, this.dy)
+  }
+}
+/** sweep a flat profile (sideways, up) along a curve; counter clockwise profile, flat shaded edges */
+function sweep(curve: THREE.Curve<THREE.Vector3>, profile: [number, number][], uPer: number, segLen = 0.14) {
+  const len = curve.getLength(), n = Math.max(4, Math.ceil(len / segLen)), ne = profile.length
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = []
+  const P = new THREE.Vector3(), T = new THREE.Vector3(), S = new THREE.Vector3(), U = new THREE.Vector3()
+  for (let i = 0; i <= n; i++) {
+    curve.getPointAt(i / n, P); curve.getTangentAt(i / n, T); S.set(-T.z, 0, T.x).normalize(); U.crossVectors(S, T).normalize()
+    for (let k = 0; k < ne; k++) {
+      const a = profile[k], b = profile[(k + 1) % ne], ex = b[0] - a[0], ey = b[1] - a[1], el = Math.hypot(ex, ey) || 1, nx = ey / el, ny = -ex / el
+      for (let w = 0; w < 2; w++) { const q = w ? b : a; pos.push(P.x + S.x * q[0] + U.x * q[1], P.y + S.y * q[0] + U.y * q[1], P.z + S.z * q[0] + U.z * q[1]); nor.push(S.x * nx + U.x * ny, S.y * nx + U.y * ny, S.z * nx + U.z * ny); uv.push(((i / n) * len) / uPer, w) }
+    }
+  }
+  const rs = ne * 2
+  for (let i = 0; i < n; i++) for (let k = 0; k < ne; k++) { const a = i * rs + k * 2, b = a + 1, c = a + rs, d = c + 1; idx.push(a, c, b, b, c, d) }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx)
+  return g
+}
+
+interface Station {
+  stage: PipeStage; col: number; pos: THREE.Vector3; dir: THREE.Vector3
+  light: THREE.Sprite; lightMat: THREE.SpriteMaterial; pulse: THREE.Mesh; pulseMat: THREE.MeshBasicMaterial
+  el: HTMLDivElement; numEl: HTMLSpanElement | null; unitEl: HTMLSpanElement | null; labelEl: HTMLDivElement
+  shown: number; from: number; to: number; t0: number; mix: number; pulseT0: number; ph: number; place: number
+}
+interface FlowRT { flow: PipeFlow; path: Path; outlet: Path | null; dropAt: number; acc: number; cells: number[]; n: number; last: boolean; rand: () => number; arch: boolean }
+interface Item { f: number; d: number; cell: number; drop: boolean; mode: 0 | 1 | 2; od: number; life: number; px: number; py: number; pz: number; vx: number; vy: number; vz: number; ph: number; yaw: number }
+interface Cam { yaw: number; pitch: number; dist: number; tx: number; ty: number; tz: number }
+const PLACE = ['is-above', 'is-below', 'is-right', 'is-left']
+
+const CARD_VERT = /* glsl */ `
+attribute vec4 aPos; attribute vec4 aFx; uniform float uSize; varying vec2 vUv; varying vec4 vFx;
+void main() {
+  vUv = uv; vFx = aFx;
+  vec4 mv = viewMatrix * vec4(aPos.xyz, 1.0);
+  float c = cos(aFx.z), s = sin(aFx.z);
+  vec2 p = position.xy * uSize * aPos.w;
+  mv.xy += vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+  gl_Position = projectionMatrix * mv;
+}`
+const CARD_FRAG = /* glsl */ `
+uniform sampler2D uAtlas; uniform vec3 uPaid; uniform float uGrid; varying vec2 vUv; varying vec4 vFx;
+float sdRound(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+void main() {
+  vec2 p = vUv - 0.5;
+  float d = sdRound(p, vec2(0.5), 0.13);
+  float aa = fwidth(d);
+  float mask = 1.0 - smoothstep(-aa, 0.0, d);
+  if (mask < 0.01) discard;
+  float bw = 0.05;
+  float border = smoothstep(-bw - aa, -bw, d);
+  vec2 iuv = clamp(p / (1.0 - 2.0 * bw) + 0.5, 0.0, 1.0);
+  float cell = floor(vFx.x + 0.5);
+  vec2 cxy = vec2(mod(cell, uGrid), floor(cell / uGrid));
+  float pad = 0.04;
+  vec2 auv = vec2(cxy.x + pad + iuv.x * (1.0 - 2.0 * pad), cxy.y + pad + (1.0 - iuv.y) * (1.0 - 2.0 * pad)) / uGrid;
+  vec3 img = texture2D(uAtlas, vec2(auv.x, 1.0 - auv.y)).rgb;
+  vec3 rim = mix(vec3(1.0), uPaid, vFx.w);
+  gl_FragColor = vec4(mix(img, rim, border), mask * vFx.y);
+  if (gl_FragColor.a < 0.04) discard;
+  #include <colorspace_fragment>
+}`
+const QUAD_VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`
+const BLUR_FRAG = /* glsl */ `
+uniform sampler2D tMap; uniform vec2 uDir; varying vec2 vUv;
+void main() {
+  float a = texture2D(tMap, vUv).a * 0.2270270270;
+  a += (texture2D(tMap, vUv + uDir * 1.3846153846).a + texture2D(tMap, vUv - uDir * 1.3846153846).a) * 0.3162162162;
+  a += (texture2D(tMap, vUv + uDir * 3.2307692308).a + texture2D(tMap, vUv - uDir * 3.2307692308).a) * 0.0702702703;
+  gl_FragColor = vec4(0.0, 0.0, 0.0, a);
+}`
+const GROUND_VERT = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
+const GROUND_FRAG = /* glsl */ `
+uniform sampler2D tTight; uniform sampler2D tSoft; uniform vec3 uInk; varying vec2 vUv;
+void main() {
+  float a = texture2D(tTight, vUv).a * 0.15 + texture2D(tSoft, vUv).a * 0.22;
+  gl_FragColor = vec4(uInk, a);
+  #include <colorspace_fragment>
+}`
+
+export class PipesEngine {
+  private renderer: THREE.WebGLRenderer
+  private scene = new THREE.Scene()
+  private camera = new THREE.PerspectiveCamera(26, 1, 0.5, 600)
+  private world = new THREE.Group()
+  private built: { dispose(): void }[] = []
+  private stations: Station[] = []
+  private flows: FlowRT[] = []
+  private items: Item[] = []
+  private cards: THREE.Mesh | null = null
+  private cardPos!: THREE.InstancedBufferAttribute
+  private cardFx!: THREE.InstancedBufferAttribute
+  private cardGeo!: THREE.InstancedBufferGeometry
+  private tokens: THREE.InstancedMesh | null = null
+  private atlasCanvas = document.createElement('canvas')
+  private atlas: THREE.CanvasTexture
+  private atlasUrls: string[] = []
+  private atlasDirty = false
+  private atlasGen = 0
+  private env: THREE.Texture
+  private topo = ''
+  private active: string | null = null
+  private tone: 'ink' | 'paid' = 'ink'
+  private on = false
+  private raf = 0
+  private last = 0
+  private time = 0
+  private shownOnce = false
+  private w = 0
+  private h = 0
+  private ro: ResizeObserver
+  private camFrom: Cam = { yaw: -0.2, pitch: 0.42, dist: 30, tx: 0, ty: 1.2, tz: 0 }
+  private camTo: Cam = { ...this.camFrom }
+  private camNow: Cam = { ...this.camFrom }
+  private camT0 = -1e9
+  private fitPts: THREE.Vector3[] = []
+  private halfW = 1
+  private center = new THREE.Vector3(0, 1.2, 0)
+  private ink = new THREE.Color('#0B0B0C')
+  private paid = new THREE.Color('#0E9F4F')
+  private warm = new THREE.Color('#FFB763')
+  private token = new THREE.Color('#8A919C')
+  private track: Track | null = null
+  private beltMat: THREE.MeshStandardMaterial | null = null
+  private glow: THREE.CanvasTexture
+  private ribs: THREE.CanvasTexture
+  private frames: number[] = []
+  private cost = 0
+  private disposed = false
+  private v = new THREE.Vector3()
+  private v2 = new THREE.Vector3()
+  private m4 = new THREE.Matrix4()
+  private q = new THREE.Quaternion()
+  private e = new THREE.Euler()
+  private col = new THREE.Color()
+
+  constructor(private host: HTMLElement, private labels: HTMLElement) {
+    const cs = getComputedStyle(host)
+    const ink = cs.getPropertyValue('--l-ink').trim(), paid = cs.getPropertyValue('--l-paid').trim()
+    if (ink) this.ink.set(ink)
+    if (paid) this.paid.set(paid)
+    const r = (this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' }))
+    r.setClearColor(0x000000, 0)
+    r.toneMapping = THREE.NeutralToneMapping
+    r.toneMappingExposure = 1.0
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    const c = r.domElement
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'
+    host.appendChild(c)
+    const pm = new THREE.PMREMGenerator(r)
+    this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture
+    pm.dispose()
+    this.scene.environment = this.env
+    this.scene.environmentIntensity = 0.62
+    const key = new THREE.DirectionalLight(0xfff6ea, 2.2)
+    key.position.set(-5, 11, 7)
+    this.scene.add(key, new THREE.HemisphereLight(0xffffff, 0xbfc4cc, 0.5))
+    this.scene.add(this.world)
+    this.atlasCanvas.width = this.atlasCanvas.height = GRID * CELL
+    this.atlas = new THREE.CanvasTexture(this.atlasCanvas)
+    this.atlas.colorSpace = THREE.SRGBColorSpace
+    this.atlas.anisotropy = 4
+    // soft light for the stations
+    const gc = document.createElement('canvas'); gc.width = gc.height = 128
+    const g2 = gc.getContext('2d')!, gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64)
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)')
+    g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128)
+    this.glow = new THREE.CanvasTexture(gc); this.glow.colorSpace = THREE.SRGBColorSpace
+    // fine ribs of the belt
+    const rc = document.createElement('canvas'); rc.width = 64; rc.height = 4
+    const r2 = rc.getContext('2d')!, rg = r2.createLinearGradient(0, 0, 64, 0)
+    rg.addColorStop(0, '#DCDFE4'); rg.addColorStop(0.36, '#D6D9DF'); rg.addColorStop(0.5, '#AEB4BD'); rg.addColorStop(0.64, '#D6D9DF'); rg.addColorStop(1, '#DCDFE4')
+    r2.fillStyle = rg; r2.fillRect(0, 0, 64, 4)
+    this.ribs = new THREE.CanvasTexture(rc); this.ribs.colorSpace = THREE.SRGBColorSpace; this.ribs.wrapS = THREE.RepeatWrapping; this.ribs.anisotropy = 8
+    this.ro = new ResizeObserver(() => this.resize())
+    this.ro.observe(host)
+  }
+
+  /** frames a second over the last 2 s of drawing; 0 when stopped */
+  fps() { const f = this.frames; return !this.on || f.length < 2 ? 0 : ((f.length - 1) * 1000) / (f[f.length - 1] - f[0]) }
+  /** our own main thread time for one frame, in ms (smoothed) */
+  ms() { return this.cost }
+  /** share of the last frames that took longer than 20 ms */
+  slow() { const f = this.frames; let n = 0; for (let i = 1; i < f.length; i++) if (f[i] - f[i - 1] > 20) n++; return f.length > 1 ? n / (f.length - 1) : 0 }
+
+  setData(stages: PipeStage[], flows: PipeFlow[]) {
+    if (this.disposed) return
+    const topo = JSON.stringify([stages.map((s) => [s.id, s.lane ?? 0]), flows.map((f) => [f.from, f.to, (f.drop ?? 0) > 0, !!f.thumbs?.length])])
+    const fresh = topo !== this.topo
+    if (fresh) { this.topo = topo; this.build(stages, flows) } else this.soft(stages, flows)
+    this.loadAtlas(flows)
+    // fill the tubes so the first frame already flows
+    if (fresh) this.flows.forEach((f, fi) => { const gap = SPEED / Math.max(0.05, f.flow.rate); for (let d = f.path.len - gap * f.rand(); d > 0; d -= gap) this.spawn(fi, d) })
+    if (!this.on) this.still()
+  }
+  setActive(id: string | null) {
+    if (id === this.active) return
+    this.active = id
+    const st = this.stations.find((s) => s.stage.id === id)
+    if (st && st.stage.count != null && this.shownOnce) { st.from = 0; st.to = st.stage.count; st.t0 = this.time }
+    this.markLabels()
+    this.aim(true)
+    if (!this.on) this.still()
+  }
+  setTone(tone: 'ink' | 'paid') {
+    if (tone === this.tone) return
+    this.tone = tone
+    const lastSt = this.stations[this.stations.length - 1]
+    if (lastSt) { lastSt.pulseT0 = tone === 'paid' ? this.time : -1e9; lastSt.el.classList.toggle('is-paid', tone === 'paid') }
+    if (!this.on) this.still()
+  }
+  setOn(on: boolean) {
+    if (on === this.on || this.disposed) return
+    this.on = on
+    if (on) {
+      this.resize()
+      if (!this.shownOnce) {
+        this.shownOnce = true
+        for (const s of this.stations) if (s.stage.count != null) { s.from = 0; s.to = s.stage.count; s.t0 = this.time + s.col * 0.12 }
+      }
+      this.last = performance.now(); this.frames.length = 0
+      this.raf = requestAnimationFrame(this.frame)
+    } else cancelAnimationFrame(this.raf)
+  }
+  dispose() {
+    this.disposed = true
+    cancelAnimationFrame(this.raf)
+    this.ro.disconnect()
+    this.clear()
+    this.atlas.dispose(); this.env.dispose(); this.glow.dispose(); this.ribs.dispose()
+    this.renderer.dispose(); this.renderer.forceContextLoss()
+    this.renderer.domElement.remove()
+    this.labels.replaceChildren()
+  }
+
+  private clear() {
+    for (const d of this.built) d.dispose()
+    this.built = []
+    this.world.clear()
+    this.stations = []; this.flows = []; this.items = []; this.cards = null; this.tokens = null; this.beltMat = null
+    this.labels.replaceChildren()
+  }
+  private keep<T extends { dispose(): void }>(x: T) { this.built.push(x); return x }
+
+  private build(stages: PipeStage[], flows: PipeFlow[]) {
+    this.clear()
+    if (!stages.length) return
+    const idx = new Map(stages.map((s, i) => [s.id, i] as const))
+    const ok = flows.filter((f) => idx.has(f.from) && idx.has(f.to) && f.from !== f.to)
+    // columns: longest path over the forward flows
+    const col: number[] = []
+    stages.forEach((s, i) => {
+      const preds = ok.filter((f) => f.to === s.id && idx.get(f.from)! < i)
+      if (preds.length) col[i] = Math.max(...preds.map((f) => col[idx.get(f.from)!] + 1))
+      else if (i === 0) col[i] = 0
+      else { const a = s.lane ?? 0, b = stages[i - 1].lane ?? 0; col[i] = col[i - 1] + (a !== 0 && b !== 0 && a !== b ? 0 : 1) }
+    })
+    const ncol = Math.max(...col) + 1
+    const inCol = (c: number) => stages.map((_, i) => i).filter((i) => col[i] === c).sort((a, b) => (stages[a].lane ?? 0) - (stages[b].lane ?? 0) || a - b)
+    // stations sit along the track, clear of the place where it crosses itself; parallel stations go on a straight run when one fits
+    const edge = EDGE, zone = ZONE, want = Math.max(20, (ncol - 1) * 5.2 + 4)
+    const sOn = (t: Track, c: number) => { const avail = t.L - 2 * edge - 4 * zone; let s = edge + (ncol > 1 ? (c / (ncol - 1)) * avail : avail / 2); if (s > t.s1 - zone) s += 2 * zone; if (s > t.s2 - zone) s += 2 * zone; return s }
+    const multi = Array.from({ length: ncol }, (_, c) => c).filter((c) => inCol(c).length > 1)
+    let tr = new Track(want)
+    for (const split of [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78]) { const t = new Track(want, split); if (multi.every((c) => !t.onArc(sOn(t, c), HL + 0.4))) { tr = t; break } }
+    this.track = tr
+    const sOf = (c: number) => sOn(tr, c)
+    const sAt: number[] = [], oAt: number[] = [], pos: THREE.Vector3[] = []
+    for (let c = 0; c < ncol; c++) {
+      const ids = inCol(c), n = ids.length, s = sOf(c), gap = 1.3
+      // parallel stations lie side by side; on the bend they move outwards so the inner one keeps a generous radius
+      const shift = n > 1 && tr.onArc(s) ? Math.max(0, 2.0 - (tr.r - ((n - 1) / 2) * gap)) : 0
+      ids.forEach((i, j) => { sAt[i] = s; oAt[i] = (j - (n - 1) / 2) * gap + shift; pos[i] = tr.at(s, oAt[i], new THREE.Vector3()) })
+    }
+    const bbx = new THREE.Box3(); for (const p of pos) bbx.expandByPoint(p)
+    this.halfW = Math.max(1, (bbx.max.x - bbx.min.x) / 2)
+
+    const porcelain: THREE.BufferGeometry[] = [], frost: THREE.BufferGeometry[] = [], glass: THREE.BufferGeometry[] = [], metal: THREE.BufferGeometry[] = [], steel: THREE.BufferGeometry[] = [], belt: THREE.BufferGeometry[] = []
+    const cross = new THREE.Vector3(tr.x0, 0, 0)
+    const bandProf = [new THREE.Vector2(0.004, -0.045), new THREE.Vector2(0.026, -0.032), new THREE.Vector2(0.026, 0.032), new THREE.Vector2(0.004, 0.045)]
+    const band = (at: THREE.Vector3, dir: THREE.Vector3, rad: number, k = 1) => {
+      const g = new THREE.LatheGeometry(bandProf.map((p) => new THREE.Vector2(rad + p.x * k, p.y * k)), 56)
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, dir.clone().normalize())); g.translate(at.x, at.y, at.z)
+      metal.push(g)
+    }
+    const tube = (curve: THREE.Curve<THREE.Vector3>, a: number, b: number, rad: number, into: THREE.BufferGeometry[]) => {
+      const len = curve.getLength() * (b - a)
+      into.push(new THREE.TubeGeometry(new Sub(curve, a, b), Math.max(6, Math.round(len * 12)), rad, 40, false))
+    }
+    const post = (p: THREE.Vector3, top: number) => {
+      if (top < 0.12 || Math.hypot(p.x - cross.x, p.z - cross.z) < 1.5) return
+      const g = new THREE.CylinderGeometry(0.034, 0.034, top, 16); g.translate(p.x, top / 2, p.z); steel.push(g)
+      const f = new THREE.CylinderGeometry(0.12, 0.135, 0.024, 32); f.translate(p.x, 0.012, p.z); steel.push(f)
+    }
+    const tmp = new THREE.Vector3()
+    this.fitPts = []
+    for (let s = 0; s <= tr.L; s += tr.L / 24) for (const o of [-0.8, 0.8]) { tr.at(s, o, tmp); this.fitPts.push(new THREE.Vector3(tmp.x, 0, tmp.z), new THREE.Vector3(tmp.x, tmp.y + R, tmp.z)) }
+
+    // stations: a section of the same tube, frosted glass between two warm rings, with a light inside
+    const pulseGeo = this.keep(new THREE.TorusGeometry(R + 0.12, 0.024, 10, 72))
+    stages.forEach((stage, i) => {
+      const p = pos[i], sec = new Lane(tr, sAt[i] - HL, oAt[i], sAt[i] + HL, oAt[i])
+      const dir = sec.getTangentAt(0.5).normalize()
+      tube(sec, 0, 0.14, R, porcelain); tube(sec, 0.14, 0.86, R, frost); tube(sec, 0.86, 1, R, porcelain)
+      for (const u of [0.14, 0.86]) band(sec.getPointAt(u), sec.getTangentAt(u), R)
+      for (const u of [0, 1]) { const g = new THREE.TorusGeometry(R + 0.012, 0.03, 12, 56); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), sec.getTangentAt(u))); const q = sec.getPointAt(u); g.translate(q.x, q.y, q.z); porcelain.push(g) }
+      for (const u of [0.12, 0.88]) { const q = sec.getPointAt(u); post(q, q.y - R) }
+      const fwd = (f: PipeFlow) => sAt[idx.get(f.to)!] - sAt[idx.get(f.from)!] >= 2 * HL + 0.6
+      const ends: [number, boolean][] = [[0, ok.some((f) => f.to === stage.id && fwd(f))], [1, ok.some((f) => f.from === stage.id && fwd(f))]]
+      for (const [u, open] of ends) if (!open) {
+        const T = sec.getTangentAt(u).multiplyScalar(u ? 1 : -1), q = sec.getPointAt(u)
+        const cap = new THREE.SphereGeometry(R, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2); cap.scale(1, 0.45, 1)
+        cap.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, T)); cap.translate(q.x, q.y, q.z); porcelain.push(cap)
+      }
+      this.fitPts.push(new THREE.Vector3(p.x, p.y + R + 0.2, p.z), new THREE.Vector3(p.x, 0, p.z))
+      const lightMat = this.keep(new THREE.SpriteMaterial({ map: this.glow, color: this.warm, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false }))
+      const light = new THREE.Sprite(lightMat); light.position.copy(p); light.renderOrder = 1; this.world.add(light)
+      const pulseMat = this.keep(new THREE.MeshBasicMaterial({ color: this.paid, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }))
+      const pulse = new THREE.Mesh(pulseGeo, pulseMat); pulse.position.copy(p); pulse.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir); pulse.visible = false; pulse.renderOrder = 5; this.world.add(pulse)
+      // label
+      const el = document.createElement('div'); el.className = 'gl-pipes-st is-above'
+      let numEl: HTMLSpanElement | null = null, unitEl: HTMLSpanElement | null = null
+      const inner = document.createElement('div'); inner.className = 'gl-pipes-in'
+      if (stage.count != null) {
+        const row = document.createElement('div'); row.className = 'gl-pipes-n'
+        numEl = document.createElement('span'); numEl.className = 'gl-pipes-num'; numEl.textContent = (this.shownOnce ? stage.count : 0).toLocaleString('en-US')
+        unitEl = document.createElement('span'); unitEl.className = 'gl-pipes-unit'; unitEl.textContent = stage.unit ?? ''
+        row.append(numEl, unitEl); inner.append(row)
+      }
+      const labelEl = document.createElement('div'); labelEl.className = 'gl-pipes-l'; labelEl.textContent = stage.label
+      inner.append(labelEl)
+      const lead = document.createElement('div'); lead.className = 'gl-pipes-lead'
+      el.append(inner, lead); this.labels.append(el)
+      const done = this.shownOnce ? stage.count ?? 0 : 0
+      this.stations.push({ stage, col: col[i], pos: p, dir, light, lightMat, pulse, pulseMat, el, numEl, unitEl, labelEl, shown: done, from: done, to: done, t0: -1e9, mix: 1, pulseT0: -1e9, ph: i * 1.7, place: 0 })
+    })
+
+    // flows: an open belt between two stations; a flow back to an earlier station is a slender glass line that arches over
+    const seen = new Map<string, { path: Path; outlet: Path | null; dropAt: number; arch: boolean }>()
+    const beltProf: [number, number][] = [[-BELT_W, BELT_Y - 0.07], [BELT_W, BELT_Y - 0.07], [BELT_W, BELT_Y], [-BELT_W, BELT_Y]]
+    ok.forEach((flow, fi) => {
+      const key = flow.from + '>' + flow.to
+      let s = seen.get(key)
+      if (!s) {
+        const ia = idx.get(flow.from)!, ib = idx.get(flow.to)!, A = pos[ia], B = pos[ib], arch = sAt[ib] - sAt[ia] < 2 * HL + 0.6
+        let curve: THREE.Curve<THREE.Vector3>, outlet: Path | null = null, dropAt = 0
+        if (arch) {
+          const H = Math.max(A.y, B.y) + 2.3 + 0.25 * seen.size, d = B.clone().sub(A).setY(0), k = 0.18
+          curve = new THREE.CubicBezierCurve3(new THREE.Vector3(A.x, A.y + R * 0.6, A.z), new THREE.Vector3(A.x + d.x * k, H * 1.12, A.z + d.z * k), new THREE.Vector3(B.x - d.x * k, H * 1.12, B.z - d.z * k), new THREE.Vector3(B.x, B.y + R * 0.6, B.z))
+          const len = curve.getLength(), u0 = (R * 0.55) / len
+          tube(curve, u0, 0.12, RA, porcelain); tube(curve, 0.12, 0.88, RA, glass); tube(curve, 0.88, 1 - u0, RA, porcelain)
+          for (const u of [0.12, 0.5, 0.88]) band(curve.getPointAt(u), curve.getTangentAt(u), RA, 0.8)
+          for (const u of [u0 + 0.01, 1 - u0 - 0.01]) band(curve.getPointAt(u), curve.getTangentAt(u), RA + 0.03, 0.8)
+          this.fitPts.push(curve.getPointAt(0.5).add(new THREE.Vector3(0, 0.3, 0)))
+        } else {
+          const lane = new Lane(tr, sAt[ia], oAt[ia], sAt[ib], oAt[ib])
+          curve = lane
+          const len = lane.getLength(), a = HL / len, b = 1 - HL / len
+          const open = new Sub(lane, a, b)
+          belt.push(sweep(open, beltProf, 0.16))
+          for (const side of [-1, 1]) porcelain.push(new THREE.TubeGeometry(new Lane(tr, sAt[ia] + HL, oAt[ia], sAt[ib] - HL, oAt[ib], BELT_Y - 0.012, side * (BELT_W + 0.012)), Math.max(8, Math.round(len * 6)), 0.038, 10, false))
+          const nPost = Math.max(1, Math.round((len * (b - a)) / 2.4))
+          for (let k = 0; k < nPost; k++) { const q = open.getPointAt((k + 0.5) / nPost); post(q, q.y + BELT_Y - 0.07) }
+          if ((flow.drop ?? 0) > 0) {
+            dropAt = a + (b - a) * 0.42
+            const P = lane.getPointAt(dropAt), T = lane.getTangentAt(dropAt), S = new THREE.Vector3(-T.z, 0, T.x).normalize()
+            if (S.z < 0) S.negate()
+            const oc = new THREE.CubicBezierCurve3(P.clone(), P.clone().addScaledVector(T, 0.7), P.clone().addScaledVector(T, 1.15).addScaledVector(S, 0.55).addScaledVector(UP, -0.06), P.clone().addScaledVector(T, 1.35).addScaledVector(S, 1.55).addScaledVector(UP, -0.2))
+            const w = 0.3, sp: [number, number][] = [[-w, BELT_Y - 0.075], [w, BELT_Y - 0.075], [w, BELT_Y - 0.004], [-w, BELT_Y - 0.004]]
+            belt.push(sweep(new Sub(oc, 0.3, 1), sp, 0.16))
+            const end = oc.getPointAt(0.8); post(end, end.y + BELT_Y - 0.075)
+            outlet = new Path(oc, 32)
+            this.fitPts.push(oc.getPointAt(1).setY(0), oc.getPointAt(1).addScaledVector(S, 0.6).setY(0))
+          }
+        }
+        s = { path: new Path(curve, arch ? 72 : 110), outlet, dropAt, arch }
+        seen.set(key, s)
+      }
+      this.flows.push({ flow, path: s.path, outlet: s.outlet, dropAt: s.dropAt, acc: 0, cells: [], n: 0, last: fi === ok.length - 1, rand: rng(977 + fi * 131), arch: s.arch })
+    })
+
+    // materials: white porcelain, frosted and clear glass, thin warm metal rings, light stands, a light ribbed belt
+    const porcelainMat = this.keep(new THREE.MeshPhysicalMaterial({ color: 0xedeef0, roughness: 0.4, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.95, side: THREE.DoubleSide }))
+    const metalMat = this.keep(new THREE.MeshPhysicalMaterial({ color: 0xe2b27c, roughness: 0.26, metalness: 1, envMapIntensity: 1.3 }))
+    const steelMat = this.keep(new THREE.MeshPhysicalMaterial({ color: 0xc9ccd2, roughness: 0.35, metalness: 0.85, envMapIntensity: 1.0 }))
+    const frostMat = this.keep(new THREE.MeshPhysicalMaterial({ color: 0xd3dbe5, roughness: 0.5, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.35, transparent: true, opacity: 0.6, envMapIntensity: 0.9, side: THREE.DoubleSide }))
+    const glassMat = this.keep(new THREE.MeshPhysicalMaterial({ color: 0x8394a8, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, depthWrite: false, envMapIntensity: 1.5 }))
+    glassMat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float fres = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.4);\n diffuseColor.a = mix(0.07, 0.8, fres);\n #include <opaque_fragment>')
+    }
+    frostMat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'float fres = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 1.6);\n diffuseColor.a = mix(0.3, 0.92, fres);\n #include <opaque_fragment>')
+    }
+    const beltMat = (this.beltMat = this.keep(new THREE.MeshStandardMaterial({ color: 0xffffff, map: this.ribs, roughness: 0.78, metalness: 0, envMapIntensity: 0.7 })))
+    const add = (geos: THREE.BufferGeometry[], mat: THREE.Material, order = 0) => {
+      if (!geos.length) return null
+      const g = this.keep(mergeGeometries(geos, false)!)
+      for (const x of geos) x.dispose()
+      const m = new THREE.Mesh(g, mat); m.renderOrder = order; this.world.add(m); return m
+    }
+    add(porcelain, porcelainMat); add(metal, metalMat); add(steel, steelMat); add(belt, beltMat)
+    add(frost, frostMat, 3); add(glass, glassMat, 4)
+
+    // contact shadow, baked once from above
+    const bb = new THREE.Box3()
+    for (const p of this.fitPts) bb.expandByPoint(p)
+    const gx0 = bb.min.x - 3, gx1 = bb.max.x + 3, gz0 = bb.min.z - 3, gz1 = bb.max.z + 3
+    const gw = gx1 - gx0, gd = gz1 - gz0, tw = 1024, th = Math.max(128, Math.round((1024 * gd) / gw))
+    const mk = () => new THREE.WebGLRenderTarget(tw, th, { depthBuffer: false })
+    const raw = new THREE.WebGLRenderTarget(tw, th), tmpT = mk(), t1 = mk(), tight = this.keep(mk()), s1 = mk(), soft = this.keep(mk())
+    const oc = new THREE.OrthographicCamera(-gw / 2, gw / 2, gd / 2, -gd / 2, 0.1, 60)
+    oc.position.set((gx0 + gx1) / 2, 30, (gz0 + gz1) / 2); oc.up.set(0, 0, -1); oc.lookAt((gx0 + gx1) / 2, 0, (gz0 + gz1) / 2)
+    const black = new THREE.MeshBasicMaterial({ color: 0x000000 })
+    const r = this.renderer
+    for (const st of this.stations) st.light.visible = false
+    this.scene.overrideMaterial = black
+    r.setRenderTarget(raw); r.clear(); r.render(this.scene, oc)
+    this.scene.overrideMaterial = null
+    for (const st of this.stations) st.light.visible = true
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: QUAD_VERT, fragmentShader: BLUR_FRAG, uniforms: { tMap: { value: null }, uDir: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false }))
+    const qs = new THREE.Scene(); qs.add(quad)
+    const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+    const qm = quad.material as THREE.ShaderMaterial
+    const blur = (src: THREE.WebGLRenderTarget, dst: THREE.WebGLRenderTarget, px: number) => {
+      qm.uniforms.tMap.value = src.texture; qm.uniforms.uDir.value.set(px / tw, 0); r.setRenderTarget(tmpT); r.clear(); r.render(qs, qc)
+      qm.uniforms.tMap.value = tmpT.texture; qm.uniforms.uDir.value.set(0, px / th); r.setRenderTarget(dst); r.clear(); r.render(qs, qc)
+    }
+    blur(raw, t1, 1.2); blur(t1, tight, 2.4); blur(tight, s1, 6); blur(s1, soft, 12)
+    r.setRenderTarget(null)
+    raw.dispose(); tmpT.dispose(); t1.dispose(); s1.dispose(); black.dispose(); quad.geometry.dispose(); qm.dispose()
+    const groundMat = this.keep(new THREE.ShaderMaterial({ vertexShader: GROUND_VERT, fragmentShader: GROUND_FRAG, uniforms: { tTight: { value: tight.texture }, tSoft: { value: soft.texture }, uInk: { value: new THREE.Color(0x1a1d24) } }, transparent: true, depthWrite: false, toneMapped: false }))
+    const ground = new THREE.Mesh(this.keep(new THREE.PlaneGeometry(gw, gd)), groundMat)
+    ground.rotation.x = -Math.PI / 2; ground.position.set((gx0 + gx1) / 2, 0, (gz0 + gz1) / 2); ground.renderOrder = -1
+    this.world.add(ground)
+
+    // items
+    const cg = (this.cardGeo = this.keep(new THREE.InstancedBufferGeometry()))
+    const plane = new THREE.PlaneGeometry(1, 1)
+    cg.index = plane.index; cg.setAttribute('position', plane.getAttribute('position')); cg.setAttribute('uv', plane.getAttribute('uv'))
+    this.cardPos = new THREE.InstancedBufferAttribute(new Float32Array(MAX_ITEMS * 4), 4); this.cardPos.setUsage(THREE.DynamicDrawUsage)
+    this.cardFx = new THREE.InstancedBufferAttribute(new Float32Array(MAX_ITEMS * 4), 4); this.cardFx.setUsage(THREE.DynamicDrawUsage)
+    cg.setAttribute('aPos', this.cardPos); cg.setAttribute('aFx', this.cardFx); cg.instanceCount = 0
+    const cardMat = this.keep(new THREE.ShaderMaterial({ vertexShader: CARD_VERT, fragmentShader: CARD_FRAG, uniforms: { uAtlas: { value: this.atlas }, uPaid: { value: this.paid }, uGrid: { value: GRID }, uSize: { value: CARD } }, alphaToCoverage: true, toneMapped: false }))
+    this.cards = new THREE.Mesh(cg, cardMat); this.cards.frustumCulled = false; this.world.add(this.cards)
+    const tokGeo = this.keep(new RoundedBoxGeometry(0.28, 0.28, 0.28, 4, 0.06))
+    const tokMat = this.keep(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }))
+    this.tokens = new THREE.InstancedMesh(tokGeo, tokMat, MAX_ITEMS); this.tokens.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.tokens.frustumCulled = false; this.tokens.count = 0
+    this.tokens.setColorAt(0, this.token); this.world.add(this.tokens)
+
+    this.atlasUrls = []
+    this.markLabels()
+    this.aim(false)
+    const lastSt = this.stations[this.stations.length - 1]
+    if (lastSt && this.tone === 'paid') lastSt.el.classList.add('is-paid')
+    this.renderer.compile(this.scene, this.camera)
+  }
+
+  private soft(stages: PipeStage[], flows: PipeFlow[]) {
+    const by = new Map(stages.map((s) => [s.id, s] as const))
+    for (const st of this.stations) {
+      const s = by.get(st.stage.id); if (!s) continue
+      if (s.label !== st.stage.label) st.labelEl.textContent = s.label
+      if (st.unitEl && (s.unit ?? '') !== (st.stage.unit ?? '')) st.unitEl.textContent = s.unit ?? ''
+      if (s.count != null && s.count !== st.stage.count && this.shownOnce) { st.from = Math.max(0, st.shown); st.to = s.count; st.t0 = this.time }
+      st.stage = s
+    }
+    let i = 0
+    for (const f of flows) { const rt = this.flows[i]; if (rt && rt.flow.from === f.from && rt.flow.to === f.to) { rt.flow = f; i++ } }
+  }
+
+  private loadAtlas(flows: PipeFlow[]) {
+    const urls: string[] = []
+    for (const f of flows) for (const u of f.thumbs ?? []) if (!urls.includes(u) && urls.length < GRID * GRID) urls.push(u)
+    for (const rt of this.flows) rt.cells = (rt.flow.thumbs ?? []).map((u) => urls.indexOf(u)).filter((c) => c >= 0)
+    if (urls.join('|') === this.atlasUrls.join('|')) return
+    this.atlasUrls = urls
+    const gen = ++this.atlasGen, ctx = this.atlasCanvas.getContext('2d')!
+    ctx.fillStyle = '#ECEDEF'; ctx.fillRect(0, 0, GRID * CELL, GRID * CELL)
+    this.atlasDirty = true
+    urls.forEach((u, c) => {
+      const img = new Image(); img.crossOrigin = 'anonymous'; img.decoding = 'async'
+      img.onload = () => {
+        if (gen !== this.atlasGen || this.disposed) return
+        const s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2
+        ctx.drawImage(img, sx, sy, s, s, (c % GRID) * CELL, Math.floor(c / GRID) * CELL, CELL, CELL)
+        this.atlasDirty = true
+        if (!this.on) this.still()
+      }
+      img.src = u
+    })
+  }
+
+  private spawn(fi: number, d: number) {
+    if (this.items.length >= MAX_ITEMS) return
+    const f = this.flows[fi]
+    const cell = f.cells.length ? f.cells[f.n++ % f.cells.length] : -1
+    const drop = !!f.outlet && f.rand() < (f.flow.drop ?? 0)
+    if (drop && d > f.dropAt * f.path.len) return
+    this.items.push({ f: fi, d, cell, drop, mode: 0, od: 0, life: 1, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, ph: f.rand() * 6.283, yaw: 0 })
+  }
+
+  private step(dt: number) {
+    const v = this.v, v2 = this.v2
+    this.flows.forEach((f, fi) => { f.acc += Math.min(8, Math.max(0, f.flow.rate)) * dt; while (f.acc >= 1) { f.acc -= 1; this.spawn(fi, 0) } })
+    let nc = 0, nt = 0
+    const cp = this.cardPos.array as Float32Array, cf = this.cardFx.array as Float32Array, tok = this.tokens!
+    const paidOn = this.tone === 'paid'
+    for (let i = this.items.length - 1; i >= 0; i--) {
+      const it = this.items[i], f = this.flows[it.f], base = f.arch ? 0.6 : 1
+      let scale = base, alpha = 1, roll = 0
+      if (it.mode === 0) {
+        it.d += SPEED * dt
+        if (it.drop && it.d >= f.dropAt * f.path.len) { it.mode = 1; it.od = it.d - f.dropAt * f.path.len }
+        else if (it.d >= f.path.len) { this.items[i] = this.items[this.items.length - 1]; this.items.pop(); continue }
+        else {
+          f.path.at(it.d, v); f.path.dir(it.d, v2); it.px = v.x; it.py = v.y; it.pz = v.z; it.yaw = Math.atan2(-v2.z, v2.x)
+          roll = v2.y * 0.6
+          const e2 = Math.min(1, it.d / 0.4, (f.path.len - it.d) / 0.4); scale = base * (0.5 + 0.5 * Math.max(0, e2))
+        }
+      }
+      if (it.mode === 1) {
+        const o = f.outlet!
+        it.od += SPEED * dt
+        if (it.od >= o.len) { o.dir(o.len, v2); o.at(o.len, v); it.px = v.x; it.py = v.y; it.pz = v.z; it.vx = v2.x * SPEED; it.vy = v2.y * SPEED; it.vz = v2.z * SPEED; it.mode = 2; it.life = 1 }
+        else { o.at(it.od, v); o.dir(it.od, v2); it.px = v.x; it.py = v.y; it.pz = v.z; it.yaw = Math.atan2(-v2.z, v2.x); scale = 1 - 0.18 * Math.min(1, it.od / (o.len * 0.5)) }
+      }
+      if (it.mode === 2) {
+        it.vy -= 7.5 * dt; it.px += it.vx * dt; it.py += it.vy * dt; it.pz += it.vz * dt; it.life -= dt / 0.75
+        if (it.life <= 0 || it.py < 0.15) { this.items[i] = this.items[this.items.length - 1]; this.items.pop(); continue }
+        scale = 0.82; alpha = Math.max(0, it.life) ** 1.4; roll = (1 - it.life) * 1.5
+      }
+      const tint = paidOn && f.last ? 1 : 0
+      if (it.cell >= 0) {
+        const o = nc * 4
+        cp[o] = it.px; cp[o + 1] = it.py + (f.arch ? 0 : (scale - 1) * CARD * 0.5); cp[o + 2] = it.pz; cp[o + 3] = scale
+        cf[o] = it.cell; cf[o + 1] = alpha; cf[o + 2] = roll; cf[o + 3] = tint
+        nc++
+      } else {
+        const s = scale * (it.mode === 2 ? alpha : 1), h = f.arch ? 0 : BELT_Y + 0.14 * s
+        this.e.set(0, it.yaw, it.mode === 2 ? roll * 2 : roll, 'YZX')
+        this.q.setFromEuler(this.e)
+        this.m4.compose(v.set(it.px, it.py + h, it.pz), this.q, v2.set(s, s, s))
+        tok.setMatrixAt(nt, this.m4); tok.setColorAt(nt, tint ? this.paid : this.token)
+        nt++
+      }
+    }
+    this.cardGeo.instanceCount = nc; this.cardPos.needsUpdate = true; this.cardFx.needsUpdate = true
+    this.cards!.visible = nc > 0
+    tok.count = nt; tok.visible = nt > 0; tok.instanceMatrix.needsUpdate = true; if (tok.instanceColor) tok.instanceColor.needsUpdate = true
+    if (this.beltMat?.map) this.beltMat.map.offset.x -= (SPEED * dt) / 0.16
+  }
+
+  /** set the camera goal for the active station; the whole machine always stays in frame */
+  private aim(animate: boolean) {
+    if (!this.stations.length || !this.w) return
+    const a = this.stations.find((s) => s.stage.id === this.active)
+    const bb = new THREE.Box3(); for (const p of this.fitPts) bb.expandByPoint(p)
+    bb.getCenter(this.center); this.center.y = 1.2
+    const goal: Cam = { yaw: -0.3, pitch: 0.62, dist: 30, tx: this.center.x, ty: this.center.y, tz: this.center.z }
+    if (a) { goal.yaw = -0.3 + (a.pos.x / this.halfW) * 0.2; goal.pitch = 0.58; goal.tx += (a.pos.x - this.center.x) * 0.22; goal.tz += (a.pos.z - this.center.z) * 0.22 }
+    goal.dist = this.fit(goal)
+    this.place(goal)
+    if (animate && this.on) { this.camFrom = { ...this.camNow }; this.camTo = goal; this.camT0 = this.time }
+    else { this.camFrom = goal; this.camTo = goal; this.camT0 = -1e9 }
+  }
+  private pose(c: Cam) {
+    const cp = Math.cos(c.pitch)
+    this.camera.position.set(c.tx + c.dist * Math.sin(c.yaw) * cp, c.ty + c.dist * Math.sin(c.pitch), c.tz + c.dist * Math.cos(c.yaw) * cp)
+    this.camera.lookAt(c.tx, c.ty, c.tz)
+    this.camera.updateMatrixWorld()
+  }
+  private fit(c: Cam) {
+    const top = Math.max(0.3, 1 - (2 * 120) / Math.max(1, this.h)), side = Math.max(0.5, 1 - (2 * 150) / Math.max(1, this.w))
+    const okAt = (dist: number) => {
+      this.pose({ ...c, dist })
+      for (const p of this.fitPts) { const n = this.v.copy(p).project(this.camera); if (Math.abs(n.x) > side || n.y > top || n.y < -0.9) return false }
+      return true
+    }
+    let lo = 4, hi = 400
+    for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (okAt(mid)) hi = mid; else lo = mid }
+    return hi
+  }
+  /** choose a side and a distance for every plate so that it covers no other plate, no station and as little of the machine as possible (checked at the camera goal) */
+  private place(goal: Cam) {
+    this.pose(goal)
+    const W = this.w, H = this.h, pad = 14
+    const px = (n: THREE.Vector3): [number, number] => [(n.x * 0.5 + 0.5) * W, (-n.y * 0.5 + 0.5) * H]
+    const centres = this.stations.map((s) => px(this.v.copy(s.pos).project(this.camera)))
+    const obst: [number, number][] = []
+    const seenPath = new Set<Path>()
+    for (const f of this.flows) { if (seenPath.has(f.path)) continue; seenPath.add(f.path); for (let k = 0; k <= f.path.n; k += 3) obst.push(px(this.v.set(f.path.pts[k * 3], f.path.pts[k * 3 + 1], f.path.pts[k * 3 + 2]).project(this.camera))) }
+    const rects: number[][] = []
+    const order = [...this.stations].sort((a, b) => Number(b.stage.id === this.active) - Number(a.stage.id === this.active))
+    for (const s of order) {
+      const k = s.stage.id === this.active ? 1.25 : 1, inner = s.el.firstElementChild as HTMLElement
+      const lw = inner.offsetWidth * k, lh = inner.offsetHeight * k, me = this.stations.indexOf(s), [cx, cy] = centres[me]
+      let best = 0, bestD = 0, bestCost = 1e12, bestRect: number[] = [], bestLead: number[] = []
+      for (let c = 0; c < 4; c++) for (const dist of [0, 44, 96, 160]) {
+        const g = (c < 2 ? 44 : 58) + dist
+        const rect = c === 0 ? [cx - lw / 2, cy - g - lh, cx + lw / 2, cy - g] : c === 1 ? [cx - lw / 2, cy + g, cx + lw / 2, cy + g + lh] : c === 2 ? [cx + g, cy - lh / 2, cx + g + lw, cy + lh / 2] : [cx - g - lw, cy - lh / 2, cx - g, cy + lh / 2]
+        const lead = c === 0 ? [cx - 2, cy - g, cx + 2, cy - 38] : c === 1 ? [cx - 2, cy + 38, cx + 2, cy + g] : c === 2 ? [cx + 38, cy - 2, cx + g, cy + 2] : [cx - g, cy - 2, cx - 38, cy + 2]
+        let cost = [0, 3, 5, 5][c] + dist * 0.08
+        for (const r of rects) if (Math.min(lead[2], r[2]) > Math.max(lead[0], r[0]) && Math.min(lead[3], r[3]) > Math.max(lead[1], r[1])) cost += 3000
+        for (const r of rects) { const ox = Math.min(rect[2], r[2]) - Math.max(rect[0], r[0]) + pad, oy = Math.min(rect[3], r[3]) - Math.max(rect[1], r[1]) + pad; if (ox > 0 && oy > 0) cost += 5000 + ox * oy * 0.05 }
+        centres.forEach((q, i) => { if (i !== me && q[0] > rect[0] - 46 && q[0] < rect[2] + 46 && q[1] > rect[1] - 34 && q[1] < rect[3] + 34) cost += 400 })
+        for (const q of obst) if (q[0] > rect[0] - 6 && q[0] < rect[2] + 6 && q[1] > rect[1] - 6 && q[1] < rect[3] + 6) cost += 14
+        cost += (Math.max(0, 28 - rect[0]) + Math.max(0, rect[2] - (W - 28)) + Math.max(0, 28 - rect[1]) + Math.max(0, rect[3] - (H - 28))) * 60
+        if (cost < bestCost) { bestCost = cost; best = c; bestD = dist; bestRect = rect; bestLead = lead }
+      }
+      rects.push(bestRect); if (bestD > 0) rects.push(bestLead)
+      if (best !== s.place) { s.el.classList.remove(PLACE[s.place]); s.el.classList.add(PLACE[best]); s.place = best }
+      const g = (best < 2 ? 44 : 58) + bestD
+      s.el.style.setProperty('--g', g + 'px')
+      s.el.style.setProperty('--len', Math.max(0, g - 40) + 'px')
+      s.el.classList.toggle('has-lead', bestD > 0)
+    }
+  }
+  private markLabels() {
+    for (const s of this.stations) { s.el.classList.toggle('is-active', s.stage.id === this.active); s.el.classList.toggle('is-dim', this.active != null && s.stage.id !== this.active) }
+  }
+
+  private resize() {
+    const w = this.host.clientWidth, h = this.host.clientHeight
+    if (!w || !h || (w === this.w && h === this.h)) return
+    this.w = w; this.h = h
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    this.renderer.setSize(w, h, false)
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix()
+    this.aim(false)
+    if (!this.on) this.still()
+  }
+
+  /** one still frame while stopped (after a resize or new data), so a visible but stopped view is never stale */
+  private still() { if (this.w && !this.disposed && this.stations.length) this.draw(0) }
+
+  private frame = (now: number) => {
+    if (!this.on) return
+    this.raf = requestAnimationFrame(this.frame)
+    const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000)); this.last = now
+    const f = this.frames; f.push(now); while (f.length > 2 && now - f[0] > 2000) f.shift()
+    const c0 = performance.now(); this.draw(dt); this.cost += (performance.now() - c0 - this.cost) * 0.05
+  }
+
+  private draw(dt: number) {
+    this.time += dt
+    const t = this.time
+    if (this.atlasDirty) { this.atlasDirty = false; this.atlas.needsUpdate = true }
+    if (this.cards) this.step(dt)
+    // camera
+    const k = ease((t - this.camT0) / (EASE_MS / 1000)), A = this.camFrom, B = this.camTo, c = this.camNow
+    c.yaw = A.yaw + (B.yaw - A.yaw) * k; c.pitch = A.pitch + (B.pitch - A.pitch) * k; c.dist = A.dist + (B.dist - A.dist) * k
+    c.tx = A.tx + (B.tx - A.tx) * k; c.ty = A.ty + (B.ty - A.ty) * k; c.tz = A.tz + (B.tz - A.tz) * k
+    this.pose({ ...c, yaw: c.yaw + 0.03 * Math.sin(t * 0.31), pitch: c.pitch + 0.012 * Math.sin(t * 0.23 + 1.3) })
+    // stations
+    const paidOn = this.tone === 'paid', lastSt = this.stations[this.stations.length - 1]
+    for (const s of this.stations) {
+      const isA = s.stage.id === this.active, want = this.active == null ? 0.55 : isA ? 1 : 0.22
+      s.mix += (want - s.mix) * Math.min(1, dt * 6)
+      // the light travels slowly inside the frosted section; the active one is bright and breathes
+      const sway = Math.sin(t * 0.7 + s.ph) * HL * 0.5, breathe = 1 + 0.06 * Math.sin(t * 2.1 + s.ph)
+      s.light.position.set(s.pos.x + s.dir.x * sway, s.pos.y + s.dir.y * sway, s.pos.z + s.dir.z * sway)
+      const pt = t - s.pulseT0, pulsing = pt >= 0 && pt < 1.2
+      const sz = (0.85 + 1.75 * s.mix * s.mix) * breathe * (pulsing ? 1 + 0.6 * Math.sin((pt / 1.2) * Math.PI) : 1)
+      s.light.scale.set(sz, sz, 1)
+      s.lightMat.opacity = (0.5 + 0.5 * s.mix) * (paidOn && s === lastSt ? 0.6 : 1)
+      s.lightMat.color.copy(paidOn && s === lastSt ? this.paid : this.warm)
+      if (pulsing) { const u = pt / 1.2, e2 = 1 - (1 - u) ** 3; s.pulse.visible = true; s.pulse.scale.setScalar(1 + e2 * 1.6); s.pulseMat.opacity = (1 - u) * 0.9 } else if (s.pulse.visible) s.pulse.visible = false
+      if (s.numEl) {
+        const u = Math.min(1, Math.max(0, (t - s.t0) / 0.9)), val = Math.round(s.from + (s.to - s.from) * (1 - (1 - u) ** 3))
+        if (val !== s.shown) { s.shown = val; s.numEl.textContent = val.toLocaleString('en-US') }
+      }
+      const n = this.v.copy(s.pos).project(this.camera)
+      s.el.style.transform = 'translate(' + ((n.x * 0.5 + 0.5) * this.w).toFixed(1) + 'px,' + ((-n.y * 0.5 + 0.5) * this.h).toFixed(1) + 'px)'
+    }
+    this.renderer.render(this.scene, this.camera)
+  }
+}

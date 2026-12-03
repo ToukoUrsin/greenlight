@@ -1,0 +1,60 @@
+        expect.objectContaining({ id: rect1.id, isDeleted: false }),
+        expect.objectContaining({ id: rect2.id, isDeleted: true }),
+      ]);
+
+      Keyboard.redo();
+      expect(API.getUndoStack().length).toBe(4);
+      expect(API.getRedoStack().length).toBe(0);
+      assertSelectedElements(rect2);
+      expect(h.elements).toEqual([
+        expect.objectContaining({ id: rect1.id, isDeleted: false }),
+        expect.objectContaining({ id: rect2.id, isDeleted: false }),
+      ]);
+    });
+
+    it("should not override appstate changes when redo stack is not cleared", async () => {
+      await render(<Excalidraw handleKeyboardGlobally={true} />);
+
+      const rect = UI.createElement("rectangle", { x: 10 });
+      togglePopover("Background");
+      UI.clickOnTestId("color-red");
+      UI.clickOnTestId("color-blue");
+
+      expect(API.getUndoStack().length).toBe(3);
+      expect(API.getRedoStack().length).toBe(0);
+----
+77:  checkpointHistory,
+89:const checkpoint = (name: string) => {
+90:  expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+101:  expect(strippedAppState).toMatchSnapshot(`[${name}] appState`);
+102:  expect(h.elements.length).toMatchSnapshot(`[${name}] number of elements`);
+packages/excalidraw/tests/regressionTests.test.tsx:44:const checkpoint = (name: string) => {
+packages/excalidraw/tests/regressionTests.test.tsx-45-  expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+packages/excalidraw/tests/regressionTests.test.tsx-46-    `[${name}] number of renders`,
+packages/excalidraw/tests/regressionTests.test.tsx-47-  );
+packages/excalidraw/tests/regressionTests.test.tsx-48-  expect(h.state).toMatchSnapshot(`[${name}] appState`);
+packages/excalidraw/tests/regressionTests.test.tsx-49-  expect(h.elements.length).toMatchSnapshot(`[${name}] number of elements`);
+packages/excalidraw/tests/regressionTests.test.tsx-50-  h.elements.forEach((element, i) =>
+packages/excalidraw/tests/regressionTests.test.tsx-51-    expect(element).toMatchSnapshot(`[${name}] element ${i}`),
+packages/excalidraw/tests/regressionTests.test.tsx-52-  );
+packages/excalidraw/tests/regressionTests.test.tsx-53-
+packages/excalidraw/tests/regressionTests.test.tsx-54-  checkpointHistory(h.history, name);
+packages/excalidraw/tests/regressionTests.test.tsx-55-};
+packages/excalidraw/tests/regressionTests.test.tsx-56-beforeEach(async () => {
+packages/excalidraw/tests/regressionTests.test.tsx-57-  unmountComponent();
+packages/excalidraw/tests/regressionTests.test.tsx-58-
+packages/excalidraw/tests/regressionTests.test.tsx-59-  localStorage.clear();
+packages/excalidraw/tests/regressionTests.test.tsx-60-  renderStaticScene.mockClear();
+packages/excalidraw/tests/regressionTests.test.tsx-61-  reseed(7);
+packages/excalidraw/tests/regressionTests.test.tsx-62-  setDateTimeForTests("201933152653");
+packages/excalidraw/tests/regressionTests.test.tsx-63-
+packages/excalidraw/tests/regressionTests.test.tsx-64-  mouse.reset();
+packages/excalidraw/tests/test-utils.ts:405:export const checkpointHistory = (history: History, name: string) => {
+packages/excalidraw/tests/test-utils.ts-406-  expect(
+packages/excalidraw/tests/test-utils.ts-407-    history.undoStack.map((x) => ({
+packages/excalidraw/tests/test-utils.ts-408-      ...x,
+packages/excalidraw/tests/test-utils.ts-409-      elements: {
+packages/excalidraw/tests/test-utils.ts-410-        ...x.elements,
+packages/excalidraw/tests/test-utils.ts-411-        added: stripProps(x.elements.added, ["seed", "versionNonce"]),
+packages/excalidraw/tests/test-utils.ts-412-        removed: stripProps(x.elements.removed, ["seed", "versionNonce"]),
+packages/excalidraw/tests/test-utils.ts-413-        updated: stripProps(x.elements.updated, ["seed", "versionNonce"]),

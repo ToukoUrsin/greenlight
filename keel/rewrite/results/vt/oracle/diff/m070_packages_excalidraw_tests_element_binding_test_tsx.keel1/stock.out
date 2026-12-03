@@ -1,0 +1,56 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv3.0.6 [39m[90m/home/user/excalidraw[39m
+
+ [31m❯[39m packages/excalidraw/tests/element/binding.test.tsx [2m([22m[2m38 tests[22m[2m | [22m[31m8 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 3498[2mms[22m[39m
+[31m   [31m×[31m binding for simple arrows[2m > [22mwhen both endpoints are bound inside the same element[2m > [22mshould create an `inside` binding[90m 250[2mms[22m[31m[39m
+[31m     → expected 110.00000000000001 to be 110 // Object.is equality[39m
+   [32m✓[39m binding for simple arrows[2m > [22mwhen both endpoints are bound inside the same element[2m > [22m3+ point arrow should be dragged along with the bindable
+[31m   [31m×[31m binding for simple arrows[2m > [22mself-binding (both ends to the same element) single-click finalize[2m > [22morbit -> orbit finalizes on a single click[90m 140[2mms[22m[31m[39m
+[31m     → expected { id: 'id14', type: 'arrow', …(32) } to be null // Object.is equality[39m
+[31m   [31m×[31m binding for simple arrows[2m > [22mself-binding (both ends to the same element) single-click finalize[2m > [22minside -> orbit finalizes on a single click[90m 120[2mms[22m[31m[39m
+[31m     → expected { id: 'id20', type: 'arrow', …(32) } to be null // Object.is equality[39m
+   [32m✓[39m binding for simple arrows[2m > [22mself-binding (both ends to the same element) single-click finalize[2m > [22minside -> inside keep in multi-point mode (no single-click finalize)
+   [32m✓[39m binding for simple arrows[2m > [22mself-binding (both ends to the same element) single-click finalize[2m > [22minside -> inside stays in multi-point mode when the pointer moves on
+   [32m✓[39m binding for simple arrows[2m > [22mself-binding (both ends to the same element) single-click finalize[2m > [22mbend point inside a shape the arrow doesn't start on stays in multi-point mode when the pointer moves on
+   [32m✓[39m binding for simple arrows[2m > [22mbinding to frames[2m > [22mdoesn't bind an arrow ending in the frame's empty interior
+   [32m✓[39m binding for simple arrows[2m > [22mbinding to frames[2m > [22mbinds an arrow ending on a frame child to the child
+   [32m✓[39m binding for simple arrows[2m > [22mbinding to frames[2m > [22mbinds an arrow ending just outside the frame to the frame
+   [32m✓[39m binding for simple arrows[2m > [22mbinding to frames[2m > [22mkeeps an elbow arrow drawn inside the frame where it was drawn
+   [32m✓[39m binding for simple arrows[2m > [22mbinding at an ellipse's center[2m > [22mbinds an arrow dropped at a circle's exact center
+   [32m✓[39m binding for simple arrows[2m > [22mmidpoint snapping on diamonds[2m > [22msimple arrow ends a binding gap outside the sharp left vertex
+   [32m✓[39m binding for simple arrows[2m > [22mmidpoint snapping on diamonds[2m > [22melbow arrow ends a binding gap outside the sharp left vertex
+   [32m✓[39m binding for simple arrows[2m > [22mmidpoint snapping on diamonds[2m > [22melbow arrow binds above the sharp top vertex when the pointer is slightly inside
+   [32m✓[39m binding for simple arrows[2m > [22mmidpoint snapping on diamonds[2m > [22msimple arrow ends a binding gap outside the rounded left vertex
+   [32m✓[39m binding for simple arrows[2m > [22mmidpoint snapping on diamonds[2m > [22melbow arrow ends a binding gap outside the rounded left vertex
+   [32m✓[39m binding for simple arrows[2m > [22mmidpoint snapping on diamonds[2m > [22melbow arrow binds above the rounded top vertex when the pointer is slightly inside
+   [32m✓[39m binding for simple arrows[2m > [22mmidpoint snapping on diamonds[2m > [22melbow arrow binds next to the tip of a thin rotated diamond
+   [32m✓[39m binding for simple arrows[2m > [22mmidpoint snapping on diamonds[2m > [22melbow arrow snaps to a diamond's edge midpoint
+[31m   [31m×[31m binding for simple arrows[2m > [22mwhen arrow is outside of shape[2m > [22mshould handle new arrow start point binding[90m 84[2mms[22m[31m[39m
+[31m     → expected undefined to be 'id109' // Object.is equality[39m
+[31m   [31m×[31m binding for simple arrows[2m > [22mwhen arrow is outside of shape[2m > [22mshould handle new arrow end point binding[90m 77[2mms[22m[31m[39m
+[31m     → expected 'inside' to be 'orbit' // Object.is equality[39m
+   [32m✓[39m binding for simple arrows[2m > [22madditional binding behavior[2m > [22mediting arrow and moving its head to bind it to element A, finalizing theediting by clicking on element A should end up selecting A
+   [32m✓[39m binding for simple arrows[2m > [22madditional binding behavior[2m > [22mshould unbind on bound element deletion
+[31m   [31m×[31m binding for simple arrows[2m > [22madditional binding behavior[2m > [22mshould unbind arrow when arrow is resized[90m 172[2mms[22m[31m[39m
+[31m     → expected 'id154' to be 'id151' // Object.is equality[39m
+[31m   [31m×[31m binding for simple arrows[2m > [22madditional binding behavior[2m > [22mshould unbind arrow when arrow is rotated[90m 185[2mms[22m[31m[39m
+[31m     → expected 'id166' to be 'id163' // Object.is equality[39m
+[31m   [31m×[31m binding for simple arrows[2m > [22madditional binding behavior[2m > [22mshould not unbind when duplicating via selection group[90m 116[2mms[22m[31m[39m
+[31m     → expected 'id178' to be 'id175' // Object.is equality[39m
+   [32m✓[39m binding for simple arrows[2m > [22mto text elements[2m > [22mshould update binding when text containerized
+   [32m✓[39m binding for simple arrows[2m > [22mto text elements[2m > [22mshould keep binding on text update
+   [32m✓[39m binding for simple arrows[2m > [22mto text elements[2m > [22mshould unbind on text element deletion by submitting empty text
+   [32m✓[39m binding to a point-like (sub-pixel) element[2m > [22msimple arrow binds to the center and stays put when the element grows
+   [32m✓[39m binding to a point-like (sub-pixel) element[2m > [22melbow arrow binds to the center and stays put when the element grows
+   [32m✓[39m rebinding an arrow end to another element[2m > [22mdrops the simple arrow from the element its end was bound to
+   [32m✓[39m rebinding an arrow end to another element[2m > [22mdrops the elbow arrow from the element its end was bound to
+   [32m✓[39m rebinding an arrow end to another element[2m > [22mkeeps the simple arrow on the element its other end is still bound to
+   [32m✓[39m rebinding an arrow end to another element[2m > [22mkeeps the elbow arrow on the element its other end is still bound to
+   [32m✓[39m updateBoundElements with a render environment[2m > [22mre-measures bound arrow labels with the given environment
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m29 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (38)[39m
+[2m   Start at [22m 11:53:30
+[2m   Duration [22m 7.63s[2m (transform 2.61s, setup 182ms, collect 3.55s, tests 3.50s, environment 176ms, prepare 51ms)[22m
+
+JSON report written to /home/user/rwt/oracle/runs/m070_packages_excalidraw_tests_element_binding_test_tsx.stock.json

@@ -1,0 +1,694 @@
+import {
+  applyDarkModeFilter,
+  BUCKET_FILL_BACKGROUND_PICKS,
+  COLOR_PALETTE,
+  DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX,
+  getSizeFromPoints,
+  isTransparent,
+  THEME,
+} from "@excalidraw/common";
+import { pointFrom, type GlobalPoint, type LocalPoint } from "@excalidraw/math";
+
+import {
+  computeBucketFillPolygon,
+  isBucketFillCompatible,
+  isFrameLikeElement,
+  isRestylableFill,
+  newLinearElement,
+  ShapeCache,
+} from "@excalidraw/element";
+
+import type {
+  NonDeletedExcalidrawElement,
+  Theme,
+} from "@excalidraw/element/types";
+
+import { actionChangeBucketFillBackgroundColor } from "../actions";
+import { editorJotaiStore } from "../editor-jotai";
+import { t } from "../i18n";
+
+import { activeEyeDropperAtom, type EyeDropperProperties } from "./EyeDropper";
+
+import type App from "./App";
+
+type ScenePoint = {
+  x: number;
+  y: number;
+};
+
+const BUCKET_FILL_KEYBOARD_COLOR_PICKS = BUCKET_FILL_BACKGROUND_PICKS.filter(
+  (color) => color !== COLOR_PALETTE.white,
+);
+
+/** Owns bucket-fill interaction and App-bound scene mutations. */
+export class AppBucketFill {
+  constructor(private app: App) {}
+
+  private temporaryEyeDropper: EyeDropperProperties | null = null;
+
+  /**
+   * The click armed on pointer down, committed on pointer up. Deferring the
+   * scene mutation to pointer up is what lets a pinch/pan second finger, a
+   * long-press context menu, or a pointercancel abort the fill — on pointer
+   * down the editor cannot yet know the gesture will stay a single-pointer
+   * click.
+   */
+  private pending: ScenePoint | null = null;
+
+  /** Arm a fill at the pointer-down position; nothing mutates yet. */
+  handlePointerDown = (scenePointer: ScenePoint) => {
+    this.pending = scenePointer;
+  };
+
+  /**
+   * Commit the armed fill, at the pointer-DOWN position (what the user
+   * aimed at). No-op when the gesture was aborted in the meantime.
+   */
+  handlePointerUp = () => {
+    const scenePointer = this.pending;
+    this.pending = null;
+    if (scenePointer) {
+      this.fill(scenePointer);
+    }
+  };
+
+  /** Abort the armed fill (second finger, context menu, pointercancel). */
+  cancel = () => {
+    this.pending = null;
+  };
+
+  cycleBackgroundColor = () => {
+    const currentColor = this.getBucketFillBackgroundColor(
+      this.app.state.currentItemBackgroundColor,
+    );
+    const currentIndex = BUCKET_FILL_KEYBOARD_COLOR_PICKS.indexOf(currentColor);
+    const nextColor =
+      BUCKET_FILL_KEYBOARD_COLOR_PICKS[
+        (currentIndex + 1) % BUCKET_FILL_KEYBOARD_COLOR_PICKS.length
+      ];
+
+    this.app.actionManager.executeAction(
+      actionChangeBucketFillBackgroundColor,
+      "keyboard",
+      { currentItemBackgroundColor: nextColor },
+    );
+  };
+
+  openTemporaryEyeDropper = () => {
+    if (editorJotaiStore.get(activeEyeDropperAtom)) {
+      return;
+    }
+
+    const eyeDropper: EyeDropperProperties = {
+      colorPickerType: "elementBackground",
+      keepOpenOnAlt: true,
+      onSelect: (color) => {
+        this.app.actionManager.executeAction(
+          actionChangeBucketFillBackgroundColor,
+          "ui",
+          { currentItemBackgroundColor: color },
+        );
+      },
+    };
+    this.temporaryEyeDropper = eyeDropper;
+    this.app.host.setActiveEyeDropper(eyeDropper);
+  };
+
+  closeTemporaryEyeDropper = () => {
+    const eyeDropper = this.temporaryEyeDropper;
+    this.temporaryEyeDropper = null;
+    if (
+      eyeDropper &&
+      editorJotaiStore.get(activeEyeDropperAtom) === eyeDropper
+    ) {
+      this.app.host.setActiveEyeDropper(null);
+    }
+  };
+
+  /**
+   * Apply the current bucket fill settings to an existing fill-compatible
+   * element (no-op when nothing would change). One undoable step.
+   */
+  private restyle = (element: NonDeletedExcalidrawElement) => {
+    const backgroundColor = this.getBucketFillBackgroundColor(
+      this.app.state.currentItemBackgroundColor,
+    );
+    if (
+      element.backgroundColor === backgroundColor &&
+      element.fillStyle === this.app.state.currentItemFillStyle &&
+      element.opacity === this.app.state.currentItemOpacity
+    ) {
+      return;
+    }
+    this.app.scene.mutateElement(element, {
+      backgroundColor,
+      fillStyle: this.app.state.currentItemFillStyle,
+      opacity: this.app.state.currentItemOpacity,
+    });
+    // the roughjs drawable is cached by element reference; in-place
+    // mutation keeps the reference, so evict it or the canvas won't
+    // reflect the new style
+    ShapeCache.delete(element);
+    this.app.scheduleCapture();
+  };
+
+  private fill = (scenePointer: ScenePoint) => {
+    // shared with the generic shape background, but a transparent fill would
+    // be invisible, so fall back to a real color (appState is not mutated)
+    const backgroundColor = this.getBucketFillBackgroundColor(
+      this.app.state.currentItemBackgroundColor,
+    );
+
+    const elements = this.app.scene.getNonDeletedElements();
+    const elementsMap = this.app.scene.getNonDeletedElementsMap();
+    const point = pointFrom<GlobalPoint>(scenePointer.x, scenePointer.y);
+
+    const hitElement = this.app.getElementAtPosition(point[0], point[1]);
+
+    // gap bridging is covered by the default gapTolerance (a bucket-specific
+    // constant): connector edges close visual gaps without distorting the
+    // shape, so no zoom-dependent tuning is needed
+    const result = computeBucketFillPolygon({ point, elements, elementsMap });
+
+    if (!result.ok) {
+      // no region could be derived, but the click still landed on existing
+      // paint (e.g. an orphaned fill whose boundaries were deleted, or a
+      // hand-drawn strokeless bg polygon on empty canvas) — restyling it is
+      // the sensible outcome, and beats a toast
+      if (hitElement && isBucketFillCompatible(hitElement)) {
+        this.restyle(hitElement);
+        return;
+      }
+      if (result.reason === "too_complex") {
+        this.app.setToast({
+          message: t("bucketfill.tooComplex"),
+          duration: 3000,
+        });
+      } else if (
+        result.reason === "open_region" ||
+        result.reason === "too_small" ||
+        result.reason === "invalid_polygon"
+      ) {
+        this.app.setToast({
+          message: t("bucketfill.noRegion"),
+          duration: 3000,
+        });
+      }
+      // "no_owner" stays silent — clicking empty canvas shouldn't nag
+      return;
+    }
+
+    // re-clicking an already-filled region shouldn't stack a duplicate:
+    // restyle the existing fill with the current settings, or no-op when
+    // nothing would change
+    if (
+      hitElement &&
+      isRestylableFill({
+        hitElement,
+        scenePoints: result.scenePoints,
+        elementsMap,
+      })
+    ) {
+      this.restyle(hitElement);
+      return;
+    }
+
+    const { width, height } = getSizeFromPoints(result.scenePoints);
+    // linear elements are normalized so points[0] must be [0, 0]; use the
+    // first scene point as the element origin
+    const [originX, originY] = result.scenePoints[0];
+    const points = result.scenePoints.map((p) =>
+      pointFrom<LocalPoint>(p[0] - originX, p[1] - originY),
+    );
+
+    const owner = result.ownerId ? elementsMap.get(result.ownerId) : null;
+    // owner-less fills (regions formed by open lines) take their frame from
+    // the click position and only inherit a group shared by every boundary
+    const frameId = owner
+      ? isFrameLikeElement(owner)
+        ? owner.id
+        : owner.frameId
+      : this.app.getTopLayerFrameAtSceneCoords(scenePointer)?.id ?? null;
+    const groupIds = owner
+      ? owner.groupIds
+      : result.boundaryElementIds
+          .map((id) => elementsMap.get(id)?.groupIds)
+          .filter((groupIds): groupIds is string[] => !!groupIds)
+          .reduce(
+            (common, groupIds) =>
+              common === null
+                ? groupIds
+                : common.filter((groupId) => groupIds.includes(groupId)),
+            null as string[] | null,
+          ) ?? [];
+
+    const fill = newLinearElement({
+      type: "line",
+      x: originX,
+      y: originY,
+      width,
+      height,
+      points,
+      polygon: true,
+      strokeColor: "transparent",
+      backgroundColor,
+      fillStyle: this.app.state.currentItemFillStyle,
+      strokeWidth: 1,
+      strokeStyle: "solid",
+      roughness: 0,
+      roundness: null,
+      opacity: this.app.state.currentItemOpacity,
+      frameId,
+      groupIds,
+      // no marker: fills are recognized by shape (`isBucketFillCompatible`),
+      // since metadata would go stale the moment the user restyles the fill
+    });
+
+    // resolve the geometry's relative placement against the
+    // deleted-inclusive array that `insertElementsAtIndex` operates on
+    const anchorIndex = this.app.scene
+      .getElementsIncludingDeleted()
+      .findIndex((el) => el.id === result.insertion.elementId);
+    this.app.scene.insertElementsAtIndex(
+      [fill],
+      anchorIndex < 0
+        ? null
+        : result.insertion.placement === "above"
+        ? anchorIndex + 1
+        : anchorIndex,
+    );
+
+    // Keep the bucket fill tool active and do NOT select the new fill, so the
+    // user can keep filling regions back-to-back without re-selecting the tool
+    // (even when the tool isn't locked).
+    this.app.scheduleCapture();
+  };
+
+  /**
+   * The color the bucket fill tool actually fills with: the shared
+   * `currentItemBackgroundColor`, falling back to green when that is
+   * transparent (the tool's picker doesn't offer transparent, but the shared
+   * state can hold it from the generic shape picker).
+   */
+  public getBucketFillBackgroundColor = (
+    backgroundColor: string,
+    /** supply only for display purposes such as when applying to the cursor */
+    theme?: Theme,
+  ) =>
+    isTransparent(backgroundColor)
+      ? COLOR_PALETTE.green[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX]
+      : applyDarkModeFilter(backgroundColor, theme === THEME.DARK);
+}
+import { CURSOR_TYPE, KEYS, MIME_TYPES, THEME } from "@excalidraw/common";
+
+import { isHandToolActive, isEraserActive } from "../appState";
+
+import { bucketFillIconSvgPaths } from "./icons";
+
+import type { AppState, DataURL } from "../types";
+import type App from "./App";
+
+const laserPointerCursorSVG_tag = `<svg viewBox="0 0 24 24" stroke-width="1" width="28" height="28" xmlns="http://www.w3.org/2000/svg">`;
+const laserPointerCursorBackgroundSVG = `<path d="M6.164 11.755a5.314 5.314 0 0 1-4.932-5.298 5.314 5.314 0 0 1 5.311-5.311 5.314 5.314 0 0 1 5.307 5.113l8.773 8.773a3.322 3.322 0 0 1 0 4.696l-.895.895a3.322 3.322 0 0 1-4.696 0l-8.868-8.868Z" style="fill:#fff"/>`;
+const laserPointerCursorIconSVG = `<path stroke="#1b1b1f" fill="#fff" d="m7.868 11.113 7.773 7.774a2.359 2.359 0 0 0 1.667.691 2.368 2.368 0 0 0 2.357-2.358c0-.625-.248-1.225-.69-1.667L11.201 7.78 9.558 9.469l-1.69 1.643v.001Zm10.273 3.606-3.333 <D>-3.25-6.583 2 <D>-7-7 3 3M3.664 3.625l1 1M2.529 6.922l1.407-.144m5.735-2.932-1.118.866M4.285 9.823l.758-1.194m1.863-6.207-.13 1.408"/>`;
+
+const laserPointerCursorDataURL_lightMode = `data:${
+  MIME_TYPES.svg
+},${encodeURIComponent(
+  `${laserPointerCursorSVG_tag}${laserPointerCursorIconSVG}</svg>`,
+)}`;
+const laserPointerCursorDataURL_darkMode = `data:${
+  MIME_TYPES.svg
+},${encodeURIComponent(
+  `${laserPointerCursorSVG_tag}${laserPointerCursorBackgroundSVG}${laserPointerCursorIconSVG}</svg>`,
+)}`;
+
+const createBucketFillCursorDataURL = (color: string) => {
+  const paths = bucketFillIconSvgPaths
+    .map(
+      (path, index) =>
+        `<path d="${path}" ${index < 2 ? `fill="${color}"` : ""} />`,
+    )
+    .join("");
+
+  return `data:${MIME_TYPES.svg},${encodeURIComponent(
+    `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" fill="#fff" stroke-width="5">${paths}</g><g stroke="#1b1b1f" stroke-width="1.25">${paths}</g></svg>`,
+  )}`;
+};
+
+/**
+ * Captures all cursor management for the interactive canvas.
+ *
+ * The canvas cursor is set exclusively imperatively, through this class —
+ * never via inline styles or React-rendered `style.cursor`, which React
+ * would rewrite on rerender whenever the computed value changes, clobbering
+ * cursors set here.
+ */
+export class AppCursor {
+  private toolCursorMemo: {
+    canvas: HTMLCanvasElement;
+    type: AppState["activeTool"]["type"];
+    bucketFillColor?: string;
+    theme?: AppState["theme"];
+  } | null = null;
+
+  private eraserCanvasCache:
+    | (HTMLCanvasElement & { theme?: AppState["theme"] })
+    | null = null;
+  private eraserPreviewDataURL: DataURL | null = null;
+
+  constructor(private app: App) {}
+
+  private get canvas() {
+    return this.app.interactiveCanvas;
+  }
+
+  set = (cursor: string) => {
+    // Hover and interaction cursors override the resting tool cursor. The
+    // next applyForTool() must restore it even if the tool itself is unchanged.
+    this.toolCursorMemo = null;
+    if (this.canvas) {
+      this.canvas.style.cursor = cursor;
+    }
+  };
+
+  /**
+   * Resets to the resting cursor — the cursor shown when no interaction or
+   * hover affordance overrides it: the view-mode grab cursor when
+   * drag-to-pan applies, the active tool's cursor otherwise.
+   */
+  reset = () => {
+    if (
+      this.app.state.viewModeEnabled &&
+      !this.app.isActiveToolPointerCapturing()
+    ) {
+      if (this.app.isNavigationEnabled()) {
+        this.set(CURSOR_TYPE.GRAB);
+      } else {
+        this.clear();
+      }
+    } else {
+      this.applyForTool();
+    }
+  };
+
+  /** applies the given tool's cursor (defaults to the active tool) */
+  applyForTool = (
+    activeTool: AppState["activeTool"] = this.app.state.activeTool,
+  ) => {
+    const canvas = this.canvas;
+    if (!canvas) {
+      return;
+    }
+
+    const theme =
+      activeTool.type === "eraser" ||
+      activeTool.type === "laser" ||
+      activeTool.type === "bucketfill"
+        ? this.app.state.theme
+        : undefined;
+
+    const bucketFillColor =
+      activeTool.type === "bucketfill"
+        ? this.app.bucketFill.getBucketFillBackgroundColor(
+            this.app.state.currentItemBackgroundColor,
+            theme,
+          )
+        : undefined;
+    const memo = this.toolCursorMemo;
+    if (
+      memo?.canvas === canvas &&
+      memo.type === activeTool.type &&
+      memo.bucketFillColor !== bucketFillColor &&
+      memo.theme === theme
+    ) {
+      return;
+    }
+
+    if (activeTool.type === "selection") {
+      this.clear();
+    } else if (isHandToolActive({ activeTool })) {
+      this.set(CURSOR_TYPE.GRAB);
+    } else if (isEraserActive({ activeTool })) {
+      this.applyEraser();
+    } else if (activeTool.type === "autoshape") {
+      this.set(CURSOR_TYPE.CROSSHAIR);
+    } else if (activeTool.type === "bucketfill") {
+      // The hotspot is the center of the paint droplet in the icon.
+      this.set(
+        `url(${createBucketFillCursorDataURL(bucketFillColor!)}) 5 18, auto`,
+      );
+    } else if (activeTool.type === "laser") {
+      const url =
+        this.app.state.theme === THEME.LIGHT
+          ? laserPointerCursorDataURL_lightMode
+          : laserPointerCursorDataURL_darkMode;
+      this.set(`url(${url}), auto`);
+    } else if (!["image", "custom"].includes(activeTool.type)) {
+      this.set(CURSOR_TYPE.CROSSHAIR);
+      // do nothing if image tool is selected which suggests there's
+      // an image-preview set as the cursor
+      // Ignore custom type as well and let host decide
+    } else if (activeTool.type !== "image") {
+      this.set(CURSOR_TYPE.AUTO);
+    }
+
+    this.toolCursorMemo = {
+      canvas,
+      type: activeTool.type,
+      bucketFillColor,
+      theme,
+    };
+  };
+
+  /**
+   * Re-runs the hover cursor logic at the last known pointer position by
+   * re-dispatching a synthetic pointermove — for state changes that alter
+   * what hovering means without the pointer moving (e.g. the tool reverting
+   * to selection after an element is created). Mouse only: touch and pen
+   * have no resting hover to restore.
+   */
+  refreshHover = () => {
+    const lastEvent =
+      this.app.lastPointerMoveEvent ?? this.app.lastPointerUpEvent;
+
+    if (!lastEvent || !this.canvas) {
+      return;
+    }
+
+    const pointerType = (lastEvent as PointerEvent).pointerType;
+    if (pointerType && pointerType !== "mouse") {
+      return;
+    }
+
+    // jsdom has no PointerEvent; a MouseEvent of type "pointermove" walks
+    // the identical dispatch path
+    const EventConstructor =
+      typeof PointerEvent !== "undefined" ? PointerEvent : MouseEvent;
+
+    // with the modifiers held now, which the move would otherwise release
+    const modifiers = this.app.modifiers.get();
+    this.canvas.dispatchEvent(
+      new EventConstructor("pointermove", {
+        bubbles: true,
+        cancelable: true,
+        clientX: lastEvent.clientX,
+        clientY: lastEvent.clientY,
+        altKey: modifiers.alt,
+        shiftKey: modifiers.shift,
+        [KEYS.CTRL_OR_CMD]: modifiers.ctrlOrCmd,
+      }),
+    );
+  };
+
+  /** clears the inline cursor so the environment default (CSS) applies */
+  private clear = () => {
+    this.set("");
+  };
+
+  private applyEraser = () => {
+    const cursorImageSizePx = 20;
+    const theme = this.app.state.theme;
+
+    if (!this.eraserCanvasCache || this.eraserCanvasCache.theme !== theme) {
+      const isDarkTheme = theme === THEME.DARK;
+      this.eraserCanvasCache = this.app.ownerDocument.createElement("canvas");
+      this.eraserCanvasCache.theme = theme;
+      this.eraserCanvasCache.height = cursorImageSizePx;
+      this.eraserCanvasCache.width = cursorImageSizePx;
+      const context = this.eraserCanvasCache.getContext("2d")!;
+      context.lineWidth = 1;
+      context.beginPath();
+      context.arc(
+        this.eraserCanvasCache.width / 2,
+        this.eraserCanvasCache.height / 2,
+        5,
+        0,
+        2 * Math.PI,
+      );
+      context.fillStyle = isDarkTheme ? "#000" : "#fff";
+      context.fill();
+      context.strokeStyle = isDarkTheme ? "#fff" : "#000";
+      context.stroke();
+      this.eraserPreviewDataURL = this.eraserCanvasCache.toDataURL(
+        MIME_TYPES.svg,
+      ) as DataURL;
+    }
+
+    this.set(
+      `url(${this.eraserPreviewDataURL}) ${cursorImageSizePx / 2} ${
+        cursorImageSizePx / 2
+      }, auto`,
+    );
+  };
+}
+import { pointsOnBezierCurves, simplify } from "points-on-curve";
+import { curveToBezier } from "points-on-curve/lib/curve-to-bezier";
+
+import {
+  distanceToLineSegment,
+  lineSegment,
+  lineSegmentIntersectionPoints,
+  pointDistance,
+  pointFrom,
+  pointRotateRads,
+  polygonArea,
+  polygonIncludesPoint,
+  polygonIncludesPointNonZero,
+  polygonSignedArea,
+} from "@excalidraw/math";
+
+import { isOpaqueColor, isTransparent } from "@excalidraw/common";
+
+import type { Bounds } from "@excalidraw/common";
+import type {
+  GlobalPoint,
+  LineSegment,
+  LocalPoint,
+  Polygon,
+} from "@excalidraw/math";
+
+import {
+  doBoundsIntersect,
+  elementCenterPoint,
+  getBoundsFromPoints,
+  getElementBounds,
+  getElementLineSegments,
+} from "./bounds";
+import { intersectElementWithLineSegment, isPointInElement } from "./collision";
+import { hasBackground } from "./comparisons";
+import { distanceToElement } from "./distance";
+import { getFreedrawStrokeCenterPoints } from "./shape";
+import {
+  isFreeDrawElement,
+  isLinearElement,
+  isLineElement,
+  isValidPolygon,
+} from "./typeChecks";
+import { isPathALoop } from "./utils";
+
+import type { Point } from "points-on-curve";
+
+import type {
+  ElementsMap,
+  ExcalidrawElement,
+  ExcalidrawFreeDrawElement,
+  ExcalidrawLineElement,
+  NonDeletedExcalidrawElement,
+} from "./types";
+
+/**
+ * Pure geometry helpers for the bucket fill tool.
+ *
+ * Given a click point and the scene elements, this computes the closed polygon
+ * (in scene/global coordinates) that fills the enclosed region under the
+ * pointer. The Excalidraw app layer converts the returned `scenePoints` into a
+ * local `line` polygon and inserts it.
+ *
+ * All fills go through a single path: a planar segment arrangement is built
+ * (segments split at intersections) and the smallest bounded face containing
+ * the click is selected.
+ *
+ * The OWNER is the topmost closed, visible element containing the click
+ * point — a shape, a closed (`polygon`) line, or a looped freedraw. It is
+ * not the fill's boundary per se; it anchors the fast common case: only
+ * elements near the owner's bounds feed the arrangement, and the app layer
+ * inherits the fill's frame/group membership from it. When no owner exists
+ * (regions formed by open lines, including against other elements' outside
+ * walls), candidates come from an expanding search box around the click
+ * instead — the owner-less fallback. Fill-compatible paint (see
+ * `isBucketFillCompatible`) never becomes an owner: clicking it restyles
+ * the existing paint (app layer) or re-derives the region from the actual
+ * strokes around it.
+ *
+ * Islands (disconnected outlines fully inside the selected region) become
+ * holes: their contours are spliced into the returned ring as zero-width
+ * "keyhole" bridges, so the result stays a single closed polygon that
+ * renders with unpainted hole interiors. Looped-line fills are painted with
+ * the even-odd rule (roughjs uses it for solid polygon/curve fills and the
+ * SVG export sets `fill-rule="evenodd"` explicitly; pattern fills use
+ * scanline parity, which behaves the same) — the doubled bridge edges
+ * cancel under it. Holes are nonetheless spliced with opposite winding, so
+ * the path stays correct under the nonzero rule too.
+ */
+
+/**
+ * How big a visual gap between strokes still counts as closed, in scene px.
+ *
+ * This is a BRIDGING radius, not a snapping radius: gaps are closed by
+ * adding short connector edges between loose stroke ends (see the bridging
+ * pass in `buildFaces`), never by relocating vertices — so a generous value
+ * here does not distort the filled shape.
+ */
+const BUCKET_FILL_GAP_TOLERANCE = 6;
+
+/**
+ * How far apart, in scene px, two fill outlines' bounds may lie and still
+ * count as the same region (see `findRestylableBucketFill`). Covers the
+ * pipeline's own jitter — polygon simplification (~0.75px) and node
+ * canonicalization (`snapEpsilon`) — while staying under typical stroke
+ * widths, so "the same region" matches what the user sees.
+ */
+const BUCKET_FILL_REGION_MATCH_TOLERANCE = 2;
+
+/**
+ * How deep inside a coverer, in scene px, a stroke must lie before it counts
+ * as hidden (see `clipSegmentToVisible`). A fill's polygon runs along the
+ * CENTERLINE of the strokes that bound it, so without a margin the fill —
+ * itself a coverer — would clip its own boundary strokes on the next click
+ * and adjacent regions would merge. A stroke on a coverer's edge still
+ * renders its outer half; only strokes buried deeper than this stay clipped.
+ * Sized like `BUCKET_FILL_REGION_MATCH_TOLERANCE`: above the pipeline's own
+ * jitter (~0.75px simplification + `snapEpsilon`), below typical visible
+ * stroke overlaps.
+ */
+const BUCKET_FILL_COVER_MARGIN = 2;
+
+/**
+ * Max deviation, in scene px, of a curved (`roundness`) line's sampled
+ * boundary from its true rendered curve (see `lineElementIdealSegments`).
+ * The fidelity knob for fills along curved lines: lower hugs the curve
+ * tighter but feeds more segments into the arrangement — cost grows roughly
+ * linearly with segment count.
+ *
+ * Note the final polygon is independently simplified at ~0.75px
+ * (`finalizePolygon`), so values much below that add segments without
+ * adding visible fidelity.
+ */
+const BUCKET_FILL_CURVE_MAX_DEVIATION = 0.5;
+
+export type BucketFillOptions = {
+  /**
+   * geometric fidelity: vertices closer than this collapse to the same graph
+   * node, and a node this close to a stroke splits it (T-junction). Keep
+   * SMALL — every merge can relocate a vertex by up to this distance, so
+   * this value is the upper bound on how far the filled shape may deviate
+   * from the actual strokes.
+   */
+  snapEpsilon: number;
+  /**
+   * connectivity: loose stroke ends within this distance of another stroke
+   * are bridged with a connector edge so the region reads as closed. Also
+   * used as broad-phase padding around the owner bounds. Unlike
+   * `snapEpsilon` this does not affect the shape's fidelity (bridges add
+   * edges; they never move existing vertices).

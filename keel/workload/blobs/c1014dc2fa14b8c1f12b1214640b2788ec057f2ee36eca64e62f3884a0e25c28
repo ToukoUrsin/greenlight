@@ -1,0 +1,222 @@
+{
+  "private": true,
+  "name": "excalidraw-monorepo",
+  "packageManager": "pnpm@11.28.12",
+  "devDependencies": {
+    "@babel/preset-env": "7.26.9",
+    "@excalidraw/common": "workspace:*",
+    "@excalidraw/eslint-config": "1.0.3",
+    "@excalidraw/prettier-config": "1.0.2",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.2.0",
+    "@types/chai": "4.3.0",
+    "@types/jest": "27.4.0",
+    "@types/lodash.throttle": "4.1.7",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "@types/react-dom": "19.0.4",
+    "@types/socket.io-client": "3.0.0",
+    "@vitejs/plugin-react": "3.1.0",
+    "@vitest/coverage-v8": "3.0.7",
+    "@vitest/ui": "2.0.5",
+    "chai": "4.3.6",
+    "dotenv": "16.0.1",
+    "esbuild": "0.19.10",
+    "esbuild-sass-plugin": "2.16.0",
+    "eslint": "7.32.0",
+    "eslint-config-prettier": "8.5.0",
+    "eslint-config-react-app": "7.0.1",
+    "eslint-plugin-import": "2.31.0",
+    "eslint-plugin-prettier": "3.3.1",
+    "fake-indexeddb": "3.1.7",
+    "fonteditor-core": "2.4.0",
+    "http-server": "14.1.1",
+    "husky": "7.0.4",
+    "jest-diff": "29.7.0",
+    "jsdom": "22.1.0",
+    "lint-staged": "12.3.7",
+    "pepjs": "0.5.3",
+    "playwright": "1.58.2",
+    "prettier": "2.6.2",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vite-plugin-checker": "0.7.2",
+    "vite-plugin-ejs": "1.7.0",
+    "vite-plugin-pwa": "0.21.1",
+    "vite-plugin-svgr": "4.2.0",
+    "vitest": "3.0.6",
+    "vitest-canvas-mock": "0.3.3",
+    "wawoff2": "2.0.1",
+    "which": "4.0.0"
+  },
+  "engines": {
+    "node": ">=22.13.0",
+    "pnpm": ">=11.0.0"
+  },
+  "homepage": ".",
+  "prettier": "@excalidraw/prettier-config",
+  "scripts": {
+    "build:app:docker": "pnpm --dir excalidraw-app build:app:docker",
+    "build:app": "pnpm --dir excalidraw-app build:app",
+    "build:common": "pnpm --dir packages/common build:esm",
+    "build:element": "pnpm --dir packages/element build:esm",
+    "build:history": "pnpm --dir packages/history build:esm",
+    "build:excalidraw": "pnpm --dir packages/excalidraw build:esm",
+    "build:math": "pnpm --dir packages/math build:esm",
+    "build:fractional-indexing": "pnpm --dir packages/fractional-indexing build:esm",
+    "build:laser-pointer": "pnpm --dir packages/laser-pointer build:esm",
+    "build:packages": "pnpm build:common && pnpm build:fractional-indexing && pnpm build:laser-pointer && pnpm build:math && pnpm build:element && pnpm build:history && pnpm build:excalidraw",
+    "build:version": "pnpm --dir excalidraw-app build:version",
+    "stats:bundle": "pnpm --dir excalidraw-app exec cross-env VITE_APP_ENABLE_TRACKING=true vite build --config ../scripts/stats/vite.config.mts",
+    "stats:perf": "node ./scripts/stats/perf.mjs",
+    "stats:compare": "node ./scripts/stats/perf.mjs --compare",
+    "build": "pnpm --dir excalidraw-app build",
+    "build:preview": "pnpm --dir excalidraw-app build:preview",
+    "start": "pnpm --dir excalidraw-app start",
+    "start:production": "pnpm --dir excalidraw-app start:production",
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+Dockerfile
+LICENSE
+README.md
+crowdin.yml
+dev-docs
+docker-compose.yml
+examples
+excalidraw-app
+firebase-project
+node_modules
+package.json
+packages
+pnpm-lock.yaml
+pnpm-workspace.yaml
+public
+scripts
+setupTests.ts
+tsconfig.json
+vercel.json
+vitest.config.mts
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould reselect 'container' after deleting bound text with escape [33m325[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould restore original container height and clear cache once text is unbind [33m895[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould reset the container height cache when resizing [33m1830[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould reset the container height cache when font properties updated [33m1585[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould update line height when font family updated [33m1258[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould wrap text in a container when wrap text in container triggered from context menu [33m670[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshouldn't bind to container if container has bound text not centered and text tool is used [33m961[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshouldn't inherit groupIds or angle when creating unbound text inside a grouped/rotated container [33m600[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould edit the existing label only when clicking on the label itself [33m810[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould allow dragging a free text box inside a labeled container with mouse [33m778[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould allow dragging a free text box inside a labeled container with pen [33m936[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould allow dragging a free text box inside a labeled container with touch [33m832[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould highlight an empty container the text tool would bind to on hover [33m303[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould edit the arrow label when clicking on the label with the text tool [33m968[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould hit the arrow label at its derived position after the arrow moves (labelPosition: null) [33m727[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould hit the arrow label at its derived position after the arrow moves (labelPosition: 0.25) [33m895[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould hit the arrow label at its derived position after the arrow moves (labelPosition: 0.75) [33m902[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould clear the hover highlights when the text tool is canceled [33m765[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould highlight the text the text tool would edit on hover [33m877[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould refresh the container hover when ctrl/cmd is pressed or released without moving [33m428[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould create free text on a ctrl/cmd click at an empty container's center [33m639[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould not advertise a label on an empty arrow's midpoint while ctrl/cmd is held [33m1021[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould show the text cursor over a label the text tool would edit [33m396[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould not edit a host-selected text when the text tool clicks elsewhere [33m520[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould not label a host-selected container when the text tool clicks elsewhere [33m651[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould not revive a pending center click when the text tool is left and picked again mid-press [33m575[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould drop a pending center click when the browser cancels the pointer [33m574[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould not refresh the hover from a lifted finger's position when the viewport moves [33m617[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould refresh the hover when the viewport scrolls or zooms under a still pointer [33m559[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould reset the text element angle to the container's when binding to rotated non-arrow container [33m438[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould reset the text element angle to 0 when binding to rotated arrow container [33m452[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould keep the text label at 0 degrees when used as an arrow label [33m739[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould keep the text label at the same degrees when used as a non-arrow label [33m770[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen top left [33m1422[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen top center [33m1312[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen top right [33m1450[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen center left [33m689[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen center center [33m442[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen center right [33m901[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen bottom left [33m789[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen bottom center [33m572[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen bottom right [33m717[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest theme change[2m > [22mshould update textarea color when theme changes to dark mode and back [33m392[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'left' anchor when unwrapping [33m410[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'right' anchor when unwrapping [33m446[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'center' anchor when unwrapping [33m420[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'top' anchor when unwrapping [33m407[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'bottom' anchor when unwrapping [33m393[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the anchor of a rotated left text where it's drawn when (un)wrapping [33m385[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the anchor of a rotated right text where it's drawn when (un)wrapping [33m475[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22munwraps a text clicked on its handle [33m375[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22munwraps the text being edited clicked on its handle, still editing it [33m552[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mtells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined) [33m308[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mresizes a text dragged by its side while editing it [33m420[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22msnaps the dragged side of a text being edited to other elements [33m498[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mhistory[2m > [22mdoes not open a history entry until the text is submitted [33m354[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mhistory[2m > [22mremoves a plain text in a single undo [33m374[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/convertElementType.binding.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3171[2mms[22m[39m
+   [33m[2m✓[22m[39m convert element type keeps bound arrows attached[2m > [22melbowed=false: rectangle -> diamond [33m869[2mms[22m[39m
+   [33m[2m✓[22m[39m convert element type keeps bound arrows attached[2m > [22melbowed=false: rectangle -> ellipse [33m577[2mms[22m[39m
+   [33m[2m✓[22m[39m convert element type keeps bound arrows attached[2m > [22melbowed=false: diamond -> rectangle [33m305[2mms[22m[39m
+   [33m[2m✓[22m[39m convert element type keeps bound arrows attached[2m > [22melbowed=true: rectangle -> diamond [33m307[2mms[22m[39m
+   [33m[2m✓[22m[39m convert element type keeps bound arrows attached[2m > [22melbowed=true: ellipse -> rectangle [33m302[2mms[22m[39m
+   [33m[2m✓[22m[39m convert element type keeps bound arrows attached[2m > [22melbowed=true: diamond -> rectangle [33m348[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/element/flowchart.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 42[2mms[22m[39m
+ [32m✓[39m packages/common/tests/queue.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 123[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/convertElementType.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1505[2mms[22m[39m
+   [33m[2m✓[22m[39m convert element type[2m > [22mrecalculates roundness type when switching between generic shapes [33m853[2mms[22m[39m
+   [33m[2m✓[22m[39m convert element type[2m > [22mEscape only closes the popup, keeping the selection and not editing [33m393[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/rotate.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 2633[2mms[22m[39m
+   [33m[2m✓[22m[39m unselected bound arrow updates when rotating its target element [33m1305[2mms[22m[39m
+   [33m[2m✓[22m[39m unselected bound arrows update when rotating their target elements [33m1323[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/components/positionElementBesideCursor.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/freedrawMode.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1594[2mms[22m[39m
+   [33m[2m✓[22m[39m freedraw mode action[2m > [22mapplies currentItemStrokeVariability to newly drawn freedraw elements [33m1003[2mms[22m[39m
+   [33m[2m✓[22m[39m freedraw mode action[2m > [22mtoggling the radio updates both the selected element and the default [33m588[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/fontTopPicks.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 20[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/actions/actionElementLock.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1329[2mms[22m[39m
+   [33m[2m✓[22m[39m element locking[2m > [22mshould not show unlockAllElements action in contextMenu if no elements locked [33m712[2mms[22m[39m
+   [33m[2m✓[22m[39m element locking[2m > [22mshould unlock all elements and select them when using unlockAllElements action in contextMenu [33m615[2mms[22m[39m
+ [32m✓[39m packages/common/tests/url.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/colorTopPicks.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 14[2mms[22m[39m
+ [32m✓[39m packages/element/tests/selection.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 3[2mms[22m[39m
+ [32m✓[39m packages/math/tests/segment.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 15[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/embeddable.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1007[2mms[22m[39m
+   [33m[2m✓[22m[39m embeddables[2m > [22mautoplays a Google Drive video on first activation only [33m1006[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/hooks/useSyncExternalStore.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 61[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/clients.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m excalidraw-app/tests/LanguageList.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1207[2mms[22m[39m
+   [33m[2m✓[22m[39m Test LanguageList[2m > [22mrerenders UI on language change [33m1207[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/hooks/useToolbarFolding.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 2[2mms[22m[39m
+ [32m✓[39m packages/math/tests/line.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m packages/math/tests/point.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m excalidraw-app/tests/appRoutes.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 13[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/components/Toast.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 697[2mms[22m[39m
+   [33m[2m✓[22m[39m Toast[2m > [22mshould give a toast shown again its full duration [33m657[2mms[22m[39m
+ [32m✓[39m packages/math/tests/vector.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/element/newElement.test.ts [2m([22m[2m15 tests[22m[2m)[22m[90m 36[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2404[2mms[22m[39m
+   [33m[2m✓[22m[39m Test <DropdownMenu/>[2m > [22mcloses on Escape [33m937[2mms[22m[39m
+   [33m[2m✓[22m[39m Test <DropdownMenu/>[2m > [22mcloses main menu on outside pointer and touch events after reopening [33m1054[2mms[22m[39m
+   [33m[2m✓[22m[39m Test <DropdownMenu/>[2m > [22mcloses more tools on outside pointer and touch events after reopening [33m411[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/App.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 464[2mms[22m[39m
+   [33m[2m✓[22m[39m Test <App/>[2m > [22mshould show error modal when using brave and measureText API is not working [33m462[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/shortcuts.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 735[2mms[22m[39m
+   [33m[2m✓[22m[39m shortcuts[2m > [22mClear canvas shortcut should display confirm dialog [33m734[2mms[22m[39m
+ [32m✓[39m excalidraw-app/tests/MobileMenu.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 998[2mms[22m[39m
+   [33m[2m✓[22m[39m Test MobileMenu[2m > [22mshould set editor interface correctly [33m553[2mms[22m[39m
+   [33m[2m✓[22m[39m Test MobileMenu[2m > [22mshould initialize with welcome screen and hide once user interacts [33m444[2mms[22m[39m
+[90mstderr[2m | excalidraw-app/tests/firebase.test.ts
+[22m[39mError JSON parsing firebase config. Supplied value: undefined
+
+ [32m✓[39m excalidraw-app/tests/firebase.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 2[2mms[22m[39m
+
+[2m  Snapshots [22m [1m[32m3 updated [39m[22m
+[2m Test Files [22m [1m[32m161 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[32m2970 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:55:48
+[2m   Duration [22m 108.21s[2m (transform 18.69s, setup 84.27s, collect 461.16s, tests 827.79s, environment 112.86s, prepare 23.59s)[22m

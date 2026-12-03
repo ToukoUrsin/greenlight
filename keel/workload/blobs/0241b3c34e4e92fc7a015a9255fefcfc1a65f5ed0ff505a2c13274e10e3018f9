@@ -1,0 +1,55 @@
+    ) as HTMLElement | null;
+  };
+
+  static queryStats = () => {
+    return GlobalTestState.renderResult.container.querySelector(
+      ".exc-stats",
+    ) as HTMLElement | null;
+  };
+
+  static queryStatsProperty = (label: string) => {
+    const elementStats = UI.queryStats()?.querySelector("#elementStats");
+
+    expect(elementStats).not.toBeNull();
+
+    if (elementStats) {
+      return (
+        elementStats?.querySelector(
+          `.exc-stats__row .drag-input-container[data-testid="${label}"]`,
+        ) || null
+      );
+    }
+
+    return null;
+  };
+}
+import { round } from "@excalidraw/math";
+import clsx from "clsx";
+import throttle from "lodash.throttle";
+import { useEffect, useMemo, useState, memo } from "react";
+
+28:import Collapsible from "./Collapsible";
+87:    className={clsx("exc-stats__row", { "exc-stats__row--heading": heading })}
+109:  <div className="exc-stats__rows" style={{ order, ...style }} {...rest}>
+202:          <Collapsible
+246:          </Collapsible>
+250:              id="elementStats"
+255:              <Collapsible
+433:              </Collapsible>
+    ownerWindow,
+  ]);
+
+  if (!editable) {
+    return null;
+  }
+
+  return (
+    <div
+      className={clsx("drag-input-container", !editable && "disabled")}
+      data-testid={label}
+    >
+      <div
+        className="drag-input-label"
+        ref={labelRef}
+        onPointerDown={(event) => {
+1:.exc-stats {

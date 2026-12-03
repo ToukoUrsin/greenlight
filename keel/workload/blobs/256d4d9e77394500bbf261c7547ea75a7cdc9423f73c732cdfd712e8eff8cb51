@@ -1,0 +1,45 @@
+233:        LinearElementEditor.getNormalizeElementPointsAndCoords(element),
+234-      );
+235-    }
+236-    this.selectedPointsIndices = null;
+237-    this.lastUncommittedPoint = null;
+238-    this.lastCommittedPoint = null;
+239-    this.isDragging = false;
+240-    this.pointerOffset = { x: 0, y: 0 };
+241-    this.initialState = {
+242-      prevSelectedPointsIndices: null,
+243-      lastClickedPoint: -1,
+244-      origin: null,
+245-
+246-      segmentMidpoint: {
+247-        value: null,
+248-        index: null,
+249-        added: false,
+250-      },
+251-      arrowStartIsInside: false,
+252-      arrowOtherEndpointInitialBinding: null,
+253-      altFocusPoint: null,
+254-      elbowDragEnclosingIds: null,
+255-    };
+256-    this.hoverPointIndex = -1;
+257-    this.segmentMidPointHoveredCoords = null;
+258-    this.hoveredFocusPointBinding = null;
+--
+1559:  static getNormalizeElementPointsAndCoords(element: ExcalidrawLinearElement) {
+1560-    const { points, offsetX, offsetY } = getNormalizedPoints(element);
+1561-
+1562-    return {
+1563-      points,
+1564-      x: element.x + offsetX,
+1565-      y: element.y + offsetY,
+1566-    };
+1567-  }
+1568-
+1569-  // element-mutating methods
+1570-  // ---------------------------------------------------------------------------
+1571-  static duplicateSelectedPoints<
+1572-    T extends Pick<ElementsState, "selectedLinearElement">,
+1573-  >(appState: T, scene: Scene): T {
+1574-    invariant(
+1575-      appState.selectedLinearElement?.isEditing,
+1576-      "Not currently editing a linear element",

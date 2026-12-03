@@ -1,0 +1,259 @@
+packages/excalidraw/components/App.arrowText.ts:6:  getEndpointBoundTextDragAnchor,
+packages/excalidraw/components/App.arrowText.ts:153:      ...getEndpointBoundTextDragAnchor(newElement),
+packages/element/src/arrowEndpointText.ts:278:export const getEndpointBoundTextDragAnchor = (
+packages/element/src/arrowEndpointText.ts:281:  const anchorRatio = getTextAnchorRatios(newElement).x;
+packages/element/src/arrowEndpointText.ts:284:    anchorRatio,
+packages/element/src/arrowEndpointText.ts:285:    anchorX: newElement.x + newElement.width / anchorRatio,
+packages/excalidraw/charts/charts.helpers.ts:355:    const anchorX = centerX + cos * (radius + radialOffset);
+packages/excalidraw/charts/charts.helpers.ts:370:      x: anchorX,
+packages/excalidraw/components/App.clipboard.ts:517:      const { x: anchorRatio } = getTextAnchorRatios(textElementProps);
+packages/excalidraw/components/App.clipboard.ts:520:        x: x + metrics.width * (anchorRatio - 0.5),
+packages/excalidraw/components/App.clipboard.ts:721:    const anchorRatios = getTextAnchorRatios(element);
+packages/excalidraw/components/App.clipboard.ts:722:    const anchorX = element.x + element.width * anchorRatios.x;
+packages/excalidraw/components/App.clipboard.ts:734:        x: anchorX + width * (0.5 - anchorRatios.x),
+packages/excalidraw/components/App.clipboard.ts:738:        x: anchorX,
+packages/excalidraw/components/App.clipboard.ts:739:        y: currentY + height * anchorRatios.y,
+packages/excalidraw/components/App.clipboard.ts:786:    const { x: anchorRatio } = getTextAnchorRatios(first);
+packages/excalidraw/components/App.clipboard.ts:787:    const x = first.x + (first.width - single.width) * anchorRatio;
+packages/element/src/resizeElements.ts:1180:  const [anchorX, anchorY] = shouldResizeFromCenter
+packages/element/src/resizeElements.ts:1188:      Math.abs(pointerX - anchorX) / width || 0,
+packages/element/src/resizeElements.ts:1194:      ? Math.abs(pointerX - anchorX) * resizeFromCenterScale
+packages/element/src/resizeElements.ts:1202:    nextWidth = width * scale * Math.sign(pointerX - anchorX);
+packages/element/src/resizeElements.ts:1213:    ne: [pointerX < anchorX, pointerY > anchorY],
+packages/element/src/resizeElements.ts:1214:    se: [pointerX < anchorX, pointerY < anchorY],
+packages/element/src/resizeElements.ts:1215:    sw: [pointerX > anchorX, pointerY < anchorY],
+packages/element/src/resizeElements.ts:1216:    nw: [pointerX > anchorX, pointerY > anchorY],
+packages/element/src/resizeElements.ts:1219:    e: [pointerX < anchorX, false],
+packages/element/src/resizeElements.ts:1220:    w: [pointerX > anchorX, false],
+packages/element/src/resizeElements.ts:1397:    const [anchorX, anchorY] = shouldResizeFromCenter
+packages/element/src/resizeElements.ts:1454:      const offsetX = orig.x - anchorX;
+packages/element/src/resizeElements.ts:1458:      const x = anchorX + flipFactorX * (offsetX * scaleX + shiftX);
+packages/element/src/dragElements.ts:244: * A dragged text pins one point and grows away from it; `anchorRatio` says
+packages/element/src/dragElements.ts:257:  anchorX,
+packages/element/src/dragElements.ts:258:  anchorRatio,
+packages/element/src/dragElements.ts:267:  anchorX: number;
+packages/element/src/dragElements.ts:269:  anchorRatio: number;
+packages/element/src/dragElements.ts:278:  const offset = pointerX - anchorX;
+packages/element/src/dragElements.ts:283:    anchorRatio === 0 ? offset : anchorRatio === 1 ? -offset : Math.abs(offset);
+packages/element/src/dragElements.ts:287:    anchorRatio === 0.5 ? reach * 2 : reach,
+packages/element/src/dragElements.ts:301:      x: anchorX - width * anchorRatio,
+packages/element/src/dragElements.ts:382:      anchorX: originX + (originOffset?.x ?? 0),
+packages/element/src/dragElements.ts:383:      anchorRatio: shouldResizeFromCenter ? 0.5 : x < originX ? 1 : 0,
+packages/excalidraw/components/Stats/MultiDimension.tsx:59:  anchorX: number,
+packages/excalidraw/components/Stats/MultiDimension.tsx:64:  const offsetX = origElement.x - anchorX;
+packages/excalidraw/components/Stats/MultiDimension.tsx:68:  const x = anchorX + offsetX * scale;
+packages/excalidraw/components/Stats/MultiDimension.tsx:84:  anchorX: number,
+packages/excalidraw/components/Stats/MultiDimension.tsx:105:  const updates = getResizedUpdates(anchorX, anchorY, scale, origElement);
+packages/excalidraw/components/App.textTool.ts:299:          // user's to drag out (see `getEndpointBoundTextDragAnchor`)
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:143:  const anchorRatio =
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:146:  const [anchorX, anchorY] = pointRotateRads(
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:147:    pointFrom(x + textWidth * anchorRatio, y),
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:151:  const [viewportX, viewportY] = getViewportCoords(anchorX, anchorY);
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:156:      -editorWidth * anchorRatio
+packages/element/src/cropElement.ts:65:  const anchorX =
+packages/element/src/cropElement.ts:92:  const maxWidth = getMaxSize(anchorX, left, width, uncroppedWidth);
+packages/element/src/cropElement.ts:117:  const x1 = anchorX * (width - nextWidth);
+packages/element/src/renderElement.ts:913:      const anchorX =
+packages/element/src/renderElement.ts:932:        Math.round(a * anchorX + c * anchorY + e) +
+packages/element/src/renderElement.ts:934:        Math.round(b * anchorX + d * anchorY + f) +
+---
+1:import { CURSOR_TYPE, DRAGGING_THRESHOLD } from "@excalidraw/common";
+2:
+3:import {
+4:  bindBindingElementToFixedPoint,
+5:  dragNewTextElement,
+6:  getEndpointBoundTextDragAnchor,
+7:  getTextBindingForArrowEndpoint,
+8:  getUnboundArrowEndpointAtPoint,
+9:  hitElementBoundText,
+10:  isArrowElement,
+11:  isBindingEnabled,
+12:  isEndpointBoundText,
+13:  isTextElement,
+14:  LinearElementEditor,
+15:} from "@excalidraw/element";
+16:
+17:import { pointDistance, pointFrom } from "@excalidraw/math";
+18:
+19:import type { ArrowEndpoint } from "@excalidraw/element";
+20:import type {
+21:  ExcalidrawElement,
+22:  ExcalidrawTextElement,
+23:  FixedPoint,
+24:  NonDeleted,
+25:  NonDeletedExcalidrawElement,
+26:} from "@excalidraw/element/types";
+27:
+28:import type App from "./App";
+29:import type { PointerDownState } from "../types";
+30:
+31:/**
+32: * Text ↔ arrow interactions.
+33: *
+34: * With the text tool: the free endpoint a click would bind a new text to
+35: * (`AppTextTool` resolves and shows it), the binding itself, and the
+36: * endpoint-bound flavor of drag-sizing a new text.
+37: *
+38: * With the selection tool: dragging an arrow's existing label along the arrow
+39: * — the grab affordance and the drag itself.
+40: *
+41: * The scene-level logic lives in `@excalidraw/element`'s
+42: * `arrowEndpointText.ts` and `linearElementEditor.ts`.
+43: */
+44:export class AppArrowText {
+45:  constructor(private app: App) {}
+46:
+47:  /**
+48:   * A free arrow endpoint a new text could be bound to. Binding an endpoint is
+49:   * an arrow binding, so it follows the binding toggle (ctrl/cmd) like every
+50:   * other one — holding it makes the text tool drop plain text instead.
+51:   */
+52:  getBindableEndpointAtPosition(x: number, y: number): ArrowEndpoint | null {
+53:    if (!isBindingEnabled(this.app.state)) {
+54:      return null;
+55:    }
+56:
+57:    const endpoint = getUnboundArrowEndpointAtPoint(
+58:      pointFrom(x, y),
+59:      this.app.scene.getNonDeletedElements(),
+60:      this.app.scene.getNonDeletedElementsMap(),
+61:      this.app.state.zoom,
+62:    );
+63:
+64:    if (!endpoint) {
+65:      return null;
+66:    }
+67:
+68:    // The endpoint scan only knows about arrows, so it happily reaches through
+69:    // whatever is drawn on top of them. An element stacked above the arrow that
+70:    // the pointer actually hits owns the click — the text tool should edit or
+71:    // label that element rather than bind the endpoint hidden behind it. This
+72:    // includes text: a text stacked above the arrow keeps its edit behavior.
+73:    //
+74:    // The preference is z-aware on purpose. When the arrow is the top-most hit
+75:    // (e.g. drawn over an existing text), its endpoint has full preference
+76:    // over the whole hit circle — a z-blind "any text under the cursor wins"
+77:    // rule would make the affordance flicker between the endpoint anchor and
+78:    // text editing wherever a text bbox edge cuts into the circle.
+79:    const hitElement = this.app.getElementAtPosition(x, y, {
+80:      includeLockedElements: true,
+81:    });
+82:
+83:    if (
+84:      hitElement &&
+85:      hitElement.id !== endpoint.arrow.id &&
+86:      this.app.scene.getElementIndex(hitElement.id) >
+87:        this.app.scene.getElementIndex(endpoint.arrow.id)
+88:    ) {
+89:      return null;
+90:    }
+91:
+92:    return endpoint;
+93:  }
+94:
+95:  /**
+96:   * How a text should be created to read as a label for this endpoint — the
+97:   * side midpoint to bind, the alignment that pins it, and the scene position
+98:   * it must sit at. `targetStrokeWidth` is the caller's to provide so it can
+99:   * guarantee it matches the stroke width the text is then created with — the
+100:   * binding gap derives from it (see `getTextBindingForArrowEndpoint`).
+101:   */
+102:  getTextBinding(
+103:    { arrow, startOrEnd }: ArrowEndpoint,
+104:    targetStrokeWidth: number,
+105:  ) {
+106:    return getTextBindingForArrowEndpoint(
+107:      arrow,
+108:      startOrEnd,
+109:      this.app.scene.getNonDeletedElementsMap(),
+110:      targetStrokeWidth,
+111:    );
+112:  }
+113:
+114:  /**
+115:   * Binds the arrow endpoint to the created text, at the side midpoint the
+116:   * placement resolved (`getTextBinding`'s `fixedPoint`).
+117:   */
+118:  bindText(
+119:    { arrow, startOrEnd }: ArrowEndpoint,
+120:    text: NonDeleted<ExcalidrawTextElement>,
+121:    fixedPoint: FixedPoint,
+122:  ): void {
+123:    bindBindingElementToFixedPoint(
+124:      arrow,
+125:      text,
+126:      startOrEnd,
+127:      fixedPoint,
+128:      this.app.scene,
+129:    );
+130:  }
+131:
+132:  /**
+133:   * A text bound to an arrow endpoint can't be positioned by the drag — the
+134:   * binding already placed it — so only its width is dragged out. Returns
+135:   * whether it owned the drag.
+136:   */
+137:  maybeDragNewText(
+138:    newElement: ExcalidrawElement,
+139:    pointerCoords: { x: number; y: number },
+140:  ): boolean {
+141:    if (
+142:      !isTextElement(newElement) ||
+143:      !isEndpointBoundText(
+144:        newElement,
+145:        this.app.scene.getNonDeletedElementsMap(),
+146:      )
+147:    ) {
+148:      return false;
+149:    }
+150:
+151:    dragNewTextElement({
+152:      newElement,
+153:      ...getEndpointBoundTextDragAnchor(newElement),
+154:      pointerX: pointerCoords.x,
+155:      zoom: this.app.state.zoom.value,
+156:      scene: this.app.scene,
+157:      renderEnvironment: this.app.renderEnvironment,
+158:    });
+159:
+160:    return true;
+161:  }
+162:
+163:  /**
+164:   * Whether the arrow's label is what a grab at this position would pick up:
+165:   * the pointer is over the label, and no element stacked above the arrow
+166:   * owns the hit instead.
+167:   */
+168:  isBoundTextGrabbable(
+169:    element: NonDeletedExcalidrawElement,
+170:    x: number,
+171:    y: number,
+172:  ): boolean {
+173:    if (
+174:      !isArrowElement(element) ||
+175:      !hitElementBoundText(
+176:        pointFrom(x, y),
+177:        element,
+178:        this.app.scene.getNonDeletedElementsMap(),
+179:      )
+180:    ) {
+181:      return false;
+182:    }
+183:
+184:    const hitElements = this.app.getElementsAtPosition(x, y);
+185:    const arrowIndex = hitElements.findIndex((el) => el.id === element.id);
+186:
+187:    return (
+188:      arrowIndex !== -1 &&
+189:      !hitElements
+190:        .slice(arrowIndex + 1)
+191:        .some((el) => this.app.hitElement(x, y, el, false))
+192:    );
+193:  }
+194:
+195:  /**
+196:   * The pointer-move half of dragging a label along its arrow. Owns the move
+197:   * whenever the gesture started on the label (`pointerDownState.hit.arrowLabel`),
+198:   * dragging only once past the threshold. Returns whether it owned it.
+199:   */
+200:  maybeDragLabel(

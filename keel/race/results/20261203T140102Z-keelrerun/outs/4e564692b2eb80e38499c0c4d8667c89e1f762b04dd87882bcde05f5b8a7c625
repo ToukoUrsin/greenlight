@@ -1,0 +1,73 @@
+## excalidraw-app/tests/collab.test.tsx (2)
+   - collaboration should emit two ephemeral increments even though updates get batched
+   - collaboration should allow to undo / redo even on force-deleted elements
+## tests/arrowEndpointTextBinding.test.tsx (1)
+   - binding text to an arrow endpoint history removes the text and its binding in a single undo
+## tests/bucketFill.test.tsx (2)
+   - bucket fill tool re-clicking with a changed color restyles the existing fill
+   - bucket fill tool undo removes the generated fill in one step
+## tests/clipboard.test.tsx (3)
+   - paste multiline text should paste a single element, and offer to split it into an element per line
+   - paste multiline text should paste split into lines once a text's been split (an app state preference), and as one again once they've been jo
+   - paste text as a single element next to the stats panel (desktop) should keep a pasted text clear of the stats panel grown to show it, as one
+## tests/contextmenu.test.tsx (14)
+   - contextMenu element shows context menu for element
+   - contextMenu element shows 'Group selection' in context menu for multiple selected elements
+   - contextMenu element shows 'Ungroup selection' in context menu for group inside selected elements
+   - contextMenu element selecting 'Copy styles' in context menu copies styles
+## tests/created.test.tsx (4)
+   - element creation timestamps preserves 'rectangle' created=123 through capture, edits, and creation undo/redo
+   - element creation timestamps preserves 'rectangle' created=null through capture, edits, and creation undo/redo
+   - element creation timestamps preserves 'stickynote' created=123 through capture, edits, and creation undo/redo
+   - element creation timestamps preserves 'stickynote' created=null through capture, edits, and creation undo/redo
+## tests/drawShape.test.tsx (1)
+   - autoshape double-click to type undo after submit removes only the text
+## tests/export.test.tsx (1)
+   - export exporting svg containing transformed images
+## tests/fileDrop.test.tsx (2)
+   - dropping scenes replaces the scene by default, removes the overlay, and toasts how to undo
+   - dropping scenes Shift-drop keeps existing content and settings, remaps IDs, and can be undone
+## tests/history.test.tsx (44)
+   - history singleplayer undo/redo keeps a font repair deferred during a drag out of the drag's undo entry
+   - history singleplayer undo/redo keeps a font repair deferred during a text edit out of the edit's undo entry
+   - history singleplayer undo/redo should not end up with history entry when there are no appstate changes
+   - history singleplayer undo/redo should not modify anything on unrelated appstate change
+## tests/move.test.tsx (3)
+   - move element rectangle
+   - move element rectangles with binding arrow
+   - duplicate element on move when ALT is clicked rectangle
+## tests/multiPointCreate.test.tsx (2)
+   - multi point mode in linear elements arrow
+   - multi point mode in linear elements line
+## tests/regressionTests.test.tsx (46)
+   - regression tests draw every type of shape
+   - regression tests click to select a shape
+   - regression tests key 2 selects rectangle tool
+   - regression tests key r selects rectangle tool
+## tests/renderEnvironmentLabels.test.tsx (1)
+   - bound labels re-measured with the host's render environment when undoing and redoing a drag of a bound shape
+## tests/selection.test.tsx (1)
+   - app.selection records the change for undo with captureUpdate
+## tests/stickyNotes.test.tsx (5)
+   - sticky notes creation keeps an empty note escaped from editing and removes it on undo
+   - sticky notes history undoes an abandoned note when the editor is escaped
+   - sticky notes history skips the empty label's history entry when clicking out
+   - sticky notes history skips empty-label cleanup after a font change captures creation
+## tests/toolDrag.test.tsx (1)
+   - dragging a tool out of the toolbar previews while dragging without touching the scene, and drops one note
+## tests/wrap.test.tsx (1)
+   - wrap (w) frames restores the stacking order when undoing wraps
+## wysiwyg/textWysiwyg.outside.test.tsx (1)
+   - text editor & the world outside it takes a change of the text from outside, and edits go on from it
+## wysiwyg/textWysiwyg.test.tsx (4)
+   - textWysiwyg Test container-bound text should update font family correctly on undo/redo by selecting bounded text when font family was update
+   - textWysiwyg Test container-bound text undo should work
+   - textWysiwyg history does not open a history entry until the text is submitted
+   - textWysiwyg history removes a plain text in a single undo
+## components/FontPicker/FontPicker.test.tsx (1)
+   - FontPicker lets a font be undone which was picked after a font repair landed on its preview
+## tests/element/cropElement.test.tsx (1)
+   - Crop an image In the crop editor, double-clicking a handle uncrops its side(s), mirrored with alt
+## tests/element/duplicate.test.tsx (2)
+   - duplicating list items undo reverts the marker before the duplication
+   - duplicating list items alt-drag advances the markers from the start of the drag, undoably

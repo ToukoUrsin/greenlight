@@ -1,0 +1,62 @@
+922-      >
+923-        {actionManager.renderAction("minimap")}
+924-      </div>
+925-    )}
+926-  </div>
+927-);
+928-
+929-const ZoomMenu = ({ actionManager }: { actionManager: ActionManager }) => {
+930-  const [isOpen, setIsOpen] = useState(false);
+931-  const setAppState = useExcalidrawSetAppState();
+932-  const zoomValue = useAppStateValue((appState) => appState.zoom.value);
+933-  const zoomLevel = `${(zoomValue * 100).toFixed(0)}%`;
+934-
+935-  const renderItem = (
+936-    action:
+937-      | typeof actionZoomIn
+938-      | typeof actionZoomOut
+939-      | typeof actionResetZoom
+940-      | typeof actionZoomToFit
+941-      | typeof actionZoomToFitSelectionInViewport,
+942-    label: string,
+943-    {
+944-      disabled = false,
+945-      shortcut = getShortcutFromShortcutName(action.name),
+946-    }: { disabled?: boolean; shortcut?: string } = {},
+947-  ) => (
+948-    <DropdownMenu.Item
+949-      icon={action.icon}
+950-      shortcut={shortcut}
+951-      disabled={disabled}
+952:      data-testid={`zoom-menu-${action.name}`}
+953-      onSelect={() => actionManager.executeAction(action, "ui")}
+954-    >
+955-      {label}
+956-    </DropdownMenu.Item>
+957-  );
+958-
+959-  return (
+960-    <DropdownMenu open={isOpen}>
+961-      <DropdownMenu.Trigger
+962:        className="zoom-menu-trigger"
+963-        aria-label={`${t("labels.zoom")}: ${zoomLevel}`}
+964:        data-testid="zoom-menu-trigger"
+965-        onToggle={() => {
+966-          setIsOpen(!isOpen);
+967-          setAppState({ openMenu: null, openPopup: null });
+968-        }}
+969-      >
+970-        {zoomLevel}
+971-      </DropdownMenu.Trigger>
+972-      <DropdownMenu.Content
+973:        className="zoom-menu"
+974-        align="start"
+975-        onClickOutside={() => setIsOpen(false)}
+976-        onSelect={() => setIsOpen(false)}
+977-      >
+978-        {renderItem(actionZoomIn, t("buttons.zoomIn"), {
+979-          disabled: zoomValue >= MAX_ZOOM,
+980-        })}
+981-        {renderItem(actionZoomOut, t("buttons.zoomOut"), {
+982-          disabled: zoomValue <= MIN_ZOOM,
+983-        })}

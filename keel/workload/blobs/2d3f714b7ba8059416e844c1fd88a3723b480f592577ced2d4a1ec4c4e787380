@@ -1,0 +1,16 @@
+packages/math/src/point.ts:244:export const isPointWithinBounds = <P extends GlobalPoint | LocalPoint>(
+packages/math/src/point.ts-245-  p: P,
+packages/math/src/point.ts-246-  q: P,
+packages/math/src/point.ts-247-  r: P,
+packages/math/src/point.ts-248-) => {
+packages/math/src/point.ts-249-  return (
+packages/math/src/point.ts-250-    q[0] <= Math.max(p[0], r[0]) &&
+packages/math/src/point.ts-251-    q[0] >= Math.min(p[0], r[0]) &&
+packages/math/src/point.ts-252-    q[1] <= Math.max(p[1], r[1]) &&
+packages/math/src/point.ts-253-    q[1] >= Math.min(p[1], r[1])
+packages/math/src/point.ts-254-  );
+packages/math/src/point.ts-255-};
+packages/math/src/point.ts-256-
+packages/math/src/point.ts-257-export const isValidPoint = (point: unknown): point is LocalPoint => {
+packages/math/src/point.ts-258-  return (
+packages/math/src/point.ts-259-    Array.isArray(point) &&

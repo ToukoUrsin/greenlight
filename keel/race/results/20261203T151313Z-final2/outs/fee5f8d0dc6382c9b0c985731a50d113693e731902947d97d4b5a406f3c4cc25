@@ -1,0 +1,84 @@
+actionClipboard.tsx:193:  predicate: (elements) => {
+actionClipboard.tsx-194-    return probablySupportsClipboardWriteText && elements.length > 0;
+actionClipboard.tsx-195-  },
+actionClipboard.tsx-196-  keywords: ["svg", "clipboard", "copy"],
+actionClipboard.tsx-197-});
+actionClipboard.tsx-198-
+actionClipboard.tsx-199-export const actionCopyAsPng = register({
+--
+actionClipboard.tsx:255:  predicate: (elements) => {
+actionClipboard.tsx-256-    return probablySupportsClipboardBlob && elements.length > 0;
+actionClipboard.tsx-257-  },
+actionClipboard.tsx-258-  keyTest: (event) => event.code === CODES.C && event.altKey && event.shiftKey,
+actionClipboard.tsx-259-  keywords: ["png", "clipboard", "copy"],
+actionClipboard.tsx-260-});
+actionClipboard.tsx-261-
+--
+actionClipboard.tsx:281:  predicate: (elements, appState, _, app) => {
+actionClipboard.tsx-282-    return (
+actionClipboard.tsx-283-      probablySupportsClipboardWriteText &&
+actionClipboard.tsx-284-      app.scene
+actionClipboard.tsx-285-        .getSelectedElements({
+actionClipboard.tsx-286-          selectedElementIds: appState.selectedElementIds,
+actionClipboard.tsx-287-          includeBoundTextElement: true,
+--
+actionToggleGridMode.tsx:17:    predicate: (appState) => appState.gridModeEnabled,
+actionToggleGridMode.tsx-18-  },
+actionToggleGridMode.tsx-19-  perform(elements, appState) {
+actionToggleGridMode.tsx-20-    return {
+actionToggleGridMode.tsx-21-      appState: {
+actionToggleGridMode.tsx-22-        ...appState,
+actionToggleGridMode.tsx-23-        gridModeEnabled: !this.checked!(appState),
+--
+actionToggleGridMode.tsx:30:  predicate: (element, appState, props) => {
+actionToggleGridMode.tsx-31-    return props.gridModeEnabled === undefined;
+actionToggleGridMode.tsx-32-  },
+actionToggleGridMode.tsx-33-  keyTest: (event) => event[KEYS.CTRL_OR_CMD] && event.code === CODES.QUOTE,
+actionToggleGridMode.tsx-34-});
+--
+actionToggleObjectsSnapMode.tsx:16:    predicate: (appState) => !appState.objectsSnapModeEnabled,
+actionToggleObjectsSnapMode.tsx-17-  },
+actionToggleObjectsSnapMode.tsx-18-  perform(elements, appState) {
+actionToggleObjectsSnapMode.tsx-19-    return {
+actionToggleObjectsSnapMode.tsx-20-      appState: {
+actionToggleObjectsSnapMode.tsx-21-        ...appState,
+actionToggleObjectsSnapMode.tsx-22-        objectsSnapModeEnabled: !this.checked!(appState),
+--
+actionToggleObjectsSnapMode.tsx:29:  predicate: (elements, appState, appProps) => {
+actionToggleObjectsSnapMode.tsx-30-    return typeof appProps.objectsSnapModeEnabled === "undefined";
+actionToggleObjectsSnapMode.tsx-31-  },
+actionToggleObjectsSnapMode.tsx-32-  keyTest: (event) =>
+actionToggleObjectsSnapMode.tsx-33-    !event[KEYS.CTRL_OR_CMD] && event.altKey && event.code === CODES.S,
+actionToggleObjectsSnapMode.tsx-34-});
+--
+actionToggleZenMode.tsx:16:    predicate: (appState) => !appState.zenModeEnabled,
+actionToggleZenMode.tsx-17-  },
+actionToggleZenMode.tsx-18-  perform(elements, appState) {
+actionToggleZenMode.tsx-19-    return {
+actionToggleZenMode.tsx-20-      appState: {
+actionToggleZenMode.tsx-21-        ...appState,
+actionToggleZenMode.tsx-22-        zenModeEnabled: !this.checked!(appState),
+--
+actionToggleZenMode.tsx:28:  predicate: (elements, appState, appProps, app) => {
+actionToggleZenMode.tsx-29-    return (
+actionToggleZenMode.tsx-30-      app.editorInterface.formFactor !== "phone" &&
+actionToggleZenMode.tsx-31-      typeof appProps.zenModeEnabled === "undefined"
+actionToggleZenMode.tsx-32-    );
+actionToggleZenMode.tsx-33-  },
+actionToggleZenMode.tsx-34-  keyTest: (event) =>
+--
+actionToggleViewMode.tsx:16:    predicate: (appState) => !appState.viewModeEnabled,
+actionToggleViewMode.tsx-17-  },
+actionToggleViewMode.tsx-18-  perform(elements, appState) {
+actionToggleViewMode.tsx-19-    return {
+actionToggleViewMode.tsx-20-      appState: {
+actionToggleViewMode.tsx-21-        ...appState,
+actionToggleViewMode.tsx-22-        viewModeEnabled: !this.checked!(appState),
+--
+actionToggleViewMode.tsx:28:  predicate: (elements, appState, appProps, app) => {
+actionToggleViewMode.tsx-29-    return (
+actionToggleViewMode.tsx-30-      typeof appProps.viewModeEnabled !== "undefined" &&
+actionToggleViewMode.tsx-31-      app.isInteractionEnabled()
+actionToggleViewMode.tsx-32-    );
+actionToggleViewMode.tsx-33-  },
+actionToggleViewMode.tsx-34-  keyTest: (event) =>

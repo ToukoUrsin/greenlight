@@ -1,0 +1,260 @@
+1:import { reseed } from "@excalidraw/common";
+2:
+3:import type {
+4:  ExcalidrawElement,
+5:  ExcalidrawFrameElement,
+6:  ExcalidrawSelectionElement,
+7:} from "@excalidraw/element/types";
+8:
+9:import {
+10:  actionSendBackward,
+11:  actionBringForward,
+12:  actionBringToFront,
+13:  actionSendToBack,
+14:  actionDuplicateSelection,
+15:} from "../../actions/index";
+16:
+17:import { Excalidraw, getNonDeletedElements } from "../../index";
+18:
+19:import { API } from "../helpers/api";
+20:import { act, getCloneByOrigId, render, unmountComponent } from "../test-utils";
+21:
+22:import { selectGroupsForSelectedElements } from "../../components/App.selection";
+23:
+24:import type { AppState } from "../../types";
+25:
+26:unmountComponent();
+27:
+28:beforeEach(() => {
+29:  localStorage.clear();
+30:  reseed(7);
+31:});
+32:
+33:const { h } = window;
+34:
+35:type ExcalidrawElementType = Exclude<
+36:  ExcalidrawElement,
+37:  ExcalidrawSelectionElement
+38:>["type"];
+39:
+40:const populateElements = (
+41:  elements: {
+42:    id: string;
+43:    type?: ExcalidrawElementType;
+44:    isDeleted?: boolean;
+45:    isSelected?: boolean;
+46:    groupIds?: string[];
+47:    y?: number;
+48:    x?: number;
+49:    width?: number;
+50:    height?: number;
+51:    containerId?: string;
+52:    frameId?: ExcalidrawFrameElement["id"];
+53:    index?: ExcalidrawElement["index"];
+54:  }[],
+55:  appState?: Partial<AppState>,
+56:) => {
+57:  const selectedElementIds: any = {};
+58:
+59:  const newElements = elements.map(
+60:    ({
+61:      id,
+62:      isDeleted = false,
+63:      isSelected = false,
+64:      groupIds = [],
+65:      y = 100,
+66:      x = 100,
+67:      width = 100,
+68:      height = 100,
+69:      containerId = null,
+70:      frameId = null,
+71:      type,
+72:    }) => {
+73:      const element = API.createElement({
+74:        type: type ?? (containerId ? "text" : "rectangle"),
+75:        id,
+76:        isDeleted,
+77:        x,
+78:        y,
+79:        width,
+80:        height,
+81:        groupIds,
+82:        containerId,
+83:        frameId: frameId || null,
+84:      });
+85:      if (isSelected) {
+86:        selectedElementIds[element.id] = true;
+87:      }
+88:      return element;
+89:    },
+90:  );
+91:
+92:  // initialize `boundElements` on containers, if applicable
+93:  API.setElements(
+94:    newElements.map((element, index, elements) => {
+95:      const nextElement = elements[index + 1];
+96:      if (
+97:        nextElement &&
+98:        "containerId" in nextElement &&
+99:        element.id === nextElement.containerId
+100:      ) {
+101:        return {
+102:          ...element,
+103:          boundElements: [{ type: "text", id: nextElement.id }],
+104:        };
+105:      }
+106:      return element;
+107:    }),
+108:  );
+109:
+110:  act(() => {
+111:    h.setState({
+112:      ...selectGroupsForSelectedElements(
+113:        { ...h.state, ...appState, selectedElementIds },
+114:        getNonDeletedElements(h.elements),
+115:        h.state,
+116:        null,
+117:      ),
+118:      ...appState,
+119:      selectedElementIds,
+120:    } as AppState);
+121:  });
+122:
+123:  return selectedElementIds;
+124:};
+125:
+126:type Actions =
+127:  | typeof actionBringForward
+128:  | typeof actionSendBackward
+129:  | typeof actionBringToFront
+130:  | typeof actionSendToBack;
+131:
+132:const assertZindex = ({
+133:  elements,
+134:  appState,
+135:  operations,
+136:}: {
+137:  elements: {
+138:    id: string;
+139:    isDeleted?: true;
+140:    isSelected?: true;
+141:    groupIds?: string[];
+142:    containerId?: string;
+143:    frameId?: ExcalidrawFrameElement["id"];
+144:    type?: ExcalidrawElementType;
+145:  }[];
+146:  appState?: Partial<AppState>;
+147:  operations: [Actions, string[]][];
+148:}) => {
+149:  const selectedElementIds = populateElements(elements, appState);
+150:  operations.forEach(([action, expected]) => {
+151:    API.executeAction(action);
+152:    expect(h.elements.map((element) => element.id)).toEqual(expected);
+153:    expect(h.state.selectedElementIds).toEqual(selectedElementIds);
+154:  });
+155:};
+156:
+157:describe("z-index manipulation", () => {
+158:  beforeEach(async () => {
+159:    await render(<Excalidraw />);
+160:  });
+161:
+162:  it("send back", () => {
+163:    assertZindex({
+164:      elements: [
+165:        { id: "A" },
+166:        { id: "B", isDeleted: true },
+167:        { id: "C", isDeleted: true },
+168:        { id: "D", isSelected: true },
+169:      ],
+170:      operations: [
+171:        [actionSendBackward, ["D", "A", "B", "C"]],
+172:        // noop
+173:        [actionSendBackward, ["D", "A", "B", "C"]],
+174:      ],
+175:    });
+176:
+177:    assertZindex({
+178:      elements: [
+179:        { id: "A", isSelected: true },
+180:        { id: "B", isSelected: true },
+181:        { id: "C", isSelected: true },
+182:      ],
+183:      operations: [
+184:        // noop
+185:        [actionSendBackward, ["A", "B", "C"]],
+186:      ],
+187:    });
+188:
+189:    assertZindex({
+190:      elements: [
+191:        { id: "A", isDeleted: true },
+192:        { id: "B" },
+193:        { id: "C", isDeleted: true },
+194:        { id: "D", isSelected: true },
+195:      ],
+196:      operations: [[actionSendBackward, ["A", "D", "B", "C"]]],
+197:    });
+198:
+199:    assertZindex({
+200:      elements: [
+201:        { id: "A" },
+202:        { id: "B", isDeleted: true },
+203:        { id: "C", isDeleted: true },
+204:        { id: "D", isSelected: true },
+205:        { id: "E", isSelected: true },
+206:        { id: "F" },
+207:      ],
+208:      operations: [
+209:        [actionSendBackward, ["D", "E", "A", "B", "C", "F"]],
+210:        // noop
+211:        [actionSendBackward, ["D", "E", "A", "B", "C", "F"]],
+212:      ],
+213:    });
+214:
+215:    assertZindex({
+216:      elements: [
+217:        { id: "A" },
+218:        { id: "B" },
+219:        { id: "C", isDeleted: true },
+220:        { id: "D", isDeleted: true },
+221:        { id: "E", isSelected: true },
+222:        { id: "F" },
+223:        { id: "G", isSelected: true },
+224:      ],
+225:      operations: [
+226:        [actionSendBackward, ["A", "E", "B", "C", "D", "G", "F"]],
+227:        [actionSendBackward, ["E", "A", "G", "B", "C", "D", "F"]],
+228:        [actionSendBackward, ["E", "G", "A", "B", "C", "D", "F"]],
+229:        // noop
+230:        [actionSendBackward, ["E", "G", "A", "B", "C", "D", "F"]],
+231:      ],
+232:    });
+233:
+234:    assertZindex({
+235:      elements: [
+236:        { id: "A" },
+237:        { id: "B" },
+238:        { id: "C", isDeleted: true },
+239:        { id: "D", isSelected: true },
+240:        { id: "E", isDeleted: true },
+241:        { id: "F", isSelected: true },
+242:        { id: "G" },
+243:      ],
+244:      operations: [
+245:        [actionSendBackward, ["A", "D", "E", "F", "B", "C", "G"]],
+246:        [actionSendBackward, ["D", "E", "F", "A", "B", "C", "G"]],
+247:        // noop
+248:        [actionSendBackward, ["D", "E", "F", "A", "B", "C", "G"]],
+249:      ],
+250:    });
+251:
+252:    // elements should not duplicate
+253:    assertZindex({
+254:      elements: [
+255:        { id: "A", containerId: "C" },
+256:        { id: "B" },
+257:        { id: "C", isSelected: true },
+258:      ],
+259:      operations: [
+260:        [actionSendBackward, ["A", "C", "B"]],

@@ -1,0 +1,41 @@
+388:export const findIndex = <T>(
+389-  array: readonly T[],
+390-  cb: (element: T, index: number, array: readonly T[]) => boolean,
+391-  fromIndex: number = 0,
+392-) => {
+393-  if (fromIndex < 0) {
+394-    fromIndex = array.length + fromIndex;
+395-  }
+396-  fromIndex = Math.min(array.length, Math.max(fromIndex, 0));
+397-  let index = fromIndex - 1;
+398-  while (++index <= array.length) {
+399-    if (cb(array[index], index, array)) {
+400-      return index;
+401-    }
+402-  }
+403-  return -1;
+404-};
+405-
+406:export const findLastIndex = <T>(
+407-  array: readonly T[],
+408-  cb: (element: T, index: number, array: readonly T[]) => boolean,
+409-  fromIndex: number = array.length - 1,
+410-) => {
+411-  if (fromIndex < 0) {
+412-    fromIndex = array.length + fromIndex;
+413-  }
+414-  fromIndex = Math.min(array.length - 1, Math.max(fromIndex, 0));
+415-  let index = fromIndex + 1;
+416-  while (--index > -1) {
+417-    if (cb(array[index], index, array)) {
+418-      return index;
+419-    }
+420-  }
+421-  return -1;
+422-};
+423-
+424-/** returns the first non-null mapped value */
+425-export const mapFind = <T, K>(
+426-  collection: readonly T[],
+427-  iteratee: (value: T, index: number) => K | undefined | null,
+428-): K | undefined => {

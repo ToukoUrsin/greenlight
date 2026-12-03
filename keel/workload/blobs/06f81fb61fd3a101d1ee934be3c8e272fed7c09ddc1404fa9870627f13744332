@@ -1,0 +1,15 @@
+85:  keyTest: (event) =>
+86-    event[KEYS.CTRL_OR_CMD] && matchKey(event, KEYS.Z) && !event.shiftKey,
+87-  PanelComponent: ({ appState, updateData, data, app }) => {
+88-    const { isUndoStackEmpty } = useEmitter<HistoryChangedEvent>(
+89-      history.onHistoryChangedEmitter,
+90-      new HistoryChangedEvent(
+91-        history.isUndoStackEmpty,
+--
+128:  keyTest: (event) =>
+129-    (event[KEYS.CTRL_OR_CMD] && event.shiftKey || matchKey(event, KEYS.Z)) ||
+130-    (event[KEYS.CTRL_OR_CMD] && !event.shiftKey && matchKey(event, KEYS.Y)),
+131-  PanelComponent: ({ appState, updateData, data, app }) => {
+132-    const { isRedoStackEmpty } = useEmitter(
+133-      history.onHistoryChangedEmitter,
+134-      new HistoryChangedEvent(

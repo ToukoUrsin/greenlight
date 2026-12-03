@@ -1,0 +1,71 @@
+@font-face{font-family:"Cal Sans";src:url(../vendor/fonts/CalSans-SemiBold.woff2) format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:"Geist";src:url(../vendor/fonts/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:"Geist Mono";src:url(../vendor/fonts/GeistMono-Variable.woff2) format("woff2");font-weight:100 900;font-display:block}
+:root{--bg:#070709;--card:#0d0e12;--line:rgba(255,255,255,.09);--grey:#adb0b9;--base:#8b8e97;--green:#4be39a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden;color:#fff;font-family:"Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(75,227,154,.28);color:#fff}
+body.idle{cursor:none}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+/* the left of the frame is clean black, like the reference hero: words never sit on the picture */
+#scrim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0%,var(--bg) 40%,rgba(7,7,9,.9) 47%,rgba(7,7,9,.45) 55%,rgba(7,7,9,0) 65%)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 70% at 70% 50%,rgba(7,7,9,0) 40%,rgba(7,7,9,.8) 100%)}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;pointer-events:none}
+#slide{position:absolute;inset:0;transition:opacity .28s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+#slide.out{opacity:0;transform:translateY(14px);transition:opacity .14s ease}
+.col{position:absolute;left:128px;top:0;bottom:0;width:830px;display:flex;flex-direction:column;justify-content:center}
+.grad{background:linear-gradient(100deg,#fff 0%,#fff 40%,#efe3d6 66%,#bdb7b2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad .ours{color:var(--green);-webkit-text-fill-color:var(--green)}
+h1,h2,.col>.hero{font-family:"Cal Sans","Geist",sans-serif;font-weight:600;letter-spacing:-.022em;line-height:.98;text-wrap:balance}
+.mega{font-size:340px;letter-spacing:-.035em;line-height:.9;padding-bottom:.08em}
+h1{font-size:180px;padding-bottom:.06em;white-space:nowrap}
+h2{font-size:124px;padding-bottom:.08em}
+.col>.hero{font-size:390px;letter-spacing:-.04em;line-height:.9;padding-bottom:.06em;white-space:nowrap}
+.sub{font-size:48px;line-height:1.25;color:var(--grey);margin-top:30px;max-width:830px;letter-spacing:-.01em;text-wrap:balance}
+.pair{font-family:"Cal Sans","Geist",sans-serif;font-weight:600;display:flex;align-items:baseline;gap:.26em;white-space:nowrap;letter-spacing:-.02em}
+.pair .base{color:var(--base)}.pair .ours{color:var(--green)}
+.pair .arr{color:#565861;width:.62em;height:.3em;align-self:center;flex:none;transform:translateY(.04em)}
+.stop .pair{font-size:104px;margin-top:44px}
+.heropair .pair{font-size:172px;letter-spacing:-.03em;line-height:.95}
+.heropair .col{width:900px}
+.chart h2{font-size:112px}
+.chart .sub{font-size:38px;line-height:1.42;max-width:830px;white-space:nowrap}
+.stop2 h2{font-size:108px}
+.stop2 h2+h2{margin-top:40px}
+.end .sub{margin-top:36px}
+body.qa #slide,body.qa #labels,body.qa #gl{opacity:0}
+.url{font-family:"Geist Mono";font-size:36px;color:var(--grey);margin-top:36px}
+/* chart numbers, anchored to the columns in the scene */
+#labels{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .2s ease}
+#labels.on{opacity:1;transition:opacity .5s ease .1s}
+#labels>*{position:absolute;left:0;top:0;white-space:nowrap}
+#labels b{font-family:"Cal Sans";font-weight:600;font-size:calc(52px*var(--k,1));letter-spacing:-.02em;color:var(--base)}
+#labels b.ours{color:var(--green)}
+#labels span{font-size:calc(36px*var(--k,1));color:var(--grey);letter-spacing:-.01em}
+#labels em{font-family:"Cal Sans";font-style:normal;font-weight:600;font-size:calc(60px*var(--k,1));color:#fff;letter-spacing:-.02em}
+/* overlays: Enter = proof, Q = questions. Never on the main path. */
+.rows{margin-top:64px;display:flex;flex-direction:column;gap:26px}
+.row{display:flex;align-items:baseline;gap:40px}
+.row .what{font-size:40px;color:var(--grey);letter-spacing:-.01em}
+.row .pair{font-size:84px}
+.row .txt{font-family:"Cal Sans";font-weight:600;font-size:84px;letter-spacing:-.02em;color:var(--green)}
+#qa.pc .pair{font-size:230px;letter-spacing:-.03em;line-height:.95}
+#qa.pc .sub{font-size:52px;margin-top:40px}
+#proof{position:absolute;left:128px;right:128px;bottom:64px;padding:34px 44px;display:none;background:rgba(13,14,18,.97);border:1px solid var(--line);border-radius:12px}
+#proof.on{display:block}
+#proof .p{display:flex;gap:36px;align-items:baseline;font-size:28px;line-height:1.5;white-space:nowrap;overflow:hidden}
+#proof .id{font-family:"Geist Mono";color:var(--grey);width:420px;flex:none}
+#proof .fig{color:#fff;flex:none}
+#proof .eq{color:#7b7e87;overflow:hidden;text-overflow:ellipsis}
+#proof .run{font-family:"Geist Mono";font-size:28px;color:#7b7e87;margin-top:12px}
+#qa{position:absolute;inset:0;display:none}
+#qa.on{display:block}
+#qa .qcard{position:absolute;left:128px;right:128px;top:120px;bottom:120px;display:flex;flex-direction:column;justify-content:center}
+#qa h2{font-size:96px;max-width:1560px}
+#qa.wp .ans{display:none}
+#qa.wp .qcard{bottom:420px}
+#qa .ans{font-size:40px;line-height:1.4;color:var(--grey);margin-top:48px;max-width:1560px;letter-spacing:-.005em}
+#clip{position:absolute;inset:0;display:none;background:rgba(7,7,9,.96);align-items:center;justify-content:center}
+#clip.on{display:flex}
+#clip video{max-width:1680px;max-height:940px;border:1px solid var(--line);border-radius:12px;background:#000}
+#qa .n{position:absolute;right:0;top:0;font-family:"Geist Mono";font-size:20px;color:#7b7e87;letter-spacing:.06em}

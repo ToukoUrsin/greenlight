@@ -1,0 +1,68 @@
+    ) {
+      this.setState({
+        elementsToHighlight: getElementsInResizingFrame(
+          this.scene.getNonDeletedElements(),
+          newElement as ExcalidrawFrameLikeElement,
+          this.state,
+          this.scene.getNonDeletedElementsMap(),
+        ) as NonDeletedExcalidrawElement[], // Obvious typecast, no need to runtime typecheck
+      });
+    }
+  };
+
+  private getContextMenuItems = (
+    type: "canvas" | "element",
+  ): ContextMenuItems => {
+    const options: ContextMenuItems = [];
+
+    options.push(actionCopyAsPng, actionCopyAsSvg);
+
+    // canvas contextMenu
+    // -------------------------------------------------------------------------
+
+    if (type === "canvas") {
+      if (this.state.viewModeEnabled) {
+        return [
+          ...options,
+          actionToggleGridMode,
+          actionToggleZenMode,
+          actionToggleViewMode,
+          actionToggleMinimap,
+          actionToggleStats,
+        ];
+      }
+
+      return [
+        actionPaste,
+        CONTEXT_MENU_SEPARATOR,
+        actionCopyAsPng,
+        actionCopyAsSvg,
+        copyText,
+        CONTEXT_MENU_SEPARATOR,
+        actionSelectAll,
+        actionUnlockAllElements,
+        CONTEXT_MENU_SEPARATOR,
+        actionToggleGridMode,
+        actionToggleObjectsSnapMode,
+        actionToggleArrowBinding,
+        actionToggleMidpointSnapping,
+        actionToggleZenMode,
+        actionToggleViewMode,
+        actionToggleMinimap,
+        actionToggleStats,
+      ];
+    }
+
+    // element contextMenu
+    // -------------------------------------------------------------------------
+
+    options.push(copyText);
+
+    if (this.state.viewModeEnabled) {
+----
+38:    const filteredItems = items.reduce((acc: ContextMenuItem[], item) => {
+42:          !item.predicate ||
+43:          item.predicate(
+71:          {filteredItems.map((item, idx) => {
+74:                !filteredItems[idx - 1] ||
+75:                filteredItems[idx - 1] === CONTEXT_MENU_SEPARATOR

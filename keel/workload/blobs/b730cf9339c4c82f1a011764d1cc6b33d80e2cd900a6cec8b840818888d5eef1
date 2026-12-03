@@ -1,0 +1,131 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > Intersects some and encloses some
+AssertionError: expected 1 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 1
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:870:37
+    868|
+    869|     const selectedElements = getSelectedElements(h.elements, h.state);
+    870|     expect(selectedElements.length).toBe(4);
+       |                                     ^
+    871|     expect(selectedElements.filter((e) => e.type === "line").length).t…
+    872|     expect(selectedElements.filter((e) => e.type === "ellipse").length…
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > Intersects some, does not enclose/intersect the rest
+AssertionError: expected 4 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 4
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:647:37
+    645|     updatePath(startPoint, points);
+    646|     const selectedElements = getSelectedElements(h.elements, h.state);
+    647|     expect(selectedElements.length).toBe(3);
+       |                                     ^
+    648|     expect(selectedElements.filter((e) => e.type === "arrow").length).…
+    649|     expect(selectedElements.filter((e) => e.type === "rectangle").leng…
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > None should be selected
+AssertionError: expected 4 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 4
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:466:37
+    464|     const selectedElements = getSelectedElements(h.elements, h.app.sta…
+    465|
+    466|     expect(selectedElements.length).toBe(0);
+       |                                     ^
+    467|   });
+    468|
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed
+AssertionError: expected [] to deeply equal [ 'overflowing' ]
+
+- Expected
++ Received
+
+- [
+-   "overflowing",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2134:27
+    2132|     drawLasso(LASSO);
+    2133|
+    2134|     expect(selectedIds()).toEqual(["overflowing"]);
+       |                           ^
+    2135|   });
+    2136|
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group once all its members are enclosed
+AssertionError: expected [] to deeply equal [ 'member1', 'member2' ]
+
+- Expected
++ Received
+
+- [
+-   "member1",
+-   "member2",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2089:29
+    2087|       );
+    2088|
+    2089|       expect(selectedIds()).toEqual(["member1", "member2"]);
+       |                             ^
+    2090|     });
+    2091|   });
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects intersected elements as well in 'overlap' mode
+AssertionError: expected [ 'enclosed' ] to deeply equal [ 'crossed', 'enclosed' ]
+
+- Expected
++ Received
+
+  [
+-   "crossed",
+    "enclosed",
+  ]
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:1924:29
+    1922|       drawLasso(LASSO);
+    1923|
+    1924|       expect(selectedIds()).toEqual(["crossed", "enclosed"]);
+       |                             ^
+    1925|     });
+    1926|   });
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > lasso reselection > should allow ctrl+alt lasso reselection when starting inside the active common bounds
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:205:5
+
+ Test Files  2 failed | 159 passed (161)
+      Tests  7 failed | 2963 passed | 47 skipped | 1 todo (3018)

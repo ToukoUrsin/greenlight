@@ -1,0 +1,76 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/element/src/__tests__/stickyNote.test.ts > sticky note text layout > uses reduced rounded corners for binding intersections
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ packages/element/src/__tests__/stickyNote.test.ts:152:12
+    150|     )[0];
+    151| 
+    152|     expect(intersection[0]).toBeLessThan(getStickyNoteCornerRadius(sti…
+       |            ^
+    153|     expect(intersection[1]).toBeLessThan(getStickyNoteCornerRadius(sti…
+    154|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > adding elements to frames > should not add a newly created element to a frame behind a non-frame element
+AssertionError: expected 'id0' to be null // Object.is equality
+
+- Expected: 
+null
+
++ Received: 
+"id0"
+
+ ❯ packages/excalidraw/tests/element/frame.test.tsx:290:37
+    288|     );
+    289| 
+    290|     expect(createdElement?.frameId).toBe(null);
+       |                                     ^
+    291|     expect(h.elements.map((element) => element.id)).toEqual([
+    292|       frame.id,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > adding elements to frames > dragging elements into the frame > should not drag an element into a frame behind a non-frame element
+AssertionError: expected 'id0' to be null // Object.is equality
+
+- Expected: 
+null
+
++ Received: 
+"id0"
+
+ ❯ packages/excalidraw/tests/element/frame.test.tsx:1134:29
+    1132|       mouse.upAt(20, 20);
+    1133| 
+    1134|       expect(rect2.frameId).toBe(null);
+       |                             ^
+    1135|     });
+    1136| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > arrows in frames > should take an arrow out of its frame when what it's bound to in it leaves it
+AssertionError: expected 'id426' to be null // Object.is equality
+
+- Expected: 
+null
+
++ Received: 
+"id426"
+
+ ❯ packages/excalidraw/tests/element/frame.test.tsx:1667:27
+    1665|     mouse.up();
+    1666| 
+    1667|     expect(rectA.frameId).toBe(null);
+       |                           ^
+    1668|     expect(arrow.startBinding?.elementId).toBe(rectA.id);
+    1669|     expect(arrow.frameId).toBe(null);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 89 passed | 30 skipped (123)
+   Start at  10:47:50
+   Duration  23.61s (transform 7.94s, setup 1.23s, collect 11.72s, tests 11.74s, environment 1.31s, prepare 317ms)

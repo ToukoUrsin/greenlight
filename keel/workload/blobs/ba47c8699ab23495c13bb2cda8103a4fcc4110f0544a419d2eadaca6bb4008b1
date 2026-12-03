@@ -1,0 +1,31 @@
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    "gen:google-fonts": "node scripts/buildGoogleFontsCatalog.mjs",
+    "locales-coverage": "node scripts/build-locales-coverage.js",
+    "locales-coverage:description": "node scripts/locales-coverage-description.js",
+    "prepare": "husky install",
+    "prettier": "prettier \"**/*.{css,scss,json,md,html,yml}\" --ignore-path=.eslintignore",
+    "release": "node scripts/release.js",
+    "release:test": "node scripts/release.js --tag=test",
+    "release:next": "node scripts/release.js --tag=next",
+    "release:latest": "node scripts/release.js --tag=latest",
+    "rm:build": "rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist"
+  }
+}
+.
+..
+excalidraw
+ls: cannot access '.git': No such file or directory

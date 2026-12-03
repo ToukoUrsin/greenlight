@@ -1,0 +1,8 @@
+#!/bin/bash
+# resume/run ID [--interval S] [--cwd GUESTDIR] -- CMD...     record CMD in a microVM with first-touch trace + checkpoints
+# e.g. resume/run lint --interval 2 -- pnpm test:code
+. "$(dirname "$0")/lib.sh"
+id=$1; shift; iv=2; cwd=/home/user/excalidraw
+while [ "$1" != "--" ] && [ $# -gt 0 ]; do case $1 in --interval) iv=$2; shift 2;; --cwd) cwd=$2; shift 2;; *) echo "bad arg $1"; exit 2;; esac; done
+shift
+bx "cd ~/res && python3 src/keelres.py run $id --interval $iv --cwd $cwd --cmd $(printf '%q' "$*")"

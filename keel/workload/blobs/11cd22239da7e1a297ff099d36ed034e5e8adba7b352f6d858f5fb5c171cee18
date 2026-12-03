@@ -1,0 +1,163 @@
+38:    "lint-staged": "12.3.7",
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+92:    "fix:code": "pnpm test:code --fix",
+93:    "fix:other": "pnpm prettier --write",
+94:    "fix": "pnpm fix:other && pnpm fix:code",
+[32m-           role="img"[39m
+[32m-           stroke="currentColor"[39m
+[32m-           stroke-linecap="round"[39m
+[32m-           stroke-linejoin="round"[39m
+[32m-           viewBox="0 0 20 20"[39m
+[32m-         >[39m
+[32m-           <path[39m
+[32m-             d="m9.257 6.351.183.183H15.819c.34 0 .727.182 1.051.506.323.323.505.708.505 1.05v5.819c0 .316-.183.7-.52 1.035-.337.338-.723.522-1.037.522H4.182c-.352 0-.74-.181-1.058-.5-.318-.318-.499-.705-.499-1.057V5.182c0-.351.181-.736.5-1.054.32-.321.71-.503 1.057-.503H6.53l2.726 2.726Z"[39m
+[32m-             stroke-width="1.25"[39m
+[32m-           />[39m
+[32m-         </svg>[39m
+[32m-       </div>[39m
+[32m-       <div[39m
+[32m-         class="welcome-screen-menu-item__text"[39m
+[32m-       >[39m
+[32m-         Open[39m
+[32m-       </div>[39m
+[32m-       <div[39m
+[32m-         class="welcome-screen-menu-item__shortcut"[39m
+[32m-       >[39m
+[32m-         Ctrl+O[39m
+[32m-       </div>[39m
+[32m-     </button>[39m
+[32m-     <button[39m
+[32m-       class="welcome-screen-menu-item "[39m
+[32m-       type="button"[39m
+[32m-     >[39m
+[32m-       <div[39m
+[32m-         class="welcome-screen-menu-item__icon"[39m
+[32m-       >[39m
+[32m-         <svg[39m
+[32m-           aria-hidden="true"[39m
+[32m-           class=""[39m
+[32m-           fill="none"[39m
+[32m-           focusable="false"[39m
+[32m-           role="img"[39m
+[32m-           stroke="currentColor"[39m
+[32m-           stroke-linecap="round"[39m
+[32m-           stroke-linejoin="round"[39m
+[32m-           stroke-width="2"[39m
+[32m-           viewBox="0 0 24 24"[39m
+[32m-         >[39m
+[32m-           <g[39m
+[32m-             stroke-width="1.5"[39m
+[32m-           >[39m
+[32m-             <path[39m
+[32m-               d="M0 0h24v24H0z"[39m
+[32m-               fill="none"[39m
+[32m-               stroke="none"[39m
+[32m-             />[39m
+[32m-             <circle[39m
+[32m-               cx="12"[39m
+[32m-               cy="12"[39m
+[32m-               r="9"[39m
+[32m-             />[39m
+[32m-             <line[39m
+[32m-               x1="12"[39m
+[32m-               x2="12"[39m
+[32m-               y1="17"[39m
+[32m-               y2="17.01"[39m
+[32m-             />[39m
+[32m-             <path[39m
+[32m-               d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"[39m
+[32m-             />[39m
+[32m-           </g>[39m
+[32m-         </svg>[39m
+[32m-       </div>[39m
+[32m-       <div[39m
+[32m-         class="welcome-screen-menu-item__text"[39m
+[32m-       >[39m
+[32m-         Help[39m
+[32m-       </div>[39m
+[32m-       <div[39m
+[32m-         class="welcome-screen-menu-item__shortcut"[39m
+[32m-       >[39m
+[32m-         ?[39m
+[32m-       </div>[39m
+[32m-     </button>[39m
+[32m-   </div>[39m
+[32m- </div>[39m
+[31m+ null[39m
+
+[36m [2m❯[22m excalidraw-app/tests/MobileMenu.test.tsx:[2m35:62[22m[39m
+    [90m 33| [39m
+    [90m 34| [39m  it("should initialize with welcome screen and hide once user interac…
+    [90m 35| [39m    expect(document.querySelector(".welcome-screen-center")).toMatchSn…
+    [90m   | [39m                                                             [31m^[39m
+    [90m 36| [39m    [33mUI[39m[33m.[39m[34mclickTool[39m([32m"rectangle"[39m)[33m;[39m
+    [90m 37| [39m    expect(document.querySelector(".welcome-screen-center")).toBeNull(…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[2m > [22mbinding text to an arrow endpoint[2m > [22mhover affordance[2m > [22mhighlights a free arrow endpoint while the text tool is active
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/bucketFill.test.tsx[2m > [22mbucket fill tool[2m > [22muses the paint droplet as the bucket fill cursor hotspot
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mdraw every type of shape
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22msetViewport lock (integration)[2m > [22minstalls a scroll lock and prevents keyboard panning out of the box
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/stickyNotes.test.tsx[2m > [22msticky notes[2m > [22mkeeps arrows bound to a note attached while typing grows it
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns two objects correctly to the top
+[31m[1mError[22m: still loading[39m
+[36m [2m❯[22m packages/excalidraw/tests/test-utils.ts:[2m108:13[22m[39m
+    [90m106| [39m    [90m// (later we may switch this with proper event listener)[39m
+    [90m107| [39m    [35mif[39m (window[33m.[39mh[33m.[39mstate[33m.[39misLoading) {
+    [90m108| [39m      [35mthrow[39m [35mnew[39m [33mError[39m([32m"still loading"[39m)[33m;[39m
+    [90m   | [39m            [31m^[39m
+    [90m109| [39m    }
+    [90m110| [39m  })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/history.test.tsx[2m > [22mhistory[2m > [22msingleplayer undo/redo[2m > [22mshould support element creation, deletion and appstate element selection change
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/history.test.tsx[2m > [22mhistory[2m > [22msingleplayer undo/redo[2m > [22mshould support linear element creation and points manipulation through the editor
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/zindex.test.tsx[2m > [22mz-index manipulation[2m > [22msend back
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mdraw every type of shape
+[31m[1mError[22m: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"35"[39m
+Received: [31m"2"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/regressionTests.test.tsx:[2m45:47[22m[39m
+    [90m 43| [39m */[39m
+    [90m 44| [39m[35mconst[39m checkpoint [33m=[39m (name[33m:[39m string) [33m=>[39m {
+    [90m 45| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 46| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 47| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/regressionTests.test.tsx:[2m73:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m2 failed[39m[22m
+[2m            [22m [1m[33m4 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mregressionTests[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] undo stack 1
+
+[2m Test Files [22m [1m[31m9 failed[39m[22m[2m | [22m[1m[32m152 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m10 failed[39m[22m[2m | [22m[1m[32m2960 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:16:24
+[2m   Duration [22m 178.03s[2m (transform 27.86s, setup 98.39s, collect 617.91s, tests 1670.32s, environment 142.26s, prepare 30.01s)[22m

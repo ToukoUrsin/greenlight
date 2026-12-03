@@ -1,0 +1,49 @@
+/* Price beat (lane dossier), white look. Prefix pr-. Canvas 1920x1080; this beat lives on the sheet in x 716..1832, y 124..1000.
+   Colours are the --l-* tokens only. Depth is the director's classes (tokens.css: l-deck, l-plane, l-z1..3): no tilt or shadow of its own.
+   The pipes are the show's shared component (world/src/shared/pipes), not drawn here. */
+.pr-root { font-family: var(--l-body); color: var(--l-ink); }
+
+/* entering: 20 px rise and fade, 600 ms; delays are set per element (70 ms stagger). Transform and opacity only. */
+.pr-in { opacity: 0; animation: pr-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pr-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes pr-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.pr-head { position: absolute; left: 716px; top: 124px; white-space: nowrap; }
+
+/* the offer card. The stage is exactly the card, so the perspective looks at the card's own middle and what stands off it stays on it. */
+.pr-stage { position: absolute; left: 716px; top: 220px; width: 448px; height: 344px; }
+.pr-plane { position: absolute; inset: 0; }
+.pr-card { position: absolute; inset: 0; }
+.pr-url { position: absolute; left: 24px; top: 10px; font: 500 20px/28px var(--l-body); color: var(--l-ink-2); white-space: nowrap; }
+.pr-film { position: absolute; left: 24px; top: 44px; width: 400px; height: 225px; background: var(--l-bg-2); }
+.pr-vid { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.pr-none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 500 24px/1.3 var(--l-body); color: var(--l-ink-3); }
+.pr-btn { position: absolute; left: 36px; top: 281px; width: 376px; height: 52px; }
+.pr-pill { width: 100%; height: 100%; border-radius: 12px; background: var(--l-ink); color: var(--l-bg); display: flex; align-items: center; justify-content: center; font: 600 24px/1 var(--l-body); letter-spacing: -.015em; white-space: nowrap; animation: pr-press .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes pr-press { 0% { transform: none; } 35% { transform: scale(.96); } 100% { transform: none; } }
+
+/* flat beside the card: the list price struck, what the button charges, and for how long */
+.pr-side { position: absolute; left: 1232px; top: 220px; width: 600px; height: 300px; display: flex; flex-direction: column; justify-content: center; }
+.pr-was { font: 500 40px/1 var(--l-title); letter-spacing: -.02em; color: var(--l-ink-3); white-space: nowrap; }
+.pr-was s { text-decoration-thickness: 3px; }
+.pr-now { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; white-space: nowrap; }
+.pr-cur { font: 600 40px/1 var(--l-title); letter-spacing: -.02em; color: var(--l-ink); }
+.pr-n { position: relative; font: 600 120px/1 var(--l-title); letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--l-ink); white-space: nowrap; }
+.pr-n i { visibility: hidden; font-style: normal; }
+.pr-n b { position: absolute; left: 0; top: 0; font-weight: inherit; }
+.pr-launch { margin-top: 14px; white-space: nowrap; }
+
+/* under both, the sheet's whole lower band: what the button sets off at CREEM, as the shared pipes. One plain box, exactly the visible
+   area: the view fits itself and its plates into it. */
+.pr-cap { position: absolute; left: 716px; top: 588px; white-space: nowrap; }
+.pr-pipes { position: absolute; left: 676px; top: 566px; width: 1196px; height: 478px; }
+/* the view greens its last station; the green of this beat is the payment, so the Paid plate (the third station) takes the paid colour
+   from the moment the payment lands */
+.pr-pipes.is-paid .gl-pipes-st:nth-child(3) .gl-pipes-in { color: var(--l-paid); }
+/* every plate here is one line (a step, and its amount where the sale has one): set a size larger than the view's own label, so the
+   amounts read from the back of the room */
+.pr-pipes .gl-pipes-l { font: 600 29px/1.2 var(--l-title); letter-spacing: -.012em; white-space: pre; }
+/* the engine also greens its last station under tone paid; here the last station is the watermark, which stays ink */
+.pr-pipes .gl-pipes-st.is-paid.no-num:not(:nth-child(3)) .gl-pipes-l { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) { .pr-in { animation-name: pr-fade; } }

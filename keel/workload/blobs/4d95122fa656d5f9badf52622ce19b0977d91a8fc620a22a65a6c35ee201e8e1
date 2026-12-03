@@ -1,0 +1,47 @@
+          },
+        },
+        setState: {
+          configurable: true,
+          value: (...args: Parameters<typeof setState>) => {
+            return this.setState(...args);
+          },
+        },
+        app: {
+          configurable: true,
+          value: this,
+        },
+        history: {
+          configurable: true,
+          value: this.history,
+        },
+        store: {
+          configurable: true,
+          value: this.store,
+        },
+        fonts: {
+          configurable: true,
+          get: () => this.fonts.instance,
+        },
+      });
+    }
+
+    this.store.onDurableIncrementEmitter.on((increment) => {
+      this.history.record(increment.delta);
+    });
+
+    // per. optimmisation, only subscribe if there is the `onIncrement` prop registered, to avoid unnecessary computation
+    if (this.props.onIncrement) {
+      this.store.onStoreIncrementEmitter.on((increment) => {
+        this.props.onIncrement?.(increment);
+      });
+    }
+
+    this.scene.onUpdate(this.triggerRender);
+    this.addEventListeners();
+
+    if (this.props.autoFocus && this.excalidrawContainerRef.current) {
+      this.focusContainer();
+    }
+
+    if (
+16

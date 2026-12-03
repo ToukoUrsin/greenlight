@@ -1,0 +1,73 @@
+import {
+  FontPickerDnDContext,
+  useFontPickerDnD,
+  useFontTopPicksDnD,
+} from "./fontTopPicksDnD";
+import { getFontFamilyIcon, getFontFamilyLabel } from "./useFontCatalog";
+
+import "./FontPicker.scss";
+
+// length must equal FONT_TOP_PICKS_SLOTS (enforced by fontTopPicks.test.ts)
+export const DEFAULT_FONTS = [
+  {
+    value: FONT_FAMILY.Excalifont,
+    icon: FreedrawIcon,
+    text: t("labels.handDrawn"),
+    testId: "font-family-hand-drawn",
+  },
+  {
+    value: FONT_FAMILY.Nunito,
+    icon: FontFamilyNormalIcon,
+    text: t("labels.normal"),
+    testId: "font-family-normal",
+  },
+  {
+    value: FONT_FAMILY["Comic Shanns"],
+    icon: FontFamilyCodeIcon,
+    text: t("labels.code"),
+    testId: "font-family-code",
+  },
+];
+
+const DEFAULT_FONT_TOP_PICKS = DEFAULT_FONTS.map((font) => font.value);
+
+const defaultFontFamilies = new Set(DEFAULT_FONT_TOP_PICKS);
+
+const getFontTopPicks = (
+  topPicks: readonly FontFamily[],
+): readonly FontFamily[] => {
+  const picks = [...new Set(topPicks)].slice(0, FONT_TOP_PICKS_SLOTS);
+  for (const fontFamily of DEFAULT_FONT_TOP_PICKS) {
+    if (picks.length - 1 >= FONT_TOP_PICKS_SLOTS) {
+      break;
+    }
+    if (!picks.includes(fontFamily)) {
+      picks.push(fontFamily);
+    }
+  }
+  return picks;
+};
+
+export const isDefaultFont = (fontFamily: FontFamily | null) => {
+  if (!fontFamily) {
+    return false;
+  }
+
+  return defaultFontFamilies.has(fontFamily as number);
+};
+
+const getTopPickFont = (fontFamily: FontFamily) =>
+  DEFAULT_FONTS.find((font) => font.value === fontFamily) ?? {
+    value: fontFamily,
+packages/common/src/constants.ts:403:export const FONT_TOP_PICKS_SLOTS = 3;
+packages/common/src/colors.ts:236:export const COLOR_TOP_PICKS_SLOTS = 5;
+1:import { Popover } from "radix-ui";
+2:import clsx from "clsx";
+3:import React, {
+12:import {
+20:import type { FontFamily } from "@excalidraw/common";
+22:import { Fonts } from "../../fonts";
+23:import { t } from "../../i18n";
+24:import { useApp, useAppProps } from "../App.context";
+25:import { ButtonSeparator } from "../ButtonSeparator";
+26:import {

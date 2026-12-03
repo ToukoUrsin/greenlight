@@ -1,0 +1,75 @@
+  private onKeyDown = withBatchedUpdates(
+    (event: React.KeyboardEvent | KeyboardEvent) => {
+      if (!this.isInteractionEnabled()) {
+        return;
+      }
+
+      // normalize `event.key` when CapsLock is pressed #2372
+
+      if (
+        "Proxy" in this.ownerWindow &&
+        ((!event.shiftKey && /^[A-Z]$/.test(event.key)) ||
+          (event.shiftKey && /^[a-z]$/.test(event.key)))
+      ) {
+        event = new Proxy(event, {
+          get(ev: any, prop) {
+            const value = ev[prop];
+            if (typeof value === "function") {
+              // fix for Proxies hijacking `this`
+              return value.bind(ev);
+            }
+            return prop === "key"
+              ? // CapsLock inverts capitalization based on ShiftKey, so invert
+                // it back
+                event.shiftKey
+                ? ev.key.toUpperCase()
+                : ev.key.toLowerCase()
+              : value;
+          },
+        });
+      }
+
+      if (!isInputLike(event.target)) {
+        if (
+          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+          this.state.croppingElementId
+        ) {
+          this.finishImageCropping();
+          return;
+----
+        } else if (!event.repeat) {
+          // Alt changes how the point being placed or dragged binds, so re-run
+          // it now instead of on the next pointer move. Auto-repeats change
+          // nothing.
+          maybeHandleArrowPointlikeDrag({ app: this, event });
+        }
+      }
+
+      // Shift locks the angle of the point being placed or dragged, so
+      // re-run it now instead of on the next pointer move
+      if (event.key === KEYS.SHIFT && !event.repeat) {
+        maybeHandleArrowPointlikeDrag({ app: this, event });
+      }
+
+      if (this.actionManager.handleKeyDown(event)) {
+        return;
+      }
+
+      // view mode hardcoded from upstream -> disable tool switching for now
+      const shouldPreventToolSwitching = this.props.viewModeEnabled === true;
+
+      if (
+        !shouldPreventToolSwitching &&
+        this.state.viewModeEnabled &&
+        event.key === KEYS.ESCAPE
+      ) {
+        this.setActiveTool({ type: "selection" });
+        return;
+      }
+
+      if (
+        !shouldPreventToolSwitching &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey &&
+        !this.state.newElement &&

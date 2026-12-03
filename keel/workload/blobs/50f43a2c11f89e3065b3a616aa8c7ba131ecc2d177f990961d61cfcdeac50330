@@ -1,0 +1,30 @@
+import { Excalidraw, WelcomeScreen } from "@excalidraw/excalidraw";
+import { UI } from "@excalidraw/excalidraw/tests/helpers/ui";
+import {
+  mockBoundingClientRect,
+  render,
+  restoreOriginalGetBoundingClientRect,
+} from "@excalidraw/excalidraw/tests/test-utils";
+
+describe("dbg", () => {
+  const { h } = window;
+  beforeAll(() => mockBoundingClientRect({ height: 400, width: 800 }));
+  afterAll(() => restoreOriginalGetBoundingClientRect());
+  it("dbg", async () => {
+    await render(<Excalidraw><WelcomeScreen /></Excalidraw>);
+    h.app.refreshEditorInterface();
+    h.app.refresh();
+    await new Promise((r) => setTimeout(r, 0));
+    const s = h.state as any;
+    console.log("DBG", JSON.stringify({
+      isLoading: s.isLoading, showWelcomeScreen: s.showWelcomeScreen,
+      activeTool: s.activeTool.type, preferred: s.preferredSelectionTool,
+      zen: s.zenModeEnabled, formFactor: h.app.editorInterface.formFactor,
+      n: h.elements.length, styles: h.app.stylesPanelMode,
+    }));
+    console.log("DBG2", !!document.querySelector(".welcome-screen-center"), document.querySelectorAll(".App-welcome-screen").length, document.querySelectorAll(".welcome-screen-menu").length);
+    await new Promise((r) => setTimeout(r, 50));
+    console.log("DBG3", !!document.querySelector(".welcome-screen-center"));
+    console.log("DBG4", Array.from(document.querySelectorAll("[class]")).map((e)=>e.className).filter((c)=>typeof c==="string" && /App|mobile|Mobile|layer|Layer|menu/i.test(c)).slice(0,40).join(" | "));
+  });
+});

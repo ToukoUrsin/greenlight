@@ -1,0 +1,45 @@
+5063:  private onKeyDown = withBatchedUpdates(
+7903:    const onKeyDown = this.onKeyDownFromPointerDownHandler(pointerDownState);
+7918:      pointerDownState.eventListeners.onKeyDown = onKeyDown;
+8952:  private onKeyDownFromPointerDownHandler(
+              this.store.scheduleCapture();
+            }
+          }
+          if (conversionType) {
+            this.updateEditorAtom(convertElementTypePopupAtom, {
+              type: "panel",
+            });
+          }
+        }
+
+        if (this.flowchart.handleKeyEvent(event)) {
+          return;
+        }
+      }
+
+      if (
+        event[KEYS.CTRL_OR_CMD] &&
+        event.key === KEYS.P &&
+        !event.shiftKey &&
+        !event.altKey
+      ) {
+        this.setToast({
+          message: t("commandPalette.shortcutHint", {
+            shortcut: getShortcutFromShortcutName("commandPalette"),
+          }),
+        });
+...
+1:      if (event.key === KEYS.SHIFT && !event.repeat) {
+5:      if (this.actionManager.handleKeyDown(event)) {
+6:        return;
+12:      if (
+18:        return;
+21:      if (
+32:        if (this.state.viewModeEnabled && !oneOf(shape, ["laser", "hand"])) {
+33:          return;
+36:        if (shape) {
+37:          if (this.state.activeTool.type !== shape) {
+48:          if (shape === "arrow" && this.state.activeTool.type === "arrow") {
+57:          } else if (shape === "arrow" || shape === "line") {
+64:          if (
+69:          } else if (

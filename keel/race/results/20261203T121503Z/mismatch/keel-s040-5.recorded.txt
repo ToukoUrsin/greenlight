@@ -1,0 +1,69 @@
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:261:  const offsets = getCaretBoundaryOffsets(layout.text);
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:668:      layout.textAlign === "center"
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:670:        : layout.textAlign === "right"
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:719:      layout.textAlign === "center"
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:721:        : layout.textAlign === "right"
+packages/excalidraw/data/restore.ts:986:      const layout = getStickyNoteLayout(element, textElement);
+packages/excalidraw/data/restore.ts:988:      if (textElement && layout.text) {
+packages/excalidraw/data/restore.ts:989:        Object.assign(layout.text, textElement);
+packages/element/src/stickyNote.ts:864:  const layout = getStickyNoteLayout(container, textElement, layoutOpts);
+packages/element/src/stickyNote.ts:867:  if (textElement && layout.text) {
+packages/element/src/stickyNote.ts:868:    scene.mutateElement(textElement, layout.text);
+packages/element/src/stickyNote.ts:971:    const layout = getStickyNoteLayout(container, textElement, {
+packages/element/src/stickyNote.ts:978:    if (textElement && layout.text) {
+packages/element/src/stickyNote.ts:979:      const nextText = newElementWith(textElement, layout.text);
+packages/element/src/__tests__/stickyNote.test.ts:179:    const layout = getStickyNoteLayout(
+packages/element/src/__tests__/stickyNote.test.ts:184:    expect(layout.text!.fontSize).toBe(fontSize);
+packages/element/src/__tests__/stickyNote.test.ts:211:      const layout = getStickyNoteLayout(
+packages/element/src/__tests__/stickyNote.test.ts:216:      expect(Number.isFinite(layout.text!.fontSize)).toBe(true);
+packages/element/src/__tests__/stickyNote.test.ts:217:      expect(layout.text!.fontSize).toBeLessThanOrEqual(
+packages/element/src/__tests__/stickyNote.test.ts:310:    const expectedLayout = getStickyNoteLayout(
+packages/element/src/__tests__/stickyNote.test.ts:699:    getStickyNoteLayout(sticky, text, { originalText: "hello world!" });
+packages/element/src/__tests__/stickyNote.test.ts:704:    getStickyNoteLayout(
+packages/element/src/__tests__/stickyNote.test.ts:733:    const defaultWidth = getStickyNoteLayout(sticky, text).text!.width;
+packages/element/src/__tests__/stickyNote.test.ts:738:      getStickyNoteLayout(sticky, text, { renderEnvironment: env }).text!.width,
+packages/element/src/__tests__/stickyNote.test.ts:758:    const layout = getStickyNoteLayout(sticky, text, { baseFontSize: 20 });
+packages/element/src/__tests__/stickyNote.test.ts:760:    expect(layout.text!.fontSize).toBe(20);
+packages/element/src/__tests__/stickyNote.test.ts:761:    expect(layout.text!.baseFontSize).toBe(20);
+packages/element/src/__tests__/stickyNote.test.ts:770:      getStickyNoteLayout(sticky, text, { baseFontSize: 27 }).text!.fontSize,
+packages/element/src/__tests__/stickyNote.test.ts:773:      getStickyNoteLayout(sticky, text, { baseFontSize: 27.5 }).text!.fontSize,
+packages/element/src/__tests__/stickyNote.test.ts:777:    const fitted = getStickyNoteLayout(sticky, text, {
+----
+packages/element/src/boundText.ts:15:export const getBoundTextElementId = (container: ExcalidrawElement | null) => {
+packages/element/src/boundText.ts-16-  return container?.boundElements?.length
+packages/element/src/boundText.ts-17-    ? container?.boundElements?.find((ele) => ele.type === "text")?.id || null
+packages/element/src/boundText.ts-18-    : null;
+packages/element/src/boundText.ts-19-};
+packages/element/src/boundText.ts-20-
+packages/element/src/boundText.ts:21:export const getBoundTextElement = (
+packages/element/src/boundText.ts-22-  element: ExcalidrawElement | null,
+packages/element/src/boundText.ts-23-  elementsMap: ElementsMap,
+packages/element/src/boundText.ts-24-): NonDeleted<ExcalidrawTextElementWithContainer> | null => {
+packages/element/src/boundText.ts-25-  if (!element) {
+packages/element/src/boundText.ts-26-    return null;
+packages/element/src/boundText.ts-27-  }
+packages/element/src/boundText.ts-28-  const boundTextElementId = getBoundTextElementId(element);
+packages/element/src/boundText.ts-29-
+packages/element/src/boundText.ts-30-  if (boundTextElementId) {
+packages/element/src/boundText.ts-31-    const boundTextElement = (elementsMap.get(boundTextElementId) ||
+packages/element/src/boundText.ts-32-      null) as NonDeleted<ExcalidrawTextElementWithContainer> | null;
+packages/element/src/boundText.ts-33-
+packages/element/src/textElement.ts:403:export const getBoundTextElementPosition = (
+packages/element/src/textElement.ts-404-  container: ExcalidrawElement,
+packages/element/src/textElement.ts-405-  boundTextElement: ExcalidrawTextElementWithContainer,
+packages/element/src/textElement.ts-406-  elementsMap: ElementsMap,
+packages/element/src/textElement.ts-407-) => {
+packages/element/src/textElement.ts-408-  if (isArrowElement(container)) {
+packages/element/src/textElement.ts-409-    return LinearElementEditor.getBoundTextElementPosition(
+packages/element/src/textElement.ts-410-      container,
+packages/element/src/textElement.ts-411-      boundTextElement,
+packages/element/src/textElement.ts-412-      elementsMap,
+packages/element/src/textElement.ts-413-    );
+----
+import {
+  clamp,
+  isFiniteNumber,
+  isValidPoint,
+  pointFrom,
+413:    const elementsMap = targetBoundElement
+1115:  restoreStickyNotes(restoredElements, restoredElementsMap, {

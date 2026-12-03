@@ -1,0 +1,43 @@
+        if (shape) {
+          if (this.state.activeTool.type !== shape) {
+            trackEvent(
+              "toolbar",
+              shape,
+              `keyboard (${
+                this.editorInterface.formFactor === "phone"
+                  ? "mobile"
+                  : "desktop"
+              })`,
+            );
+          }
+          if (shape === "arrow" && this.state.activeTool.type === "arrow") {
+            const nextArrowType =
+              this.state.currentItemArrowType === ARROW_TYPE.sharp
+                ? ARROW_TYPE.round
+                : this.state.currentItemArrowType === ARROW_TYPE.round
+                ? ARROW_TYPE.elbow
+                : ARROW_TYPE.sharp;
+            this.setState({ currentItemArrowType: nextArrowType });
+            this.cursorHints.onArrowTypeCycled(nextArrowType);
+          } else if (shape === "arrow" || shape === "line") {
+            this.cursorHints.onToolShortcut(
+              shape,
+              /^\d$/.test(event.key) ? "digit" : "letter",
+            );
+          }
+
+          if (
+            shape === "bucketfill" &&
+            this.state.activeTool.type === "bucketfill"
+          ) {
+            this.bucketFill.cycleBackgroundColor();
+          } else if (
+            shape === "lasso" &&
+            this.state.activeTool.type === "laser"
+packages/excalidraw/components/App.tsx:4033:          // wheel zoom is anchored on `viewport.lastPosition`
+packages/excalidraw/components/App.tsx:4596:        ? this.viewport.lastPosition.x
+packages/excalidraw/components/App.tsx:4602:        ? this.viewport.lastPosition.y
+packages/excalidraw/components/App.tsx:5057:      this.viewport.lastPosition.x = event.clientX;
+packages/excalidraw/components/App.tsx:5058:      this.viewport.lastPosition.y = event.clientY;
+packages/excalidraw/components/App.tsx:5900:              viewportX: this.viewport.lastPosition.x,
+packages/excalidraw/components/App.tsx:5901:              viewportY: this.viewport.lastPosition.y,

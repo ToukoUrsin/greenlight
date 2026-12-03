@@ -1,0 +1,76 @@
+        elementsSkeleton,
+        opts,
+      );
+      const frame = excalidrawElements.find((ele) => ele.type === "frame")!;
+      expect(frame.x).toBe(100);
+      expect(frame.y).toBe(300);
+    });
+  });
+
+  describe("Test arrow bindings", () => {
+    it("should bind arrows to shapes when start / end provided without ids", () => {
+      const elements = [
+        {
+          type: "arrow",
+          x: 255,
+          y: 239,
+          label: {
+            text: "HELLO WORLD!!",
+          },
+          start: {
+            type: "rectangle",
+          },
+          end: {
+            type: "ellipse",
+          },
+        },
+      ];
+      const excalidrawElements = convertToExcalidrawElements(
+        elements as ExcalidrawElementSkeleton[],
+        opts,
+      );
+
+      expect(excalidrawElements.length).toBe(4);
+      const [arrow, text, rectangle, ellipse] = excalidrawElements;
+      // placed where binding puts bound arrows: off the shape by the gap
+      expect(arrow.y).toBeCloseTo(239, 1);
+      expect(arrow).toMatchObject({
+        type: "arrow",
+        x: 261,
+        boundElements: [{ id: text.id, type: "text" }],
+        startBinding: {
+          elementId: rectangle.id,
+        },
+        endBinding: {
+          elementId: ellipse.id,
+        },
+packages/element/src/utils.ts:41:import { getBindingGap, maxBindingDistance_simple } from "./binding";
+packages/element/src/utils.ts:648:  const bindingGap = getBindingGap(element);
+packages/element/src/utils.ts:650:  if (pointDistance(center, nonRotated) < bindingGap) {
+packages/element/src/utils.ts:694:        edgeX + dirX * bindingGap,
+packages/element/src/utils.ts:695:        edgeY + dirY * bindingGap,
+packages/element/src/arrowEndpointText.ts:25:import { getBindingGap, normalizeFixedPoint } from "./binding";
+packages/element/src/arrowEndpointText.ts:190:    : getBindingGap({ strokeWidth: targetStrokeWidth });
+packages/element/src/arrows/focus.ts:10:  getBindingGap,
+packages/element/src/arrows/focus.ts:97:      threshold: getBindingGap(bindableElement),
+packages/excalidraw/tests/element/elbowArrow.test.tsx:6:  getBindingGap,
+packages/excalidraw/tests/element/elbowArrow.test.tsx:1266:        expect(endOf(arrow)[0][0]).toBeCloseTo(300 + getBindingGap(shapeN));
+packages/excalidraw/tests/element/elbowArrow.test.tsx:1689:      expect(startX).toBeCloseTo(100 - getBindingGap(rect), 1);
+packages/element/src/binding.ts:124:export const BASE_BINDING_GAP = 5;
+packages/element/src/binding.ts:132:export const getBindingGap = (
+packages/element/src/binding.ts:137:  return BASE_BINDING_GAP + bindTarget.strokeWidth / 2;
+packages/element/src/binding.ts:143:  const BASE_BINDING_DISTANCE = Math.max(BASE_BINDING_GAP, 15);
+packages/element/src/binding.ts:1401:      getBindingGap(bindableElement),
+packages/element/src/binding.ts:1491:          threshold: getBindingGap(changedElement),
+packages/element/src/binding.ts:2050:  const bindingGap = getBindingGap(bindableElement);
+packages/element/src/binding.ts:2092:      bindingGap,
+packages/element/src/binding.ts:2114:        BASE_BINDING_GAP,
+packages/element/src/binding.ts:2124:          bindingGap * 2,
+packages/element/src/binding.ts:2141:            bindingGap,
+packages/element/src/binding.ts:2173:  const bindingGap = getBindingGap(bindTarget);
+packages/element/src/binding.ts:2177:    if (nonRotatedPoint[1] - bindTarget.y > -bindingGap) {
+packages/element/src/binding.ts:2179:        pointFrom(bindTarget.x - bindingGap, bindTarget.y),
+packages/element/src/binding.ts:2185:      pointFrom(bindTarget.x, bindTarget.y - bindingGap),
+packages/element/src/binding.ts:2194:    if (nonRotatedPoint[0] - bindTarget.x > -bindingGap) {
+packages/element/src/binding.ts:2196:        pointFrom(bindTarget.x, bindTarget.y + bindTarget.height + bindingGap),
+packages/element/src/binding.ts:2202:      pointFrom(bindTarget.x - bindingGap, bindTarget.y + bindTarget.height),

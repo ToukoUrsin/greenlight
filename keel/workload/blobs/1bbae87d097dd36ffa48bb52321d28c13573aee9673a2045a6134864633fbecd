@@ -1,0 +1,24 @@
+        summary: "Unknown diagram type.",
+        likelyCauses: [expect.stringContaining("`flowchart TD`")],
+      });
+    }
+  });
+});
+
+describe("getMermaidDiagramType", () => {
+  it("reads the diagram type past comments, directives and front matter", () => {
+    expect(
+      getMermaidDiagramType(`---
+title: Example
+---
+%%{init: {"theme": "dark"}}%%
+%% a comment
+
+sequenceDiagram
+  Alice->>Bob: hi`),
+    ).toBe("sequence");
+    expect(getMermaidDiagramType("graph LR\n  A --> B")).toBe("flowchart");
+    expect(getMermaidDiagramType("stateDiagram-v2\n  [*] --> A")).toBe("state");
+    expect(getMermaidDiagramType('pie\n  "A": 1')).toBeNull();
+  });
+});

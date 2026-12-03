@@ -1,0 +1,23 @@
+  });
+
+  afterAll(() => {
+    restoreOriginalGetBoundingClientRect();
+  });
+
+  it("should open stats", () => {
+    expect(stats).toBeDefined();
+    expect(elementStats).toBeDefined();
+
+    // title
+    const title = elementStats?.querySelector("h3");
+    expect(title?.lastChild?.nodeValue)?.toBe(t("stats.elementProperties"));
+
+    // element type
+    const elementType = queryByTestId(elementStats!, "stats-element-type");
+    expect(elementType).toBeDefined();
+    expect(elementType?.lastChild?.nodeValue).toBe(t("element.rectangle"));
+
+    // properties
+    ["X", "Y", "W", "H", "A"].forEach((label) => () => {
+packages/excalidraw/components/Stats/index.tsx:301:                        data-testid="stats-element-type"
+packages/excalidraw/components/Stats/stats.test.tsx:200:    const elementType = queryByTestId(elementStats!, "stats-element-type");

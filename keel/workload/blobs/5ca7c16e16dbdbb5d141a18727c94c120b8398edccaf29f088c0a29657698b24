@@ -1,0 +1,80 @@
+ RUN  v3.0.6 /work/ws/a59286c19fb7/excalidraw
+ ❯ packages/excalidraw/tests/move.test.tsx (4 tests | 4 failed) <D>
+   × move element > rectangle <D>
+     → expected [ 300, 200 ] to deeply equal [ 30, 20 ]
+   × move element > shift-drag moves along one axis only <D>
+     → expected { id: 'id0', type: 'rectangle', …(26) } to match object { x: 40, y: +0 }
+(26 matching properties omitted from actual)
+   × move element > rectangles with binding arrow <D>
+     → Snapshot `move element > rectangles with binding arrow 1` mismatched
+   × duplicate element on move when ALT is clicked > rectangle <D>
+     → expected [ 300, 200 ] to deeply equal [ 30, 20 ]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/move.test.tsx > duplicate element on move when ALT is clicked > rectangle
+AssertionError: expected [ 300, 200 ] to deeply equal [ 30, 20 ]
+- Expected
++ Received
+  [
+-   30,
+-   20,
++   300,
++   200,
+  ]
+ ❯ packages/excalidraw/tests/move.test.tsx:190:50
+    188|       expect(h.elements.length).toEqual(1);
+    189|       expect(h.state.selectedElementIds[h.elements[0].id]).toBeTruthy(…
+    190|       expect([h.elements[0].x, h.elements[0].y]).toEqual([30, 20]);
+       |                                                  ^
+    191|
+    192|       renderInteractiveScene.mockClear();
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+  Snapshots  1 failed
+             6 obsolete
+
+ FAIL  packages/excalidraw/tests/move.test.tsx > move element > rectangle
+AssertionError: expected [ 300, 200 ] to deeply equal [ 30, 20 ]
+- Expected
++ Received
+  [
+-   30,
+-   20,
++   300,
++   200,
+  ]
+ ❯ packages/excalidraw/tests/move.test.tsx:57:50
+     55|       expect(h.elements.length).toEqual(1);
+     56|       expect(h.state.selectedElementIds[h.elements[0].id]).toBeTruthy(…
+     57|       expect([h.elements[0].x, h.elements[0].y]).toEqual([30, 20]);
+       |                                                  ^
+     58|
+     59|       renderInteractiveScene.mockClear();
+
+ FAIL  packages/excalidraw/tests/move.test.tsx > move element > rectangles with binding arrow
+Error: Snapshot `move element > rectangles with binding arrow 1` mismatched
+Expected: "16"
+Received: "15"
+ ❯ packages/excalidraw/tests/move.test.tsx:129:54
+    127|     new Pointer("mouse").clickOn(rectB);
+    128|
+    129|     expect(renderInteractiveScene.mock.calls.length).toMatchInlineSnap…
+       |                                                      ^
+    130|       `16`,
+    131|     );
+
+ FAIL  packages/excalidraw/tests/move.test.tsx > move element > shift-drag moves along one axis only
+AssertionError: expected { id: 'id0', type: 'rectangle', …(26) } to match object { x: 40, y: +0 }
+(26 matching properties omitted from actual)
+- Expected
++ Received
+  {
+-   "x": 40,
++   "x": 0,
+    "y": 0,
+  }
+ ❯ packages/excalidraw/tests/move.test.tsx:95:39
+     93|     });
+     94|
+     95|     expect(API.getElement(rectangle)).toMatchObject({ x: 40, y: 0 });
+       |                                       ^
+     96|   });
+     97|

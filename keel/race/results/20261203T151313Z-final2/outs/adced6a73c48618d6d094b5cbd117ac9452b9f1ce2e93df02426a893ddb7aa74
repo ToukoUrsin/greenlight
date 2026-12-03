@@ -1,0 +1,85 @@
+6:  throttleRAF,
+7-} from "@excalidraw/common";
+8-import { isElementLink } from "@excalidraw/element";
+9-import { createPlaceholderEmbeddableLabel } from "@excalidraw/element";
+10-import { getBoundTextElement } from "@excalidraw/element";
+11-import {
+12-  isEmbeddableElement,
+13-  isIframeLikeElement,
+14-  isTextElement,
+15-} from "@excalidraw/element";
+16-import {
+17-  elementOverlapsWithFrame,
+18-  getTargetFrame,
+--
+610:type StaticSceneThrottle = ReturnType<typeof throttleRAF>;
+611-
+612-const staticSceneThrottles = new WeakMap<
+613-  HTMLCanvasElement,
+614:  { throttle: StaticSceneThrottle; ownerWindow: Window }
+615->();
+616-
+617-const getStaticSceneThrottle = (canvas: HTMLCanvasElement) => {
+618-  const ownerWindow = canvas.ownerDocument.defaultView ?? window;
+619-  let entry = staticSceneThrottles.get(canvas);
+620:  // the owner window is captured when the throttle is built, so a canvas
+621-  // adopted into another document (moved rather than remounted) would keep
+622-  // scheduling on the old window's rAF -- which never fires once that window
+623-  // is closed. rebuild whenever the owner window no longer matches.
+624-  if (entry && entry.ownerWindow !== ownerWindow) {
+625:    entry.throttle.cancel();
+626-    entry = undefined;
+627-  }
+628-  if (!entry) {
+629-    entry = {
+630:      throttle: throttleRAF((config: StaticSceneRenderConfig) => {
+631-        _renderStaticScene(config);
+632-      }, ownerWindow),
+633-      ownerWindow,
+634-    };
+635-    staticSceneThrottles.set(canvas, entry);
+636-  }
+637:  return entry.throttle;
+638-};
+639-
+640-/**
+641: * Throttled to animation framerate, one throttle per canvas. A shared
+642: * throttle drops all but the last caller's pending frame when multiple
+643- * editors render in the same frame, and a module-realm scheduler would run
+644- * popout renders on the main window's rAF, which freezes while that window
+645- * is hidden.
+646- */
+647:export const renderStaticSceneThrottled = (config: StaticSceneRenderConfig) => {
+648-  getStaticSceneThrottle(config.canvas)(config);
+649-};
+650-
+651:/** Drops the canvas' pending frame; the throttle itself is dropped with the
+652- * canvas. */
+653-export const cancelStaticSceneThrottle = (canvas: HTMLCanvasElement) => {
+654:  staticSceneThrottles.get(canvas)?.throttle.cancel();
+655-};
+656-
+657-/**
+658- * Static scene is the non-ui canvas where we render elements.
+659- */
+660:export const renderStaticScene = (
+661-  renderConfig: StaticSceneRenderConfig,
+662:  throttle?: boolean,
+663-) => {
+664:  if (throttle) {
+665-    renderStaticSceneThrottled(renderConfig);
+666-    return;
+667-  }
+668-
+669-  _renderStaticScene(renderConfig);
+670-};
+---
+38:export const isRenderThrottlingEnabled = (() => {
+39-  // we don't want to throttle in react < 18 because of #5439 and it was
+40-  // getting more complex to maintain the fix
+41-  let IS_REACT_18_AND_UP: boolean;
+42-  try {
+43-    const version = ReactVersion.split(".");
+44-    IS_REACT_18_AND_UP = Number(version[0]) > 17;
+45-  } catch {
+46-    IS_REACT_18_AND_UP = false;

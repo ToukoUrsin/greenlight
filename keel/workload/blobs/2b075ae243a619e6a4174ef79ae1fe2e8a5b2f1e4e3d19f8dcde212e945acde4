@@ -1,0 +1,48 @@
+          extension: appState.exportEmbedScene ? "excalidraw.svg" : "svg",
+          mimeTypes: [IMAGE_MIME_TYPES.svg],
+          fileHandle,
+        },
+      );
+    } else if (type === "clipboard-svg") {
+      const svg = await svgPromise.then(serializeSvg);
+      try {
+        await copyTextToSystemClipboard(svg);
+      } catch (e) {
+        throw new Error(t("errors.copyToSystemClipboardFailed"));
+      }
+      return;
+    }
+  }
+
+  const tempCanvas = exportScene({
+    type: "canvas",
+    data: {
+      elements,
+      appState,
+      files,
+    },
+    config: { ...config, environment: renderEnvironment },
+  });
+
+  if (type === "png") {
+    let blob = canvasToBlob(tempCanvas);
+
+    if (appState.exportEmbedScene) {
+      blob = blob.then((blob) =>
+        import("./image").then(({ encodePngMetadata }) =>
+          encodePngMetadata({
+            blob,
+            metadata: serializeAsJSON(elements, appState, files, "local"),
+          }),
+        ),
+----
+134-    fontResolvers,
+135-  };
+136-
+137:  if (type === "svg" || type === "clipboard-svg") {
+138-    const svgPromise = exportScene({
+----
+packages/excalidraw/tests/helpers/polyfills.ts:28:  data: string | Blob;
+packages/excalidraw/tests/helpers/polyfills.ts:30:  constructor(kind: DataKind, type: string, data: string | Blob) {
+packages/excalidraw/tests/helpers/api.ts:532:  static drop = async (items: ({kind: "string", value: string, type: string} | {kind: "file", file: File | Blob, type?: string })[]) => {
+packages/excalidraw/tests/helpers/api.ts:536:    const dataTransferFileItems = items.filter(i => i.kind === "file") as {kind: "file", file: File | Blob, type: string }[];

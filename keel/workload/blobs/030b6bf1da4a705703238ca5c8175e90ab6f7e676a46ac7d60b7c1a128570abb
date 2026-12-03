@@ -1,0 +1,226 @@
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    "gen:google-fonts": "node scripts/buildGoogleFontsCatalog.mjs",
+    "locales-coverage": "node scripts/build-locales-coverage.js",
+    "locales-coverage:description": "node scripts/locales-coverage-description.js",
+    "prepare": "husky install",
+    "prettier": "prettier \"**/*.{css,scss,json,md,html,yml}\" --ignore-path=.eslintignore",
+    "release": "node scripts/release.js",
+    "release:test": "node scripts/release.js --tag=test",
+    "release:next": "node scripts/release.js --tag=next",
+    "release:latest": "node scripts/release.js --tag=latest",
+    "rm:build": "rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist"
+  }
+}
+# Guidelines
+
+- For new DOM/browser API usage, use `app.ownerDocument` and `app.ownerWindow` instead of globals; without `app`, derive them from the mounted node's `ownerDocument` and its `defaultView`.
+- When overriding properties of an existing type, prefer `Merge<Base, Overrides>` from `@excalidraw/common/utility-types` over `Omit<Base, keyof Overrides> & Overrides`.
+
+# Crowdin (translations)
+
+Crowdin is the source of truth for `packages/excalidraw/locales/*.json` (except `en.json`). The GitHub integration reads `en.json` from `master` (Crowdin branch `master`, hence `-b master` on every CLI command) and pushes translations to `l10n_master`; edits committed straight to locale files are overwritten on its next sync.
+
+Workflow for changing translations:
+
+1. Check out `l10n_master` and pull. Older locale files would be imported as extra translations and can override translators' newer fixes.
+2. Edit the locale JSON files; keep `{{placeholders}}` and tags intact.
+3. Upload each edited language: `crowdin upload translations -b master -l <lang> --import-eq-suggestions --preserve-hierarchy`.
+   - `--preserve-hierarchy` is required: without it the CLI looks for `en.json` at the root of the Crowdin branch and fails ("Source file … does not exist"), even though `--dryrun` passes.
+   - `-l` takes one language (repeated flags keep only the last); without it, every language is uploaded.
+   - `--import-eq-suggestions` keeps translations identical to the English source (key names like `Ctrl`, `Tab`, product names); otherwise Crowdin skips them as untranslated.
+   - Uploads land as unapproved suggestions. A string with an approved translation keeps exporting the approved one, so changing an approved translation also needs an approval (Crowdin editor, or the API: add the translation, then `POST /approvals`).
+4. Sync back: `crowdin download -b master` in the same checkout. The output matches the integration's files byte for byte, so its next sync finds nothing to push.
+5. Check `git diff`: the edited files should match your edits exactly (a mismatch means Crowdin still exports another translation). Commit and push to `l10n_master`; CI recomputes `percentages.json`.
+@babel
+@excalidraw
+@testing-library
+@types
+@vitejs
+@vitest
+chai
+dotenv
+esbuild
+esbuild-sass-plugin
+eslint
+eslint-config-prettier
+eslint-config-react-app
+eslint-plugin-import
+eslint-plugin-prettier
+fake-indexeddb
+fonteditor-core
+http-server
+husky
+jest-diff
+jsdom
+lint-staged
+pepjs
+playwright
+prettier
+react
+react-dom
+rimraf
+typescript
+vite
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/selection.test.tsx[2m > [22minner box-selection[2m > [22mselecting grouped elements visually nested inside another
+[31m[1mAssertionError[22m: expected 1 to be 2 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:[2m216:37[22m[39m
+    [90m214| [39m    [33m.[39m[34mflat[39m()
+    [90m215| [39m    [33m.[39m[34mmap[39m((item) [33m=>[39m ([35mtypeof[39m item [33m===[39m [32m"string"[39m [33m?[39m item [33m:[39m item[33m.[39mid))[33m;[39m
+    [90m216| [39m  [34mexpect[39m(selectedElementIds[33m.[39mlength)[33m.[39m[34mtoBe[39m(ids[33m.[39mlength)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m217| [39m  [34mexpect[39m(selectedElementIds)[33m.[39m[34mtoEqual[39m(expect[33m.[39m[34marrayContaining[39m(ids))[33m;[39m
+    [90m218| [39m}[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1126:7[22m[39m
+[90m [2m❯[22m Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:[2m80:7[22m[39m
+[90m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1120:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/selection.test.tsx[2m > [22minner box-selection[2m > [22mdoes not select a nested outer group until all members are contained
+[31m[1mAssertionError[22m: expected +0 to be 3 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:[2m216:37[22m[39m
+    [90m214| [39m    [33m.[39m[34mflat[39m()
+    [90m215| [39m    [33m.[39m[34mmap[39m((item) [33m=>[39m ([35mtypeof[39m item [33m===[39m [32m"string"[39m [33m?[39m item [33m:[39m item[33m.[39mid))[33m;[39m
+    [90m216| [39m  [34mexpect[39m(selectedElementIds[33m.[39mlength)[33m.[39m[34mtoBe[39m(ids[33m.[39mlength)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m217| [39m  [34mexpect[39m(selectedElementIds)[33m.[39m[34mtoEqual[39m(expect[33m.[39m[34marrayContaining[39m(ids))[33m;[39m
+    [90m218| [39m}[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1180:7[22m[39m
+[90m [2m❯[22m Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:[2m80:7[22m[39m
+[90m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1171:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/selection.test.tsx[2m > [22minner box-selection[2m > [22mignores grouped bound text when checking box-selection containment
+[31m[1mAssertionError[22m: expected undefined to be true // Object.is equality[39m
+
+[32m- Expected:[39m 
+true
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1279:56[22m[39m
+    [90m1277| [39m      mouse[33m.[39m[34mup[39m()[33m;[39m
+    [90m1278| [39m
+    [90m1279| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mselectedElementIds[container[33m.[39mid])[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                                       [31m^[39m
+    [90m1280| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mselectedElementIds[rect[33m.[39mid])[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m1281| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mselectedGroupIds)[33m.[39m[34mtoEqual[39m({ [33mA[39m[33m:[39m [35mtrue[39m })[33m;[39m
+[90m [2m❯[22m Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:[2m80:7[22m[39m
+[90m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1273:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/selection.test.tsx[2m > [22minner box-selection[2m > [22mselecting & deselecting grouped elements visually nested inside another
+[31m[1mAssertionError[22m: expected 1 to be 2 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:[2m216:37[22m[39m
+    [90m214| [39m    [33m.[39m[34mflat[39m()
+    [90m215| [39m    [33m.[39m[34mmap[39m((item) [33m=>[39m ([35mtypeof[39m item [33m===[39m [32m"string"[39m [33m?[39m item [33m:[39m item[33m.[39mid))[33m;[39m
+    [90m216| [39m  [34mexpect[39m(selectedElementIds[33m.[39mlength)[33m.[39m[34mtoBe[39m(ids[33m.[39mlength)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m217| [39m  [34mexpect[39m(selectedElementIds)[33m.[39m[34mtoEqual[39m(expect[33m.[39m[34marrayContaining[39m(ids))[33m;[39m
+    [90m218| [39m}[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1316:7[22m[39m
+[90m [2m❯[22m Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:[2m80:7[22m[39m
+[90m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1312:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/selection.test.tsx[2m > [22mselectedElementIds stability[2m > [22mbox-selection should be stable when not changing selection
+[31m[1mAssertionError[22m: expected {} to deeply equal { id0: true }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {[39m
+[32m-   "id0": true,[39m
+[32m- }[39m
+[31m+ {}[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m1965:34[22m[39m
+    [90m1963| [39m    [35mconst[39m selectedElementIds_2 [33m=[39m h[33m.[39mstate[33m.[39mselectedElementIds[33m;[39m
+    [90m1964| [39m
+    [90m1965| [39m    [34mexpect[39m(selectedElementIds_2)[33m.[39m[34mtoEqual[39m({ [rectangle[33m.[39mid][33m:[39m [35mtrue[39m })[33m;[39m
+    [90m   | [39m                                 [31m^[39m
+    [90m1966| [39m
+    [90m1967| [39m    mouse[33m.[39m[34mmoveTo[39m([34m60[39m[33m,[39m [34m60[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/binding.test.tsx[2m > [22mbinding for simple arrows[2m > [22madditional binding behavior[2m > [22mshould not unbind when duplicating via selection group
+[31m[1mAssertionError[22m: expected +0 to be 3 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/binding.test.tsx:[2m851:48[22m[39m
+    [90m849| [39m      mouse[33m.[39m[34mup[39m([34m0[39m[33m,[39m [34m0[39m)[33m;[39m
+    [90m850| [39m
+    [90m851| [39m      [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+    [90m   | [39m                                               [31m^[39m
+    [90m852| [39m
+    [90m853| [39m      mouse[33m.[39m[34mmoveTo[39m([34m5[39m[33m,[39m [34m5[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m4 failed[39m[22m
+[2m            [22m [1m[33m12 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mregressionTests[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m regression tests > click-drag to select a group > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > click-drag to select a group > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > click-drag to select a group > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > click-drag to select a group > [end of test] undo stack 1
+[2m            [22m   [90m·[39m regression tests > make a group and duplicate it > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > make a group and duplicate it > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > make a group and duplicate it > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > make a group and duplicate it > [end of test] undo stack 1
+[2m            [22m   [90m·[39m regression tests > should group elements and ungroup them > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > should group elements and ungroup them > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > should group elements and ungroup them > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > should group elements and ungroup them > [end of test] undo stack 1
+
+[2m Test Files [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m157 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m15 failed[39m[22m[2m | [22m[1m[32m2955 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:10:40
+[2m   Duration [22m 89.65s[2m (transform 18.26s, setup 63.18s, collect 422.37s, tests 672.33s, environment 84.95s, prepare 19.29s)[22m

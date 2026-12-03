@@ -1,0 +1,169 @@
+38:    "lint-staged": "12.3.7",
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+92:    "fix:code": "pnpm test:code --fix",
+93:    "fix:other": "pnpm prettier --write",
+94:    "fix": "pnpm fix:other && pnpm fix:code",
+   ✓ textWysiwyg > autoResize handle > keeps the 'bottom' anchor when unwrapping
+   ✓ textWysiwyg > autoResize handle > keeps the 'middle' anchor when unwrapping
+   ✓ textWysiwyg > autoResize handle > keeps the anchor of a rotated left text where it's drawn when (un)wrapping
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+   ✓ textWysiwyg > autoResize handle > hints at Alt+W for a selected wrapped text, and while editing a text
+   ✓ textWysiwyg > autoResize handle > toggles auto-resizing of the text being edited with Alt+W
+   ✓ textWysiwyg > autoResize handle > leaves the canvas no cursor of the text's own while it's edited
+   ✓ textWysiwyg > autoResize handle > gives the canvas, from over the editor, the cursor of where the pointer would leave it
+   ✓ textWysiwyg > autoResize handle > resizes a text dragged by its side while editing it
+   ✓ textWysiwyg > autoResize handle > snaps the dragged side of a text being edited to other elements
+   ✓ textWysiwyg > history > does not open a history entry until the text is submitted
+   ✓ textWysiwyg > history > removes a plain text in a single undo
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 36 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/actions/actionDeleteSelected.test.tsx > deleting selected elements when frame selected should keep children + select them > frame only
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > should be able to open font picker
+
+ FAIL  packages/excalidraw/components/hoc/withInternalFallback.test.tsx > Test internal component fallback rendering > should render only one menu per excalidraw instance (custom menu first scenario)
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > hover affordance > highlights a free arrow endpoint while the text tool is active
+
+ FAIL  packages/excalidraw/tests/bucketFill.test.tsx > bucket fill tool > uses the paint droplet as the bucket fill cursor hotspot
+
+ FAIL  packages/excalidraw/tests/clipboard.test.tsx > general paste behavior > should randomize seed on paste
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > converts a sketched rectangle into a rectangle element
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns two objects correctly to the top
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > when both endpoints are bound inside the same element > should create an `inside` binding
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > fits cardinality markers to a short last segment, scaling their parts together
+AssertionError: expected 1.5052101708715748 to be close to 1.126982031308532, received difference is 0.3782281395630429, but expected 0.005
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:318:41
+    316|     expect(crowsFootLength).toBeLessThanOrEqual(lastSegmentLength);
+    317|     // same proportions as at full size
+    318|     expect(barLength / crowsFootLength).toBeCloseTo(
+       |                                         ^
+    319|       (2 *
+    320|         getArrowheadSize("cardinality_one") *
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > grows arrow arrowheads on a short last segment clear of the previous one
+AssertionError: expected 3.9145519710572305 to be greater than 5.25
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:278:34
+    276|     const [, tipY, x1, y1, x2, y2] = getEndArrowheadPoints("arrow");
+    277|
+    278|     expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength * 0…
+       |                                  ^
+    279|     for (const sideEnd of [pointFrom(x1, y1), pointFrom(x2, y2)]) {
+    280|       // stroke width
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > lets triangle arrowheads cover a short last segment
+AssertionError: expected 6.8809551932036435 to be greater than 7
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:272:34
+    270|
+    271|     // the last segment points down
+    272|     expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength);
+       |                                  ^
+    273|   });
+    274|
+
+ FAIL  packages/excalidraw/tests/element/duplicate.test.tsx > group-related duplication > action-duplicating within group
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow segment move > can move the second segment of a fully connected elbow arrow
+
+ FAIL  packages/excalidraw/tests/element/flowchart.test.tsx > flow chart creation > create multiple successor nodes at once
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > adding elements to frames > should treat an element fully containing a frame as overlapping the frame
+
+ FAIL  packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > generic element > resizes > with handle 'n'
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > bring forward
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > duplicating elements should retain zindex integrity
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/37]⎯
+
+  Snapshots  1 failed
+             4 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > draw every type of shape > [end of test] appState 1
+               · regression tests > draw every type of shape > [end of test] number of elements 1
+               · regression tests > draw every type of shape > [end of test] redo stack 1
+               · regression tests > draw every type of shape > [end of test] undo stack 1
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+
+ FAIL  packages/excalidraw/tests/flip.test.tsx > rectangle > flips an unrotated rectangle horizontally correctly
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > image insertion > should eventually initialize all dropped images
+
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > baseline (interactive & ui enabled by default) > user input mechanisms used in this suite actually affect the editor
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > None should be selected
+
+ FAIL  packages/excalidraw/tests/multiPointCreate.test.tsx > remove shape in non linear elements > rectangle
+
+ FAIL  packages/excalidraw/tests/onDuplicate.test.tsx > props.onDuplicate returning new objects for duplicates > duplicate action
+
+ FAIL  packages/excalidraw/tests/pan.test.tsx > secondary-button pan > pans past five pixels with no context menu (viewModeEnabled=false)
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched
+
+Expected: "35"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+ FAIL  packages/excalidraw/tests/renderEnvironmentLabels.test.tsx > bound labels re-measured with the host's render environment > when dragging a bound shape
+
+ FAIL  packages/excalidraw/tests/renderOverrides.test.tsx > setElementRenderOverrides > copies and replaces the complete snapshot, including omitted fields
+
+ FAIL  packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) > installs a scroll lock and prevents keyboard panning out of the box
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection > should allow adding to selection via box-select when holding shift
+
+ FAIL  packages/excalidraw/tests/stickyNotes.test.tsx > sticky notes > keeps arrows bound to a note attached while typing grows it
+
+ FAIL  packages/excalidraw/tests/toolDrag.test.tsx > dragging a tool out of the toolbar > previews while dragging without touching the scene, and drops one note
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > start text editing > should prefer editing selected text element (non-bindable container present)
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  32 failed | 129 passed (161)
+      Tests  36 failed | 2934 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

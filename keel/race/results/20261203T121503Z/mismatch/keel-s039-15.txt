@@ -1,0 +1,78 @@
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > fills the overlap region split by a rectangle below the owner
+AssertionError: expected null to be 'id10' // Object.is equality
+
+- Expected:
+"id10"
+
++ Received:
+null
+
+ ❯ packages/excalidraw/tests/element/bucketFill.test.ts:398:28
+    396|       return;
+    397|     }
+    398|     expect(result.ownerId).toBe(owner.id);
+       |                            ^
+    399|     expect(result.boundaryElementIds).toContain(below.id);
+--
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > ignores outline portions hidden behind an opaque element on top
+AssertionError: expected null to be 'id14' // Object.is equality
+
+- Expected:
+"id14"
+
++ Received:
+null
+
+ ❯ packages/excalidraw/tests/element/bucketFill.test.ts:479:28
+    477|       return;
+    478|     }
+    479|     expect(result.ownerId).toBe(owner.id);
+       |                            ^
+    480|     // the whole visible owner fills (~10000); the hidden outline does…
+--
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > fills the whole top element when clicking an opaque overlap
+AssertionError: expected null to be 'id28' // Object.is equality
+
+- Expected:
+"id28"
+
++ Received:
+null
+
+ ❯ packages/excalidraw/tests/element/bucketFill.test.ts:708:28
+    706|       return;
+    707|     }
+    708|     expect(result.ownerId).toBe(top.id);
+       |                            ^
+    709|     // the whole top rectangle (~10000), NOT the 50x50 overlap (~2500)
+--
+ FAIL  packages/excalidraw/tests/pan.test.tsx > secondary-button pan > selects the element under the pointer like a right-click does
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ packages/excalidraw/tests/pan.test.tsx:207:54
+    205|
+    206|     expect(h.state.contextMenu).not.toBe(null);
+    207|     expect(h.state.selectedElementIds[rectangle.id]).toBe(true);
+       |                                                      ^
+    208|   });
+--
+ FAIL  packages/excalidraw/tests/rotate.test.tsx > unselected bound arrows update when rotating their target elements
+AssertionError: expected -105.70174977498422 to be close to -95.4635969899922, received difference is 10.238152784992025, but expected 0.5
+ ❯ packages/excalidraw/tests/rotate.test.tsx:83:34
+     81|   expect(textArrow.y).toEqual(300);
+     82|   expect(textArrow.points[0]).toEqual([0, 0]);
+     83|   expect(textArrow.points[1][0]).toBeCloseTo(-95.4635969899922, 0);
+       |                                  ^
+     84|   expect(textArrow.points[1][1]).toBeCloseTo(-126.8785027399889, 0);
+     85| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+ Test Files  3 failed (3)
+      Tests  5 failed | 64 passed (69)

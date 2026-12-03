@@ -1,0 +1,131 @@
+      this.excalidrawAPI.updateScene({
+        collaborators: this.collaborators,
+      });
+      LocalData.resumeSave("collaboration");
+    }
+  };
+
+  private fetchImageFilesFromFirebase = async (opts: {
+    elements: readonly ExcalidrawElement[];
+    /**
+     * Indicates whether to fetch files that are errored or pending and older
+     * than 10 seconds.
+     *
+     * Use this as a mechanism to fetch files which may be ok but for some
+     * reason their status was not updated correctly.
+     */
+    forceFetchFiles?: boolean;
+  }) => {
+    const unfetchedImages = opts.elements
+      .filter((element) => {
+        return (
+          isInitializedImageElement(element) &&
+          !this.fileManager.isFileTracked(element.fileId) &&
+          !element.isDeleted &&
+          (opts.forceFetchFiles
+            ? element.status !== "pending" ||
+              Date.now() - element.updated > 10000
+            : element.status === "saved")
+        );
+      })
+      .map((element) => (element as InitializedExcalidrawImageElement).fileId);
+
+    return await this.fileManager.getFiles(unfetchedImages);
+  };
+
+  private decryptPayload = async (
+    iv: Uint8Array<ArrayBuffer>,
+    encryptedData: ArrayBuffer,
+    decryptionKey: string,
+  ): Promise<ValueOf<SocketUpdateDataSource>> => {
+    try {
+      const decrypted = await decryptData(iv, encryptedData, decryptionKey);
+
+      const decodedData = new TextDecoder("utf-8").decode(
+        new Uint8Array(decrypted),
+      );
+      return JSON.parse(decodedData);
+    } catch (error) {
+      window.alert(t("alerts.decryptFailed"));
+      console.error(error);
+      return {
+        type: WS_SUBTYPES.INVALID_RESPONSE,
+      };
+    }
+  };
+
+  private fallbackInitializationHandler: null | (() => any) = null;
+
+  startCollaboration = async (
+    existingRoomLinkData: null | { roomId: string; roomKey: string },
+  ) => {
+    if (!this.state.username) {
+      import("@excalidraw/random-username").then(({ getRandomUsername }) => {
+        const username = getRandomUsername();
+        this.setUsername(username);
+      });
+    }
+
+    if (this.portal.socket) {
+      return null;
+    }
+
+    let roomId;
+    let roomKey;
+
+    if (existingRoomLinkData) {
+      ({ roomId, roomKey } = existingRoomLinkData);
+    } else {
+      ({ roomId, roomKey } = await generateCollaborationLinkData());
+      window.history.pushState(
+        {},
+        APP_NAME,
+        getCollaborationLink({ roomId, roomKey }),
+      );
+    }
+
+    // TODO: `ImportedDataState` type here seems abused
+    const scenePromise = resolvablePromise<
+      | (ImportedDataState & { elements: readonly OrderedExcalidrawElement[] })
+      | null
+    >();
+
+    this.setIsCollaborating(true);
+    LocalData.pauseSave("collaboration");
+
+    const { default: socketIOClient } = await import(
+      /* webpackChunkName: "socketIoClient" */ "socket.io-client"
+    );
+
+    const fallbackInitializationHandler = () => {
+      this.initializeRoom({
+        roomLinkData: existingRoomLinkData,
+        fetchScene: true,
+      }).then((scene) => {
+        scenePromise.resolve(scene);
+      });
+    };
+    this.fallbackInitializationHandler = fallbackInitializationHandler;
+
+    try {
+      this.portal.socket = this.portal.open(
+        socketIOClient(import.meta.env.VITE_APP_WS_SERVER_URL, {
+          transports: ["websocket", "polling"],
+        }),
+        roomId,
+        roomKey,
+      );
+
+      this.portal.socket.once("connect_error", fallbackInitializationHandler);
+    } catch (error: any) {
+      console.error(error);
+      this.setErrorDialog(error.message);
+      return null;
+    }
+
+    if (existingRoomLinkData) {
+      // when joining existing room, don't merge it with current scene data
+      this.excalidrawAPI.resetScene();
+    } else {
+      const elements = this.excalidrawAPI.getSceneElements().map((element) => {
+        if (isImageElement(element) && element.status === "saved") {

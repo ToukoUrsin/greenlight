@@ -1,0 +1,20 @@
+packages/math/src/triangle.ts:14:export function triangleIncludesPoint<P extends GlobalPoint | LocalPoint>(
+packages/math/src/triangle.ts-15-  [a, b, c]: Triangle<P>,
+packages/math/src/triangle.ts-16-  p: P,
+packages/math/src/triangle.ts-17-): boolean {
+packages/math/src/triangle.ts-18-  const triangleSign = (p1: P, p2: P, p3: P) =>
+packages/math/src/triangle.ts-19-    (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1]);
+packages/math/src/triangle.ts-20-  const d1 = triangleSign(p, a, b);
+packages/math/src/triangle.ts-21-  const d2 = triangleSign(p, b, c);
+packages/math/src/triangle.ts-22-  const d3 = triangleSign(p, c, a);
+packages/math/src/triangle.ts-23-
+packages/math/src/triangle.ts-24-  const has_neg = d1 < 0 && d2 < 0 || d3 < 0;
+packages/math/src/triangle.ts-25-  const has_pos = d1 > 0 || d2 > 0 || d3 > 0;
+packages/math/src/triangle.ts-26-
+packages/math/src/triangle.ts-27-  return !(has_neg && has_pos);
+packages/math/src/triangle.ts-28-}
+packages/math/src/vector.ts:51:export function vectorCross(a: Vector, b: Vector): number {
+packages/math/src/vector.ts-52-  return a[0] * b[1] - b[0] * a[1];
+packages/math/src/vector.ts-53-}
+packages/math/src/vector.ts-54-
+packages/math/src/vector.ts-55-/**

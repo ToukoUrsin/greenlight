@@ -1,0 +1,57 @@
+53:  isInputLike,
+3214:  // `ActionManager.handleKeyDown` gates); the rest of the keyboard handling
+3222:    this.actionManager.handleKeyDown(event);
+5063:  private onKeyDown = withBatchedUpdates(
+5094:      if (!isInputLike(event.target)) {
+5125:          this.updateEditorAtom(convertElementTypePopupAtom, null);
+5154:            this.updateEditorAtom(convertElementTypePopupAtom, {
+5199:        (isArrowKey(event.key) && isInputLike(event.target))
+5254:      if (this.actionManager.handleKeyDown(event)) {
+5546:        this.updateEditorAtom(activeConfirmDialogAtom, "clearCanvas");
+7565:      this.updateEditorAtom(searchItemInFocusAtom, null);
+7569:      this.updateEditorAtom(convertElementTypePopupAtom, null);
+7903:    const onKeyDown = this.onKeyDownFromPointerDownHandler(pointerDownState);
+7918:      pointerDownState.eventListeners.onKeyDown = onKeyDown;
+8952:  private onKeyDownFromPointerDownHandler(
+----
+        const step =
+          (this.getEffectiveGridSize() &&
+            (event.shiftKey
+              ? ELEMENT_TRANSLATE_AMOUNT
+              : this.getEffectiveGridSize())) ||
+          (event.shiftKey
+            ? ELEMENT_SHIFT_TRANSLATE_AMOUNT
+            : ELEMENT_TRANSLATE_AMOUNT);
+
+        let offsetX = 0;
+        let offsetY = 0;
+
+        if (event.key === KEYS.ARROW_LEFT) {
+          offsetX = -step;
+        } else if (event.key === KEYS.ARROW_RIGHT) {
+          offsetX = step;
+        } else if (event.key === KEYS.ARROW_UP) {
+          offsetY = -step;
+        } else if (event.key === KEYS.ARROW_DOWN) {
+          offsetY = step;
+        }
+
+        movedElements.forEach((element) => {
+          if (frameArrowIds.has(element.id)) {
+            // moved with their frame once the rest has (below)
+            return;
+          }
+          this.scene.mutateElement(
+            element,
+            {
+              x: element.x + offsetX,
+              y: element.y + offsetY,
+            },
+            { informMutation: false, isDragging: false },
+          );
+
+          updateBoundElements(element, this.scene, {
+            simultaneouslyUpdated: movedElements,
+            renderEnvironment: this.renderEnvironment,
+          });
+        });

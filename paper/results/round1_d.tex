@@ -1,0 +1,24 @@
+Table~\ref{tab:round1} and Figure~\ref{fig:gate}(a) give every round-1 candidate on the 24 held-out product shots (base LTX-2.3 distilled against base plus LoRA; same photo, prompt and seed). The gate passes none, and nothing was published. The order is the one the labels predict, N alone the lowest, with P at strength 2, of the single adapters, with 17 of 24 shots down and $P-N$ tied highest with P-wide, with 16 of 24 up, but every change except that of $3P-2N$ is within 0.003 of base on a critic whose own gap between real performers and real non-performers is 0.022 (0.542 against 0.520), and over-scaling moves the score down ($2P-N$ $-0.003$, $3P-2N$ $-0.007$). The five adapters took 163 GPU minutes and USD 12.26.
+
+\begin{table}[tbp]\centering\small
+\caption{Round 1 gate, 24 held-out product shots (base critic score 0.514). Change against base with its standard error, shots up/down, fidelity and motion change. Source: the lane's \texttt{ads-round1/gate.json}, 12:43 UTC.}\label{tab:round1}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccc}\toprule
+Candidate & critic & $\Delta$ (se) & up/down & $\Delta$ fidelity & $\Delta$ motion & pass\\\midrule
+Base & 0.514 & -- & -- & -- & -- & --\\
+P-wide (160 performer clips) & 0.516 & +0.002 (0.003) & 13/11 & +0.012 & $-$0.007 & no\\
+$P-N$ & 0.516 & +0.002 (0.002) & 16/8 & $-$0.003 & +0.011 & no\\
+$P-0.5N$ & 0.515 & +0.001 (0.002) & 13/11 & +0.001 & +0.003 & no\\
+P (70 performer clips) & 0.514 & +0.000 (0.002) & 13/11 & +0.003 & +0.003 & no\\
+C (outcome tag in caption, 140 clips) & 0.513 & $-$0.001 (0.003) & 13/11 & +0.003 & $-$0.004 & no\\
+R (random labels, 70 clips) & 0.513 & $-$0.001 (0.002) & 11/13 & +0.007 & $-$0.002 & no\\
+N alone (70 non-performer clips) & 0.512 & $-$0.002 (0.002) & 7/17 & +0.003 & $-$0.004 & no\\
+P at strength 2 & 0.512 & $-$0.002 (0.003) & 9/14 & +0.003 & +0.004 & no\\
+$2P-N$ & 0.511 & $-$0.003 (0.002) & 10/14 & $-$0.004 & +0.011 & no\\
+$3P-2N$ & 0.507 & $-$0.007 (0.003) & 6/18 & +0.002 & +0.016 & no\\
+\bottomrule\end{tabular}}}\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{\adsfig/gate.pdf}
+\caption{The gate. Change in the outcome critic's $P(\text{performer})$ against the base model for every candidate, same input and seed. No candidate separates from zero or from the controls; bars are two standard errors. The dashed line, for scale, is the round-2 critic's gap between real performers and real non-performers (0.536 against 0.503); the round-1 critic's own gap is 0.022. ``Flow-DPO'' in the figure is the Diffusion-DPO run of the text. Values in Tables~\ref{tab:round1} and~\ref{tab:round2gate}.}
+\label{fig:gate}
+\end{figure}

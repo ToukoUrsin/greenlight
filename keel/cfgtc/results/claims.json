@@ -1,0 +1,80 @@
+[
+ {
+  "id": "cfgtc.oracle",
+  "layer": "cfgtc",
+  "claim": "pnpm test:typecheck in sessions whose state changes config (11 red-team config cases, n-300, own tsconfig/vitest.config/setupTests/package.json/eslintrc/prettierrc edits): answer vs the real command cold in base+delta at the workspace path; call 1 = config edit, call 2 = + body edit",
+  "baseline": 44,
+  "ours": 44,
+  "unit": "calls equal after normalize (exit + stdout + stderr)",
+  "equal_outputs": "unequal: none",
+  "repro": "bash cfgtc/oracle.sh <handler-sandbox> <cold-sandbox>  (python3 cfgtc/compare.py ...; python3 cfgtc/mkclaims.py)",
+  "result_file": "cfgtc/results/config-oracle.json",
+  "measured_at": "2026-12-03T14:21Z",
+  "ratio_kind": "count"
+ },
+ {
+  "id": "cfgtc.second_call",
+  "layer": "cfgtc",
+  "claim": "second call with the same NEW config hash (+1 body edit): warm tsc driver built from the session config (14 of 16 new-hash cases; driver ready median 42.4 s after start)",
+  "baseline": 9.57,
+  "ours": 0.06,
+  "unit": "s wall median",
+  "equal_outputs": "see cfgtc.oracle",
+  "repro": "bash cfgtc/oracle.sh <handler-sandbox> <cold-sandbox>  (python3 cfgtc/compare.py ...; python3 cfgtc/mkclaims.py)",
+  "result_file": "cfgtc/results/config-oracle.json",
+  "measured_at": "2026-12-03T14:21Z",
+  "ratio_kind": "time"
+ },
+ {
+  "id": "cfgtc.base_hash_configs",
+  "layer": "cfgtc",
+  "claim": "config edits tsc does not read (vitest.config, setupTests, .eslintrc on/off, .prettierrc): config hash = base -> today's warm worker (keeld's guard sends these cold today)",
+  "baseline": 10.03,
+  "ours": 0.17,
+  "unit": "s wall median, first call",
+  "equal_outputs": "see cfgtc.oracle",
+  "repro": "bash cfgtc/oracle.sh <handler-sandbox> <cold-sandbox>  (python3 cfgtc/compare.py ...; python3 cfgtc/mkclaims.py)",
+  "result_file": "cfgtc/results/config-oracle.json",
+  "measured_at": "2026-12-03T14:21Z",
+  "ratio_kind": "time"
+ },
+ {
+  "id": "cfgtc.first_call_v1",
+  "layer": "cfgtc",
+  "claim": "LOSS (v1, driver warming during the first call): first call of a new hash vs cold (cold on another large sandbox); 12 of 16 slower",
+  "baseline": 10.2,
+  "ours": 13.46,
+  "unit": "s wall median",
+  "equal_outputs": "see cfgtc.oracle",
+  "repro": "bash cfgtc/oracle.sh <handler-sandbox> <cold-sandbox>  (python3 cfgtc/compare.py ...; python3 cfgtc/mkclaims.py)",
+  "result_file": "cfgtc/results/config-oracle.json",
+  "measured_at": "2026-12-03T14:21Z",
+  "ratio_kind": "time"
+ },
+ {
+  "id": "cfgtc.first_call",
+  "layer": "cfgtc",
+  "claim": "first call of a new hash, final build (driver starts after the answer), same machine, cold run after: c-171-cfg-noUnusedLocals, c-185-cfg-noImplicitReturns, own-pkg-typecheck-script",
+  "baseline": 13.71,
+  "ours": 10.98,
+  "unit": "s wall median",
+  "equal_outputs": "6/6 calls equal",
+  "repro": "cfgtc/oracle.py handler|cold cases.json <out> <ids> on one sandbox",
+  "result_file": "cfgtc/results/config-oracle-deferred.json",
+  "measured_at": "2026-12-03T14:21Z",
+  "ratio_kind": "time"
+ },
+ {
+  "id": "cfgtc.keeld_e2e",
+  "layer": "cfgtc",
+  "claim": "through keeld /exec (patched guard): tsconfig-edited sessions answered by memo-cfg-tsc vs keeld mode=cold; warm steps served by the config-hash driver",
+  "baseline": 12.15,
+  "ours": 0.06,
+  "unit": "s wall median (warm steps)",
+  "equal_outputs": "5/5 steps equal",
+  "repro": "KEELD_PATCH=1 bash cfgtc/deploy.sh <keeld id>; python3 /home/user/cfgtc/e2e_keeld.py",
+  "result_file": "cfgtc/results/e2e-keeld.json",
+  "measured_at": "2026-12-03T14:21Z",
+  "ratio_kind": "time"
+ }
+]

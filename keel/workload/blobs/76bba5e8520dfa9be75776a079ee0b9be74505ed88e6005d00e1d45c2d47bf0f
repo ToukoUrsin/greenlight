@@ -1,0 +1,159 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+
+[36m [2m❯[22m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:[2m141:45[22m[39m
+    [90m139| [39m    Alice->>John: Hello John
+    [90m140| [39m    John-->>Alice: Great!`[39m[33m;[39m
+    [90m141| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m(mermaid))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                            [31m^[39m
+    [90m142| [39m    })[33m;[39m
+    [90m143| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts[2m > [22misValidMermaidSyntax[2m > [22mcomplex real-world scenarios[2m > [22mshould return false for incomplete flowchart (unclosed bracket)
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:[2m148:45[22m[39m
+    [90m146| [39m    Start[Start --> Decision{Is it?}
+    [90m147| [39m    Decision -->|Yes| End[End]`[39m[33m;[39m
+    [90m148| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m(mermaid))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   | [39m                                            [31m^[39m
+    [90m149| [39m    })[33m;[39m
+    [90m150| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts[2m > [22misValidMermaidSyntax[2m > [22mcomplex real-world scenarios[2m > [22mshould return true for diagram with multiple node types
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:[2m163:45[22m[39m
+    [90m161| [39m    B --> C{Diamond}
+    [90m162| [39m    C --> D[Square]`[39m[33m;[39m
+    [90m163| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m(mermaid))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                            [31m^[39m
+    [90m164| [39m    })[33m;[39m
+    [90m165| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts[2m > [22misValidMermaidSyntax[2m > [22mcomplex real-world scenarios[2m > [22mshould return false for streaming content that is incomplete
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:[2m169:61[22m[39m
+    [90m167| [39m      [90m// Simulates partial AI-generated content during streaming[39m
+    [90m168| [39m      expect(isValidMermaidSyntax("flowchart LR\nA[Start] --")).toBe(f…
+    [90m169| [39m      expect(isValidMermaidSyntax("flowchart LR\nA[Start")).toBe(false…
+    [90m   | [39m                                                            [31m^[39m
+    [90m170| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m([32m"graph TD\nA{Decision"[39m))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m171| [39m    })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts[2m > [22misValidMermaidSyntax[2m > [22mcomplex real-world scenarios[2m > [22mshould return true for complete multi-line diagram
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:[2m182:45[22m[39m
+    [90m180| [39m    end
+    [90m181| [39m    a1 --> a2`[39m[33m;[39m
+    [90m182| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m(mermaid))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                            [31m^[39m
+    [90m183| [39m    })[33m;[39m
+    [90m184| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts[2m > [22misValidMermaidSyntax[2m > [22medge cases[2m > [22mshould handle content with only delimiters
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:[2m188:42[22m[39m
+    [90m186| [39m  [34mdescribe[39m([32m"edge cases"[39m[33m,[39m () [33m=>[39m {
+    [90m187| [39m    [34mit[39m([32m"should handle content with only delimiters"[39m[33m,[39m () [33m=>[39m {
+    [90m188| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m([32m"[]"[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                         [31m^[39m
+    [90m189| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m([32m"{}"[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m190| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m([32m"()"[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts[2m > [22misValidMermaidSyntax[2m > [22medge cases[2m > [22mshould handle strings with special characters
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:[2m203:59[22m[39m
+    [90m201| [39m
+    [90m202| [39m    [34mit[39m([32m"should handle strings with special characters"[39m[33m,[39m () [33m=>[39m {
+    [90m203| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m([32m"A[Node with spaces]"[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                                          [31m^[39m
+    [90m204| [39m      [34mexpect[39m(
+    [90m205| [39m        [34misValidMermaidSyntax[39m([32m"A[Node with 'quotes' and numbers 123]"[39m)[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts[2m > [22misValidMermaidSyntax[2m > [22medge cases[2m > [22mshould trim content before validation
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:[2m210:53[22m[39m
+    [90m208| [39m
+    [90m209| [39m    [34mit[39m([32m"should trim content before validation"[39m[33m,[39m () [33m=>[39m {
+    [90m210| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m([32m"  A[Node]  \n"[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                                    [31m^[39m
+    [90m211| [39m      [34mexpect[39m([34misValidMermaidSyntax[39m([32m"\n\nA[Node]\n\n"[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m212| [39m    })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m160 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m16 failed[39m[22m[2m | [22m[1m[32m2954 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 13:18:06
+[2m   Duration [22m 70.19s[2m (transform 16.65s, setup 41.99s, collect 313.83s, tests 573.67s, environment 55.77s, prepare 12.56s)[22m

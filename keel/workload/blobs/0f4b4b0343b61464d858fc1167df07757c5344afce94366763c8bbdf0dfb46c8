@@ -1,0 +1,131 @@
+ * arrow-endpoint label. Checked on the arrows' own bindings: the text's
+ * `boundElements` only says an arrow relates to it, while the binding on the
+ * arrow is the authoritative side of the relationship.
+ */
+export const isEndpointBoundText = (
+  text: ExcalidrawTextElement,
+  elementsMap: ElementsMap,
+): boolean =>
+  !!text.boundElements?.some(({ id, type }) => {
+    if (type !== "arrow") {
+      return false;
+    }
+
+    const arrow = elementsMap.get(id);
+
+    return (
+      isArrowElement(arrow) &&
+      (arrow.startBinding?.elementId === text.id ||
+        arrow.endBinding?.elementId === text.id)
+    );
+  });
+
+/** the anchor a text bound to an arrow endpoint grows away from */
+export const getEndpointBoundTextDragAnchor = (
+  newElement: ExcalidrawTextElement,
+) => {
+  const anchorRatio = getTextAnchorRatios(newElement).x;
+
+  return {
+    anchorRatio,
+    anchorX: newElement.x + newElement.width / anchorRatio,
+  };
+};
+----
+  }
+
+  /**
+   * A text bound to an arrow endpoint can't be positioned by the drag — the
+   * binding already placed it — so only its width is dragged out. Returns
+   * whether it owned the drag.
+   */
+  maybeDragNewText(
+    newElement: ExcalidrawElement,
+    pointerCoords: { x: number; y: number },
+  ): boolean {
+    if (
+      !isTextElement(newElement) ||
+      !isEndpointBoundText(
+        newElement,
+        this.app.scene.getNonDeletedElementsMap(),
+      )
+    ) {
+      return false;
+    }
+
+    dragNewTextElement({
+      newElement,
+      ...getEndpointBoundTextDragAnchor(newElement),
+      pointerX: pointerCoords.x,
+      zoom: this.app.state.zoom.value,
+      scene: this.app.scene,
+      renderEnvironment: this.app.renderEnvironment,
+    });
+
+    return true;
+  }
+
+  /**
+   * Whether the arrow's label is what a grab at this position would pick up:
+   * the pointer is over the label, and no element stacked above the arrow
+   * owns the hit instead.
+   */
+  isBoundTextGrabbable(
+    element: NonDeletedExcalidrawElement,
+    x: number,
+    y: number,
+  ): boolean {
+    if (
+      !isArrowElement(element) ||
+      !hitElementBoundText(
+----
+306:export const getTextAnchorRatios = (opts: {
+307-  textAlign: ExcalidrawTextElement["textAlign"];
+308-  verticalAlign: ExcalidrawTextElement["verticalAlign"];
+309-}) => ({
+310-  x: opts.textAlign === "center" ? 0.5 : opts.textAlign === "right" ? 1 : 0,
+311-  y:
+312-    opts.verticalAlign === VERTICAL_ALIGN.MIDDLE
+313-      ? 0.5
+314-      : opts.verticalAlign === VERTICAL_ALIGN.BOTTOM
+315-      ? 1
+316-      : 0,
+317-});
+318-
+319-/** computes element x/y offset based on textAlign/verticalAlign */
+320-const getTextElementPositionOffsets = (
+321-  opts: {
+322-    textAlign: ExcalidrawTextElement["textAlign"];
+323-    verticalAlign: ExcalidrawTextElement["verticalAlign"];
+324-  },
+325-  metrics: {
+326-    width: number;
+327-    height: number;
+328-  },
+329-) => {
+330:  const ratios = getTextAnchorRatios(opts);
+331-
+332-  return {
+333-    x: metrics.width * ratios.x,
+334-    y: metrics.height * ratios.y,
+335-  };
+336-};
+337-
+338-export const newTextElement = (
+339-  opts: {
+340-    text: string;
+341-    originalText?: string;
+342-    fontSize?: number;
+343-    fontFamily?: FontFamily;
+344-    textAlign?: TextAlign;
+345-    verticalAlign?: VerticalAlign;
+346-    containerId?: ExcalidrawTextContainer["id"] | null;
+347-    lineHeight?: ExcalidrawTextElement["lineHeight"];
+348-    autoResize?: ExcalidrawTextElement["autoResize"];
+349-    labelPosition?: ExcalidrawTextElement["labelPosition"];
+350-    baseFontSize?: ExcalidrawTextElement["baseFontSize"];
+351-    renderEnvironment?: RenderEnvironment;
+352-  } & ElementConstructorOpts,
+353-): NonDeleted<ExcalidrawTextElement> => {
+354-  const fontFamily = opts.fontFamily || DEFAULT_FONT_FAMILY;
+355-  const fontSize = opts.fontSize || DEFAULT_FONT_SIZE;

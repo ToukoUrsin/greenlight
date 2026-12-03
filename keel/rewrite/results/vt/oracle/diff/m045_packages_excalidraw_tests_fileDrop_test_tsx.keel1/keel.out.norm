@@ -1,0 +1,39 @@
+ RUN  v3.0.6 /home/user/excalidraw
+
+ ❯ packages/excalidraw/tests/fileDrop.test.tsx (28 tests | 3 failed) <D>
+   ✓ cancels file drags over a modal so the browser doesn't open the file
+   ✓ file drop overlay > ignores text and library-item drags, and stays visible across child boundaries
+   ✓ file drop overlay > updates when Shift changes through drag events or keyboard events
+   ✓ file drop overlay > clears on drop and can show again for the next drag
+   ✓ file drop overlay > clears on dragend and can show again for the next drag
+   ✓ file drop overlay > clears on Escape and can show again for the next drag
+   ✓ file drop overlay > clears on blur and can show again for the next drag
+   ✓ file drop overlay > keeps the canvas visible for image drags: [ 'image/jpeg' ]
+   ✓ file drop overlay > keeps the canvas visible for image drags: [ 'image/webp' ]
+   ✓ file drop overlay > keeps the canvas visible for image drags: [ 'image/gif' ]
+   ✓ file drop overlay > keeps the canvas visible for image drags: [ 'image/png' ]
+   ✓ file drop overlay > keeps the canvas visible for image drags: [ 'image/svg+xml' ]
+   ✓ file drop overlay > keeps the canvas visible for image drags: [ 'image/tiff' ]
+   ✓ file drop overlay > keeps the canvas visible for image drags: [ 'image/png', 'image/svg+xml' ]
+   ✓ file drop overlay > keeps the canvas visible for image drags: [ 'application/json', 'image/jpeg' ]
+   ✓ file drop overlay > describes library imports without reading protected files
+   ✓ file drop overlay > mentions libraries when the file type is unknown, as for OS-dragged .excalidraw(lib) files
+   ✓ file drop overlay > respects disabled interaction/UI: {"interaction":false}
+   ✓ file drop overlay > respects disabled interaction/UI: {"ui":false}
+   ✓ file drop overlay > respects disabled interaction/UI: {"viewModeEnabled":true}
+   ✓ dropping scenes > replaces the scene by default, removes the overlay, and toasts how to undo
+   × dropping scenes > toasts how to undo when a scene embedded in an image replaces the scene <D>
+     → expected [ { id: 'existing', …(27) }, …(1) ] to deeply equal [ ObjectContaining{…} ]
+   ✓ dropping scenes > Shift-drop keeps existing content and settings, remaps IDs, and can be undone
+   × dropping scenes > Shift-drop adds the scene embedded in a png <D>
+     → expected { id: 'id16', type: 'image', …(30) } to match object { type: 'text', text: '😀' }
+(31 matching properties omitted from actual)
+   × dropping scenes > Shift-drop adds the scene embedded in a svg <D>
+     → expected { id: 'id18', type: 'image', …(30) } to match object { type: 'text', text: '😀' }
+(31 matching properties omitted from actual)
+   ✓ dropping a scene with a custom font > resolves the font
+   ✓ ignoring drops > in view mode, cancels the browser default and changes nothing
+   ✓ ignoring drops > when non-interactive, cancels the browser default and changes nothing
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 25 passed (28)

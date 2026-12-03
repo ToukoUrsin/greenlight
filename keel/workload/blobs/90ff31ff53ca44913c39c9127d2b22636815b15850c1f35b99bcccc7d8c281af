@@ -1,0 +1,55 @@
+3785:      Object.defineProperties(window.h, {
+10297:    // Binding is double accounted on both elements and if one of them is
+11460:    window.h = window.h || ({} as Window["h"]);
+11462:    Object.defineProperties(window.h, {
+4898:  public updateScene = withBatchedUpdates(
+4899-    <K extends keyof AppState>(sceneData: {
+4900-      elements?: SceneData["elements"];
+4901-      appState?: Pick<AppState, K> | null;
+4902-      collaborators?: SceneData["collaborators"];
+4903-      /**
+4904-       *  Controls which updates should be captured by the `Store`. Captured updates are emmitted and listened to by other components, such as `History` for undo / redo purposes.
+4905-       *
+4906-       *  - `CaptureUpdateAction.IMMEDIATELY`: Updates are immediately undoable. Use for most local updates.
+4907-       *  - `CaptureUpdateAction.NEVER`: Updates never make it to undo/redo stack. Use for remote updates or scene initialization.
+4908-       *  - `CaptureUpdateAction.EVENTUALLY`: Updates will be eventually be captured as part of a future increment.
+4909-       *
+4910-       * Check [API docs](https://docs.excalidraw.com/docs/@excalidraw/excalidraw/api/props/excalidraw-api#captureUpdate) for more details.
+4911-       *
+4912-       * @default CaptureUpdateAction.EVENTUALLY
+4913-       */
+4914-      captureUpdate?: SceneData["captureUpdate"];
+4915-    }) => {
+4916-      const { elements, appState, collaborators, captureUpdate } = sceneData;
+4917-
+4918-      if (captureUpdate) {
+4919-        const nextElements = elements ? elements : undefined;
+4920-        const observedAppState = appState
+4921-          ? getObservedAppState({
+4922-              ...this.store.snapshot.appState,
+4923-              ...appState,
+4924-            })
+4925-          : undefined;
+4926-
+4927-        this.store.scheduleMicroAction({
+4928-          action: captureUpdate,
+4929-          elements: nextElements,
+4930-          appState: observedAppState,
+4931-        });
+4932-      }
+4933-
+4934-      if (appState) {
+4935-        this.setState(appState as Pick<AppState, K> | null);
+4936-      }
+4937-
+4938-      if (elements) {
+4939-        this.scene.replaceAllElements(elements);
+4940-      }
+4941-
+4942-      this.fonts.onSceneUpdated(
+4943-        elements,
+4944-        appState as Pick<AppState, "currentItemFontFamily"> | null,
+4945-      );
+4946-
+4947-      if (collaborators) {
+4948-        this.laserTrails.updateCollabTrails(collaborators);

@@ -1,0 +1,4 @@
+# per-call overhead for 'true' (repro: memo/bench_transport.sh from the box; cross-host lines: keelclient.py bench-transport on a 2nd Boat sandbox with KEEL_URL=http://[keeld ipv6]:8780)
+from box (Helsinki) via https on.boat.dev proxy: keel lib persistent p50 131.7 ms (memo hit) / 141.9 ms (cold true); keel CLI per process 206 ms; boat exec true p50 100.2 ms
+from another Boat sandbox (ping RTT 23.2 ms) direct IPv6, keep-alive, TCP_NODELAY: memo hit p50 24.0 ms (server 0.4 ms); cold 'true' p50 34.9 ms (server 10 ms)
+before the Nagle fix (server wrote headers and body separately): memo hit p50 88.0 ms

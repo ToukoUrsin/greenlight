@@ -1,0 +1,33 @@
+diff -ru -x node_modules -x .git /bulk2/runs/arctichack/src/excalidraw/packages/excalidraw/components/App.tsx /bulk2/runs/arctichack/live/ws/s1/keel-m003_1/excalidraw/packages/excalidraw/components/App.tsx
+--- /bulk2/runs/arctichack/src/excalidraw/packages/excalidraw/components/App.tsx	2026-12-03 09:45:12.771752742 +0000
++++ /bulk2/runs/arctichack/live/ws/s1/keel-m003_1/excalidraw/packages/excalidraw/components/App.tsx	2026-12-03 13:27:38.722666708 +0000
+@@ -4410,6 +4410,8 @@
+         const element = this.scene.getElement(id);
+         return !element || element.isDeleted;
+       });
++      // DEBUG-TMP
++      console.log("DEBUGTMP2", JSON.stringify(selectedElementIds), JSON.stringify(staleSelectedElementIds), this.scene.getElementsIncludingDeleted().map((e) => e.id + ":" + e.type + ":" + e.isDeleted).join(","));
+ 
+       // only update when actually stale, so we retain the object identity
+       // `selectedElementIds` is cached on (e.g. `Scene.getSelectedElements`)
+diff -ru -x node_modules -x .git /bulk2/runs/arctichack/src/excalidraw/packages/excalidraw/components/Stats/index.tsx /bulk2/runs/arctichack/live/ws/s1/keel-m003_1/excalidraw/packages/excalidraw/components/Stats/index.tsx
+--- /bulk2/runs/arctichack/src/excalidraw/packages/excalidraw/components/Stats/index.tsx	2026-12-03 09:45:12.790752798 +0000
++++ /bulk2/runs/arctichack/live/ws/s1/keel-m003_1/excalidraw/packages/excalidraw/components/Stats/index.tsx	2026-12-03 13:25:58.266487884 +0000
+@@ -184,6 +184,8 @@
+     const _frameAndChildrenSelectedTogether = useMemo(() => {
+       return frameAndChildrenSelectedTogether(selectedElements);
+     }, [selectedElements]);
++    // DEBUG-TMP
++    console.log("DEBUGTMP", selectedElements.length, selectedElements.map((e) => e.type + ":" + e.id), _frameAndChildrenSelectedTogether, JSON.stringify(appState.selectedElementIds));
+ 
+     return (
+       <div
+@@ -440,7 +442,7 @@
+   (prev, next) => {
+     return (
+       prev.sceneNonce === next.sceneNonce &&
+-      prev.selectedElements === next.selectedElements &&
++      prev.selectedElements !== next.selectedElements &&
+       prev.appState.stats.panels === next.appState.stats.panels &&
+       prev.gridModeEnabled === next.gridModeEnabled &&
+       prev.appState.gridStep === next.appState.gridStep &&

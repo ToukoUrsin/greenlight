@@ -1,0 +1,61 @@
+4425:      it("should unbind remotely deleted container from bound text when the text is added through the history", async () => {
+4426-        // Simulate local update
+4427-        API.updateScene({
+4428-          elements: [text],
+4429-          captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+4430-        });
+4431-
+4432-        // Simulate remote update
+4433-        API.updateScene({
+4434-          elements: [
+4435-            newElementWith(container, {
+4436-              boundElements: [{ id: text.id, type: "text" }],
+4437-              isDeleted: true,
+4438-            }),
+4439-            newElementWith(h.elements[0] as ExcalidrawTextElement, {
+4440-              containerId: container.id,
+4441-            }),
+4442-          ],
+4443-          captureUpdate: CaptureUpdateAction.NEVER,
+4444-        });
+4445-
+4446-        runTwice(() => {
+4447-          Keyboard.undo();
+4448-          expect(API.getUndoStack().length).toBe(0);
+4449-          expect(API.getRedoStack().length).toBe(1);
+4450-          expect(h.elements).toEqual([
+4451-            expect.objectContaining({
+4452-              id: container.id,
+4453-              boundElements: [{ id: text.id, type: "text" }],
+4454-              isDeleted: true,
+4455-            }),
+4456-            expect.objectContaining({
+4457-              id: text.id,
+4458-              containerId: container.id,
+4459-              isDeleted: true,
+4460-            }),
+4461-          ]);
+4462-
+4463-          Keyboard.redo();
+4464-          expect(API.getUndoStack().length).toBe(1);
+4465-          expect(API.getRedoStack().length).toBe(0);
+4466-          expect(h.elements).toEqual([
+4467-            expect.objectContaining({
+4468-              id: container.id,
+4469-              boundElements: [{ id: text.id, type: "text" }],
+4470-              isDeleted: true,
+4471-            }),
+4472-            expect.objectContaining({
+4473-              id: text.id,
+4474-              // unbound!
+4475-              containerId: null,
+4476-              isDeleted: false,
+4477-            }),
+4478-          ]);
+4479-        });
+4480-      });
+4481-
+4482-      it("should redraw remotely added bound text when it's container is updated through the history", async () => {
+4483-        // Initialize the scene
+4484-        API.updateScene({
+4485-          elements: [container],

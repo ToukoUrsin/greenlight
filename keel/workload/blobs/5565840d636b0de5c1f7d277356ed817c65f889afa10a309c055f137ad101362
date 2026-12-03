@@ -1,0 +1,140 @@
+1:import { invariant, isTransparent, type Bounds } from "@excalidraw/common";
+2:import {
+3:  curveIntersectLineSegment,
+4:  isPointWithinBounds,
+5:  lineSegment,
+6:  lineSegmentIntersectionPoints,
+7:  pointFrom,
+8:  pointFromVector,
+9:  pointRotateRads,
+10:  pointsEqual,
+11:  polygonIncludesPoint,
+12:  vectorFromPoint,
+13:  vectorNormalize,
+14:  vectorScale,
+15:} from "@excalidraw/math";
+16:
+17:import {
+18:  ellipse,
+19:  ellipseSegmentInterceptPoints,
+20:} from "@excalidraw/math/ellipse";
+21:
+22:import type {
+23:  Curve,
+24:  GlobalPoint,
+25:  LineSegment,
+26:  LocalPoint,
+27:  Radians,
+28:} from "@excalidraw/math";
+29:
+30:import { isPathALoop } from "./utils";
+31:import {
+32:  doBoundsIntersect,
+33:  elementCenterPoint,
+34:  getCenterForBounds,
+35:  getCubicBezierCurveBound,
+36:  getDiamondPoints,
+37:  getElementBounds,
+38:  pointInsideBounds,
+39:} from "./bounds";
+40:import {
+41:  hasBoundTextElement,
+42:  isBindableElement,
+43:  isBoundToContainer,
+44:  isFrameLikeElement,
+45:  isFreeDrawElement,
+46:  isIframeLikeElement,
+47:  isImageElement,
+48:  isLinearElement,
+49:  isTextElement,
+50:} from "./typeChecks";
+51:import {
+52:  deconstructDiamondElement,
+53:  deconstructLinearOrFreeDrawElement,
+54:  deconstructRectanguloidElement,
+55:} from "./utils";
+56:
+57:import { getTextElementWithAccuratePosition } from "./textElement";
+58:import { getBoundTextElement } from "./boundText";
+59:
+60:import { distanceToElement } from "./distance";
+61:
+62:import { maxBindingDistance_simple } from "./binding";
+63:
+64:import { hasBackground } from "./comparisons";
+65:
+66:import { getFreedrawFillPolygon, getFreedrawMaxStrokeRadius } from "./shape";
+67:
+68:import type {
+69:  ElementsMap,
+70:  ExcalidrawBindableElement,
+71:  ExcalidrawDiamondElement,
+72:  ExcalidrawElement,
+73:  ExcalidrawEllipseElement,
+74:  ExcalidrawFreeDrawElement,
+75:  ExcalidrawLinearElement,
+76:  ExcalidrawRectanguloidElement,
+77:  FixedPointBinding,
+78:  NonDeleted,
+79:  NonDeletedExcalidrawElement,
+80:  NonDeletedSceneElementsMap,
+81:  Ordered,
+82:} from "./types";
+83:import type { FrameNameBounds } from "./types";
+84:import type { ElementsState } from "./types";
+85:
+86:export const shouldTestInside = (element: ExcalidrawElement) => {
+87:  if (element.type === "arrow") {
+88:    return false;
+89:  }
+90:
+91:  const isDraggableFromInside =
+92:    (hasBackground(element.type) && !isTransparent(element.backgroundColor)) ||
+93:    hasBoundTextElement(element) ||
+94:    isIframeLikeElement(element) ||
+95:    isTextElement(element);
+96:
+97:  if (element.type === "line") {
+98:    return isDraggableFromInside && isPathALoop(element.points);
+99:  }
+100:
+101:  if (element.type === "freedraw") {
+102:    return isDraggableFromInside && isPathALoop(element.points);
+103:  }
+104:
+105:  return isDraggableFromInside || isImageElement(element);
+106:};
+107:
+108:export type HitTestArgs = {
+109:  point: GlobalPoint;
+110:  element: ExcalidrawElement;
+111:  threshold: number;
+112:  elementsMap: ElementsMap;
+113:  frameNameBound?: FrameNameBounds | null;
+114:  overrideShouldTestInside?: boolean;
+115:};
+116:
+117:let cachedPoint: GlobalPoint | null = null;
+118:let cachedElement: WeakRef<ExcalidrawElement> | null = null;
+119:let cachedThreshold: number = Infinity;
+120:let cachedHit: boolean = false;
+121:let cachedOverrideShouldTestInside = false;
+122:let cachedFrameNameBound: FrameNameBounds | null = null;
+123:
+124:const frameNameBoundsEqual = (
+125:  a: FrameNameBounds | null,
+126:  b: FrameNameBounds | null,
+127:) =>
+128:  a === b ||
+129:  (!!a &&
+130:    !!b &&
+131:    a.x === b.x &&
+132:    a.y === b.y &&
+133:    a.width === b.width &&
+134:    a.height === b.height);
+135:
+136:export const hitElementItself = ({
+137:  point,
+138:  element,
+139:  threshold,
+140:  elementsMap,

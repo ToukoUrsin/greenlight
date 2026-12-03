@@ -1,0 +1,31 @@
+{
+ "id": "m096",
+ "file": "packages/excalidraw/actions/actionHistory.tsx",
+ "line": 129,
+ "op": "logic-flip",
+ "description": "logic-flip at packages/excalidraw/actions/actionHistory.tsx:129: '(event[KEYS.CTRL_OR_CMD] && event.shiftKey && matchKey(event, KEYS.Z)) ||' -> '(event[KEYS.CTRL_OR_CMD] && event.shiftKey || matchKey(event, KEYS.Z)) ||'",
+ "package": "excalidraw",
+ "orig_line": "    (event[KEYS.CTRL_OR_CMD] && event.shiftKey && matchKey(event, KEYS.Z)) ||",
+ "new_line": "    (event[KEYS.CTRL_OR_CMD] && event.shiftKey || matchKey(event, KEYS.Z)) ||",
+ "failing_tests": [
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint history removes the text and its binding in a single undo",
+  "packages/excalidraw/tests/bucketFill.test.tsx > bucket fill tool re-clicking with a changed color restyles the existing fill",
+  "packages/excalidraw/tests/bucketFill.test.tsx > bucket fill tool undo removes the generated fill in one step",
+  "packages/excalidraw/tests/clipboard.test.tsx > paste multiline text should paste a single element, and offer to split it into an element per line",
+  "packages/excalidraw/tests/clipboard.test.tsx > paste multiline text should paste split into lines once a text's been split (an app state preference), and as one again once they've been joined",
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker lets a font be undone which was picked after a font repair landed on its preview"
+ ],
+ "tests_run": [
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/actionStyles.test.tsx",
+  "packages/excalidraw/tests/arrowBinding.test.tsx",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx",
+  "packages/excalidraw/tests/bucketFill.test.tsx",
+  "packages/excalidraw/tests/clipboard.test.tsx",
+  "packages/excalidraw/tests/contextmenu.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 19.3,
+ "miner_tsc_s": 10.9
+}

@@ -1,0 +1,173 @@
+  elementsMap: ElementsMap,
+  handleDirection: TransformHandleDirection,
+  scene: Scene,
+  originalElementsMap: ElementsMap,
+  {
+    shouldMaintainAspectRatio = false,
+    shouldResizeFromCenter = false,
+    flipByX = false,
+    flipByY = false,
+    nextHeight,
+    nextWidth,
+    originalBoundingBox,
+    renderEnvironment,
+  }: {
+    nextWidth?: number;
+    nextHeight?: number;
+    shouldMaintainAspectRatio?: boolean;
+    shouldResizeFromCenter?: boolean;
+    flipByX?: boolean;
+    flipByY?: boolean;
+    // added to improve performance
+    originalBoundingBox?: BoundingBox;
+    renderEnvironment?: RenderEnvironment;
+  } = {},
+) => {
+  // in the case of just flipping, there is no need to specify the next width and height
+  if (
+    nextWidth === undefined &&
+    nextHeight === undefined &&
+    flipByX === undefined &&
+    flipByY === undefined
+  ) {
+    return;
+  }
+
+  // do not allow next width or height to be 0
+  if (nextHeight === 0 || nextWidth === 0) {
+    return;
+  }
+
+  if (!originalElementsMap) {
+    originalElementsMap = elementsMap;
+  }
+
+  const targetElements = selectedElements.reduce(
+    (
+      acc: {
+        /** element at resize start */
+        orig: NonDeletedExcalidrawElement;
+        /** latest element */
+        latest: NonDeletedExcalidrawElement;
+      }[],
+      element,
+    ) => {
+      // originalElementsMap holds snapshots of the (non-deleted) selection
+      const origElement = originalElementsMap!.get(element.id) as
+        | NonDeletedExcalidrawElement
+        | undefined;
+      if (origElement) {
+        acc.push({ orig: origElement, latest: element });
+      }
+----
+     *    mirror points in the case of linear & freedraw elemenets
+     * 3. adjust element angle
+     */
+    const [flipFactorX, flipFactorY] = [flipByX ? -1 : 1, flipByY ? -1 : 1];
+
+    const elementsAndUpdates: {
+      element: NonDeletedExcalidrawElement;
+      update: Mutable<
+        Pick<ExcalidrawElement, "x" | "y" | "width" | "height" | "angle">
+      > & {
+        points?: ExcalidrawLinearElement["points"];
+        fontSize?: ExcalidrawTextElement["fontSize"];
+        scale?: ExcalidrawImageElement["scale"];
+        boundTextFontSize?: ExcalidrawTextElement["fontSize"];
+        startBinding?: ExcalidrawElbowArrowElement["startBinding"];
+        endBinding?: ExcalidrawElbowArrowElement["endBinding"];
+        fixedSegments?: ExcalidrawElbowArrowElement["fixedSegments"];
+      };
+    }[] = [];
+
+    for (const { orig, latest } of targetElements) {
+      // bounded text elements are updated along with their container elements
+      if (isTextElement(orig) && isBoundToContainer(orig)) {
+        continue;
+      }
+
+      const width = orig.width * scaleX;
+      const height = orig.height * scaleY;
+      const angle = normalizeRadians(
+        (orig.angle * flipFactorX * flipFactorY) as Radians,
+      );
+
+      const isLinearOrFreeDraw =
+        isLinearElement(orig) || isFreeDrawElement(orig);
+      const offsetX = orig.x - anchorX;
+      const offsetY = orig.y - anchorY;
+      const shiftX = flipByX && !isLinearOrFreeDraw ? width : 0;
+      const shiftY = flipByY && !isLinearOrFreeDraw ? height : 0;
+      const x = anchorX + flipFactorX * (offsetX * scaleX + shiftX);
+      const y = anchorY + flipFactorY * (offsetY * scaleY + shiftY);
+
+      const rescaledPoints = rescalePointsInElement(
+        orig,
+        width * flipFactorX,
+        height * flipFactorY,
+        false,
+      );
+
+      const update: typeof elementsAndUpdates[0]["update"] = {
+        x,
+        y,
+        width,
+        height,
+        angle,
+        ...rescaledPoints,
+      };
+
+      if (isElbowArrow(orig)) {
+        // Mirror fixed point binding for elbow arrows
+        // when resize goes into the negative direction
+        if (orig.startBinding) {
+          update.startBinding = {
+            ...orig.startBinding,
+            fixedPoint: [
+              flipByX
+                ? -orig.startBinding.fixedPoint[0] + 1
+                : orig.startBinding.fixedPoint[0],
+              flipByY
+                ? -orig.startBinding.fixedPoint[1] + 1
+                : orig.startBinding.fixedPoint[1],
+            ],
+          };
+        }
+        if (orig.endBinding) {
+          update.endBinding = {
+            ...orig.endBinding,
+            fixedPoint: [
+              flipByX
+                ? -orig.endBinding.fixedPoint[0] + 1
+                : orig.endBinding.fixedPoint[0],
+              flipByY
+                ? -orig.endBinding.fixedPoint[1] + 1
+                : orig.endBinding.fixedPoint[1],
+            ],
+          };
+        }
+        if (orig.fixedSegments && rescaledPoints.points) {
+          update.fixedSegments = orig.fixedSegments.map((segment) => ({
+            ...segment,
+            start: rescaledPoints.points[segment.index - 1],
+            end: rescaledPoints.points[segment.index],
+          }));
+        }
+      }
+
+      if (isImageElement(orig)) {
+        update.scale = [
+          orig.scale[0] * flipFactorX,
+          orig.scale[1] * flipFactorY,
+        ];
+      }
+
+      if (isTextElement(orig)) {
+        const metrics = measureFontSizeFromWidth(orig, elementsMap, width);
+        if (!metrics) {
+          return;
+        }
+        update.fontSize = metrics.size;
+      }
+
+      const boundTextElement = originalElementsMap.get(

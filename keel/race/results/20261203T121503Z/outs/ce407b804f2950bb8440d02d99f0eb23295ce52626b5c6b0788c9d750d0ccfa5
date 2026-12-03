@@ -1,0 +1,73 @@
+import type { GlobalPoint, LineSegment, LocalPoint, Radians } from "./types";
+
+/**
+ * Create a line segment from two points.
+ *
+ * @param points The two points delimiting the line segment on each end
+ * @returns The line segment delineated by the points
+ */
+export function lineSegment<P extends GlobalPoint | LocalPoint>(
+  a: P,
+  b: P,
+): LineSegment<P> {
+  return [a, b] as LineSegment<P>;
+}
+
+/**
+ *
+ * @param segment
+ * @returns
+ */
+export const isLineSegment = <Point extends GlobalPoint | LocalPoint>(
+/**
+ * Convert a vector to a point.
+ *
+ * @param v The vector to convert
+ * @returns The point the vector points at with origin 0,0
+ */
+export function pointFromVector<P extends GlobalPoint | LocalPoint>(
+  v: Vector,
+  offset: P = pointFrom(0, 0),
+): P {
+  return pointFrom<P>(offset[0] + v[0], offset[1] + v[1]);
+}
+
+/**
+ * Checks if the provided value has the shape of a Point.
+ *
+ * @param p The value to attempt verification on
+ * @returns TRUE if the provided value has the shape of a local or global point
+ */
+export function isPoint(p: unknown): p is LocalPoint | GlobalPoint {
+  return (
+ * Scale vector by a scalar.
+ *
+ * @param v The vector to scale
+ * @param scalar The scalar to multiply the vector components with
+ * @returns The new scaled vector
+ */
+export function vectorScale(v: Vector, scalar: number): Vector {
+  return vector(v[0] * scalar, v[1] * scalar);
+}
+
+/**
+ * Calculates the sqare magnitude of a vector. Use this if you compare
+ * magnitudes as it saves you an SQRT.
+ *
+ * @param v The vector to measure
+ * @returns The scalar squared magnitude of the vector
+195:export function pointDistance<P extends LocalPoint | GlobalPoint>(
+196-  a: P,
+197-  b: P,
+198-): number {
+199-  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+200-}
+201-
+--
+211:export function pointDistanceSq<P extends LocalPoint | GlobalPoint>(
+212-  a: P,
+213-  b: P,
+214-): number {
+215-  const xDiff = b[0] - a[0];
+216-  const yDiff = b[1] - a[1];
+217-

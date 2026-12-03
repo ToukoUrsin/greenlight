@@ -1,0 +1,36 @@
+packages/excalidraw/actions/actionElementLink.ts:16:export const actionCopyElementLink = register({
+packages/excalidraw/components/App.tsx:289:import { actionCopyElementLink } from "../actions/actionElementLink";
+packages/excalidraw/components/App.tsx:11308:      actionCopyElementLink,
+packages/excalidraw/components/CommandPalette/CommandPalette.tsx:25:  actionCopyElementLink,
+packages/excalidraw/components/CommandPalette/CommandPalette.tsx:333:        actionCopyElementLink,
+16:export const actionCopyElementLink = register({
+17-  name: "copyElementLink",
+18-  label: "labels.copyElementLink",
+19-  icon: copyIcon,
+20-  trackEvent: { category: "element" },
+21-  perform: async (elements, appState, _, app) => {
+22-    const selectedElements = getSelectedElements(elements, appState);
+23-
+24-    try {
+25-      if (window.location) {
+26-        const idAndType = getLinkIdAndTypeFromSelection(
+27-          selectedElements,
+28-          appState,
+29-        );
+30-
+31-        if (idAndType) {
+32-          await copyTextToSystemClipboard(
+33-            app.props.generateLinkForSelection
+34-              ? app.props.generateLinkForSelection(idAndType.id, idAndType.type)
+35-              : defaultGetElementLinkFromSelection(
+36-                  idAndType.id,
+37-                  idAndType.type,
+38-                ),
+39-          );
+40-
+41-          return {
+42-            appState: {
+43-              toast: {
+44-                message: t("toast.elementLinkCopied"),
+45-                closable: true,
+46-              },

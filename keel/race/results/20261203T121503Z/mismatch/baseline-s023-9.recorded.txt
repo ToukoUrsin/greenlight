@@ -1,0 +1,28 @@
+48:import { getTextEditor, TEXT_EDITOR_SELECTOR } from "../queries/dom";
+49-import { GlobalTestState } from "../testState";
+50-
+51-import { API } from "./api";
+52-
+53-import type { ToolType } from "../../types";
+54-
+55-// so that window.h is available when App.tsx is not imported as well.
+56-createTestHook();
+57-
+58-const { h } = window;
+59-
+60-let altKey = false;
+--
+586:    const editor = await getTextEditor();
+587-    if (!editor) {
+588-      throw new Error("Can't find wysiwyg text editor in the dom");
+589-    }
+590-
+591-    fireEvent.input(editor, { target: { value: text } });
+592-    act(() => {
+593-      editor.blur();
+594-    });
+595-
+596-    return isTextElement(element)
+597-      ? element
+598-      : proxy(
+packages/excalidraw/wysiwyg/textWysiwyg.tsx:598:  editable.classList.add("excalidraw-wysiwyg");

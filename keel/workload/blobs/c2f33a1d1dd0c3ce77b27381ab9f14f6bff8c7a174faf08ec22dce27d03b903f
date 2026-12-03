@@ -1,0 +1,101 @@
+    startGlobalPoint,
+    endGlobalPoint,
+    hoveredStartElement,
+    hoveredEndElement,
+  }: ElbowArrowData,
+  elementsMap: ElementsMap,
+): GlobalPoint[] | null => {
+  const oneCorner =
+    headingIsHorizontal(startHeading) !== headingIsHorizontal(endHeading);
+  if (
+    !hoveredStartElement ||
+    !hoveredEndElement ||
+    hoveredStartElement.id === hoveredEndElement.id ||
+    (!oneCorner && !compareHeading(startHeading, flipHeading(endHeading)))
+  ) {
+    return null;
+  }
+
+  // with one corner, the legs are as long as the end is ahead of the start
+  // along the start's heading, and the start ahead of the end along the
+  // end's (headings point away from their element), and with two, they
+  // share the former
+  const ahead =
+    (endGlobalPoint[0] - startGlobalPoint[0]) * startHeading[0] +
+    (endGlobalPoint[1] - startGlobalPoint[1]) * startHeading[1];
+  let firstLeg: number;
+  let lastLeg: number;
+  if (oneCorner) {
+    firstLeg = ahead;
+    lastLeg =
+      (startGlobalPoint[0] - endGlobalPoint[0]) * endHeading[0] +
+      (startGlobalPoint[1] - endGlobalPoint[1]) * endHeading[1];
+  } else {
+    // halfway, as the grid routing turns when there's room, unless that
+    // leaves an arrowhead a shorter leg than the padding, and the other end,
+    // without one, can spare some of its own (keeping enough to round its
+    // corner)
+    firstLeg = ahead / 2;
+    if (!arrow.startArrowhead !== !arrow.endArrowhead) {
+      const arrowheadLeg = Math.max(
+        ahead / 2,
+        Math.min(BASE_PADDING, ahead - ELBOW_ARROW_CORNER_RADIUS * 2),
+      );
+      firstLeg = arrow.startArrowhead ? arrowheadLeg : ahead - arrowheadLeg;
+    }
+    lastLeg = ahead - firstLeg;
+  }
+
+  // a leg is to keep its corner rounded (at least a quarter of the radius,
+  // rather than a stub hugging the element), and one with an arrowhead to
+  // fit it too (not to have it reach around the corner)
+  if (
+    firstLeg <=
+      Math.max(
+        ELBOW_ARROW_CORNER_RADIUS / 2,
+        arrow.startArrowhead ? getArrowheadSize(arrow.startArrowhead) : 0,
+      ) ||
+    lastLeg <=
+      Math.max(
+        ELBOW_ARROW_CORNER_RADIUS / 2,
+        arrow.endArrowhead ? getArrowheadSize(arrow.endArrowhead) : 0,
+      )
+  ) {
+    return null;
+  }
+
+  const firstTurn = pointFrom<GlobalPoint>(
+    startGlobalPoint[0] + startHeading[0] * firstLeg,
+    startGlobalPoint[1] + startHeading[1] * firstLeg,
+  );
+  const lastTurn = pointFrom<GlobalPoint>(
+    endGlobalPoint[0] + endHeading[0] * lastLeg,
+    endGlobalPoint[1] + endHeading[1] * lastLeg,
+  );
+
+  const [startBounds, endBounds] = [hoveredStartElement, hoveredEndElement].map(
+    (element) => {
+      const gap = getBindingGap(element);
+      return aabbForElement(element, elementsMap, [gap, gap, gap, gap]);
+    },
+  );
+  // (the first leg leaves the start, and the last enters the end)
+  if (
+    segmentCrossesBounds(startGlobalPoint, firstTurn, endBounds) ||
+    segmentCrossesBounds(firstTurn, lastTurn, startBounds) ||
+    segmentCrossesBounds(firstTurn, lastTurn, endBounds) ||
+    segmentCrossesBounds(lastTurn, endGlobalPoint, startBounds)
+  ) {
+    return null;
+  }
+
+  // (with one corner, both turns are at it, and merged later)
+  return [startGlobalPoint, firstTurn, lastTurn, endGlobalPoint];
+};
+
+/**
+ * The elbow arrow's route: with one or two corners if that fits, or on the
+ * grid otherwise, without short segments and the points between collinear
+ * ones
+ */
+const getElbowArrowRoute = (

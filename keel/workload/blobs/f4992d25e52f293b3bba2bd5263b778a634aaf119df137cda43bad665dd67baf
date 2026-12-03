@@ -1,0 +1,163 @@
+    "lint-staged": "12.3.7",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    [90m735| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollConstraints)[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m736| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mzoom[33m.[39mvalue)[33m.[39m[34mtoBeCloseTo[39m([34m0.1[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m737| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollX)[33m.[39m[34mtoBeCloseTo[39m([33m-[39m[34m1500[39m)[33m;[39m
+    [90m738| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollY)[33m.[39m[34mtoBeCloseTo[39m([33m-[39m[34m2000[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22msetViewport lock (integration)[2m > [22mkeeps zoom-to-fit actions enabled while locked, fitting the locked box
+[31m[1mAssertionError[22m: expected 100 to be close to +0, received difference is 100, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m909:29[22m[39m
+    [90m907| [39m    })[33m;[39m
+    [90m908| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mzoom[33m.[39mvalue)[33m.[39m[34mtoBeCloseTo[39m(restingViewport[33m.[39mzoom)[33m;[39m
+    [90m909| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollX)[33m.[39m[34mtoBeCloseTo[39m(restingViewport[33m.[39mscrollX)[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m910| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollY)[33m.[39m[34mtoBeCloseTo[39m(restingViewport[33m.[39mscrollY)[33m;[39m
+    [90m911| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mlets the user pan past the box edge (bounded by overscroll)
+[31m[1mAssertionError[22m: expected 2000 to be less than or equal to 25.001[39m
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1016:29[22m[39m
+    [90m1014| [39m    // overscrolled past 0, but bounded by the give (25 screen px / zo…
+    [90m1015| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollY)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m1016| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollY)[33m.[39m[34mtoBeLessThanOrEqual[39m(
+    [90m   | [39m                            [31m^[39m
+    [90m1017| [39m      [34m25[39m [33m/[39m h[33m.[39mstate[33m.[39mzoom[33m.[39mvalue [33m+[39m [34m0.001[39m[33m,[39m
+    [90m1018| [39m    )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mhard-clamps interactive zoom so it never enters the overscroll zone
+[31m[1mAssertionError[22m: expected 1 to be close to 0.1, received difference is 0.9, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1035:32[22m[39m
+    [90m1033| [39m
+    [90m1034| [39m    // fitted at zoom 0.1; the box rests centered horizontally (scroll…
+    [90m1035| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mzoom[33m.[39mvalue)[33m.[39m[34mtoBeCloseTo[39m([34m0.1[39m)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1036| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollX)[33m.[39m[34mtoBeCloseTo[39m([34m500[39m)[33m;[39m
+    [90m1037| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mallows simultaneous pinch-zoom and rubberband pan on touch
+[31m[1mAssertionError[22m: expected 1 to be close to 0.1, received difference is 0.9, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1079:25[22m[39m
+    [90m1077| [39m    [90m// so the hard bound is scrollY = 0[39m
+    [90m1078| [39m    [35mconst[39m initialZoom [33m=[39m h[33m.[39mstate[33m.[39mzoom[33m.[39mvalue[33m;[39m
+    [90m1079| [39m    [34mexpect[39m(initialZoom)[33m.[39m[34mtoBeCloseTo[39m([34m0.1[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m1080| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollY)[33m.[39m[34mtoBeCloseTo[39m([34m0[39m)[33m;[39m
+    [90m1081| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mwithholds the rubberband snap-back until the touch gesture ends
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1151:7[22m[39m
+    [90m1149| [39m    [34mexpect[39m(
+    [90m1150| [39m      [33mAnimationController[39m[33m.[39m[34mrunning[39m(h[33m.[39mapp[33m.[39mviewport[33m.[39msnapBackAnimationKey)[33m,[39m
+    [90m1151| [39m    )[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m      [31m^[39m
+    [90m1152| [39m
+    [90m1153| [39m    finger2[33m.[39m[34mup[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mwithholds the rubberband snap-back until a desktop pan ends
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1192:7[22m[39m
+    [90m1190| [39m    [34mexpect[39m(
+    [90m1191| [39m      [33mAnimationController[39m[33m.[39m[34mrunning[39m(h[33m.[39mapp[33m.[39mviewport[33m.[39msnapBackAnimationKey)[33m,[39m
+    [90m1192| [39m    )[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m      [31m^[39m
+    [90m1193| [39m
+    [90m1194| [39m    [90m// Direct manipulation takes ownership of the viewport again.[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mkeeps the rubberband overscroll when a pan lands in the same React flush as a wheel-zoom tick
+[31m[1mAssertionError[22m: expected 2000 to be greater than 2000[39m
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1220:29[22m[39m
+    [90m1218| [39m      [33mKeyboard[39m[33m.[39m[34mkeyPress[39m([33mKEYS[39m[33m.[39m[33mPAGE_UP[39m)[33m;[39m
+    [90m1219| [39m    }
+    [90m1220| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollY)[33m.[39m[34mtoBeGreaterThan[39m(
+    [90m   | [39m                            [31m^[39m
+    [90m1221| [39m      [34mconstrainScrollState[39m(h[33m.[39mstate)[33m.[39mscrollY[33m,[39m
+    [90m1222| [39m    )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mcontinues rubberband snap-back while wheel-zooming
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1263:9[22m[39m
+    [90m1261| [39m      [34mexpect[39m(
+    [90m1262| [39m        AnimationController.running(h.app.viewport.snapBackAnimationKe…
+    [90m1263| [39m      )[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m        [31m^[39m
+    [90m1264| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mscrollY)[33m.[39m[34mtoBeGreaterThan[39m(
+    [90m1265| [39m        [34mconstrainScrollState[39m(h[33m.[39mstate)[33m.[39mscrollY[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/19]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mdefaults to DEFAULT_OVERSCROLL when omitted or `true`, 0 when `false`
+[31m[1mAssertionError[22m: expected undefined to be 150 // Object.is equality[39m
+
+[32m- Expected:[39m 
+150
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1313:51[22m[39m
+    [90m1311| [39m
+    [90m1312| [39m    [34minstall[39m(undefined)[33m;[39m
+    [90m1313| [39m    expect(h.state.scrollConstraints?.overscroll).toBe(DEFAULT_OVERSCR…
+    [90m   | [39m                                                  [31m^[39m
+    [90m1314| [39m
+    [90m1315| [39m    [34minstall[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/19]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m157 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m19 failed[39m[22m[2m | [22m[1m[32m2951 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 13:06:30
+[2m   Duration [22m 113.02s[2m (transform 22.45s, setup 80.04s, collect 556.73s, tests 801.33s, environment 94.67s, prepare 21.08s)[22m

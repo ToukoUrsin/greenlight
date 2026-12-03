@@ -1,0 +1,71 @@
+/* beat timemachine, white look. Canvas 1920x1080; the sheet's body: x 716..1832, y 124..1000. Nothing under 20px. */
+.tm { position: absolute; left: 716px; top: 124px; width: 1116px; height: 876px; }
+/* mounted all the time, moving only while the beat is up: without .play nothing animates */
+.tm-in { opacity: 0; }
+.tm.play .tm-in { animation: tm-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tm-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.tm .dz-headline { white-space: nowrap; }
+.tm .dz-sub { margin-top: 12px; height: 32px; white-space: nowrap; }
+.tm-arrow { display: inline-block; font-weight: 400; color: var(--l-ink-3); }
+
+/* the two sites, on the show's tilted plane (tokens.css: l-deck, l-plane, l-z1..3). Each frame is a white card (.l-z1) with its page picture
+   raised on it (.l-z2; today's, the one being talked about, .l-z3). The frame itself only moves (transform); its parts fade, so the depth never flattens. */
+.tm-pair { position: absolute; left: 0; top: 232px; width: 1116px; height: 540px; }
+.tm-plane { position: absolute; left: -18px; top: 0; width: 1116px; height: 540px; display: flex; gap: 32px; }
+.tm-win { position: relative; flex: none; width: 542px; height: 540px; margin: 0; transform-style: preserve-3d; }
+.tm.play .tm-win.pic { animation: tm-rise .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tm-rise { from { transform: translateY(20px); } to { transform: none; } }
+.tm.play .tm-win.slide { animation: tm-slide .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tm-slide { from { transform: translateX(64px); } to { transform: none; } }
+.tm-fd { opacity: 0; }
+.tm.play .tm-fd { animation: tm-fade .6s cubic-bezier(.2, .8, .2, 1) both; }
+.tm-card { position: absolute; inset: 0; overflow: hidden; }
+.tm-back { position: absolute; inset: 0; border-radius: var(--l-radius); background: var(--l-bg); box-shadow: 0 0 0 1px var(--l-hair), var(--l-shadow-1); backface-visibility: hidden; }
+.tm-bar { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 18px; background: var(--l-bg-2); }
+.tm-bar i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #D7D9DE; }
+.tm-bar span { margin-left: 10px; font: 600 22px/1 var(--l-body, var(--display)); letter-spacing: -.01em; color: var(--l-ink); white-space: nowrap; }
+/* the date of the left frame: one label per pictured capture, stacked; the one in view follows the scrub */
+.tm-bar .tm-lab { position: relative; flex: 1; height: 22px; }
+.tm-lab b { position: absolute; left: 0; top: 0; font-weight: 600; opacity: 0; }
+.tm-lab b.on { opacity: 1; }
+/* the pictures are inset so that, raised towards the viewer, they still sit inside their card and under its bar */
+.tm .tm-pic { position: absolute; left: 26px; top: 56px; width: 504px; height: 472px; overflow: hidden; background: var(--l-bg-2); }
+.tm .tm-win.slide .tm-pic { left: 22px; top: 64px; width: 498px; height: 452px; }
+/* cross-fade without a flash: the incoming picture fades in on top, the outgoing one stays opaque underneath until it is covered.
+   The pictures never stop: a slow push-in from the top of the page while the beat is up (transform only). */
+.tm-pic img { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; z-index: 1; transition: opacity .01s linear .6s; transform-origin: 50% 0; }
+.tm.play .tm-pic img { animation: tm-push 14s cubic-bezier(.3, 0, .6, 1) .9s both; will-change: transform; }
+.tm-pic img.on { opacity: 1; z-index: 2; transition: opacity .6s cubic-bezier(.2, .8, .2, 1); }
+/* while the scrub runs by itself the later captures fade in over the resting one */
+.tm.auto .tm-pic img:not(.on) { z-index: 3; }
+@keyframes tm-push { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* the one line that changed */
+.tm-line { position: absolute; left: 0; top: 808px; width: 1116px; display: flex; align-items: baseline; gap: 20px; white-space: nowrap; font: 500 36px/1.2 var(--l-title, var(--display)); letter-spacing: -.02em; }
+.tm-line .was { position: relative; color: var(--l-ink-3); }
+/* struck only when the old words are nowhere on the page today (the JSON says which) */
+.tm-line .was.gone::after { content: ''; position: absolute; left: 0; right: 0; top: 54%; height: 2px; background: var(--l-ink-3); transform-origin: 0 50%; transform: scaleX(0); }
+.tm.play .tm-line .was.gone::after { animation: tm-strike .6s cubic-bezier(.2, .8, .2, 1) 2.6s both; }
+@keyframes tm-strike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tm-line b { font-weight: 600; color: var(--l-ink); }
+
+/* the dates the Time Machine went back to: a hairline with the real captures as dots. A knob scrubs it by itself (keyframes built in TimeMachine.tsx
+   from the capture dates, class .auto); the presenter can drag it (class .manual: the knob and the pictures follow the date picked) */
+.tm-axis { position: absolute; left: 0; top: 132px; width: 1116px; height: 72px; cursor: ew-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tm-rail { position: absolute; left: 0; right: 0; top: 15px; height: 2px; border-radius: 1px; background: var(--l-hair); transform-origin: 0 50%; }
+.tm.play .tm-rail { animation: tm-draw .9s cubic-bezier(.2, .8, .2, 1) .2s both; }
+@keyframes tm-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.tm-prog { position: absolute; top: 15px; height: 2px; border-radius: 1px; background: var(--l-ink); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+.tm.manual .tm-prog { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.tm-year { position: absolute; top: 44px; transform: translateX(-50%); font: 400 20px/1 var(--l-body, var(--display)); color: var(--l-ink-3); font-variant-numeric: tabular-nums; }
+/* dots: white with a hairline ring; the core says whether we hold that date as a picture */
+.tm-joint { position: absolute; top: 3px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: var(--l-bg); box-shadow: 0 0 0 1px var(--l-hair); z-index: 1; }
+.tm-joint::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--l-ink-3); opacity: 0; }
+.tm-joint::after { content: ''; position: absolute; left: 9px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: #C9CCD2; }
+.tm-joint.ok::after { background: var(--l-ink); }
+.tm.play .tm-joint { animation: tm-dot .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tm-dot { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+.tm-knob { position: absolute; left: -10px; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--l-ink); box-shadow: 0 0 0 3px var(--l-bg), 0 2px 8px rgba(11,11,12,.22); opacity: 0; z-index: 3; will-change: transform; }
+.tm.play .tm-knob { animation: tm-fade .4s .3s both; }
+.tm.manual .tm-knob { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes tm-fade { from { opacity: 0; } to { opacity: 1; } }

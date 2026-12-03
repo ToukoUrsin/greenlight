@@ -1,0 +1,68 @@
+87:export const actionGroup = register({
+88-  name: "group",
+89-  label: "labels.group",
+90-  icon: (appState) => <GroupIcon theme={appState.theme} />,
+91-  trackEvent: { category: "element" },
+92-  perform: (elements, appState, _, app) => {
+93-    if (!enableActionGroup(appState, app)) {
+94-      return false;
+95-    }
+96-
+97-    const selectedElements = getRootElements(
+98-      app.scene.getSelectedElements({
+99-        selectedElementIds: appState.selectedElementIds,
+100-        includeBoundTextElement: true,
+101-      }),
+102-    );
+103-    if (selectedElements.length < 2) {
+104-      // nothing to group
+105-      return {
+106-        appState,
+107-        elements,
+108-        captureUpdate: CaptureUpdateAction.EVENTUALLY,
+109-      };
+110-    }
+111-    // if everything is already grouped into 1 group, there is nothing to do
+112-    const selectedGroupIds = getSelectedGroupIds(appState);
+113-    if (selectedGroupIds.length === 1) {
+114-      const selectedGroupId = selectedGroupIds[0];
+115-      const elementIdsInGroup = new Set(
+116-        getElementsInGroup(elements, selectedGroupId).map(
+117-          (element) => element.id,
+118-        ),
+119-      );
+120-      const selectedElementIds = new Set(
+121-        selectedElements.map((element) => element.id),
+122-      );
+123-      const combinedSet = new Set([
+124-        ...Array.from(elementIdsInGroup),
+125-        ...Array.from(selectedElementIds),
+126-      ]);
+127-      if (combinedSet.size !== elementIdsInGroup.size) {
+128-        // no incremental ids in the selected ids
+129-        return {
+130-          appState,
+131-          elements,
+132-          captureUpdate: CaptureUpdateAction.EVENTUALLY,
+133-        };
+134-      }
+135-    }
+136-
+137-    let nextElements = [...elements];
+138-
+139-    // this includes the case where we are grouping elements inside a frame
+140-    // and elements outside that frame
+141-    const groupingElementsFromDifferentFrames =
+142-      new Set(selectedElements.map((element) => element.frameId)).size > 1;
+143-    // when it happens, we want to remove elements that are in the frame
+144-    // and are going to be grouped from the frame (mouthful, I know)
+145-    if (groupingElementsFromDifferentFrames) {
+146-      const frameElementsMap = groupByFrameLikes(selectedElements);
+147-
+packages/element/src/distribute.ts:4:import { getSelectedElementsByGroup } from "./groups";
+packages/element/src/distribute.ts:36:  const groups = getSelectedElementsByGroup(
+packages/element/src/groups.ts:78:export const getSelectedGroupIds = (
+packages/element/src/groups.ts:147:export const getElementsInGroup = <
+packages/element/src/groups.ts:275:export const getSelectedElementsByGroup = (
+packages/element/src/align.ts:3:import { getSelectedElementsByGroup } from "./groups";
+packages/element/src/align.ts:29:  const groups = getSelectedElementsByGroup(

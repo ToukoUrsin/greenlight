@@ -1,0 +1,260 @@
+     1	import {
+     2	  invariant,
+     3	  isDevEnv,
+     4	  isTestEnv,
+     5	  type Bounds,
+     6	} from "@excalidraw/common";
+     7	
+     8	import {
+     9	  pointFrom,
+    10	  pointFromVector,
+    11	  pointRotateRads,
+    12	  pointScaleFromOrigin,
+    13	  pointsEqual,
+    14	  triangleIncludesPoint,
+    15	  vectorCross,
+    16	  vectorFromPoint,
+    17	  vectorScale,
+    18	} from "@excalidraw/math";
+    19	
+    20	import { getCenterForBounds } from "@excalidraw/common";
+    21	
+    22	import type {
+    23	  LocalPoint,
+    24	  GlobalPoint,
+    25	  Triangle,
+    26	  Vector,
+    27	} from "@excalidraw/math";
+    28	
+    29	import type { ExcalidrawBindableElement } from "./types";
+    30	
+    31	export const HEADING_RIGHT = [1, 0] as Heading;
+    32	export const HEADING_DOWN = [0, 1] as Heading;
+    33	export const HEADING_LEFT = [-1, 0] as Heading;
+    34	export const HEADING_UP = [0, -1] as Heading;
+    35	export type Heading = [1, 0] | [0, 1] | [-1, 0] | [0, -1];
+    36	
+    37	export const vectorToHeading = (vec: Vector): Heading => {
+    38	  const [x, y] = vec;
+    39	  const absX = Math.abs(x);
+    40	  const absY = Math.abs(y);
+    41	  if (x > absY) {
+    42	    return HEADING_RIGHT;
+    43	  } else if (x <= -absY) {
+    44	    return HEADING_LEFT;
+    45	  } else if (y > absX) {
+    46	    return HEADING_DOWN;
+    47	  }
+    48	  return HEADING_UP;
+    49	};
+    50	
+    51	export const headingForPoint = <P extends GlobalPoint | LocalPoint>(
+    52	  p: P,
+    53	  o: P,
+    54	) => vectorToHeading(vectorFromPoint<P>(p, o));
+    55	
+    56	export const headingForPointIsHorizontal = <P extends GlobalPoint | LocalPoint>(
+    57	  p: P,
+    58	  o: P,
+    59	) => headingIsHorizontal(headingForPoint<P>(p, o));
+    60	
+    61	export const compareHeading = (a: Heading, b: Heading) =>
+    62	  a[0] === b[0] && a[1] === b[1];
+    63	
+    64	export const headingIsHorizontal = (a: Heading) =>
+    65	  compareHeading(a, HEADING_RIGHT) || compareHeading(a, HEADING_LEFT);
+    66	
+    67	export const headingIsVertical = (a: Heading) => !headingIsHorizontal(a);
+    68	
+    69	const headingForPointFromDiamondElement = (
+    70	  element: Readonly<ExcalidrawBindableElement>,
+    71	  aabb: Readonly<Bounds>,
+    72	  point: Readonly<GlobalPoint>,
+    73	): Heading => {
+    74	  const midPoint = getCenterForBounds(aabb);
+    75	
+    76	  if (isDevEnv() || isTestEnv()) {
+    77	    invariant(
+    78	      element.width > 0 && element.height > 0,
+    79	      "Diamond element has no width or height",
+    80	    );
+    81	    invariant(
+    82	      !pointsEqual(midPoint, point),
+    83	      "The point is too close to the element mid point to determine heading",
+    84	    );
+    85	  }
+    86	
+    87	  const SHRINK = 0.95; // Rounded elements tolerance
+    88	  const top = pointFromVector(
+    89	    vectorScale(
+    90	      vectorFromPoint(
+    91	        pointRotateRads(
+    92	          pointFrom<GlobalPoint>(element.x + element.width / 2, element.y),
+    93	          midPoint,
+    94	          element.angle,
+    95	        ),
+    96	        midPoint,
+    97	      ),
+    98	      SHRINK,
+    99	    ),
+   100	    midPoint,
+   101	  );
+   102	  const right = pointFromVector(
+   103	    vectorScale(
+   104	      vectorFromPoint(
+   105	        pointRotateRads(
+   106	          pointFrom<GlobalPoint>(
+   107	            element.x + element.width,
+   108	            element.y + element.height / 2,
+   109	          ),
+   110	          midPoint,
+   111	          element.angle,
+   112	        ),
+   113	        midPoint,
+   114	      ),
+   115	      SHRINK,
+   116	    ),
+   117	    midPoint,
+   118	  );
+   119	  const bottom = pointFromVector(
+   120	    vectorScale(
+   121	      vectorFromPoint(
+   122	        pointRotateRads(
+   123	          pointFrom<GlobalPoint>(
+   124	            element.x + element.width / 2,
+   125	            element.y + element.height,
+   126	          ),
+   127	          midPoint,
+   128	          element.angle,
+   129	        ),
+   130	        midPoint,
+   131	      ),
+   132	      SHRINK,
+   133	    ),
+   134	    midPoint,
+   135	  );
+   136	  const left = pointFromVector(
+   137	    vectorScale(
+   138	      vectorFromPoint(
+   139	        pointRotateRads(
+   140	          pointFrom<GlobalPoint>(element.x, element.y + element.height / 2),
+   141	          midPoint,
+   142	          element.angle,
+   143	        ),
+   144	        midPoint,
+   145	      ),
+   146	      SHRINK,
+   147	    ),
+   148	    midPoint,
+   149	  );
+   150	
+   151	  // Corners
+   152	  if (
+   153	    vectorCross(vectorFromPoint(point, top), vectorFromPoint(top, right)) <=
+   154	      0 &&
+   155	    vectorCross(vectorFromPoint(point, top), vectorFromPoint(top, left)) > 0
+   156	  ) {
+   157	    return headingForPoint(top, midPoint);
+   158	  } else if (
+   159	    vectorCross(
+   160	      vectorFromPoint(point, right),
+   161	      vectorFromPoint(right, bottom),
+   162	    ) <= 0 &&
+   163	    vectorCross(vectorFromPoint(point, right), vectorFromPoint(right, top)) > 0
+   164	  ) {
+   165	    return headingForPoint(right, midPoint);
+   166	  } else if (
+   167	    vectorCross(
+   168	      vectorFromPoint(point, bottom),
+   169	      vectorFromPoint(bottom, left),
+   170	    ) <= 0 &&
+   171	    vectorCross(
+   172	      vectorFromPoint(point, bottom),
+   173	      vectorFromPoint(bottom, right),
+   174	    ) > 0
+   175	  ) {
+   176	    return headingForPoint(bottom, midPoint);
+   177	  } else if (
+   178	    vectorCross(vectorFromPoint(point, left), vectorFromPoint(left, top)) <=
+   179	      0 &&
+   180	    vectorCross(vectorFromPoint(point, left), vectorFromPoint(left, bottom)) > 0
+   181	  ) {
+   182	    return headingForPoint(left, midPoint);
+   183	  }
+   184	
+   185	  // Sides
+   186	  if (
+   187	    vectorCross(
+   188	      vectorFromPoint(point, midPoint),
+   189	      vectorFromPoint(top, midPoint),
+   190	    ) <= 0 &&
+   191	    vectorCross(
+   192	      vectorFromPoint(point, midPoint),
+   193	      vectorFromPoint(right, midPoint),
+   194	    ) > 0
+   195	  ) {
+   196	    const p = element.width > element.height ? top : right;
+   197	    return headingForPoint(p, midPoint);
+   198	  } else if (
+   199	    vectorCross(
+   200	      vectorFromPoint(point, midPoint),
+   201	      vectorFromPoint(right, midPoint),
+   202	    ) <= 0 &&
+   203	    vectorCross(
+   204	      vectorFromPoint(point, midPoint),
+   205	      vectorFromPoint(bottom, midPoint),
+   206	    ) > 0
+   207	  ) {
+   208	    const p = element.width > element.height ? bottom : right;
+   209	    return headingForPoint(p, midPoint);
+   210	  } else if (
+   211	    vectorCross(
+   212	      vectorFromPoint(point, midPoint),
+   213	      vectorFromPoint(bottom, midPoint),
+   214	    ) <= 0 &&
+   215	    vectorCross(
+   216	      vectorFromPoint(point, midPoint),
+   217	      vectorFromPoint(left, midPoint),
+   218	    ) > 0
+   219	  ) {
+   220	    const p = element.width > element.height ? bottom : left;
+   221	    return headingForPoint(p, midPoint);
+   222	  }
+   223	
+   224	  const p = element.width > element.height ? top : left;
+   225	  return headingForPoint(p, midPoint);
+   226	};
+   227	
+   228	// Gets the heading for the point by creating a bounding box around the rotated
+   229	// close fitting bounding box, then creating 4 search cones around the center of
+   230	// the external bbox.
+   231	export const headingForPointFromElement = <Point extends GlobalPoint>(
+   232	  element: Readonly<ExcalidrawBindableElement>,
+   233	  aabb: Readonly<Bounds>,
+   234	  p: Readonly<Point>,
+   235	): Heading => {
+   236	  const SEARCH_CONE_MULTIPLIER = 2;
+   237	
+   238	  const midPoint = getCenterForBounds(aabb);
+   239	
+   240	  if (element.type === "diamond") {
+   241	    return headingForPointFromDiamondElement(element, aabb, p);
+   242	  }
+   243	
+   244	  const topLeft = pointScaleFromOrigin(
+   245	    pointFrom(aabb[0], aabb[1]),
+   246	    midPoint,
+   247	    SEARCH_CONE_MULTIPLIER,
+   248	  ) as Point;
+   249	  const topRight = pointScaleFromOrigin(
+   250	    pointFrom(aabb[2], aabb[1]),
+   251	    midPoint,
+   252	    SEARCH_CONE_MULTIPLIER,
+   253	  ) as Point;
+   254	  const bottomLeft = pointScaleFromOrigin(
+   255	    pointFrom(aabb[0], aabb[3]),
+   256	    midPoint,
+   257	    SEARCH_CONE_MULTIPLIER,
+   258	  ) as Point;
+   259	  const bottomRight = pointScaleFromOrigin(
+   260	    pointFrom(aabb[2], aabb[3]),

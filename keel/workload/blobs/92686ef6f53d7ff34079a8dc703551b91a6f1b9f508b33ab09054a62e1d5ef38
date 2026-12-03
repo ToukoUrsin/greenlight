@@ -1,0 +1,103 @@
+    },
+  });
+
+  await waitFor(() => {
+    const canvas = renderResult.container.querySelector("canvas.static");
+    if (!canvas) {
+      throw new Error("not initialized yet");
+    }
+
+    const interactiveCanvas =
+      renderResult.container.querySelector("canvas.interactive");
+    if (!interactiveCanvas) {
+      throw new Error("not initialized yet");
+    }
+
+    // hack-awaiting app.initialScene() which solves some test race conditions
+    // (later we may switch this with proper event listener)
+    if (window.h.state.isLoading) {
+      throw new Error("still loading");
+    }
+  });
+
+  return renderResult;
+};
+
+// re-export everything
+----
+      width: this.state.width,
+      height: this.state.height,
+      offsetTop: this.state.offsetTop,
+      offsetLeft: this.state.offsetLeft,
+    };
+    const initialViewport = this.props.initialState?.viewport;
+
+    if (initialViewport) {
+      const restoredNonDeletedElements = restoredElements.filter(
+        (element) => !element.isDeleted,
+      ) as readonly NonDeletedExcalidrawElement[];
+      const restoredElementsMap = arrayToMap(
+        restoredNonDeletedElements,
+      ) as NonDeletedSceneElementsMap;
+
+      const initialViewportState = this.viewport.resolveInitialViewport(
+        initialViewport,
+        restoredElementsMap,
+        viewportAppState,
+      );
+
+      if (initialViewportState) {
+        restoredAppState = {
+          ...restoredAppState,
+          ...initialViewportState,
+        };
+      }
+    } else if (initialData?.scrollToContent) {
+      restoredAppState = {
+        ...restoredAppState,
+        ...getScrollToContentState(restoredElements, viewportAppState),
+      };
+    }
+
+    this.resetStore();
+    this.resetHistory();
+    this.syncActionResult({
+      elements: restoredElements,
+      appState: restoredAppState,
+      files: initialData?.files,
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+
+    // clear the shape and image cache so that any images in initialData
+    // can be loaded fresh
+    this.clearImageShapeCache();
+
+    // manually loading the font faces seems faster even in browsers that do fire the loadingdone event
+    this.fonts.refreshSceneFonts(restoredAppState.currentItemFontFamily);
+
+    if (isElementLink(this.ownerWindow.location.href)) {
+      this.viewport.setViewport({
+        target: this.ownerWindow.location.href,
+        fit: "scale-down",
+        animation: false,
+      });
+    }
+  };
+
+  private getFormFactor = (editorWidth: number, editorHeight: number) => {
+    return (
+      this.props.UIOptions.getFormFactor?.(editorWidth, editorHeight) ??
+      getFormFactor(editorWidth, editorHeight)
+    );
+  };
+
+  public refreshEditorInterface = () => {
+    const container = this.excalidrawContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const { width: editorWidth, height: editorHeight } =
+      container.getBoundingClientRect();
+
+    const storedDesktopUIMode = loadDesktopUIModePreference();

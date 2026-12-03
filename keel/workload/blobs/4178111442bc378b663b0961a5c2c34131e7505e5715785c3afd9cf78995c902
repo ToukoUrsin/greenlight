@@ -1,0 +1,51 @@
+packages/excalidraw/components/Stats/index.tsx:87:    className={clsx("exc-stats__row", { "exc-stats__row--heading": heading })}
+packages/excalidraw/components/Stats/index.tsx:109:  <div className="exc-stats__rows" style={{ order, ...style }} {...rest}>
+packages/excalidraw/components/Stats/index.tsx:190:        className="exc-stats"
+packages/excalidraw/components/Stats/index.tsx:250:              id="elementStats"
+---
+      y: -150,
+      width: 100,
+      height: 100,
+    });
+    UI.createElement("rectangle", {
+      x: 50,
+      y: 50,
+      width: 100,
+      height: 100,
+    });
+
+    UI.clickTool("arrow");
+    UI.clickOnTestId("elbow-arrow");
+
+    mouse.reset();
+    mouse.moveTo(-53, -99);
+    mouse.click();
+    mouse.moveTo(53, 99);
+    mouse.click();
+
+    const arrow = h.scene.getSelectedElements(
+      h.state,
+    )[0] as ExcalidrawArrowElement;
+
+    mouse.click(51, 51);
+
+    const inputAngle = UI.queryStatsProperty("A")?.querySelector(
+      ".drag-input",
+    ) as HTMLInputElement;
+    UI.updateInput(inputAngle, String("40"));
+
+    expect(arrow.points.map((point) => point.map(Math.round))).toEqual([
+      [0, 0],
+      [51, 0],
+      [51, 164],
+      [101, 164],
+    ]);
+  });
+
+  it("binds to the outline without Alt held", async () => {
+    const rect = UI.createElement("rectangle", {
+      x: 200,
+      y: 0,
+      width: 100,
+      height: 100,
+    });

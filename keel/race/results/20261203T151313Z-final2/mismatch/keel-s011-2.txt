@@ -1,0 +1,158 @@
+    "lint-staged": "12.3.7",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix": "pnpm fix:other && pnpm fix:code",
+ FAIL  packages/excalidraw/tests/renderEnvironmentLabels.test.tsx > mermaid labels measured with the host's render environment > when inserting from the mermaid dialog
+Error: not initialized yet
+ ❯ packages/excalidraw/tests/test-utils.ts:96:13
+     94|     const canvas = renderResult.container.querySelector("canvas.static…
+     95|     if (!canvas) {
+     96|       throw new Error("not initialized yet");
+       |             ^
+     97|     }
+     98|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/23]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 5 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'children')
+ ❯ packages/excalidraw/components/Trans.tsx:99:29
+     97|         // If none of cases match means we just need to push the string
+     98|         // to stack eg - "Hello {{name}} Whats up?" "Hello", "Whats up…
+     99|         stack[stack.length].children.push(match);
+       |                             ^
+    100|       }
+    101|     });
+ ❯ getTransChildren packages/excalidraw/components/Trans.tsx:36:6
+ ❯ Trans packages/excalidraw/components/Trans.tsx:167:8
+ ❯ Object.react-stack-bottom-frame node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:22428:20
+ ❯ renderWithHooks node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:5757:22
+ ❯ updateFunctionComponent node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:8018:19
+ ❯ beginWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:9683:18
+ ❯ runWithFiberInDEV node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:543:16
+ ❯ performUnitOfWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:15052:22
+
+This error originated in "packages/excalidraw/tests/App.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "should show error modal when using brave and measureText API is not working". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'children')
+ ❯ packages/excalidraw/components/Trans.tsx:99:29
+     97|         // If none of cases match means we just need to push the string
+     98|         // to stack eg - "Hello {{name}} Whats up?" "Hello", "Whats up…
+     99|         stack[stack.length].children.push(match);
+       |                             ^
+    100|       }
+    101|     });
+ ❯ getTransChildren packages/excalidraw/components/Trans.tsx:36:6
+ ❯ Trans packages/excalidraw/components/Trans.tsx:167:8
+ ❯ Object.react-stack-bottom-frame node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:22428:20
+ ❯ renderWithHooks node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:5757:22
+ ❯ updateFunctionComponent node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:8018:19
+ ❯ beginWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:9683:18
+ ❯ runWithFiberInDEV node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:543:16
+ ❯ performUnitOfWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:15052:22
+
+This error originated in "packages/excalidraw/tests/MermaidToExcalidraw.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "should open mermaid popup when active tool is mermaid". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'children')
+ ❯ packages/excalidraw/components/Trans.tsx:99:29
+     97|         // If none of cases match means we just need to push the string
+     98|         // to stack eg - "Hello {{name}} Whats up?" "Hello", "Whats up…
+     99|         stack[stack.length].children.push(match);
+       |                             ^
+    100|       }
+    101|     });
+ ❯ getTransChildren packages/excalidraw/components/Trans.tsx:36:6
+ ❯ Trans packages/excalidraw/components/Trans.tsx:167:8
+ ❯ Object.react-stack-bottom-frame node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:22428:20
+ ❯ renderWithHooks node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:5757:22
+ ❯ updateFunctionComponent node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:8018:19
+ ❯ beginWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:9683:18
+ ❯ runWithFiberInDEV node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:543:16
+ ❯ performUnitOfWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:15052:22
+
+This error originated in "packages/excalidraw/tests/renderEnvironmentLabels.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "when inserting from the mermaid dialog". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'children')
+ ❯ packages/excalidraw/components/Trans.tsx:99:29
+     97|         // If none of cases match means we just need to push the string
+     98|         // to stack eg - "Hello {{name}} Whats up?" "Hello", "Whats up…
+     99|         stack[stack.length].children.push(match);
+       |                             ^
+    100|       }
+    101|     });
+ ❯ getTransChildren packages/excalidraw/components/Trans.tsx:36:6
+ ❯ Trans packages/excalidraw/components/Trans.tsx:167:8
+ ❯ Object.react-stack-bottom-frame node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:22428:20
+ ❯ renderWithHooks node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:5757:22
+ ❯ updateFunctionComponent node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:8018:19
+ ❯ beginWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:9683:18
+ ❯ runWithFiberInDEV node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:543:16
+ ❯ performUnitOfWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:15052:22
+
+This error originated in "packages/excalidraw/tests/MermaidToExcalidraw.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "should show error in preview when mermaid library throws error". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'children')
+ ❯ packages/excalidraw/components/Trans.tsx:99:29
+     97|         // If none of cases match means we just need to push the string
+     98|         // to stack eg - "Hello {{name}} Whats up?" "Hello", "Whats up…
+     99|         stack[stack.length].children.push(match);
+       |                             ^
+    100|       }
+    101|     });
+ ❯ getTransChildren packages/excalidraw/components/Trans.tsx:36:6
+ ❯ Trans packages/excalidraw/components/Trans.tsx:167:8
+ ❯ Object.react-stack-bottom-frame node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:22428:20
+ ❯ renderWithHooks node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:5757:22
+ ❯ updateFunctionComponent node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:8018:19
+ ❯ beginWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:9683:18
+ ❯ runWithFiberInDEV node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:543:16
+ ❯ performUnitOfWork node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:15052:22
+
+This error originated in "packages/excalidraw/tests/MermaidToExcalidraw.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "should show a load error when a diagram chunk fails to load". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+  Snapshots  3 obsolete
+             ↳ packages/excalidraw/tests/App.test.tsx
+               · Test <App/> > should show error modal when using brave and measureText API is not working 1
+             ↳ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx
+               · Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1
+               · Test <MermaidToExcalidraw/> > should show error in preview when mermaid library throws error 1
+
+ Test Files  5 failed | 156 passed (161)
+      Tests  23 failed | 2947 passed | 47 skipped | 1 todo (3018)
+     Errors  5 errors

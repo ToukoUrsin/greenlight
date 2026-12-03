@@ -1,0 +1,72 @@
+360:    if (this.isDrag(pointerCoords)) {
+361:      this.resolvePending(true, pointerCoords, pointerDownState, event);
+362:    }
+363:    return true;
+364:  };
+365:
+366:  /**
+367:   * The pointer-up half: a genuine pointerup binds the label. The
+368:   * missing-pointerup cleanup replays this with the pointerdown event (a
+369:   * second finger landing mid-press), and a tool switch orphans the click —
+370:   * both discard it instead.
+371:   */
+372:  handlePointerUp = (
+373:    event: PointerEvent,
+374:    pointerDownState: PointerDownState,
+375:  ): void => {
+376:    if (!this.pending) {
+377:      return;
+378:    }
+379:    if (
+380:      event.type !== EVENT.POINTER_UP ||
+381:      this.app.state.activeTool.type !== "text"
+382:    ) {
+383:      this.cancel();
+384:      return;
+385:    }
+386:    const pointerCoords = viewportCoordsToSceneCoords(event, this.app.state);
+387:    this.resolvePending(
+388:      this.isDrag(pointerCoords),
+389:      pointerCoords,
+390:      pointerDownState,
+391:      event,
+392:    );
+393:  };
+394:
+395:  private isDrag = (pointerCoords: ScenePoint) =>
+396:    Math.abs(pointerCoords.x - this.pending!.origin.x) *
+397:      this.app.state.zoom.value >
+398:    TEXT_AUTOWRAP_THRESHOLD;
+399:
+400:  private resolvePending = (
+401:    isDrag: boolean,
+402:    pointerCoords: ScenePoint,
+403:    pointerDownState: PointerDownState,
+404:    event: PointerEvent,
+405:  ) => {
+406:    const { containerId, origin } = this.pending!;
+407:    this.pending = null;
+408:
+409:    // gone mid-press (a collaborator deleted it): nothing to create, but the
+410:    // click still ends the tool's turn
+411:    const container = this.app.scene.getNonDeletedElement(containerId);
+412:    const created = isTextBindableContainer(container, false);
+413:
+414:    // flushed so the drag below reads the created element off the state
+415:    flushSync(() => {
+416:      if (created) {
+417:        this.app.text.startTextEditing({
+418:          sceneX: origin.x,
+419:          sceneY: origin.y,
+420:          container: isDrag ? null : container,
+421:          textElement: null,
+422:          insertAtParentCenter: !isDrag,
+423:          autoEdit: !isDrag,
+424:        });
+425:      }
+426:      this.finish();
+427:    });
+428:
+429:    if (created && isDrag) {
+430:      pointerDownState.lastCoords.x = pointerCoords.x;
+----

@@ -1,0 +1,88 @@
+/* lane finale. Brand: web/BRAND.md (obsidian stage, paper type, one green). */
+@font-face { font-family: 'Schibsted Grotesk'; src: url('./fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: block; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('./fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('./fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: block; }
+
+.fin { position: absolute; inset: 0; overflow: hidden; font-family: var(--display); color: var(--paper); pointer-events: none; }
+.fin.solid { background: #000; }
+/* under the full-screen film the ground is black (bars on a screen that is not 16:9); white the moment the payment shows, black again once the film has grown back */
+.fin.solid.lit { background: #000; transition: background-color 0s linear .7s; }
+.fin.solid.lit.pipe { background: var(--l-bg); transition: none; }
+/* the film is always the whole 16:9 frame: a locked 16:9 box in the middle of the stage, never cropped (Touko 16:53: it looked zoomed in on a 16:10 laptop) */
+.fin-film { position: absolute; inset: 0; margin: auto; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16)); transform-origin: 0 50%; will-change: transform; clip-path: inset(0 round 0px); transition: transform .7s cubic-bezier(.2,.8,.2,1), clip-path .7s cubic-bezier(.2,.8,.2,1); }
+/* the payment: the film is a card on the right of the white ground, the CREEM pipe runs into it (creem/pipes.ts) */
+/* the card stands like the other lanes' slabs (tokens.css .l-plane.is-right: turned --l-tilt towards the centre, --l-pitch back, --l-persp) */
+.fin.pipe .fin-film { transform: translate(56.25%, 0) scale(.36) perspective(calc(var(--l-persp) / .36)) rotateY(calc(var(--l-tilt) * -1)) rotateX(var(--l-pitch)); clip-path: inset(0 round 32px); }
+.fin-cardshadow { position: absolute; left: 56.25%; top: 50%; width: 36%; aspect-ratio: 16 / 9; border-radius: 12px; box-shadow: var(--l-shadow-3); transform-origin: 0 50%; transform: translateY(-50%) perspective(var(--l-persp)) rotateY(calc(var(--l-tilt) * -1)) rotateX(var(--l-pitch)); opacity: 0; transition: opacity .15s ease; }
+.fin.pipe .fin-cardshadow { opacity: 1; transition: opacity .5s ease .5s; }
+.fin-pipe { position: absolute; inset: 0; color: var(--l-ink); opacity: 0; transition: opacity .25s ease; }
+.fin-pipe.on { opacity: 1; transition: opacity .35s ease .1s; }
+.fin-pipe-gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fin-pipe-h, .fin-pipe-sub { position: absolute; left: 120px; opacity: 0; transform: translateY(20px); transition: opacity .2s ease, transform .2s ease; }
+.fin-pipe-h { top: 96px; font: 600 92px/1 var(--l-title); letter-spacing: -.04em; }
+.fin-pipe-h em { font-style: normal; transition: color .5s ease; }
+.fin-pipe.paid .fin-pipe-h em { color: var(--l-paid); }
+.fin-pipe-sub { top: 212px; font: 500 28px/1.2 var(--l-body); letter-spacing: -.01em; color: var(--l-ink-2); }
+.fin-pipe.on .fin-pipe-h, .fin-pipe.on .fin-pipe-sub { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.2,.8,.2,1) .2s, transform .6s cubic-bezier(.2,.8,.2,1) .2s; }
+.fin-pipe.on .fin-pipe-sub { transition-delay: .27s; }
+.fin-pipe-st { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 20px 15px; border-radius: 14px; background: rgba(255,255,255,.94); border: 1px solid var(--l-hair); box-shadow: var(--l-shadow); white-space: nowrap; will-change: transform; }
+.fin-pipe-st span:empty { display: none; }
+.fin-pipe:not(.gl) .fin-pipe-st { display: none; }
+.fin-pipe-st b { font: 600 28px/1 var(--l-title); letter-spacing: -.02em; color: var(--l-ink-3); transition: color .3s ease; }
+.fin-pipe-st span { display: none; font: 500 22px/1 var(--l-body); color: var(--l-ink-2); }
+.fin-pipe-st.ok b { color: var(--l-ink); }
+.fin-pipe-st.ok span { display: block; animation: finnote .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes finnote { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.fin-pipe-amt { position: absolute; left: 56.25%; top: calc(50% + 18vw * 9 / 16 + 48px); opacity: 0; transform: translateY(20px); transition: opacity .2s ease, transform .2s ease; }
+.fin-pipe.paid .fin-pipe-amt { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
+.fin-pipe-amt .amt { font: 800 160px/.9 var(--l-title); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.fin-pipe-amt .amt small { font-size: .5em; font-weight: 700; letter-spacing: -.02em; margin-right: .05em; vertical-align: .58em; color: var(--l-ink-3); }
+.fin-pipe-amt .lab { margin-top: 18px; display: flex; align-items: center; gap: 12px; font: 500 22px/1 var(--l-body); color: var(--l-ink-2); }
+.fin-pipe-amt .lab i { width: 12px; height: 12px; border-radius: 50%; background: var(--l-paid); }
+.fin-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.fin-wm { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.fin-wm-css { position: absolute; inset: -20%; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 210px; align-items: center; justify-items: center; transform: rotate(-30deg); opacity: .22; }
+.fin-wm-css span { font: 700 46px/1 var(--display); letter-spacing: -.02em; display: inline-flex; align-items: baseline; gap: .38em; white-space: nowrap; }
+.fin-wm-css span i, .fin-mark i { width: .58em; height: .58em; border-radius: 50%; background: var(--go); display: inline-block; }
+.fin-wm-chip { position: absolute; left: 40px; bottom: 40px; padding: 10px 16px; border-radius: 6px; background: rgba(11,13,12,.78); font: 500 20px/1 var(--mono); letter-spacing: .08em; color: var(--paper); }
+/* Touko 16:07 EET: white, minimal, clean (tokens: src/tokens.css --l-*). The film is the only colour; green only on the word Paid. */
+.fin-sweep { position: absolute; left: 0; right: 0; height: 2px; top: 0; background: #fff; box-shadow: 0 0 28px 8px rgba(255,255,255,.75); opacity: 0; will-change: transform; }
+.fin-flare, .fin-geyser { display: none; }
+.fin-made { position: absolute; left: 120px; bottom: 96px; padding: 18px 28px; border-radius: 999px; border: 1px solid var(--l-hair); background: rgba(255,255,255,.96); color: var(--l-ink); box-shadow: var(--l-shadow); font: 650 30px/1.1 var(--l-title); letter-spacing: -.015em; opacity: 0; transform: translateY(12px); transition: opacity .7s var(--ease), transform .9s var(--ease); }
+.fin-made.on { opacity: 1; transform: none; }
+.fin-made-city { color: var(--l-ink-2); font-weight: 500; }
+.fin-live { position: absolute; right: 120px; bottom: 96px; display: flex; align-items: center; gap: 14px; padding: 16px 26px 16px 20px; border-radius: 999px; border: 1px solid var(--l-hair); background: rgba(255,255,255,.96); box-shadow: var(--l-shadow); font: 550 24px/1 var(--l-body); letter-spacing: -.01em; color: var(--l-ink); opacity: 0; transform: translateY(12px); transition: opacity .5s var(--ease), transform .7s var(--ease); }
+.fin-live.on { opacity: 1; transform: none; }
+.fin-live i { width: 12px; height: 12px; border-radius: 50%; background: var(--l-paid); animation: finpulse 1.8s ease-in-out infinite; }
+@keyframes finpulse { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .35; transform: scale(.8) } }
+
+/* the sale: one white card over the playing film (director's layout rules 16:14 EET: one number, at most 25 words, nothing mono) */
+.fin-scrim, .fin-ring { display: none; }
+.fin-sale { position: absolute; left: 50%; top: 50%; min-width: 760px; padding: 52px 96px 50px; border-radius: 28px; background: var(--l-bg); box-shadow: 0 2px 4px rgba(11,11,12,.06), 0 40px 120px rgba(11,11,12,.28); display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--l-ink); opacity: 0; transform: translate(-50%, calc(-50% + 20px)) scale(.985); transition: opacity .25s ease, transform .25s ease; }
+.fin-sale.big { opacity: 1; transform: translate(-50%, -50%); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
+.fin-sale > * { opacity: 0; transform: translateY(20px); transition: opacity .2s ease, transform .2s ease; }
+.fin-sale.big > * { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
+.fin-sale.big > :nth-child(2) { transition-delay: .07s } .fin-sale.big > :nth-child(3) { transition-delay: .14s } .fin-sale.big > :nth-child(4) { transition-delay: .21s }
+.fin-sale .paid { display: inline-flex; align-items: center; gap: 12px; font: 600 28px/1 var(--l-body); letter-spacing: -.01em; color: var(--l-paid); }
+.fin-sale .paid i { width: 14px; height: 14px; border-radius: 50%; background: var(--l-paid); }
+.fin-sale .amt { margin-top: 14px; font: 800 176px/0.95 var(--l-title); letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--l-ink); }
+.fin-sale .amt small { font-size: .5em; font-weight: 700; letter-spacing: -.02em; margin-right: .05em; vertical-align: .58em; color: var(--l-ink-3); }
+.fin-sale .who { margin-top: 18px; font: 600 34px/1.15 var(--l-title); letter-spacing: -.02em; color: var(--l-ink); white-space: nowrap; }
+.fin-sale .meta { margin-top: 14px; font: 500 20px/1 var(--l-body); color: var(--l-ink-3); min-height: 20px; }
+
+.fin-chip { position: absolute; left: 120px; bottom: 96px; display: flex; align-items: center; gap: 16px; padding: 16px 28px 16px 22px; border-radius: 999px; border: 1px solid var(--l-hair); background: rgba(255,255,255,.96); color: var(--l-ink); box-shadow: var(--l-shadow); opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease), transform .7s var(--ease); }
+.fin-chip.on { opacity: 1; transform: none; }
+.fin-chip i { width: 12px; height: 12px; border-radius: 50%; background: var(--l-paid); }
+.fin-chip b { font: 750 30px/1 var(--l-title); letter-spacing: -.02em; }
+.fin-chip span { font: 500 24px/1 var(--l-body); letter-spacing: -.01em; color: var(--l-ink-2); }
+
+.fin-world, .fin-orbit { position: absolute; inset: 0; }
+.fin-replay { position: absolute; right: 18px; top: 14px; font: 500 14px/1 var(--mono); color: var(--paper-3); opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .fin-sweep { display: none } }
+
+/* the last beat: the all-3D film, the whole 16:9 frame on black; it waits on its first frame for the bar line, then runs */
+.fin-film3d { position: absolute; inset: 0; margin: auto; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16)); background: #000; }
+.fin-film3d video { width: 100%; height: 100%; display: block; object-fit: contain; opacity: .0; transform: scale(1.03); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform 2.4s cubic-bezier(.2,.8,.2,1); }
+.fin.film .fin-film3d video { opacity: 1; transform: none; }
+.fin-film3d-mark { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font: 700 168px/1 var(--l-title); letter-spacing: -.035em; color: #fff; opacity: 0; transform: translateY(calc(-50% + 18px)); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
+.fin-film3d-mark.on { opacity: 1; transform: translateY(-50%); }

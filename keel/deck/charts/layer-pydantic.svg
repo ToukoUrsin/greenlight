@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="On a second stack (pydantic, Python) the same 10 agent sessions waited 436 s on tools instead of 1,730 s.">
+<title>On a second stack (pydantic, Python) the same 10 agent sessions waited 436 s on tools instead of 1,730 s.</title>
+<style>.s{font-family:Geist,'Inter Tight',Inter,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}.m{font-family:'Geist Mono','Plex Mono','IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;font-variant-numeric:tabular-nums}text{font-kerning:normal}</style>
+<g id="headline"><text x="120.0" y="128.0" class="s" font-size="50" fill="#ffffff" font-weight="600">On a second stack (pydantic, Python) the same <tspan class="m">10</tspan> agent</text><text x="120.0" y="192.0" class="s" font-size="50" fill="#ffffff" font-weight="600">sessions waited <tspan class="m">436</tspan> s on tools instead of <tspan class="m">1,730</tspan> s.</text></g>
+<g id="plot">
+<line x1="559.5" y1="288.0" x2="559.5" y2="612.0" stroke="#fff" stroke-opacity="0.10" stroke-width="1"/>
+<text x="120.0" y="364.0" class="s" font-size="38" fill="#ffffff" font-weight="600">plain sandboxes</text>
+<text x="120.0" y="398.0" class="s" font-size="24" fill="#adb0b9">one cold sandbox per session</text>
+<path class="bar" d="M560.0,318.0H1436.00Q1440.00,318.0 1440.00,322.0V410.0Q1440.00,414.0 1436.00,414.0H560.0Z" fill="#5a5d66"><title>plain sandboxes: 1,730 s</title></path>
+<text x="1464.0" y="382.0" class="s val" font-size="48" fill="#ffffff" font-weight="500"><tspan class="m">1,730</tspan> s</text>
+<text x="120.0" y="532.0" class="s" font-size="38" fill="#ffffff" font-weight="600">keel</text>
+<text x="120.0" y="566.0" class="s" font-size="24" fill="#adb0b9">coverage-selected test files</text>
+<path class="bar" d="M560.0,486.0H777.83Q781.83,486.0 781.83,490.0V578.0Q781.83,582.0 777.83,582.0H560.0Z" fill="#3df2c2"><title>keel: 436 s</title></path>
+<text x="805.8" y="550.0" class="s val" font-size="48" fill="#ffffff" font-weight="500"><tspan class="m">436</tspan> s</text>
+<text x="560.0" y="642.0" class="m" font-size="22" fill="#adb0b9" text-anchor="middle">0</text>
+<text x="582.0" y="642.0" class="s" font-size="22" fill="#adb0b9">seconds, both bars on one scale from zero</text>
+<text x="560.0" y="762.0" class="m ratio" font-size="84" fill="#3df2c2" font-weight="600">3.97x</text>
+<text x="838.8" y="762.0" class="s" font-size="40" fill="#ffffff">less waiting</text>
+</g>
+<g id="source"><text x="120.0" y="986.0" class="s" font-size="22" fill="#adb0b9">pydantic, 10 agent sessions: coverage-per-test-file selection (generic core 96 lines + pytest plugin 54 lines), misses in ONE pytest run, vs one cold</text><text x="120.0" y="1016.0" class="s" font-size="22" fill="#adb0b9">sandbox per session (tool-wait sum). Measured 3.12.2026 12:38 UTC. Identical outputs: 40/40 test verdicts, 80/80 typecheck+lint outputs. Claim</text><text x="120.0" y="1046.0" class="s" font-size="22" fill="#adb0b9">gen.v3_sessions, gen/results/v3/keel.json. Before that, keel unchanged LOST on this stack: 1,730 s vs 5,490 s (claim gen.w2_gitdir).</text></g>
+</svg>

@@ -1,0 +1,160 @@
+    "lint-staged": "12.3.7",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+          >
+            <div
+              class="exc-region-top-right-content"
+            />
+          </div>
+          <div
+            class="exc-region exc-region-center-right"
+          >
+            <div
+              class="exc-region-stack"
+            />
+          </div>
+        </div>
+      </div>
+      <footer
+        class="exc-region-bottom"
+      >
+        <div
+          class="exc-region exc-region-bottom-left"
+        >
+          <div
+            class="exc-region-row"
+          >
+            <div
+              class="exc-region-item exc-region-item--rigid"
+              data-region-item="editor:canvas-actions"
+            >
+              <section
+                aria-labelledby="-LXX1ZrBkGWWuZTnu_aQq-canvasActions-title"
+              >
+                <h2 … />
+              </section>
+            </div>
+          </div>
+        </div>
+        <div
+          class="exc-region-bottom-center"
+        />
+        <div
+          class="exc-region exc-region-bottom-right zen-mode-transition"
+        >
+          <div
+            class="exc-region-row"
+          >
+            <div
+              class="exc-region-item exc-region-item--rigid"
+              data-region-item="editor:help"
+            >
+              <div
+                style="position: relative;"
+              >
+                <div … />
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+      <button
+        class="disable-zen-mode"
+        type="button"
+      >
+        Exit zen mode
+      </button>
+    </div>
+  </div>
+  <div
+    class="excalidraw-textEditorContainer"
+  />
+  <div
+    class="excalidraw-contextMenuContainer"
+  />
+  <div
+    class="excalidraw-eye-dropper-container"
+  />
+  <div
+    class="SVGLayer"
+  >
+    <svg />
+  </div>
+  <div
+    class="excalidraw__canvas-wrapper"
+  >
+    <canvas
+      class="excalidraw__canvas static"
+      height="100"
+      style="width: 200px; height: 100px;"
+      width="200"
+    />
+  </div>
+  <canvas
+    class="excalidraw__canvas interactive"
+    height="100"
+    style="width: 200px; height: 100px; cursor: url(data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20stroke-width%3D%221%22%20width%3D%2228%22%20height%3D%2228%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20stroke%3D%22%231b1b1f%22%20fill%3D%22%23fff%22%20d%3D%22m7.868%2011.113%207.773%207.774a2.359%202.359%200%200%200%201.667.691%202.368%202.368%200%200%200%202.357-2.358c0-.625-.248-1.225-.69-1.667L11.201%207.78%209.558%209.469l-1.69%201.643v.001Zm10.273%203.606-3.333%<D>-3.25-6.583%202%<D>-7-7%203%203M3.664%203.625l1%201M2.529%206.922l1.407-.144m5.735-2.932-1.118.866M4.285%209.823l.758-1.194m1.863-6.207-.13%201.408%22%2F%3E%3C%2Fsvg%3E), auto;"
+    width="200"
+  >
+    Drawing canvas
+  </canvas>
+</div>
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx:1618:50
+    1616|
+    1617|     rerenderWithInteraction(false);
+    1618|     expect(queryContainer(".excalidraw--tools")).toBe(null);
+       |                                                  ^
+    1619|   });
+    1620|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > interaction={{ enabled: { tools } }} > disabling the tool exception mid-stroke ends the trail
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx:1690:58
+    1688|
+    1689|     rerenderWithInteraction(false);
+    1690|     expect(h.app.laserTrails.localTrail.hasCurrentTrail).toBe(false);
+       |                                                          ^
+    1691|
+    1692|     mouse.upAt(30, 30);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  packages/excalidraw/tests/tool.test.tsx > props.activeTool (forced tool) > forcing a non-activatable tool resolves to selection until activatable
+AssertionError: expected 'selection' to be 'laser' // Object.is equality
+
+Expected: "laser"
+Received: "selection"
+
+ ❯ packages/excalidraw/tests/tool.test.tsx:347:37
+    345|       />,
+    346|     );
+    347|     expect(h.state.activeTool.type).toBe("laser");
+       |                                     ^
+    348|   });
+    349| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+ Test Files  2 failed | 159 passed (161)
+      Tests  14 failed | 2956 passed | 47 skipped | 1 todo (3018)

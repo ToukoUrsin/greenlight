@@ -1,0 +1,175 @@
+/* The wall of small films under the landing page's hero. Imported by components/FilmWall.tsx only.
+   Tokens come from paper.css. Two rows drift in opposite directions on a plane turned into the page. */
+
+.fw {
+  --fw-w: clamp(124px, 12.5vw, 196px);
+  --fw-gap: clamp(12px, 1.5vw, 22px);
+  padding: 0 0 clamp(56px, 8vw, 112px);
+  overflow: hidden;
+}
+
+.fw-line {
+  max-width: calc(1200px + 2 * clamp(20px, 5vw, 64px));
+  margin: 0 auto clamp(22px, 3vw, 40px);
+  padding: 0 clamp(20px, 5vw, 64px);
+  font: 800 clamp(24px, 3vw, 40px)/1.08 var(--sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* The window onto the wall. The films fade into the paper at both ends. */
+.fw-view {
+  perspective: 1700px;
+  perspective-origin: 30% 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+
+/* Wider than the window and turned, so the wall runs away to the right like a real one. */
+.fw-plane {
+  width: 128%;
+  margin-left: -10%;
+  display: grid;
+  gap: clamp(18px, 2.2vw, 30px);
+  transform: rotateY(-13deg) rotateX(3deg);
+  transform-origin: 30% 50%;
+  transform-style: preserve-3d;
+}
+
+.fw-row {
+  min-width: 0;
+}
+
+.fw-track {
+  display: flex;
+  width: max-content;
+  animation: fw-drift 130s linear infinite;
+  will-change: transform;
+}
+
+.fw-track.fw-back {
+  animation-direction: reverse;
+}
+
+/* The row is laid out twice, so half its width is exactly one full turn. */
+@keyframes fw-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.fw:hover .fw-track,
+.fw:focus-within .fw-track {
+  animation-play-state: paused;
+}
+
+.fw-screen {
+  flex: none;
+  width: var(--fw-w);
+  margin: 0 var(--fw-gap) 0 0;
+}
+
+.fw .fw-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #101312;
+  box-shadow: 0 0 0 1px rgba(11, 13, 12, 0.08), 0 26px 40px -26px rgba(11, 13, 12, 0.6);
+  cursor: pointer;
+  transition: transform 420ms var(--ease), box-shadow 420ms var(--ease);
+}
+
+.fw .fw-frame:hover,
+.fw .fw-frame:focus-visible {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 0 0 1px rgba(11, 13, 12, 0.2), 0 36px 50px -26px rgba(11, 13, 12, 0.7);
+}
+
+.fw .fw-frame:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.fw-frame img,
+.fw-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fw-screen figcaption {
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fw-screen figcaption b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 860px) {
+  .fw {
+    --fw-w: 118px;
+    --fw-gap: 10px;
+  }
+
+  .fw-plane {
+    transform: rotateY(-9deg) rotateX(2deg);
+  }
+
+  .fw-screen figcaption span {
+    display: none;
+  }
+}
+
+/* Less motion asked for: a flat wall that stands still and scrolls by hand. */
+.fw.is-still .fw-view {
+  perspective: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.fw.is-still .fw-plane {
+  width: auto;
+  margin-left: 0;
+  transform: none;
+}
+
+.fw.is-still .fw-row {
+  overflow-x: auto;
+  padding: 0 clamp(20px, 5vw, 64px) 6px;
+}
+
+.fw.is-still .fw-track {
+  animation: none;
+}
+
+.fw.is-still .fw-screen[aria-hidden='true'] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-track {
+    animation: none;
+  }
+
+  .fw .fw-frame {
+    transition: none;
+  }
+}

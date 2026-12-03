@@ -1,0 +1,26 @@
+import { pointFrom } from "@excalidraw/math";
+import { it } from "vitest";
+import { Excalidraw } from "../index";
+import { API } from "./helpers/api";
+import { Pointer } from "./helpers/ui";
+import { render } from "./test-utils";
+import { GlobalTestState, h } from "./test-utils";
+import { hitElementItself } from "@excalidraw/element/collision";
+
+it("debug", async () => {
+  await render(<Excalidraw handleKeyboardGlobally={true} />);
+  h.state.width = 1000;
+  h.state.height = 1000;
+  const line = API.createElement({
+    x: 20, y: 20, width: 40, height: 0, type: "line", roughness: 0,
+    points: [pointFrom(0, 0), pointFrom(40, 0)], roundness: null,
+  });
+  API.setElements([line]);
+  const app: any = h.app;
+  console.log("zoom", h.state.zoom, "thr", app.getElementHitThreshold(line));
+  console.log("hitElement", app.hitElement(20, 20, line));
+  console.log("hitItself", hitElementItself({ point: pointFrom(20, 20), element: line, threshold: app.getElementHitThreshold(line), elementsMap: app.scene.getNonDeletedElementsMap() }));
+  console.log("atPos", app.getElementsAtPosition(20, 20).map((e: any) => e.type));
+  new Pointer("mouse").clickAt(20, 20);
+  console.log("selected", h.state.selectedElementIds, h.state.selectedLinearElement);
+});

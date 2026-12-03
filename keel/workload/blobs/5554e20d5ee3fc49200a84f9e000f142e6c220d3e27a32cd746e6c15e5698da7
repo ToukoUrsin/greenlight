@@ -1,0 +1,19 @@
+import { API } from "../../../excalidraw/tests/helpers/api";
+import { intersectElementWithLineSegment } from "../collision";
+import { lineSegment, pointFrom } from "@excalidraw/math";
+import { arrayToMap } from "@excalidraw/common";
+import { deconstructRectanguloidElement } from "../utils";
+import { getBindingGap } from "../binding";
+
+it("debug", () => {
+  const rect = API.createElement({ type: "rectangle", x: 0, y: 0, width: 100, height: 100, strokeWidth: 2 });
+  const map = arrayToMap([rect]);
+  const line = lineSegment(pointFrom(200, 50), pointFrom(-50, 50));
+  console.log("gap", getBindingGap(rect));
+  for (const off of [0, 6]) {
+    const pts = intersectElementWithLineSegment(rect, map, line, off);
+    console.log("off", off, JSON.stringify(pts));
+    const [sides] = deconstructRectanguloidElement(rect, off);
+    console.log("sides", JSON.stringify(sides));
+  }
+});

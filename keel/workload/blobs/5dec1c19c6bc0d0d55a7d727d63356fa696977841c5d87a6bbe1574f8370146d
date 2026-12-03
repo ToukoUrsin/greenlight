@@ -1,0 +1,49 @@
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > Single linear element
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:920:37
+    918| 
+    919|     const selectedElements = getSelectedElements(h.elements, h.state);
+    920|     expect(selectedElements.length).toBe(1);
+       |                                     ^
+    921|     expect(h.app.state.selectedLinearElement).toBeDefined();
+    922|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 skipped (17)
+   Start at  12:40:14
+   Duration  6.94s (transform 4.09s, setup 329ms, collect 5.55s, tests 234ms, environment 410ms, prepare 110ms)
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > converts a sketched circle into an ellipse element
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:134:24
+    132|     sketch(circlePath(300, 300, 80));
+    133| 
+    134|     expect(h.elements).toHaveLength(1);
+       |                        ^
+    135|     expect(h.elements[0].type).toBe("ellipse");
+    136|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+   Start at  12:40:21
+   Duration  6.13s (transform 3.77s, setup 239ms, collect 5.22s, tests 154ms, environment 206ms, prepare 99ms)

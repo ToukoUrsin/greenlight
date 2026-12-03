@@ -1,0 +1,66 @@
+      actionDuplicateSelection,
+      actionToggleElementLock,
+      CONTEXT_MENU_SEPARATOR,
+      actionDeleteSelected,
+    ];
+  };
+
+  public savePointer = (x: number, y: number, button: "up" | "down") => {
+    // Pan teardown broadcasts once the viewport has settled. Updates during
+    // the drag use a viewport that can lag behind the pointer and flicker.
+    if (this.pan.isActive()) {
+      return;
+    }
+    // don't broadcast pointer updates (props.onPointerUpdate) when
+    // non-interactive, unless the active tool stays user-driven via
+    // `interaction.enabled.tools` — collaborators render e.g. a presenter's
+    // laser through these updates
+    if (
+      !this.isInteractionEnabled() &&
+      !this.isToolSupported(this.state.activeTool.type)
+    ) {
+
+export const CONTEXT_MENU_SEPARATOR = "separator";
+
+export const ContextMenu = React.memo(
+  ({ actionManager, items, top, left, onClose }: ContextMenuProps) => {
+    const appState = useExcalidrawAppState();
+    const elements = useExcalidrawElements();
+
+    const filteredItems = items.reduce((acc: ContextMenuItem[], item) => {
+      if (
+        item &&
+        (item === CONTEXT_MENU_SEPARATOR ||
+          !item.predicate ||
+          item.predicate(
+            elements,
+            appState,
+            actionManager.app.props,
+            actionManager.app,
+          ))
+      ) {
+        acc.push(item);
+      }
+      return acc;
+    }, []);
+
+    return (
+      <Popover
+        onCloseRequest={() => {
+          onClose();
+        }}
+        top={top}
+        left={left}
+        fitInViewport={true}
+        viewportWidth={appState.width}
+        viewportHeight={appState.height}
+        className="context-menu-popover"
+      >
+        <ul
+          className="context-menu"
+          onContextMenu={(event) => event.preventDefault()}
+        >
+DBG ["cut","copy","paste","wrapSelectionInFrame","copyStyles","pasteStyles","group","addToLibrary","sendBackward","bringForward","sendToBack","bringToFront","flipHorizontal","flipVertical","copyElementLink","duplicateSelection","toggleElementLock","deleteSelectedElements"]
+
+ ❯ packages/excalidraw/tests/dbg_contextmenu.test.tsx (17 tests | 2 failed | 15 skipped) <D>
+   × contextMenu element > shows 'Group selection' in context menu for multiple selected elements <D>

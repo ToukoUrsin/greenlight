@@ -1,0 +1,57 @@
+packages/common/src/points.ts:22:export const rescalePoints = <Point extends GlobalPoint | LocalPoint>(
+packages/element/src/bounds.ts:6:  rescalePoints,
+packages/element/src/bounds.ts:1337:  const points = rescalePoints(
+packages/element/src/bounds.ts:1340:    rescalePoints(1, nextHeight, element.points, normalizePoints),
+packages/element/src/resizeElements.ts:14:  rescalePoints,
+packages/element/src/resizeElements.ts:291:        points: rescalePoints(
+packages/element/src/resizeElements.ts:294:          rescalePoints(1, height, element.points, normalizePoints),
+packages/common/src/points.ts:22:export const rescalePoints = <Point extends GlobalPoint | LocalPoint>(
+packages/common/src/points.ts-23-  dimension: 0 | 1,
+packages/common/src/points.ts-24-  newSize: number,
+packages/common/src/points.ts-25-  points: readonly Point[],
+packages/common/src/points.ts-26-  normalize: boolean,
+packages/common/src/points.ts-27-): Point[] => {
+packages/common/src/points.ts-28-  const coordinates = points.map((point) => point[dimension]);
+packages/common/src/points.ts-29-  const maxCoordinate = Math.max(...coordinates);
+packages/common/src/points.ts-30-  const minCoordinate = Math.min(...coordinates);
+packages/common/src/points.ts-31-  const size = maxCoordinate - minCoordinate;
+packages/common/src/points.ts-32-  const scale = size === 0 ? 1 : newSize / size;
+packages/common/src/points.ts-33-
+packages/common/src/points.ts-34-  let nextMinCoordinate = Infinity;
+packages/common/src/points.ts-35-
+packages/common/src/points.ts-36-  const scaledPoints = points.map((point): Point => {
+packages/common/src/points.ts-37-    const newCoordinate = point[dimension] / scale;
+packages/common/src/points.ts-38-    const newPoint = [...point];
+packages/common/src/points.ts-39-    newPoint[dimension] = newCoordinate;
+packages/common/src/points.ts-40-    if (newCoordinate < nextMinCoordinate) {
+packages/common/src/points.ts-41-      nextMinCoordinate = newCoordinate;
+packages/common/src/points.ts-42-    }
+packages/common/src/points.ts-43-    return newPoint as Point;
+packages/common/src/points.ts-44-  });
+packages/common/src/points.ts-45-
+packages/common/src/points.ts-46-  if (!normalize) {
+packages/common/src/points.ts-47-    return scaledPoints;
+packages/common/src/points.ts-48-  }
+packages/common/src/points.ts-49-
+packages/common/src/points.ts-50-  if (scaledPoints.length === 2) {
+packages/common/src/points.ts-51-    // we don't translate two-point lines
+packages/common/src/points.ts-52-    return scaledPoints;
+packages/common/src/points.ts-53-  }
+packages/common/src/points.ts-54-
+packages/common/src/points.ts-55-  const translation = minCoordinate - nextMinCoordinate;
+packages/common/src/points.ts-56-
+packages/common/src/points.ts-57-  const nextPoints = scaledPoints.map((scaledPoint) =>
+packages/element/src/resizeElements.ts:283:export const rescalePointsInElement = (
+packages/element/src/resizeElements.ts-284-  element: NonDeletedExcalidrawElement,
+packages/element/src/resizeElements.ts-285-  width: number,
+packages/element/src/resizeElements.ts-286-  height: number,
+packages/element/src/resizeElements.ts-287-  normalizePoints: boolean,
+packages/element/src/resizeElements.ts-288-) =>
+packages/element/src/resizeElements.ts-289-  isLinearElement(element) || isFreeDrawElement(element)
+packages/element/src/resizeElements.ts-290-    ? {
+packages/element/src/resizeElements.ts-291-        points: rescalePoints(
+packages/element/src/resizeElements.ts-292-          0,
+packages/element/src/resizeElements.ts-293-          width,
+packages/element/src/resizeElements.ts-294-          rescalePoints(1, height, element.points, normalizePoints),
+packages/element/src/resizeElements.ts-295-          normalizePoints,
+packages/element/src/resizeElements.ts-296-        ),

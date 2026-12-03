@@ -1,0 +1,58 @@
+423:  it("frame element", () => {
+424-    const frame = API.createElement({
+425-      id: "id0",
+426-      type: "frame",
+427-      x: 150,
+428-      width: 150,
+429-    });
+430-    API.setElements([frame]);
+431-    API.setAppState({
+432-      selectedElementIds: {
+433-        [frame.id]: true,
+434-      },
+435-    });
+436-
+437-    elementStats = stats?.querySelector("#elementStats");
+438-
+439-    expect(elementStats).toBeDefined();
+440-
+441-    // cannot change angle
+442-    const angle = UI.queryStatsProperty("A")?.querySelector(".drag-input");
+443-    expect(angle).toBeUndefined();
+444-
+445-    // can change width or height
+446-    testInputProperty(frame, "width", "W", frame.width, 250);
+447-    testInputProperty(frame, "height", "H", frame.height, 500);
+448-  });
+449-
+450:  it("image element", () => {
+451-    const image = API.createElement({ type: "image", width: 200, height: 100 });
+452-    API.setElements([image]);
+453-    mouse.clickOn(image);
+454-    API.setAppState({
+455-      selectedElementIds: {
+456-        [image.id]: true,
+457-      },
+458-    });
+459-    elementStats = stats?.querySelector("#elementStats");
+460-    expect(elementStats).toBeDefined();
+461-    const widthToHeight = image.width / image.height;
+462-
+463-    // when width or height is changed, the aspect ratio is preserved
+464-    testInputProperty(image, "width", "W", image.width, 400);
+465-    expect(image.width).toBe(400);
+466-    expect(image.width / image.height).toBe(widthToHeight);
+467-
+468-    testInputProperty(image, "height", "H", image.height, 80);
+469-    expect(image.height).toBe(80);
+470-    expect(image.width / image.height).toBe(widthToHeight);
+471-  });
+472-
+473-  it("should display fontSize for bound text", () => {
+474-    const container = API.createElement({
+475-      type: "rectangle",
+476-      width: 200,
+477-      height: 100,
+478-    });
+479-    const text = API.createElement({
+480-      type: "text",

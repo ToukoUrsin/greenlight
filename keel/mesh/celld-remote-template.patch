@@ -1,0 +1,113 @@
+--- a/substrate/celld.py	2026-12-03 12:40:24.739668617 +0000
++++ b/substrate/celld.py	2026-12-03 12:45:38.726243104 +0000
+@@ -33,6 +33,7 @@
+ BOOT_ARGS = os.environ.get("CELLD_BOOT_ARGS", "console=ttyS0 reboot=k panic=1 pci=off quiet random.trust_cpu=on no5lvl nopcid init=/keel/init")
+ HUGE = os.environ.get("CELLD_HUGE", "1") != "0"   # serve template memory from a tmpfs with huge=always (2 MiB page-cache pages)
+ HTLB_DIR = os.environ.get("CELLD_HTLB_DIR", "/mnt/keel-htlb")      # backing "hugetlb": template memory on hugetlbfs
++MESH = os.environ.get("KEEL_MESH_BIN", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mesh", "mesh"))   # remote templates (mesh/)
+ HTLB_EXTRA = int(os.environ.get("CELLD_HTLB_EXTRA", "3072"))       # 2 MiB pages to reserve for the clones' private copies
+ HTLB_MIN_FREE = int(os.environ.get("CELLD_HTLB_MIN_FREE", "384"))  # below this many free 2 MiB pages a clone uses thp backing instead
+ 
+@@ -98,6 +99,7 @@
+             if now() > end: raise FcError("firecracker api socket timeout")
+             time.sleep(0.0003)
+     def load(self, tpl, resume=True, huge=True, backing=None):
++        if tpl.get("remote"): return self.load_remote(tpl, resume)
+         # the snapshot holds the guest's view of one exact disk. image_fp = hash of the ext4 superblock (random UUID per mkfs),
+         # which survives a boat fork; size+mtime_ns (image_id, older templates) does not: a fork changes the file's mtime
+         if tpl.get("image_fp"):
+@@ -113,6 +115,25 @@
+         else: self.mem = (self.backing == "thp" and live_mem(tpl)) or tpl["mem"]
+         if self.mem == tpl["mem"]: self.backing = "4k"
+         fc_api(self.api, "PUT", "/snapshot/load", {"snapshot_path": tpl["vmstate"], "mem_backend": {"backend_path": self.mem, "backend_type": "File"}, "resume_vm": resume})
++    def load_remote(self, tpl, resume=True):
++        """template that lives on another machine (POST /template/remote): guest memory by userfaultfd from the source's page
++        server (mesh uffd: pages on demand + the recorded working set in one stream, zero pages elided, zstd on the wire), kept in
++        a local cache every later clone shares; guest disk = lazy FUSE file. Once the cache is complete ("fill") this is a plain
++        file restore and the source is no longer needed."""
++        r = tpl["remote"]; c = r["cache"]; self.tpl = tpl; self.backing = "4k"; self.mem = None
++        if not os.path.exists(c + "/disk.complete") and not os.path.exists(tpl["image"]): remote_mount(tpl)   # after a restart
++        os.symlink(c + "/disk.cache" if os.path.exists(c + "/disk.complete") else tpl["image"], self.dir + "/rootfs.ext4")
++        if os.path.exists(c + "/mem.complete"):
++            self.mem = c + "/mem.cache"
++            return fc_api(self.api, "PUT", "/snapshot/load", {"snapshot_path": tpl["vmstate"], "mem_backend": {"backend_path": self.mem, "backend_type": "File"}, "resume_vm": resume})
++        cmd = [MESH, "uffd", "--sock", self.dir + "/uffd.sock", "--host", r["src"], "--port", r["port"], "--object", r["object"] + "/mem", "--cache", c,
++               "--stats", self.dir + "/uffd.json", "--seg", "1024", "--wait-ms", "100"] + (["--ws", r["ws"]] if r.get("ws") else [])
++        self.uffd = subprocess.Popen(cmd, env=dict(os.environ, MESH_TOKEN=_token()), stdin=subprocess.DEVNULL, stdout=open(self.dir + "/uffd.log", "wb"), stderr=subprocess.STDOUT)
++        end = now() + 10
++        while not os.path.exists(self.dir + "/uffd.sock"):
++            if self.uffd.poll() is not None or now() > end: raise FcError("remote template %s: page handler failed: %s" % (tpl["name"], open(self.dir + "/uffd.log").read()[-300:]))
++            time.sleep(0.0003)
++        fc_api(self.api, "PUT", "/snapshot/load", {"snapshot_path": tpl["vmstate"], "mem_backend": {"backend_path": "uffd.sock", "backend_type": "Uffd"}, "resume_vm": resume})
+     def resume(self): fc_api(self.api, "PATCH", "/vm", {"state": "Resumed"})
+     def pause(self): fc_api(self.api, "PATCH", "/vm", {"state": "Paused"})
+     def connect(self, timeout=10):
+@@ -184,6 +205,10 @@
+         with live_lock: live.discard(self)
+         try: self.proc.kill(); self.proc.wait()
+         except Exception: pass
++        h = getattr(self, "uffd", None)
++        if h is not None:
++            try: h.terminate(); h.wait(1)
++            except Exception: h.kill()
+         with htlb_adm_lock: htlb_adm.pop(self, None)
+         shutil.rmtree(self.dir, ignore_errors=True)
+ 
+@@ -384,6 +409,41 @@
+                 if [st.st_size, st.st_mtime_ns] == t["image_id"]: t["image_fp"] = image_fp(t["image"]); json.dump(t, open("%s/%s/meta.json" % (TPL_DIR, n), "w"))
+         except (OSError, ValueError): pass
+ 
++def remote_mount(tpl):
++    r = tpl["remote"]; mnt = r["cache"] + "/mnt"; os.makedirs(mnt, exist_ok=True)
++    subprocess.Popen([MESH, "disk", "--mount", mnt, "--host", r["src"], "--port", r["port"], "--object", r["object"] + "/disk", "--cache", r["cache"]],
++                     env=dict(os.environ, MESH_TOKEN=_token()), stdin=subprocess.DEVNULL, stdout=open(r["cache"] + "/disk.log", "ab"), stderr=subprocess.STDOUT, start_new_session=True)
++    end = now() + 10
++    while not os.path.exists(mnt + "/rootfs.ext4"):
++        if now() > end: raise FcError("remote template %s: lazy disk mount failed: %s" % (tpl["name"], open(r["cache"] + "/disk.log").read()[-300:]))
++        time.sleep(0.002)
++
++def remote_template(req):
++    """POST /template/remote {"name": template on the source, "src": "<ipv6>[,<ipv6 of a second source>]", "port"?: 7171, "as"?: local name,
++    "ws"?: recorded working set to prefetch (e.g. "node"), "fill"?: true = also fetch everything in the background}
++    -> a template /run can use at once: nothing is copied first except the 26 KB vmstate (mesh/remote_fork.py publish on the source)."""
++    obj = req["name"]; name = req.get("as") or obj; src = req["src"]; port = str(req.get("port", 7171))
++    d = "%s/%s" % (TPL_DIR, name); os.makedirs(d, exist_ok=True); env = dict(os.environ, MESH_TOKEN=_token()); t0 = now()
++    def get(o, out, must=True):
++        ok = subprocess.run([MESH, "get", "--host", src, "--port", port, "--object", obj + "/" + o, "--out", out], env=env, capture_output=True).returncode == 0
++        if must and not ok: raise FcError("remote template: cannot fetch %s/%s from %s" % (obj, o, src))
++        return ok
++    get("vmstate", d + "/vmstate"); get("meta.json", d + "/meta.source.json")
++    meta = json.load(open(d + "/meta.source.json"))
++    for k in ("image_fp", "image_id", "mem_live", "mem_htlb", "image_src"): meta.pop(k, None)
++    ws = req.get("ws") and get("ws." + req["ws"], d + "/ws." + req["ws"], must=False) and d + "/ws." + req["ws"]
++    dws = ws and get("ws." + req["ws"] + ".disk", ws + ".disk", must=False)   # image blocks that request type reads: one stream, in the background
++    meta.update(name=name, vmstate=d + "/vmstate", mem=d + "/mem.cache", image=d + "/mnt/rootfs.ext4", backing="4k",
++                remote={"src": src, "port": port, "object": obj, "ws": ws or None, "cache": d})
++    if not os.path.exists(d + "/mnt/rootfs.ext4") and not os.path.exists(d + "/disk.complete"): remote_mount(meta)
++    json.dump(meta, open(d + "/meta.json", "w")); drop_pool(name); templates[name] = meta
++    if dws: subprocess.Popen([MESH, "prefetch", "--host", src, "--port", port, "--object", obj + "/disk", "--cache", d, "--list", ws + ".disk"], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++    if req.get("fill"):
++        def fill():
++            for o in ("mem", "disk"): subprocess.run([MESH, "fetch", "--host", src, "--port", port, "--object", obj + "/" + o, "--cache", d], env=env, capture_output=True)
++        threading.Thread(target=fill, daemon=True).start()
++    return dict(meta, register_ms=round((now() - t0) * 1e3, 1))
++
+ def snapshot_to(cell, name, meta):
+     d = "%s/%s" % (TPL_DIR, name); tmp = d + ".tmp"
+     shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+@@ -580,6 +640,7 @@
+                 if req.get("stream"): return self.stream_run(req)
+                 return self.send_json(200, do_run(req))
+             if self.path == "/template": return self.send_json(200, build_template(req))
++            if self.path == "/template/remote": return self.send_json(200, remote_template(req))
+             if self.path == "/backing":
+                 t = set_backing(req["template"], req["backing"]); return self.send_json(200, {"template": t["name"], "backing": t["backing"], "hugepages_free": meminfo().get("HugePages_Free")})
+             if self.path == "/pool":
+@@ -611,6 +672,7 @@
+             name = self.path.split("/", 2)[2]; pool_target.pop(name, None); drop_pool(name)
+             t = templates.pop(name, None)
+             if t:
++                if t.get("remote"): subprocess.run(["fusermount3", "-u", t["remote"]["cache"] + "/mnt"], capture_output=True)
+                 shutil.rmtree("%s/%s" % (TPL_DIR, name), ignore_errors=True)
+                 huge_gc(name); htlb_gc(name)
+             return self.send_json(200, {"deleted": name})

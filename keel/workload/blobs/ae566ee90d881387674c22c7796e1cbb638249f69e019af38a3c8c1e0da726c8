@@ -1,0 +1,288 @@
+     1	import { CURSOR_TYPE, EVENT, POINTER_BUTTON } from "@excalidraw/common";
+     2
+     3	import { isHandToolActive } from "../appState";
+     4	import { withBatchedUpdates, withBatchedUpdatesThrottled } from "../reactUtils";
+     5
+     6	import type React from "react";
+     7
+     8	import type App from "./App";
+     9
+    10	const SECONDARY_BUTTON_PAN_THRESHOLD = 5; // px
+    11
+    12	/**
+    13	 * The drag-pan: a pointer drag that moves the canvas — the wheel or the
+    14	 * secondary button, the main button while space is held or the hand tool
+    15	 * is active, or any button in view mode. One session at a time, owning its
+    16	 * window listeners and teardown; wheel input is gated on it (see
+    17	 * `AppWheel`).
+    18	 *
+    19	 * A secondary-button session is a pan only once the pointer travels past
+    20	 * the drag threshold; released before that, it is a right-click. The
+    21	 * platform's `contextmenu` event opens the menu for a right-click where it
+    22	 * follows the release (Windows), as it always has; where it comes with the
+    23	 * press (macOS, Linux) it is swallowed — a drag cannot be told from a
+    24	 * click yet — and the session opens the menu on release instead.
+    25	 */
+    26	export class AppPan {
+    27	  /** space held down turns a main-button drag into a pan */
+    28	  private spaceHeld = false;
+    29	  private active = false;
+    30	  /** the secondary-button session, while one is active */
+    31	  private secondary: { engaged: boolean; nativeMenuSeen: boolean } | null =
+    32	    null;
+    33	  /** the platform fires `contextmenu` on mouseup (Windows) or on mousedown
+    34	   * (macOS, Linux); the one belonging to a secondary-button session is not a
+    35	   * new click, whichever side of the session it lands on */
+    36	  private suppressNextContextMenu = false;
+    37	  /** applies the pointer move the session is holding back for its next
+    38	   * frame, if any */
+    39	  private pendingMoveFlush: (() => void) | null = null;
+    40	  private teardown: (() => void) | null = null;
+    41
+    42	  constructor(
+    43	    private app: App,
+    44	    private dependencies: {
+    45	      /** pointers currently down (a two-finger gesture is not a pan) */
+    46	      getPointerCount: () => number;
+    47	      /** a scrollbar being dragged (App's own drag, not a pan session) */
+    48	      isDraggingScrollBar: () => boolean;
+    49	    },
+    50	  ) {}
+    51
+    52	  isActive = () => this.active;
+    53
+    54	  isSpaceHeld = () => this.spaceHeld;
+    55
+    56	  setSpaceHeld = (held: boolean) => {
+    57	    this.spaceHeld = held;
+    58	  };
+    59
+    60	  /**
+    61	   * Whether the pointer is navigating the viewport rather than acting on the
+    62	   * scene — space held to pan, a pan in progress, a scrollbar drag, or the
+    63	   * hand tool. Hover and cursor then belong to the navigation.
+    64	   */
+    65	  isNavigating = () =>
+    66	    this.spaceHeld ||
+    67	    this.active ||
+    68	    this.dependencies.isDraggingScrollBar() ||
+    69	    isHandToolActive(this.app.state);
+    70
+    71	  /** applies the pointer move still waiting for its frame, if any */
+    72	  flushMove = () => {
+    73	    this.pendingMoveFlush?.();
+    74	  };
+    75
+    76	  /** ends the active session, if any — pointerup may never arrive (the user
+    77	   * tabs away, a new pointerdown lands first) */
+    78	  end = () => {
+    79	    this.teardown?.();
+    80	  };
+    81
+    82	  /**
+    83	   * Whether a `contextmenu` event belongs to a secondary-button session and
+    84	   * must not open the menu: it came with the press (the session decides on
+    85	   * release), or it follows a release that turned out to be a drag.
+    86	   */
+    87	  consumesContextMenuEvent = () => {
+    88	    if (this.secondary) {
+    89	      this.secondary.nativeMenuSeen = true;
+    90	      return true;
+    91	    }
+    92	    if (this.suppressNextContextMenu) {
+    93	      this.suppressNextContextMenu = false;
+    94	      return true;
+    95	    }
+    96	    return false;
+    97	  };
+    98
+    99	  /** starts a session for the pointerdown if it qualifies; returns whether
+   100	   * it did */
+   101	  start = (event: React.PointerEvent<HTMLElement> | MouseEvent): boolean => {
+   102	    const { app } = this;
+   103	    // a new press supersedes whatever the previous session left pending
+   104	    this.suppressNextContextMenu = false;
+   105	    const isSecondary = event.button === POINTER_BUTTON.SECONDARY;
+   106	    if (
+   107	      !(
+   108	        this.dependencies.getPointerCount() <= 1 &&
+   109	        (((event.button === POINTER_BUTTON.WHEEL ||
+   110	          isSecondary ||
+   111	          (event.button === POINTER_BUTTON.MAIN && this.spaceHeld) ||
+   112	          isHandToolActive(app.state)) &&
+   113	          // reachable while non-interactive when the active tool is allowed
+   114	          // via `interaction.enabled.tools` — panning must remain gated on
+   115	          // `navigation` then
+   116	          (app.isInteractionEnabled() || app.isNavigationEnabled())) ||
+   117	          (app.state.viewModeEnabled && !app.isActiveToolPointerCapturing()))
+   118	      )
+   119	    ) {
+   120	      return false;
+   121	    }
+   122	    this.active = true;
+   123	    this.secondary = isSecondary
+   124	      ? { engaged: false, nativeMenuSeen: false }
+   125	      : null;
+   126
+   127	    // due to event.preventDefault below, container wouldn't get focus
+   128	    // automatically
+   129	    app.focusContainer();
+   130
+   131	    // preventing defualt while text editing messes with cursor/focus
+   132	    if (!app.state.editingTextElement) {
+   133	      // necessary to prevent browser from scrolling the page if excalidraw
+   134	      // not full-page #4489
+   135	      //
+   136	      // as such, the above is broken when panning canvas while in wysiwyg
+   137	      event.preventDefault();
+   138	    }
+   139
+   140	    let nextPastePrevented = false;
+   141	    const isLinux = /Linux/.test(app.ownerWindow.navigator.platform);
+   142
+   143	    if (!this.secondary) {
+   144	      app.cursor.set(CURSOR_TYPE.GRABBING);
+   145	    }
+   146	    const { clientX: startX, clientY: startY } = event;
+   147	    let { clientX: lastX, clientY: lastY } = event;
+   148	    const onPointerMove = withBatchedUpdatesThrottled((event: PointerEvent) => {
+   149	      if (this.secondary && !this.secondary.engaged) {
+   150	        // a right-click until the pointer travels far enough for a drag
+   151	        if (
+   152	          Math.hypot(event.clientX - startX, event.clientY - startY) <=
+   153	          SECONDARY_BUTTON_PAN_THRESHOLD
+   154	        ) {
+   155	          return;
+   156	        }
+   157	        this.secondary.engaged = true;
+   158	        app.cursor.set(CURSOR_TYPE.GRABBING);
+   159	        // pans from here on; the threshold distance is not caught up
+   160	        lastX = event.clientX;
+   161	        lastY = event.clientY;
+   162	        return;
+   163	      }
+   164
+   165	      const deltaX = lastX - event.clientX;
+   166	      const deltaY = lastY - event.clientY;
+   167	      lastX = event.clientX;
+   168	      lastY = event.clientY;
+   169
+   170	      /*
+   171	       * Prevent paste event if we move while middle clicking on Linux.
+   172	       * See issue #1383.
+   173	       */
+   174	      if (
+   175	        isLinux &&
+   176	        !nextPastePrevented &&
+   177	        (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1)
+   178	      ) {
+   179	        nextPastePrevented = true;
+   180
+   181	        /* Prevent the next paste event */
+   182	        const preventNextPaste = (event: ClipboardEvent) => {
+   183	          app.ownerDocument.body.removeEventListener(
+   184	            EVENT.PASTE,
+   185	            preventNextPaste,
+   186	          );
+   187	          event.stopPropagation();
+   188	        };
+   189
+   190	        /*
+   191	         * Reenable next paste in case of disabled middle click paste for
+   192	         * any reason:
+   193	         * - right click paste
+   194	         * - empty clipboard
+   195	         */
+   196	        const enableNextPaste = () => {
+   197	          app.ownerWindow.setTimeout(() => {
+   198	            app.ownerDocument.body.removeEventListener(
+   199	              EVENT.PASTE,
+   200	              preventNextPaste,
+   201	            );
+   202	            app.ownerWindow.removeEventListener(
+   203	              EVENT.POINTER_UP,
+   204	              enableNextPaste,
+   205	            );
+   206	          }, 100);
+   207	        };
+   208
+   209	        app.ownerDocument.body.addEventListener(EVENT.PASTE, preventNextPaste);
+   210	        app.ownerWindow.addEventListener(EVENT.POINTER_UP, enableNextPaste);
+   211	      }
+   212
+   213	      // an updater, not a snapshot of `app.state`: a wheel zoom queued in
+   214	      // the same React flush would otherwise be overwritten by a pan
+   215	      // computed from the pre-zoom state
+   216	      app.viewport.translate((state) => ({
+   217	        scrollX: state.scrollX - deltaX / state.zoom.value,
+   218	        scrollY: state.scrollY - deltaY * state.zoom.value,
+   219	      }));
+   220	    }, app.ownerWindow);
+   221	    this.pendingMoveFlush = onPointerMove.flush;
+   222	    const teardown = withBatchedUpdates(
+   223	      (upEvent?: PointerEvent | FocusEvent) => {
+   224	        const { secondary } = this;
+   225	        this.teardown = null;
+   226	        this.pendingMoveFlush = null;
+   227	        this.active = false;
+   228	        this.secondary = null;
+   229	        if (secondary?.engaged && !secondary.nativeMenuSeen) {
+   230	          // a drag: the platform's `contextmenu` still to come is no click
+   231	          this.suppressNextContextMenu = true;
+   232	        }
+   233	        if (!this.spaceHeld) {
+   234	          app.cursor.reset();
+   235	        }
+   236	        app.setState(
+   237	          {
+   238	            cursorButton: "up",
+   239	          },
+   240	          // Wait for the trailing pan move to commit before converting the
+   241	          // pointer to scene coordinates or starting the snap-back.
+   242	          () => {
+   243	            // Missing-pointerup cleanup can run during a new press. Don't
+   244	            // overwrite the newer button state with this pan's release.
+   245	            if (app.state.cursorButton === "up") {
+   246	              const pointer =
+   247	                upEvent && "clientX" in upEvent
+   248	                  ? upEvent
+   249	                  : { clientX: lastX, clientY: lastY };
+   250	              app.savePointer(pointer.clientX, pointer.clientY, "up");
+   251	            }
+   252	            app.viewport.releaseOverscroll();
+   253	          },
+   254	        );
+   255	        app.ownerWindow.removeEventListener(EVENT.POINTER_MOVE, onPointerMove);
+   256	        app.ownerWindow.removeEventListener(EVENT.POINTER_UP, teardown);
+   257	        app.ownerWindow.removeEventListener(EVENT.BLUR, teardown);
+   258	        onPointerMove.flush();
+   259
+   260	        // released without a drag: a right-click. Where the platform's
+   261	        // `contextmenu` came with the press it was swallowed, so the menu
+   262	        // opens here, at the release point; where it is still to come it
+   263	        // opens the menu itself, as it always has
+   264	        if (
+   265	          secondary &&
+   266	          !secondary.engaged &&
+   267	          secondary.nativeMenuSeen &&
+   268	          upEvent &&
+   269	          "clientX" in upEvent
+   270	        ) {
+   271	          app.openContextMenu({
+   272	            clientX: upEvent.clientX,
+   273	            clientY: upEvent.clientY,
+   274	            button: upEvent.button,
+   275	            pointerType: upEvent.pointerType,
+   276	          });
+   277	        }
+   278	      },
+   279	    );
+   280	    this.teardown = teardown;
+   281	    app.ownerWindow.addEventListener(EVENT.BLUR, teardown);
+   282	    app.ownerWindow.addEventListener(EVENT.POINTER_MOVE, onPointerMove, {
+   283	      passive: true,
+   284	    });
+   285	    app.ownerWindow.addEventListener(EVENT.POINTER_UP, teardown);
+   286	    return true;
+   287	  };
+   288	}

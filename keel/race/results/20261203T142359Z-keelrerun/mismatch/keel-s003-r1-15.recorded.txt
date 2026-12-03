@@ -1,0 +1,99 @@
+import type {
+  AppClassProperties,
+  AppState,
+  ExcalidrawProps,
+} from "../../types";
+
+interface StatsProps {
+  app: AppClassProperties;
+  onClose: () => void;
+  renderCustomStats: ExcalidrawProps["renderCustomStats"];
+}
+
+const STATS_TIMEOUT = 50;
+
+export const Stats = (props: StatsProps) => {
+  const appState = useExcalidrawAppState();
+  const sceneNonce = props.app.scene.getSceneNonce() || 1;
+  const selectedElements = props.app.scene.getSelectedElements({
+    selectedElementIds: appState.selectedElementIds,
+    includeBoundTextElement: false,
+  });
+  const gridModeEnabled = isGridModeEnabled(props.app);
+
+                    </>
+                  )}
+                </StatsRows>
+              </Collapsible>
+            </div>
+          )}
+        </Island>
+      </div>
+    );
+  },
+  (prev, next) => {
+    return (
+      prev.sceneNonce === next.sceneNonce &&
+      prev.selectedElements !== next.selectedElements &&
+      prev.appState.stats.panels === next.appState.stats.panels &&
+      prev.gridModeEnabled === next.gridModeEnabled &&
+      prev.appState.gridStep === next.appState.gridStep &&
+      prev.appState.croppingElementId === next.appState.croppingElementId
+    );
+  },
+);
+packages/element/src/Scene.ts:27:import { getSelectedElements } from "./selection";
+packages/element/src/Scene.ts-28-
+packages/element/src/Scene.ts-29-import { mutateElement, type ElementUpdate } from "./mutateElement";
+packages/element/src/Scene.ts-30-
+packages/element/src/Scene.ts-31-import { isNonDeletedElement } from "./sceneElements";
+packages/element/src/Scene.ts-32-
+packages/element/src/Scene.ts-33-import type {
+packages/element/src/Scene.ts-34-  ExcalidrawElement,
+packages/element/src/Scene.ts-35-  NonDeletedExcalidrawElement,
+packages/element/src/Scene.ts-36-  NonDeleted,
+packages/element/src/Scene.ts-37-  ExcalidrawFrameLikeElement,
+packages/element/src/Scene.ts-38-  ElementsMapOrArray,
+packages/element/src/Scene.ts-39-  SceneElementsMap,
+--
+packages/element/src/Scene.ts:84:  opts: Parameters<InstanceType<typeof Scene>["getSelectedElements"]>[0],
+packages/element/src/Scene.ts-85-) => {
+packages/element/src/Scene.ts-86-  const keys = ["includeBoundTextElement", "includeElementsInFrames"] as const;
+packages/element/src/Scene.ts-87-
+packages/element/src/Scene.ts-88-  type HashableKeys = Omit<typeof opts, "selectedElementIds" | "elements">;
+packages/element/src/Scene.ts-89-
+packages/element/src/Scene.ts-90-  // just to ensure we're hashing all expected keys
+packages/element/src/Scene.ts-91-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+packages/element/src/Scene.ts-92-  type _ = Assert<
+packages/element/src/Scene.ts-93-    SameType<
+packages/element/src/Scene.ts-94-      Required<HashableKeys>,
+packages/element/src/Scene.ts-95-      Pick<Required<HashableKeys>, typeof keys[number]>
+packages/element/src/Scene.ts-96-    >
+--
+packages/element/src/Scene.ts:180:  getSelectedElements(opts: {
+packages/element/src/Scene.ts-181-    // NOTE can be ommitted by making Scene constructor require App instance
+packages/element/src/Scene.ts-182-    selectedElementIds: ElementsState["selectedElementIds"];
+packages/element/src/Scene.ts-183-    /**
+packages/element/src/Scene.ts-184-     * for specific cases where you need to use elements not from current
+packages/element/src/Scene.ts-185-     * scene state. This in effect will likely result in cache-miss, and
+packages/element/src/Scene.ts-186-     * the cache won't be updated in this case.
+packages/element/src/Scene.ts-187-     */
+packages/element/src/Scene.ts-188-    elements?: ElementsMapOrArray;
+packages/element/src/Scene.ts-189-    // selection-related options
+packages/element/src/Scene.ts-190-    includeBoundTextElement?: boolean;
+packages/element/src/Scene.ts-191-    includeElementsInFrames?: boolean;
+packages/element/src/Scene.ts-192-  }): NonDeletedExcalidrawElement[] {
+--
+packages/element/src/Scene.ts:210:    const selectedElements = getSelectedElements(
+packages/element/src/Scene.ts-211-      elements,
+packages/element/src/Scene.ts-212-      { selectedElementIds: opts.selectedElementIds },
+packages/element/src/Scene.ts-213-      opts,
+packages/element/src/Scene.ts-214-    );
+packages/element/src/Scene.ts-215-
+packages/element/src/Scene.ts-216-    // cache only if we're not using custom elements
+packages/element/src/Scene.ts-217-    if (opts?.elements == null) {
+packages/element/src/Scene.ts-218-      this.selectedElementsCache.selectedElementIds = opts.selectedElementIds;
+packages/element/src/Scene.ts-219-      this.selectedElementsCache.elements = this.nonDeletedElements;
+packages/element/src/Scene.ts-220-      this.selectedElementsCache.cache.set(hash, selectedElements);
+packages/element/src/Scene.ts-221-    }
+packages/element/src/Scene.ts-222-

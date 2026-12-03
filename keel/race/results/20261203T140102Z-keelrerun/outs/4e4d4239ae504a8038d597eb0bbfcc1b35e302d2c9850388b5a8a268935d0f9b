@@ -1,0 +1,28 @@
+409:import { ContextMenu, CONTEXT_MENU_SEPARATOR } from "./ContextMenu";
+453:import type { ContextMenuItems } from "./ContextMenu";
+503:let invalidateContextMenu = false;
+2263:          onContextMenu={this.handleCanvasContextMenu}
+2563:                            <ContextMenu
+2675:                            onContextMenu={this.handleCanvasContextMenu}
+3288:    this.resetContextMenuTimer();
+4567:    this.resetContextMenuTimer();
+4682:      this.resetContextMenuTimer();
+7359:    invalidateContextMenu = true;
+7638:    this.maybeOpenContextMenuAfterPointerDownOnTouchDevices(event);
+7987:  private maybeOpenContextMenuAfterPointerDownOnTouchDevices = (
+7992:      invalidateContextMenu = false;
+7998:        invalidateContextMenu = true;
+8004:          if (!invalidateContextMenu) {
+8005:            this.handleCanvasContextMenu(event);
+8012:  private resetContextMenuTimer = () => {
+8015:    invalidateContextMenu = false;
+10997:  private handleCanvasContextMenu = (
+11006:    if (this.pan.consumesContextMenuEvent()) {
+11009:    this.openContextMenu({
+11021:  public openContextMenu = (pointer: {
+11068:    trackEvent("contextMenu", "openContextMenu", type);
+11080:          contextMenu: { top, left, items: this.getContextMenuItems(type) },
+11212:  private getContextMenuItems = (
+11214:  ): ContextMenuItems => {
+11215:    const options: ContextMenuItems = [];
+11264:    const zIndexActions: ContextMenuItems =

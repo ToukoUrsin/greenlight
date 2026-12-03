@@ -1,0 +1,31 @@
+packages/element/src/linearElementEditor.ts:229:      console.error("Linear element is not normalized", Error().stack);
+
+ RUN  v3.0.6 /work/ws/57595fb22c1f/excalidraw
+
+stderr | packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+Linear element is not normalized Error:
+    at new LinearElementEditor (<ROOT>/packages/element/src/linearElementEditor.ts:229:57)
+    at <ROOT>/packages/excalidraw/tests/element/linearElementEditor.test.tsx:182:5
+    at <ROOT>/node_modules/@vitest/runner/dist/index.js:174:14
+    at <ROOT>/node_modules/@vitest/runner/dist/index.js:558:28
+    at <ROOT>/node_modules/@vitest/runner/dist/index.js:61:24
+    at new Promise (<anonymous>)
+    at runWithTimeout (<ROOT>/node_modules/@vitest/runner/dist/index.js:41:12)
+    at runTest (<ROOT>/node_modules/@vitest/runner/dist/index.js:1137:17)
+    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)
+    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)
+
+stderr | packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > Inside editor > in-editor dragging a line point covered by another element
+Error: Uncaught [Error: No selected linear element found]
+    at reportException (<ROOT>/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at DocumentImpl._dispatch (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at DocumentImpl.dispatchEvent (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at Document.dispatchEvent (<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at <ROOT>/node_modules/@testing-library/dom/dist/events.js:19:20
+    at <ROOT>/node_modules/@testing-library/react/dist/pure.js:108:16
+    at <ROOT>/node_modules/@testing-library/react/dist/act-compat.js:48:24
+    at process.env.NODE_ENV.exports.act (<ROOT>/node_modules/react/cjs/react.development.js:1081:22) Error: No selected linear element found
+    at Proxy.invariant (<ROOT>/packages/common/src/utils.ts:857:11)
+    at Object.perform (<ROOT>/packages/excalidraw/actions/actionLinearEditor.tsx:54:5)

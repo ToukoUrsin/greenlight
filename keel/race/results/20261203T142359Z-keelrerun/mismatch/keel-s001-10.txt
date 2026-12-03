@@ -1,0 +1,37 @@
+    if (!canvas) {
+      throw new Error("not initialized yet");
+    }
+
+    const interactiveCanvas =
+      renderResult.container.querySelector("canvas.interactive");
+    if (!interactiveCanvas) {
+      throw new Error("not initialized yet");
+    }
+
+    // hack-awaiting app.initialScene() which solves some test race conditions
+    // (later we may switch this with proper event listener)
+    if (window.h.state.isLoading) {
+      throw new Error("still loading");
+    }
+  });
+
+  return renderResult;
+};
+
+// re-export everything
+---
+811:      isLoading: true,
+2439:                              !this.state.isLoading &&
+3526:        isLoading: opts?.resetLoadingState ? false : state.isLoading,
+3557:    if (!this.state.isLoading) {
+3558:      this.setState({ isLoading: true });
+3619:      isLoading: false,
+4267:    if (!this._initialized && !this.state.isLoading) {
+4467:    if (!this.state.isLoading) {
+10807:              isLoading: false,
+10928:            isLoading: false,
+10937:          isLoading: false,
+10967:        this.setState({ isLoading: true });
+10972:            isLoading: false,
+10993:      this.setState({ isLoading: false, errorMessage: error.message });
+---

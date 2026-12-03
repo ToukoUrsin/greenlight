@@ -1,0 +1,70 @@
+268:  it("should not add a newly created element to a frame behind a non-frame element", () => {
+269-    const cover = API.createElement({
+270-      id: "cover",
+271-      type: "rectangle",
+272-      x: 10,
+273-      y: 10,
+274-      width: 80,
+275-      height: 80,
+276-      backgroundColor: "#ffc9c9",
+277-    });
+278-
+279-    API.setElements([frame, cover]);
+280-
+281-    UI.clickTool("rectangle");
+282-    mouse.downAt(20, 20);
+283-    mouse.moveTo(40, 40);
+284-    mouse.upAt(40, 40);
+285-
+286-    const createdElement = h.elements.find(
+287-      (element) => element.id !== frame.id && element.id !== cover.id,
+288-    );
+289-
+290-    expect(createdElement?.frameId).toBe(null);
+291-    expect(h.elements.map((element) => element.id)).toEqual([
+292-      frame.id,
+293-      cover.id,
+294-      createdElement?.id,
+295-    ]);
+296-  });
+297-
+298-  it("should add a newly created element to a frame over a non-frame element", () => {
+299-    const cover = API.createElement({
+300-      id: "cover",
+301-      type: "rectangle",
+302-      x: 10,
+303-      y: 10,
+304-      width: 80,
+305-      height: 80,
+306-      backgroundColor: "#ffc9c9",
+307-    });
+308-
+--
+1117:    it("should not drag an element into a frame behind a non-frame element", () => {
+1118-      const cover = API.createElement({
+1119-        id: "cover",
+1120-        type: "rectangle",
+1121-        x: 10,
+1122-        y: 10,
+1123-        width: 80,
+1124-        height: 80,
+1125-        backgroundColor: "#ffc9c9",
+1126-      });
+1127-      API.setElements([frame, cover, rect2]);
+1128-
+1129-      mouse.clickAt(rect2.x, rect2.y);
+1130-      mouse.downAt(rect2.x + rect2.width / 2, rect2.y + rect2.height / 2);
+1131-      mouse.moveTo(20, 20);
+1132-      mouse.upAt(20, 20);
+1133-
+1134-      expect(rect2.frameId).toBe(null);
+packages/excalidraw/components/App.duplicate.ts:329:    const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords({ x, y });
+packages/excalidraw/components/App.bucketFill.ts:231:      : this.app.getTopLayerFrameAtSceneCoords(scenePointer)?.id ?? null;
+packages/excalidraw/components/App.selectionTool.ts:799:        : this.app.getTopLayerFrameAtSceneCoords(pointerCoords, {
+packages/excalidraw/components/App.selectionTool.ts:1145:    const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords(sceneCoords, {
+packages/excalidraw/components/App.toolDrag.ts:67:        frameId: app.getTopLayerFrameAtSceneCoords(center)?.id ?? null,
+packages/excalidraw/components/App.clipboard.ts:514:      const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords({ x, y });
+packages/excalidraw/components/App.clipboard.ts:571:        const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords({
+packages/excalidraw/components/App.clipboard.ts:733:      const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords({
+packages/excalidraw/components/App.clipboard.ts:788:    const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords({
+packages/excalidraw/components/App.text.ts:1056:    const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords({

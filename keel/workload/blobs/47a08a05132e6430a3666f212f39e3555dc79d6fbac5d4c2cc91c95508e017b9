@@ -1,0 +1,57 @@
+3217:    if (this.maybeHandlePageScrollKeyDown(event)) {
+3218-      // the editor consumes the input — the page must not scroll along
+3219-      event.preventDefault();
+3220-      return;
+3221-    }
+3222-    this.actionManager.handleKeyDown(event);
+3223-  };
+3224-
+3225-  /**
+3226-   * PageUp/PageDown scroll the canvas by a page — vertically, or
+3227-   * horizontally with shift. Respects `appState.scrollConstraints`
+3228-   * (via `viewport.translate`).
+3229-   */
+3230-  private maybeHandlePageScrollKeyDown = (
+3231-    event: KeyboardEvent | React.KeyboardEvent,
+3232-  ): boolean => {
+3233-    if (event.key !== KEYS.PAGE_UP && event.key !== KEYS.PAGE_DOWN) {
+3234-      return false;
+3235-    }
+3236-    let offset =
+3237-      (event.shiftKey ? this.state.width : this.state.height) /
+3238-      this.state.zoom.value;
+3239-    if (event.key === KEYS.PAGE_DOWN) {
+3240-      offset = -offset;
+3241-    }
+3242-    if (event.shiftKey) {
+3243-      this.viewport.translate((state) => ({
+3244-        scrollX: state.scrollX + offset,
+3245-      }));
+3246-    } else {
+3247-      this.viewport.translate((state) => ({
+--
+5219:      if (this.maybeHandlePageScrollKeyDown(event)) {
+5220-        // Page navigation belongs to the canvas even when a pending locked
+5221-        // viewport transition is temporarily withholding the mutation.
+5222-        event.preventDefault();
+5223-        return;
+5224-      }
+5225-
+5226-      if (this.state.openDialog?.name === "elementLinkSelector") {
+5227-        return;
+5228-      }
+5229-
+5230-      this.modifiers.sync(event);
+5231-
+3204-  private onDragOver = (event: DragEvent) => {
+3205-    event.preventDefault();
+3206-    if (!this.isFileDropEnabled() && event.dataTransfer) {
+3207-      // show a no-drop cursor
+--
+3314:      if (!this.isInteractionEnabled() || this.state.viewModeEnabled) {
+3315-        this.text.textWysiwygSubmitHandler?.();
+--
+3350-  private handleInteractionStateChange = (
+--
+3356:      wasInteractionEnabled !== this.isInteractionEnabled();
+3357-    const viewModePropChanged =

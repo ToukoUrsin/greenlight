@@ -1,0 +1,58 @@
+micro: keel side of s016,s502,s012 vs baseline from 20261203T103304Z -> /home/ubuntu/work/keel/race/results/micro-20261203T113228Z (deadline 420 s)
+(deadline reached: partial)
+## 11:39 UTC micro-20261203T113228Z
+
+### Calls finished on both sides (22): the like-for-like comparison
+
+| metric | baseline | keel |
+|---|---|---|
+| tool calls (errors) | 22 (0) | 22 (0) |
+| **total tool-wait s** | **294.9** | **938.2** |
+| raw client wall s (incl. transport) | 301.1 | 940.2 |
+| transport s = client wall - server ms (excluded above, both sides) | 6.1 | 2.1 |
+| identical to recorded output / compared | 10 / 22 (mismatch 12) | 9 / 22 (mismatch 13) |
+| same exit code | 22 / 22 | 22 / 22 |
+| served how | cold 22 | cold 9, memo 12, warm-proc 1 |
+| other p50 / p95 s (n) | 0.01 / 0.01 (16) | 0.00 / 126.03 (16) |
+| test p50 / p95 s (n) | 119.96 / 139.00 (4) | 162.71 / 327.22 (4) |
+| typecheck p50 / p95 s (n) | 11.32 / 13.16 (2) | 0.43 / 25.86 (2) |
+
+### By tool and how keel served it (like-for-like calls)
+
+| tool | how | calls | baseline s | keel s | keel - baseline s |
+|---|---|---|---|---|---|
+| other | cold | 4 | 0.0 | 304.9 | +304.8 **loss** |
+| other | memo | 12 | 0.1 | 16.3 | +16.3 **loss** |
+| test | cold | 4 | 270.3 | 590.6 | +320.3 **loss** |
+| typecheck | cold | 1 | 13.2 | 25.9 | +12.7 **loss** |
+| typecheck | warm-proc | 1 | 11.3 | 0.4 | -10.9 |
+
+### keel vs baseline on the same calls
+
+normalised output identical: **16 / 22**, same exit code: 22 / 22
+
+| class of difference | calls | example |
+|---|---|---|
+| fs-metadata (ls -l link count/size/mtime: overlay vs checkout) | 3 | s016 #1 `ls -la && cat package.json \| head -60 && ls node_m`  |
+| same failing tests + summary; only which lines an unordered vitest stream put inside the agent's tail/head window | 2 | s012 #3 `timeout 900000 pnpm test:app --watch=false 2>&1 \| `  |
+| fs-metadata (mtime-dependent: find -newer / ls -t lists files by mtime; overlay vs checkout mtimes) | 1 | s016 #2 `sed -n 60,200p package.json; cat AGENTS.md; ls -la`  |
+
+Identical after also dropping fs metadata (ls -l, mtime-ordered lists): **20 / 22**; unexplained or verdict-changing differences: **0**
+
+### Why slow: the 10 like-for-like calls with the largest keel - baseline (queue = keeld time not spent running the command)
+
+| call | tool | how | baseline s | keel s | keel run s | keel queue s | cmd |
+|---|---|---|---|---|---|---|---|
+| s016#3 | test | cold | 120.0 | 327.2 | 74.0 | 253.2 | `timeout 600000 npx vitest --watch=false 2>&1 \| tail -120` |
+| s502#1 | other | cold | 0.0 | 178.3 | 0.0 | 178.3 | `ls -la && (git status 2>&1 \| head -20) && cat package.json \|` |
+| s012#12 | test | cold | 5.4 | 162.7 | 5.4 | 157.3 | `timeout 600000 pnpm exec vitest run packages/excalidraw/comp` |
+| s012#1 | other | cold | 0.0 | 126.0 | 0.0 | 126.0 | `ls -la && cat package.json \| head -80 && ls packages excalid` |
+| s016#7 | typecheck | cold | 13.2 | 25.9 | 25.9 | 0.0 | `npx vitest --watch=false packages/excalidraw/tests/library.t` |
+| s012#8 | other | memo | 0.0 | 9.3 | - | - | `grep -rn "elementStats\\|exc-stats__row\\|exc-stats\b" package` |
+| s012#7 | other | memo | 0.0 | 7.0 | - | - | `sed -n 200,260p packages/excalidraw/components/Stats/DragInp` |
+| s012#13 | test | cold | 6.0 | 8.1 | 5.4 | 2.7 | `timeout 600000 pnpm exec vitest run packages/excalidraw/comp` |
+| s016#2 | other | cold | 0.0 | 0.5 | 0.5 | 0.0 | `sed -n 60,200p package.json; cat AGENTS.md; ls -la excalidra` |
+| s016#1 | other | cold | 0.0 | 0.1 | 0.1 | 0.0 | `ls -la && cat package.json \| head -60 && ls node_modules 2>/` |
+
+
+SUMMARY 11:39 micro 20261203T113228Z: 22 calls, identical 16 (bad 0); other 16: base 0s keel 321s (cold4,memo12); test 4: base 270s keel 591s (cold4); typecheck 2: base 24s keel 26s (warm-proc1,cold1)

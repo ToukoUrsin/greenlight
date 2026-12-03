@@ -1,0 +1,213 @@
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+[31m[1mError[22m: The first and last segments cannot be fixed[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Module.updateElbowArrowPoints packages/element/src/elbowArrow.ts:[2m943:5[22m[39m
+[90m [2m❯[22m Module.mutateElement packages/element/src/mutateElement.ts:[2m67:10[22m[39m
+[90m [2m❯[22m Scene.mutateElement packages/element/src/Scene.ts:[2m430:38[22m[39m
+[90m [2m❯[22m LinearElementEditor.moveFixedSegment packages/element/src/linearElementEditor.ts:[2m2423:13[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9026:41[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mdrops the arrow from the original element when dropped on the canvas[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: The first and last segments cannot be fixed[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Module.updateElbowArrowPoints packages/element/src/elbowArrow.ts:[2m943:5[22m[39m
+[90m [2m❯[22m Module.mutateElement packages/element/src/mutateElement.ts:[2m67:10[22m[39m
+[90m [2m❯[22m Scene.mutateElement packages/element/src/Scene.ts:[2m430:38[22m[39m
+[90m [2m❯[22m LinearElementEditor.moveFixedSegment packages/element/src/linearElementEditor.ts:[2m2423:13[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9026:41[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mdrops the arrow from the original element when dropped on the canvas[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: The first and last segments cannot be fixed[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Module.updateElbowArrowPoints packages/element/src/elbowArrow.ts:[2m943:5[22m[39m
+[90m [2m❯[22m Module.mutateElement packages/element/src/mutateElement.ts:[2m67:10[22m[39m
+[90m [2m❯[22m Scene.mutateElement packages/element/src/Scene.ts:[2m430:38[22m[39m
+[90m [2m❯[22m LinearElementEditor.moveFixedSegment packages/element/src/linearElementEditor.ts:[2m2423:13[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9026:41[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mmoves the arrow from the original element to the one its end is dropped on without Alt[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: The first and last segments cannot be fixed[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Module.updateElbowArrowPoints packages/element/src/elbowArrow.ts:[2m943:5[22m[39m
+[90m [2m❯[22m Module.mutateElement packages/element/src/mutateElement.ts:[2m67:10[22m[39m
+[90m [2m❯[22m Scene.mutateElement packages/element/src/Scene.ts:[2m430:38[22m[39m
+[90m [2m❯[22m LinearElementEditor.moveFixedSegment packages/element/src/linearElementEditor.ts:[2m2423:13[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9026:41[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mmoves the arrow from the original element to the one its end is dropped on without Alt[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: The first and last segments cannot be fixed[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Module.updateElbowArrowPoints packages/element/src/elbowArrow.ts:[2m943:5[22m[39m
+[90m [2m❯[22m Module.mutateElement packages/element/src/mutateElement.ts:[2m67:10[22m[39m
+[90m [2m❯[22m Scene.mutateElement packages/element/src/Scene.ts:[2m430:38[22m[39m
+[90m [2m❯[22m LinearElementEditor.moveFixedSegment packages/element/src/linearElementEditor.ts:[2m2423:13[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9026:41[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mmoves the arrow from the original element to the one dropped in[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: The first and last segments cannot be fixed[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Module.updateElbowArrowPoints packages/element/src/elbowArrow.ts:[2m943:5[22m[39m
+[90m [2m❯[22m Module.mutateElement packages/element/src/mutateElement.ts:[2m67:10[22m[39m
+[90m [2m❯[22m Scene.mutateElement packages/element/src/Scene.ts:[2m430:38[22m[39m
+[90m [2m❯[22m LinearElementEditor.moveFixedSegment packages/element/src/linearElementEditor.ts:[2m2423:13[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9026:41[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mmoves the arrow from the original element to the one dropped in[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: The first and last segments cannot be fixed[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Module.updateElbowArrowPoints packages/element/src/elbowArrow.ts:[2m943:5[22m[39m
+[90m [2m❯[22m Module.mutateElement packages/element/src/mutateElement.ts:[2m67:10[22m[39m
+[90m [2m❯[22m Scene.mutateElement packages/element/src/Scene.ts:[2m430:38[22m[39m
+[90m [2m❯[22m LinearElementEditor.moveFixedSegment packages/element/src/linearElementEditor.ts:[2m2423:13[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9026:41[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mkeeps the arrow on the original element when dragged back onto it[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: The first and last segments cannot be fixed[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Module.updateElbowArrowPoints packages/element/src/elbowArrow.ts:[2m943:5[22m[39m
+[90m [2m❯[22m Module.mutateElement packages/element/src/mutateElement.ts:[2m67:10[22m[39m
+[90m [2m❯[22m Scene.mutateElement packages/element/src/Scene.ts:[2m430:38[22m[39m
+[90m [2m❯[22m LinearElementEditor.moveFixedSegment packages/element/src/linearElementEditor.ts:[2m2423:13[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9026:41[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mkeeps the arrow on the original element when dragged back onto it[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m160 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m2963 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m     Errors [22m [1m[31m8 errors[39m[22m
+[2m   Start at [22m 13:15:30
+[2m   Duration [22m 59.76s[2m (transform 15.75s, setup 37.92s, collect 296.95s, tests 456.90s, environment 47.06s, prepare 10.57s)[22m
+
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,32 @@
+ RUN  v3.0.6 /work/ws/bd8bc0a6d8d3/excalidraw
+ ❯ packages/excalidraw/tests/pan.test.tsx (10 tests | 1 failed) 1412ms
+   ✓ secondary-button pan > pans past five pixels with no context menu (viewModeEnabled=false) 464ms
+   ✓ secondary-button pan > pans past five pixels with no context menu (viewModeEnabled=true)
+   ✓ secondary-button pan > lets the platform's contextmenu after mouseup open the menu, as always
+   ✓ secondary-button pan > pauses pointer broadcasts until pan release (viewModeEnabled=false)
+   ✓ secondary-button pan > pauses pointer broadcasts until pan release (viewModeEnabled=true)
+   ✓ secondary-button pan > does not broadcast an old pan release after a new press
+   ✓ secondary-button pan > opens the context menu on release when not dragged (contextmenu on mousedown)
+   ✓ secondary-button pan > does not open a menu for a drag on platforms that fire contextmenu on mousedown
+   × secondary-button pan > selects the element under the pointer like a right-click does 111ms
+     → expected undefined to be true // Object.is equality
+   ✓ secondary-button pan > leaves a menu-less editor menu-less while still panning
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/pan.test.tsx > secondary-button pan > selects the element under the pointer like a right-click does
+AssertionError: expected undefined to be true // Object.is equality
+- Expected: 
+true
++ Received: 
+undefined
+ ❯ packages/excalidraw/tests/pan.test.tsx:207:54
+    205| 
+    206|     expect(h.state.contextMenu).not.toBe(null);
+    207|     expect(h.state.selectedElementIds[rectangle.id]).toBe(true);
+       |                                                      ^
+    208|   });
+    209| 
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  12:19:25
+   Duration  9.30s (transform 4.78s, setup 419ms, collect 6.74s, tests 1.41s, environment 244ms, prepare 104ms)

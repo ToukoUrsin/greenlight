@@ -1,0 +1,34 @@
+import { Center } from "./WelcomeScreen.Center";
+import { MenuHint, ToolbarHint, HelpHint } from "./WelcomeScreen.Hints";
+
+import "./WelcomeScreen.scss";
+
+const WelcomeScreen = (props: { children?: React.ReactNode }) => {
+  return (
+    <>
+      {props.children && (
+        <>
+          <Center />
+          <MenuHint />
+          <ToolbarHint />
+          <HelpHint />
+        </>
+      )}
+    </>
+  );
+};
+
+WelcomeScreen.displayName = "WelcomeScreen";
+
+WelcomeScreen.Center = Center;
+WelcomeScreen.Hints = { MenuHint, ToolbarHint, HelpHint };
+
+export default WelcomeScreen;
+packages/excalidraw/components/LayerUI.tsx:980:            {renderWelcomeScreen && <tunnels.WelcomeScreenCenterTunnel.Out />}
+packages/excalidraw/components/welcome-screen/WelcomeScreen.Hints.tsx:16:          {children || t("welcomeScreen.defaults.menuHint")}
+packages/excalidraw/components/welcome-screen/WelcomeScreen.Hints.tsx:30:          {children || t("welcomeScreen.defaults.toolbarHint")}
+packages/excalidraw/components/welcome-screen/WelcomeScreen.Hints.tsx:44:        <div>{children || t("welcomeScreen.defaults.helpHint")}</div>
+packages/excalidraw/components/welcome-screen/WelcomeScreen.Center.tsx:92:  const { WelcomeScreenCenterTunnel } = useTunnels();
+packages/excalidraw/components/welcome-screen/WelcomeScreen.Center.tsx:94:    <WelcomeScreenCenterTunnel.In>
+packages/excalidraw/components/welcome-screen/WelcomeScreen.Center.tsx:99:            <Heading>{t("welcomeScreen.defaults.center_heading")}</Heading>
+packages/excalidraw/components/welcome-screen/WelcomeScreen.Center.tsx:107:    </WelcomeScreenCenterTunnel.In>

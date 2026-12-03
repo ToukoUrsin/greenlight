@@ -1,0 +1,31 @@
+packages/excalidraw/components/Stats/Stats.scss:1:.exc-stats {
+packages/excalidraw/components/Stats/index.tsx:87:    className={clsx("exc-stats__row", { "exc-stats__row--heading": heading })}
+packages/excalidraw/components/Stats/index.tsx:109:  <div className="exc-stats__rows" style={{ order, ...style }} {...rest}>
+packages/excalidraw/components/Stats/index.tsx:190:        className="exc-stats"
+packages/excalidraw/components/Stats/index.tsx:250:              id="elementStats"
+
+  it("should open stats", () => {
+    expect(stats).toBeDefined();
+    expect(elementStats).toBeDefined();
+
+    // title
+    const title = elementStats?.querySelector("h3");
+    expect(title?.lastChild?.nodeValue)?.toBe(t("stats.elementProperties"));
+
+    // element type
+    const elementType = queryByTestId(elementStats!, "stats-element-type");
+    expect(elementType).toBeDefined();
+    expect(elementType?.lastChild?.nodeValue).toBe(t("element.rectangle"));
+
+    // properties
+    ["X", "Y", "W", "H", "A"].forEach((label) => () => {
+      expect(
+        stats!.querySelector?.(`.drag-input-container[data-testid="${label}"]`),
+      ).toBeDefined();
+    });
+  });
+
+  it("should be able to edit all properties for a general element", () => {
+    const rectangle = h.elements[0];
+    const initialX = rectangle.x;
+    const initialY = rectangle.y;

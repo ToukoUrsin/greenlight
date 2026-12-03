@@ -1,0 +1,72 @@
+/* Dossier lane, white look (Touko 16:07 EET 3.12.2026). Draws on a fixed 1920x1080 canvas over the 3D city: one white sheet on the right, the city bright on the left. Nothing under 20px. */
+@font-face { font-family: 'Schibsted Grotesk'; src: url('./fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: block; }
+@font-face { font-family: 'Schibsted Grotesk'; src: url('./fonts/schibsted-grotesk-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: block; unicode-range: U+0100-024F, U+1E00-1EFF, U+20AC; }
+
+/* the old dark variables are remapped to the light tokens inside this lane, so no beat can fall back to the dark look */
+.dz-root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; font-family: var(--l-body); color: var(--l-ink); --display: var(--l-body);
+  --stage: var(--l-bg); --stage-2: var(--l-bg-2); --stage-3: var(--l-bg-2); --hair: var(--l-hair);
+  --paper: var(--l-ink); --paper-2: var(--l-ink-2); --paper-3: var(--l-ink-3);
+  --go: var(--l-ink); --go-dim: var(--l-hair); --mono: var(--l-body);
+  --ease: cubic-bezier(.2, .8, .2, 1); }
+.dz-root * { pointer-events: none; }
+.dz-root .dz-live, .dz-root .dz-live * { pointer-events: auto; }
+.dz-canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.dz-backdrop { position: absolute; inset: 0; background: #ECEDEF; }
+/* the sheet: content lives at x 716..1832, y 60..1000 */
+.dz-sheet { position: absolute; left: 660px; top: 32px; width: 1228px; height: 1016px; border-radius: 28px; background: var(--l-bg); box-shadow: 0 2px 6px rgba(11,11,12,.10), 0 30px 90px rgba(11,11,12,.28); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.dz-sheet.off { opacity: 0; transform: translateX(60px); transition-duration: .25s; }
+.dz-beat { position: absolute; inset: 0; transition: opacity .25s ease-out; }
+.dz-beat.off { opacity: 0; }
+
+/* from the building to the sheet */
+.dz-leader { position: absolute; inset: 0; overflow: visible; }
+.dz-leader-path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: dz-draw .9s var(--ease) forwards; }
+.dz-leader-glow { fill: none; stroke: rgba(11,11,12,.35); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: dz-draw .9s var(--ease) forwards; }
+.dz-leader-beads { transition: opacity .3s; }
+.dz-leader-beads circle { fill: var(--l-pin); stroke: #fff; stroke-width: 2.5; opacity: 0; }
+.dz-mark { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+/* the city draws the red pin on this building; ours is only the end of the line */
+.dz-mark .core { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(11,11,12,.35), 0 4px 12px rgba(11,11,12,.4); }
+.dz-mark .ring { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; border: 2px solid #fff; animation: dz-ring 2.4s ease-out infinite; }
+@keyframes dz-draw { to { stroke-dashoffset: 0; } }
+@keyframes dz-ring { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+
+/* the eyebrow: which business this is */
+.bh { position: absolute; left: 716px; top: 62px; display: flex; align-items: center; gap: 12px; font: 600 24px/1.2 var(--l-title); letter-spacing: -.01em; color: var(--l-ink); white-space: nowrap; }
+.bh i { width: 12px; height: 12px; border-radius: 50%; background: var(--l-pin); }
+/* the pipeline: where this step sits */
+.dz-steps { position: absolute; right: 56px; top: 26px; display: flex; gap: 22px; align-items: center; font: 500 20px/1 var(--l-body); color: var(--l-ink-3); white-space: nowrap; }
+.dz-steps span { display: inline-flex; align-items: center; gap: 8px; transition: color .3s; }
+.dz-steps b { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 600 18px/1 var(--l-body); background: var(--l-bg-2); color: var(--l-ink-3); transition: background .3s, color .3s; }
+.dz-steps .on { color: var(--l-ink); }
+.dz-steps .on b { background: var(--l-ink); color: #fff; }
+.dz-steps .past b { background: var(--l-hair); color: var(--l-ink-2); }
+.bh span { font-weight: 400; color: var(--l-ink-3); }
+
+/* type */
+.dz-headline { font: 600 72px/1.05 var(--l-title); letter-spacing: -.035em; color: var(--l-ink); margin: 0; }
+.dz-sub { font: 400 24px/1.3 var(--l-body); color: var(--l-ink-2); }
+.dz-num { font: 600 120px/1 var(--l-title); letter-spacing: -.045em; font-variant-numeric: tabular-nums; color: var(--l-ink); }
+.dz-cap { font: 500 20px/1.3 var(--l-body); color: var(--l-ink-2); }
+.dz-card { background: var(--l-bg-2); border-radius: var(--l-radius); }
+/* legacy names, now light */
+.dz-mono { font-family: var(--display); font-variant-numeric: tabular-nums; }
+.dz-label { font: 500 20px/1.2 var(--display); color: var(--l-ink-3); }
+.dz-meta { font: 400 20px/1.3 var(--display); color: var(--l-ink-3); font-variant-numeric: tabular-nums; }
+.dz-meta b { color: var(--l-ink-2); font-weight: 500; }
+.dz-go { color: var(--l-ink); }
+.dz-h1 { font: 600 72px/1.05 var(--l-title); letter-spacing: -.035em; margin: 0; }
+.dz-h2 { font: 600 44px/1.05 var(--l-title); letter-spacing: -.025em; margin: 0; }
+.dz-h3 { font: 600 30px/1.15 var(--l-title); letter-spacing: -.015em; margin: 0; }
+.dz-body { font: 400 24px/1.4 var(--display); color: var(--l-ink); }
+.dz-tag { display: inline-flex; align-items: center; gap: 8px; font: 500 20px/1 var(--display); padding: 9px 16px; border-radius: 999px; color: var(--l-ink-2); background: var(--l-bg-2); }
+.dz-tag.go { color: #fff; background: var(--l-ink); }
+.dz-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--l-ink); display: inline-block; }
+.dz-dot.pulse { animation: dz-pulse 1.6s ease-in-out infinite; }
+@keyframes dz-pulse { 50% { opacity: .3; } }
+
+/* entering: 20 px rise and fade; set animation-delay per element */
+.dz-land { opacity: 0; animation: dz-land .6s var(--ease) both; }
+@keyframes dz-land { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.dz-sweep::after { content: none; }
+@media (prefers-reduced-motion: reduce) { .dz-land { animation-name: dz-fade; } @keyframes dz-fade { from { opacity: 0; } to { opacity: 1; } } }

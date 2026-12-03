@@ -1,0 +1,54 @@
+      frameId: frame.id,
+    });
+    API.setElements([child, frame]);
+
+    expect(
+      shouldApplyFrameClip(
+        child,
+        frame as ExcalidrawFrameLikeElement,
+        {
+          ...h.state,
+          selectedElementIds: { [child.id]: true },
+          selectedElementsAreBeingDragged: true,
+        },
+        arrayToMap(h.elements),
+      ),
+    ).toBe(false);
+  });
+
+  it("should not add a newly created element to a frame behind a non-frame element", () => {
+    const cover = API.createElement({
+      id: "cover",
+      type: "rectangle",
+      x: 10,
+      y: 10,
+      width: 80,
+      height: 80,
+      backgroundColor: "#ffc9c9",
+    });
+
+    API.setElements([frame, cover]);
+
+    UI.clickTool("rectangle");
+    mouse.downAt(20, 20);
+    mouse.moveTo(40, 40);
+    mouse.upAt(40, 40);
+
+    const createdElement = h.elements.find(
+      (element) => element.id !== frame.id && element.id !== cover.id,
+    );
+
+    expect(createdElement?.frameId).toBe(null);
+    expect(h.elements.map((element) => element.id)).toEqual([
+      frame.id,
+      cover.id,
+      createdElement?.id,
+    ]);
+packages/excalidraw/components/App.tsx:6018:      .filter((element) => !this.isClippedByFrameAt(x, y, element))
+packages/excalidraw/components/App.tsx:6039:  isClippedByFrameAt(x: number, y: number, element: ExcalidrawElement) {
+packages/excalidraw/components/App.tsx:6650:  public getTopLayerFrameAtSceneCoords = (
+packages/excalidraw/components/App.tsx:6754:        ? this.getTopLayerFrameAtSceneCoords(sceneCoords)
+packages/excalidraw/components/App.tsx:8249:    const topLayerFrame = this.getTopLayerFrameAtSceneCoords({
+packages/excalidraw/components/App.tsx:8420:      ? this.getTopLayerFrameAtSceneCoords({
+packages/excalidraw/components/App.tsx:8585:      const topLayerFrame = this.getTopLayerFrameAtSceneCoords({
+packages/excalidraw/components/App.tsx:8814:    const topLayerFrame = this.getTopLayerFrameAtSceneCoords({

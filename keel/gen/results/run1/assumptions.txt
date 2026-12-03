@@ -1,0 +1,14 @@
+Excalidraw/node assumptions in keel hit when deploying memo/keeld.py unchanged on pydantic (each found by running it):
+1 memo/deploy.sh copies /home/user/excalidraw and warm/ files -> gen/deploy.sh (env vars only).
+2 keeld imports lintsplit (Excalidraw eslint splitter) unconditionally -> must be shipped.
+3 KEEL_WS defaults to /home/user/excalidraw.
+4 ANY /tmp access marks a run 'tmp-io' uncacheable; Python's tempfile probes /tmp at import -> every pytest/pyright run uncacheable.
+  Workaround without editing keeld: TMPDIR=/tmp/keel-gen (keeld's own scratch prefix).
+5 HEAVY_RE (in-flight dedupe + state memo) only matches vitest/pnpm test: pytest is never deduped.
+6 keeld runs one call at a time per session (sess.lock): fanning out units needs N sub-sessions with the same state.
+7 /exec delta = the WHOLE session state over base; a path left out reverts to base (cost one invalid run).
+8 pytest-pretty plugin changes the summary format -> -p no:pretty.
+9 uv editable install pins the repo's absolute path: the repo cannot be copied elsewhere for a cold run.
+10 pyright-python prints a version warning fetched from PyPI (network) and needs PATH=.venv/bin to find the venv.
+11 in-repo tool caches (.ruff_cache, .git/index rewritten by git describe, .hypothesis) become session state and break later hits.
+12 outputs containing durations ('time-in-output') are never cached: some units rerun even on an exact revert.

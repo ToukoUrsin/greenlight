@@ -1,0 +1,130 @@
+import { nanoid } from "nanoid";
+
+import {
+  IMAGE_MIME_TYPES,
+  MIME_TYPES,
+  bytesToHexString,
+  isPromiseLike,
+} from "@excalidraw/common";
+
+import { getRenderEnvironment } from "@excalidraw/element/renderEnvironment";
+
+import { supported as nativeFileSystemSupported } from "browser-fs-access";
+
+import type { ValueOf } from "@excalidraw/common/utility-types";
+import type { ExcalidrawElement, FileId } from "@excalidraw/element/types";
+
+import { cleanAppStateForExport } from "../appState";
+
+import { CanvasError, ImageSceneDataError } from "../errors";
+import { getScrollToContentState } from "../scene";
+
+import { decodeSvgBase64Payload } from "./encode";
+
+import { base64ToString, stringToBase64, toByteString } from "./encode";
+import { isValidExcalidrawData, isValidLibrary } from "./validate";
+import {
+  restoreAppState,
+  restoreElements,
+  restoreLibraryItems,
+} from "./restore";
+
+import { blobToArrayBuffer } from "./arrayBuffer";
+
+import type { AppState, DataURL, LibraryItem } from "../types";
+
+import type { ImportedLibraryData } from "./types";
+
+const parseFileContents = async (blob: Blob | File): Promise<string> => {
+  let contents: string;
+
+  if (blob.type === MIME_TYPES.png) {
+    try {
+      return await (await import("./image")).decodePngMetadata(blob);
+    } catch (error: any) {
+      if (error.message === "INVALID") {
+        throw new ImageSceneDataError(
+          "Image doesn't contain scene",
+          "IMAGE_NOT_CONTAINS_SCENE_DATA",
+        );
+      } else {
+        throw new ImageSceneDataError("Error: cannot restore image");
+      }
+    }
+  } else {
+    if ("text" in Blob) {
+      contents = await blob.text();
+    } else {
+      contents = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsText(blob, "utf8");
+        reader.onloadend = () => {
+          if (reader.readyState === FileReader.DONE) {
+            resolve(reader.result as string);
+          }
+        };
+      });
+    }
+    if (blob.type === MIME_TYPES.svg) {
+      try {
+        return decodeSvgBase64Payload({
+          svg: contents,
+        });
+      } catch (error: any) {
+        if (error.message === "INVALID") {
+          throw new ImageSceneDataError(
+            "Image doesn't contain scene",
+            "IMAGE_NOT_CONTAINS_SCENE_DATA",
+          );
+        } else {
+          throw new ImageSceneDataError("Error: cannot restore image");
+        }
+      }
+    }
+  }
+  return contents;
+};
+
+export const getMimeType = (blob: Blob | string): string => {
+  let name: string;
+  if (typeof blob === "string") {
+    name = blob;
+  } else {
+    if (blob.type) {
+      return blob.type;
+    }
+    name = blob.name || "";
+  }
+  if (/\.(excalidraw|json)$/.test(name)) {
+    return MIME_TYPES.json;
+  } else if (/\.png$/.test(name)) {
+    return MIME_TYPES.png;
+  } else if (/\.jpe?g$/.test(name)) {
+    return MIME_TYPES.jpg;
+  } else if (/\.svg$/.test(name)) {
+    return MIME_TYPES.svg;
+  } else if (/\.excalidrawlib$/.test(name)) {
+    return MIME_TYPES.excalidrawlib;
+  }
+  return "";
+};
+
+export const getFileHandleType = (handle: FileSystemFileHandle | null) => {
+  if (!handle) {
+    return null;
+  }
+
+  return handle.name.match(/\.(json|excalidraw|png|svg)$/)?.[1] || null;
+};
+
+export const isImageFileHandleType = (
+----
+7:import { blobToArrayBuffer } from "./arrayBuffer";
+15:  blob: Blob,
+17:  const chunks = decodePng(new Uint8Array(await blobToArrayBuffer(blob)));
+26:  blob,
+29:  blob: Blob;
+32:  const chunks = decodePng(new Uint8Array(await blobToArrayBuffer(blob)));
+46:  return new Blob([encodePng(chunks)], { type: MIME_TYPES.png });
+49:export const decodePngMetadata = async (blob: Blob) => {
+50:  const metadata = await getTEXtChunk(blob);

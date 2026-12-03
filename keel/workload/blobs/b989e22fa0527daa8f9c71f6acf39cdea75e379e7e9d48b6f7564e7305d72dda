@@ -1,0 +1,19 @@
+1:import { pointCenter, pointFrom } from "@excalidraw/math";
+2:import { act, queryByTestId, queryByText } from "@testing-library/react";
+3:import { vi } from "vitest";
+5:import {
+12:} from "@excalidraw/common";
+14:import {
+22:} from "@excalidraw/element";
+24:import * as textElementUtils from "@excalidraw/element/textElement";
+26:import type { GlobalPoint, LocalPoint } from "@excalidraw/math";
+28:import type {
+35:} from "@excalidraw/element/types";
+37:import { Excalidraw } from "../../index";
+38:import * as InteractiveCanvas from "../../renderer/interactiveScene";
+39:import * as StaticScene from "../../renderer/staticScene";
+40:import { API } from "../helpers/api";
+42:import { Keyboard, Pointer, UI } from "../helpers/ui";
+43:import { screen, render, fireEvent, unmountComponent } from "../test-utils";
+44:import { GlobalTestState } from "../test-utils";
+46:import { getTextEditor, TEXT_EDITOR_SELECTOR } from "../queries/dom";

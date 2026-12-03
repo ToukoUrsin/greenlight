@@ -1,0 +1,59 @@
+5063:  private onKeyDown = withBatchedUpdates(
+5566:  private onKeyUp = withBatchedUpdates((event: KeyboardEvent) => {
+7903:    const onKeyDown = this.onKeyDownFromPointerDownHandler(pointerDownState);
+7904:    const onKeyUp = this.onKeyUpFromPointerDownHandler(pointerDownState);
+7917:      pointerDownState.eventListeners.onKeyUp = onKeyUp;
+7918:      pointerDownState.eventListeners.onKeyDown = onKeyDown;
+8952:  private onKeyDownFromPointerDownHandler(
+8963:  private onKeyUpFromPointerDownHandler(
+        } else if (!event.repeat) {
+          // Alt changes how the point being placed or dragged binds, so re-run
+          // it now instead of on the next pointer move. Auto-repeats change
+          // nothing.
+          maybeHandleArrowPointlikeDrag({ app: this, event });
+        }
+      }
+
+      // Shift locks the angle of the point being placed or dragged, so
+      // re-run it now instead of on the next pointer move
+      if (event.key === KEYS.SHIFT && !event.repeat) {
+        maybeHandleArrowPointlikeDrag({ app: this, event });
+      }
+
+      if (this.actionManager.handleKeyDown(event)) {
+        return;
+      }
+
+      // view mode hardcoded from upstream -> disable tool switching for now
+      const shouldPreventToolSwitching = this.props.viewModeEnabled === true;
+
+      if (
+        !shouldPreventToolSwitching &&
+        this.state.viewModeEnabled &&
+        event.key === KEYS.ESCAPE
+      ) {
+        this.setActiveTool({ type: "selection" });
+        return;
+      }
+
+      if (
+        !shouldPreventToolSwitching &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey &&
+        !this.state.newElement &&
+        !this.state.selectionElement &&
+        !this.state.selectedElementsAreBeingDragged
+      ) {
+        const shape = findShapeByKey(event.key, this, event.shiftKey);
+
+        if (this.state.viewModeEnabled && !oneOf(shape, ["laser", "hand"])) {
+          return;
+        }
+
+        if (shape) {
+          if (this.state.activeTool.type !== shape) {
+            trackEvent(
+              "toolbar",
+              shape,
+              `keyboard (${

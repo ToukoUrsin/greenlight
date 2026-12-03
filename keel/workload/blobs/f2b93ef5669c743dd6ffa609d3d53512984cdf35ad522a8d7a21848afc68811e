@@ -1,0 +1,86 @@
+31:  const width = getTextWidth(_text, font, env);
+32-  return { width, height };
+33-};
+34-
+35-const DUMMY_TEXT = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toLocaleUpperCase();
+36-
+37-// FIXME rename to getApproxMinContainerWidth
+38-export const getApproxMinLineWidth = (
+39-  font: FontString,
+40-  lineHeight: ExcalidrawTextElement["lineHeight"],
+41-  env?: RenderEnvironment,
+42-) => {
+43:  const maxCharWidth = getMaxCharWidth(font, env);
+44-  if (maxCharWidth === 0) {
+45-    return (
+46-      measureText(DUMMY_TEXT.split("").join("\n"), font, lineHeight, env)
+47-        .width +
+48-      BOUND_TEXT_PADDING * 2
+49-    );
+50-  }
+51-  return maxCharWidth + BOUND_TEXT_PADDING * 2;
+52-};
+53-
+54-export const getMinTextElementWidth = (
+55-  font: FontString,
+56-  lineHeight: ExcalidrawTextElement["lineHeight"],
+57-  env?: RenderEnvironment,
+58-) => {
+59-  return measureText("", font, lineHeight, env).width + BOUND_TEXT_PADDING * 2;
+60-};
+61-
+62-export const isMeasureTextSupported = () => {
+63:  const width = getTextWidth(
+64-    DUMMY_TEXT,
+65-    getFontString({
+66-      fontSize: DEFAULT_FONT_SIZE,
+67-      fontFamily: DEFAULT_FONT_FAMILY,
+68-    }),
+69-  );
+70-  return width > 0;
+71-};
+72-
+73-export const normalizeText = (text: string) => {
+74-  return (
+75-    normalizeEOL(text)
+76-      // replace tabs with spaces so they render and measure correctly
+77-      .replace(/\t/g, "        ")
+78-  );
+79-};
+80-
+81-const splitIntoLines = (text: string) => {
+82-  return normalizeText(text).split("\n");
+83-};
+84-
+85-/**
+86- * To get unitless line-height (if unknown) we can calculate it by dividing
+87- * height-per-line by fontSize.
+88- */
+--
+202:export const getTextWidth = (
+203-  text: string,
+204-  font: FontString,
+205-  env?: RenderEnvironment,
+206-) => {
+207-  const lines = splitIntoLines(text);
+208-  let width = 0;
+209-  lines.forEach((line) => {
+210-    width = Math.max(width, getLineWidth(line, font, env));
+211-  });
+212-
+213-  return width;
+214-};
+215-
+216-export const getTextHeight = (
+217-  text: string,
+218-  fontSize: number,
+219-  lineHeight: ExcalidrawTextElement["lineHeight"],
+220-) => {
+221-  const lineCount = splitIntoLines(text).length;
+222-  return getLineHeightInPx(fontSize, lineHeight) * lineCount;
+----
+packages/common/src/utils.ts:637:export const isTestEnv = () => import.meta.env.MODE === ENV.TEST;
+packages/common/src/utils.ts-638-
+packages/common/src/utils.ts-639-export const isDevEnv = () => import.meta.env.MODE === ENV.DEVELOPMENT;
+packages/common/src/utils.ts-640-
+packages/common/src/utils.ts-641-export const isProdEnv = () => import.meta.env.MODE === ENV.PRODUCTION;

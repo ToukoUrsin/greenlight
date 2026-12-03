@@ -1,0 +1,61 @@
+12:  it("elbow arrow touches group selection side yet it remains in place after multiple moves", async () => {
+13-    const elements = [
+14-      API.createElement({
+15-        type: "rectangle",
+16-        id: "rec1",
+17-        x: 100,
+18-        y: 100,
+19-        width: 100,
+20-        height: 100,
+21-        boundElements: [{ id: "arr", type: "arrow" }],
+22-      }),
+23-      API.createElement({
+24-        type: "rectangle",
+25-        id: "rec2",
+26-        x: 220,
+27-        y: 250,
+28-        width: 100,
+29-        height: 100,
+30-        boundElements: [{ id: "arr", type: "arrow" }],
+31-      }),
+32-      API.createElement({
+33-        type: "arrow",
+34-        id: "arr",
+35-        x: 149.9,
+36-        y: 95,
+37-        width: 156,
+38-        height: 239.9,
+39-        startBinding: {
+40-          elementId: "rec1",
+41-          fixedPoint: [0.49, -0.05],
+42-          mode: "orbit",
+43-        },
+44-        endBinding: {
+45-          elementId: "rec2",
+46-          fixedPoint: [-0.05, 0.49],
+47-          mode: "orbit",
+48-        },
+49-        startArrowhead: null,
+50-        endArrowhead: "arrow",
+51-        fixedSegments: null,
+52-        points: [
+53-          pointFrom(0, 0),
+54-          pointFrom(0, -35),
+55-          pointFrom(-90, -35),
+56-          pointFrom(-90, 204),
+57-          pointFrom(66, 204),
+58-        ],
+59-        elbowed: true,
+60-      }),
+61-    ];
+62-    await render(<Excalidraw initialData={{ elements }} />);
+63-
+64-    API.setSelectedElements(elements);
+65-
+66-    expect(Object.keys(h.state.selectedElementIds).length).toBe(3);
+67-
+68-    API.executeAction(actionFlipHorizontal);
+69-    API.executeAction(actionFlipHorizontal);
+70-    API.executeAction(actionFlipHorizontal);
+71-    API.executeAction(actionFlipHorizontal);
+72-

@@ -1,0 +1,57 @@
+86:export const shouldTestInside = (element: ExcalidrawElement) => {
+87-  if (element.type === "arrow") {
+88-    return false;
+89-  }
+90-
+91-  const isDraggableFromInside =
+92-    (hasBackground(element.type) && !isTransparent(element.backgroundColor)) ||
+93-    hasBoundTextElement(element) ||
+94-    isIframeLikeElement(element) ||
+95-    isTextElement(element);
+96-
+97-  if (element.type === "line") {
+98-    return isDraggableFromInside && isPathALoop(element.points);
+99-  }
+100-
+101-  if (element.type === "freedraw") {
+102-    return isDraggableFromInside && isPathALoop(element.points);
+103-  }
+104-
+105-  return isDraggableFromInside || isImageElement(element);
+106-};
+107-
+108-export type HitTestArgs = {
+109-  point: GlobalPoint;
+110-  element: ExcalidrawElement;
+111-  threshold: number;
+942:export const isPointInElement = (
+943-  point: GlobalPoint,
+944-  element: ExcalidrawElement,
+945-  elementsMap: ElementsMap,
+946-) => {
+947-  if (
+948-    (isLinearElement(element) || isFreeDrawElement(element)) &&
+949-    !isPathALoop(element.points)
+950-  ) {
+951-    // There isn't any "inside" for a non-looping path
+952-    return false;
+953-  }
+954-
+955-  if (isFreeDrawElement(element)) {
+956-    // Test before the rotated-bounds check below: the smoothed fill can bulge
+957-    // past the recorded points, and how much of it those bounds would clip
+958-    // depends on the angle. An asymmetric loop's rotated bounds center is also
+959-    // not its rotation pivot.
+960-    const [x1, y1, x2, y2] = getElementBounds(element, elementsMap, true);
+961-    const [px, py] = pointRotateRads(
+962-      point,
+963-      pointFrom<GlobalPoint>((x1 + x2) / 2, (y1 + y2) / 2),
+964-      -element.angle as Radians,
+965-    );
+966-
+967-    // The fill follows the centerline rather than the stroke outline, and uses
+968-    // the same even-odd rule as RoughJS's filled curves.
+969-    return polygonIncludesPoint(
+970-      pointFrom<LocalPoint>(px - element.x, py - element.y),
+971-      getFreedrawFillPolygon(element),
+972-    );

@@ -1,0 +1,197 @@
+    fileHandle?: FileSystemFileHandle | null;
+    exportingFrame: NonDeleted<ExcalidrawFrameLikeElement> | null;
+    renderEnvironment?: RenderEnvironment;
+    fontResolvers?: FontResolvers;
+  },
+) => {
+  if (elements.length === 0) {
+    throw new Error(t("alerts.cannotExportEmptyCanvas"));
+  }
+
+  const config = {
+    ...getExportConfigFromAppState(appState),
+    padding: exportPadding,
+    exportingFrame,
+    fontResolvers,
+  };
+
+  if (type === "svg" || type === "clipboard-svg") {
+    const svgPromise = exportScene({
+      type: "svg",
+      data: {
+        elements,
+        appState,
+        files,
+      },
+      config: {
+        ...config,
+        embedScene: appState.exportEmbedScene && type === "svg",
+        environment: renderEnvironment,
+      },
+    });
+
+    if (type !== "svg") {
+      return fileSave(
+        svgPromise.then((svg) => {
+          // adding SVG preamble so that older software parse the SVG file
+          // properly
+          return new Blob([SVG_DOCUMENT_PREAMBLE + serializeSvg(svg)], {
+            type: MIME_TYPES.svg,
+          });
+        }),
+        {
+          description: "Export to SVG",
+          name,
+          extension: appState.exportEmbedScene ? "excalidraw.svg" : "svg",
+          mimeTypes: [IMAGE_MIME_TYPES.svg],
+          fileHandle,
+        },
+      );
+    } else if (type === "clipboard-svg") {
+      const svg = await svgPromise.then(serializeSvg);
+      try {
+        await copyTextToSystemClipboard(svg);
+      } catch (e) {
+        throw new Error(t("errors.copyToSystemClipboardFailed"));
+      }
+      return;
+    }
+  }
+
+  const tempCanvas = exportScene({
+    type: "canvas",
+    data: {
+      elements,
+      appState,
+      files,
+    },
+    config: { ...config, environment: renderEnvironment },
+  });
+
+  if (type === "png") {
+    let blob = canvasToBlob(tempCanvas);
+
+    if (appState.exportEmbedScene) {
+      blob = blob.then((blob) =>
+        import("./image").then(({ encodePngMetadata }) =>
+          encodePngMetadata({
+            blob,
+            metadata: serializeAsJSON(elements, appState, files, "local"),
+          }),
+        ),
+      );
+    }
+
+    return fileSave(blob, {
+      description: "Export to PNG",
+      name,
+      extension: appState.exportEmbedScene ? "excalidraw.png" : "png",
+      mimeTypes: [IMAGE_MIME_TYPES.png],
+      fileHandle,
+    });
+  } else if (type === "clipboard") {
+    try {
+      const blob = canvasToBlob(tempCanvas);
+      await copyBlobToClipboardAsPng(blob);
+    } catch (error: any) {
+----
+import {
+  fileOpen as _fileOpen,
+  fileSave as _fileSave,
+  supported as nativeFileSystemSupported,
+} from "browser-fs-access";
+
+import { MIME_TYPES } from "@excalidraw/common";
+
+import { normalizeFile } from "./blob";
+
+type FILE_EXTENSION = Exclude<keyof typeof MIME_TYPES, "binary">;
+
+export const fileOpen = async <M extends boolean | undefined = false>(opts: {
+  extensions?: FILE_EXTENSION[];
+  description: string;
+  multiple?: M;
+}): Promise<M extends false | undefined ? File : File[]> => {
+  // an unsafe TS hack, alas not much we can do AFAIK
+  type RetType = M extends false | undefined ? File : File[];
+
+  const mimeTypes = opts.extensions?.reduce((mimeTypes, type) => {
+    mimeTypes.push(MIME_TYPES[type]);
+
+    return mimeTypes;
+  }, [] as string[]);
+
+  const extensions = opts.extensions?.reduce((acc, ext) => {
+    if (ext === "jpg") {
+      return acc.concat(".jpg", ".jpeg");
+    }
+    return acc.concat(`.${ext}`);
+  }, [] as string[]);
+
+  const files = await _fileOpen({
+    description: opts.description,
+    extensions,
+    mimeTypes,
+    multiple: opts.multiple ?? false,
+  });
+
+  if (Array.isArray(files)) {
+    return (await Promise.all(
+      files.map((file) => normalizeFile(file)),
+    )) as RetType;
+  }
+  return (await normalizeFile(files)) as RetType;
+};
+
+export const fileSave = (
+  blob: Blob | Promise<Blob>,
+  opts: {
+    /** supply without the extension */
+    name: string;
+    /** file extension */
+    extension: FILE_EXTENSION;
+    mimeTypes?: string[];
+    description: string;
+    /** existing FileSystemFileHandle */
+    fileHandle?: FileSystemFileHandle | null;
+  },
+----
+import { nanoid } from "nanoid";
+
+import {
+  IMAGE_MIME_TYPES,
+  MIME_TYPES,
+  bytesToHexString,
+  isPromiseLike,
+} from "@excalidraw/common";
+
+import { getRenderEnvironment } from "@excalidraw/element/renderEnvironment";
+
+import { supported as nativeFileSystemSupported } from "browser-fs-access";
+
+import type { ValueOf } from "@excalidraw/common/utility-types";
+import type { ExcalidrawElement, FileId } from "@excalidraw/element/types";
+
+import { cleanAppStateForExport } from "../appState";
+
+import { CanvasError, ImageSceneDataError } from "../errors";
+import { getScrollToContentState } from "../scene";
+
+import { decodeSvgBase64Payload } from "./encode";
+
+import { base64ToString, stringToBase64, toByteString } from "./encode";
+import { isValidExcalidrawData, isValidLibrary } from "./validate";
+import {
+  restoreAppState,
+  restoreElements,
+  restoreLibraryItems,
+} from "./restore";
+
+import { blobToArrayBuffer } from "./arrayBuffer";
+
+import type { AppState, DataURL, LibraryItem } from "../types";
+
+import type { ImportedLibraryData } from "./types";
+
+const parseFileContents = async (blob: Blob | File): Promise<string> => {
+  let contents: string;

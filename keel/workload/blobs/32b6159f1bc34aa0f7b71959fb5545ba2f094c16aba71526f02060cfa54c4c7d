@@ -1,0 +1,57 @@
+packages/excalidraw/clipboard.ts:203:  await copyTextToSystemClipboard(
+packages/excalidraw/clipboard.ts:587:export const copyTextToSystemClipboard = async <
+packages/excalidraw/actions/actionClipboard.tsx:9:  copyTextToSystemClipboard,
+packages/excalidraw/actions/actionClipboard.tsx:150:        "clipboard-svg",
+packages/excalidraw/actions/actionClipboard.tsx:273:      copyTextToSystemClipboard(getTextFromElements(selectedElements));
+packages/excalidraw/components/ShareableLinkDialog.tsx:3:import { copyTextToSystemClipboard } from "../clipboard";
+packages/excalidraw/components/ShareableLinkDialog.tsx:33:      await copyTextToSystemClipboard(link);
+packages/excalidraw/data/index.ts:28:  copyTextToSystemClipboard,
+packages/excalidraw/data/index.ts:40:import { fileSave } from "./filesystem";
+packages/excalidraw/data/index.ts:137:  if (type === "svg" || type === "clipboard-svg") {
+packages/excalidraw/data/index.ts:153:      return fileSave(
+packages/excalidraw/data/index.ts:169:    } else if (type === "clipboard-svg") {
+packages/excalidraw/data/index.ts:172:        await copyTextToSystemClipboard(svg);
+packages/excalidraw/data/index.ts:204:    return fileSave(blob, {
+packages/excalidraw/actions/actionElementLink.ts:9:import { copyTextToSystemClipboard } from "../clipboard";
+packages/excalidraw/actions/actionElementLink.ts:32:          await copyTextToSystemClipboard(
+packages/excalidraw/data/blob.ts:12:import { supported as nativeFileSystemSupported } from "browser-fs-access";
+packages/excalidraw/scene/export.ts:74:  copyTextToSystemClipboard,
+packages/excalidraw/scene/export.ts:1436:    await copyTextToSystemClipboard(serializeSvg(svg));
+packages/excalidraw/components/LibraryMenuHeaderContent.tsx:7:import { fileOpen } from "../data/filesystem";
+packages/excalidraw/components/LibraryMenuHeaderContent.tsx:161:        libraryItems: fileOpen({
+packages/excalidraw/components/App.tsx:305:  copyTextToSystemClipboard,
+packages/excalidraw/components/App.tsx:340:import { fileOpen } from "../data/filesystem";
+packages/excalidraw/components/App.tsx:2941:      copyTextToSystemClipboard(element.customData.generationData.html);
+packages/excalidraw/components/App.tsx:10532:      const imageFiles = await fileOpen({
+packages/excalidraw/actions/actionExport.tsx:298:                ? t("toast.fileSavedToFilename").replace(
+packages/excalidraw/actions/actionExport.tsx:302:                : t("toast.fileSaved"),
+packages/excalidraw/actions/actionExport.tsx:356:          toast: { message: t("toast.fileSaved"), duration: 3000 },
+packages/excalidraw/scene/types.ts:129:  | "clipboard-svg"
+packages/excalidraw/data/filesystem.ts:2:  fileOpen as _fileOpen,
+packages/excalidraw/data/index.ts:137:  if (type === "svg" || type === "clipboard-svg") {
+packages/excalidraw/data/index.ts-138-    const svgPromise = exportScene({
+packages/excalidraw/data/index.ts-139-      type: "svg",
+packages/excalidraw/data/index.ts-140-      data: {
+packages/excalidraw/data/index.ts-141-        elements,
+packages/excalidraw/data/index.ts-142-        appState,
+packages/excalidraw/data/index.ts-143-        files,
+packages/excalidraw/data/index.ts-144-      },
+packages/excalidraw/data/index.ts-145-      config: {
+packages/excalidraw/data/index.ts-146-        ...config,
+packages/excalidraw/data/index.ts-147-        embedScene: appState.exportEmbedScene && type === "svg",
+packages/excalidraw/data/index.ts-148-        environment: renderEnvironment,
+packages/excalidraw/data/index.ts-149-      },
+--
+packages/excalidraw/data/index.ts:169:    } else if (type === "clipboard-svg") {
+packages/excalidraw/data/index.ts-170-      const svg = await svgPromise.then(serializeSvg);
+packages/excalidraw/data/index.ts-171-      try {
+packages/excalidraw/data/index.ts-172-        await copyTextToSystemClipboard(svg);
+packages/excalidraw/data/index.ts-173-      } catch (e) {
+packages/excalidraw/data/index.ts-174-        throw new Error(t("errors.copyToSystemClipboardFailed"));
+packages/excalidraw/data/index.ts-175-      }
+packages/excalidraw/data/index.ts-176-      return;
+packages/excalidraw/data/index.ts-177-    }
+packages/excalidraw/data/index.ts-178-  }
+packages/excalidraw/data/index.ts-179-
+packages/excalidraw/data/index.ts-180-  const tempCanvas = exportScene({
+packages/excalidraw/data/index.ts-181-    type: "canvas",

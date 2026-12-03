@@ -1,0 +1,163 @@
+    "lint-staged": "12.3.7",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    [90m1463| [39m          "x": "271.11716",
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mline element[2m > [22mresizes
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mfreedraw element[2m > [22mresizes
+[31m[1mAssertionError[22m: expected 22.82908955609792 to be close to 70.49522414559812, received difference is 47.666134589500196, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m375:26[22m[39m
+    [90m373| [39m    [34mexpect[39m(newBounds[[34m0[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m0[39m])[33m;[39m
+    [90m374| [39m    [34mexpect[39m(newBounds[[34m1[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m1[39m] [33m-[39m [34m60[39m)[33m;[39m
+    [90m375| [39m    [34mexpect[39m(newBounds[[34m2[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m2[39m] [33m+[39m [34m30[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m376| [39m    [34mexpect[39m(newBounds[[34m3[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m3[39m])[33m;[39m
+    [90m377| [39m    [34mexpect[39m(element[33m.[39mangle)[33m.[39m[34mtoBeCloseTo[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mline element[2m > [22mflips while resizing
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mfreedraw element[2m > [22mflips while resizing
+[31m[1mAssertionError[22m: expected 59.5244164109304 to be close to 137.52539919243856, received difference is 78.00098278150816, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m389:26[22m[39m
+    [90m387| [39m    [34mexpect[39m(newBounds[[34m0[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m2[39m])[33m;[39m
+    [90m388| [39m    [34mexpect[39m(newBounds[[34m1[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m3[39m] [33m-[39m [34m80[39m)[33m;[39m
+    [90m389| [39m    [34mexpect[39m(newBounds[[34m2[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m0[39m] [33m+[39m [34m140[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m390| [39m    [34mexpect[39m(newBounds[[34m3[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m1[39m])[33m;[39m
+    [90m391| [39m    [34mexpect[39m(element[33m.[39mangle)[33m.[39m[34mtoBeCloseTo[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mline element[2m > [22mresizes with locked aspect ratio
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mfreedraw element[2m > [22mresizes with locked aspect ratio
+[31m[1mAssertionError[22m: expected 16.58806757373706 to be close to 94.3851787139979, received difference is 77.79711114026084, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m404:26[22m[39m
+    [90m402| [39m    [34mexpect[39m(newBounds[[34m0[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m0[39m])[33m;[39m
+    [90m403| [39m    [34mexpect[39m(newBounds[[34m1[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m1[39m] [33m-[39m [34m60[39m)[33m;[39m
+    [90m404| [39m    [34mexpect[39m(newBounds[[34m2[39m])[33m.[39m[34mtoBeCloseTo[39m(
+    [90m   | [39m                         [31m^[39m
+    [90m405| [39m      bounds[[34m0[39m] [33m+[39m (bounds[[34m2[39m] [33m-[39m bounds[[34m0[39m]) [33m*[39m scale[33m,[39m
+    [90m406| [39m    )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mline element[2m > [22mresizes from center
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mfreedraw element[2m > [22mresizes from center
+[31m[1mAssertionError[22m: expected -0.22065658690582168 to be close to 60.495224145598115, received difference is 60.71588073250393, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m420:26[22m[39m
+    [90m418| [39m    [34mexpect[39m(newBounds[[34m0[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m0[39m] [33m-[39m [34m20[39m)[33m;[39m
+    [90m419| [39m    [34mexpect[39m(newBounds[[34m1[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m1[39m] [33m-[39m [34m30[39m)[33m;[39m
+    [90m420| [39m    [34mexpect[39m(newBounds[[34m2[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m2[39m] [33m+[39m [34m20[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m421| [39m    [34mexpect[39m(newBounds[[34m3[39m])[33m.[39m[34mtoBeCloseTo[39m(bounds[[34m3[39m] [33m+[39m [34m30[39m)[33m;[39m
+    [90m422| [39m    [34mexpect[39m(element[33m.[39mangle)[33m.[39m[34mtoBeCloseTo[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mline element[2m > [22mresizes
+[31m[1mAssertionError[22m: expected 76.92307692307692 to be 130 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 130[39m
+[31m+ 76.92307692307692[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m468:19[22m[39m
+    [90m466| [39m
+    [90m467| [39m    [35mconst[39m { width[33m,[39m height } [33m=[39m [34mgetSizeFromPoints[39m(element[33m.[39mpoints)[33m;[39m
+    [90m468| [39m    [34mexpect[39m(width)[33m.[39m[34mtoBe[39m(element[33m.[39mwidth)[33m;[39m
+    [90m   | [39m                  [31m^[39m
+    [90m469| [39m    [34mexpect[39m(height)[33m.[39m[34mtoBe[39m(element[33m.[39mheight)[33m;[39m
+    [90m470| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mline element[2m > [22mresizes from center
+[31m[1mAssertionError[22m: expected -19.712690275577188 to be close to +0, received difference is 19.712690275577188, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m556:23[22m[39m
+    [90m554| [39m    [34mexpect[39m(element[33m.[39mheight)[33m.[39m[34mtoBeCloseTo[39m(prevHeight)[33m;[39m
+    [90m555| [39m
+    [90m556| [39m    [34mexpect[39m(element[33m.[39mx)[33m.[39m[34mtoBeCloseTo[39m(prevX)[33m;[39m
+    [90m   | [39m                      [31m^[39m
+    [90m557| [39m    [34mexpect[39m(element[33m.[39my)[33m.[39m[34mtoBeCloseTo[39m(prevY)[33m;[39m
+    [90m558| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22marrow element[2m > [22mresizes with a label
+[31m[1mAssertionError[22m: expected -448.8 to be close to +0, received difference is 448.8, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m655:43[22m[39m
+    [90m653| [39m      )[33m;[39m
+    [90m654| [39m    })[33m;[39m
+    [90m655| [39m    [34mexpect[39m([34mgetBoundsFromPoints[39m(arrow)[[34m2[39m])[33m.[39m[34mtoBeCloseTo[39m(x)[33m;[39m
+    [90m   | [39m                                          [31m^[39m
+    [90m656| [39m    [34mexpect[39m(arrow[33m.[39mwidth)[33m.[39m[34mtoBeCloseTo[39m([34m2[39m [33m*[39m width)[33m;[39m
+    [90m657| [39m    [34mexpect[39m(label[33m.[39mfontSize)[33m.[39m[34mtoBeCloseTo[39m([34m40[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mmultiple selection[2m > [22mresizes with labeled arrows
+[31m[1mAssertionError[22m: expected [ [ +0, +0 ], …(1) ] to deeply equal [ [ +0, +0 ], [ 300, +0 ] ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    [[22m
+[2m      0,[22m
+[2m      0,[22m
+[2m    ],[22m
+[2m    [[22m
+[32m-     300,[39m
+[31m+     161.33333333333334,[39m
+[2m      0,[22m
+[2m    ],[22m
+[2m  ][22m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m1323:29[22m[39m
+    [90m1321| [39m    expect(topArrow.y).toBeCloseTo(selectionTop + (20 - selectionTop) …
+    [90m1322| [39m    [34mexpect[39m(topArrow[33m.[39mwidth)[33m.[39m[34mtoBeCloseTo[39m([34m300[39m)[33m;[39m
+    [90m1323| [39m    [34mexpect[39m(topArrow[33m.[39mpoints)[33m.[39m[34mtoEqual[39m([
+    [90m   | [39m                            [31m^[39m
+    [90m1324| [39m      [[34m0[39m[33m,[39m [34m0[39m][33m,[39m
+    [90m1325| [39m      [[34m300[39m[33m,[39m [34m0[39m][33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mmultiple selection[2m > [22mflips while resizing
+[31m[1mAssertionError[22m: expected -102.50626566416041 to be close to -110.52631578947367, received difference is 8.020050125313261, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m1523:30[22m[39m
+    [90m1521| [39m    [34mexpect[39m(line[33m.[39mx)[33m.[39m[34mtoBeCloseTo[39m([34m60[39m [33m*[39m scaleX)[33m;[39m
+    [90m1522| [39m    [34mexpect[39m(line[33m.[39my)[33m.[39m[34mtoBeCloseTo[39m([34m0[39m)[33m;[39m
+    [90m1523| [39m    [34mexpect[39m(lineNewBounds[[34m0[39m])[33m.[39m[34mtoBeCloseTo[39m(
+    [90m   | [39m                             [31m^[39m
+    [90m1524| [39m      (lineOrigBounds[[34m2[39m] [33m-[39m lineOrigBounds[[34m0[39m]) [33m*[39m scaleX[33m,[39m
+    [90m1525| [39m    )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m            [22m [1m[33m1 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/element/[22m[1mlinearElementEditor[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m Test Linear Elements > Test bound text element > should resize and position the bound text and bounding box correctly when 3 pointer arrow element resized 6
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m158 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m15 failed[39m[22m[2m | [22m[1m[32m2955 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:47:27
+[2m   Duration [22m 90.71s[2m (transform 12.10s, setup 74.26s, collect 423.12s, tests 657.06s, environment 91.23s, prepare 21.34s)[22m

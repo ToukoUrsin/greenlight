@@ -1,0 +1,60 @@
+1550:    const hitElement = this.getElementAtPosition(
+6017:      .filter((el) => this.hitElement(x, y, el))
+6071:  hitElement(
+6315:      const hitElement = this.getElementAtPosition(sceneX, sceneY);
+6341:      const hitElement = this.getElementAtPosition(sceneX, sceneY);
+6558:      const hitElement = this.getElementAtPosition(
+6600:      const hitElement = hitElementMightBeLocked?.locked
+6679:    const hitElement = this.getElementsAtPosition(
+7226:      hitElement = null;
+7228:      hitElement = hitElementMightBeLocked;
+          includeBoundTextElement?: boolean;
+          includeLockedElements?: boolean;
+        }
+      | {
+          allHitElements: NonDeleted<ExcalidrawElement>[];
+        }
+    ) & {
+      preferSelected?: boolean;
+    },
+  ): NonDeleted<ExcalidrawElement> | null {
+    let allHitElements: NonDeleted<ExcalidrawElement>[] = [];
+    if (opts && "allHitElements" in opts) {
+      allHitElements = opts?.allHitElements || [];
+    } else {
+      allHitElements = this.getElementsAtPosition(x, y, {
+        includeBoundTextElement: opts?.includeBoundTextElement,
+        includeLockedElements: opts?.includeLockedElements,
+      });
+    }
+
+    if (allHitElements.length > 1) {
+      if (opts?.preferSelected) {
+        for (let index = allHitElements.length - 1; index > -1; index--) {
+          if (this.state.selectedElementIds[allHitElements[index].id]) {
+            return allHitElements[index];
+          }
+        }
+      }
+      const elementWithHighestZIndex =
+        allHitElements[allHitElements.length - 1];
+
+      // If we're hitting element with highest z-index only on its bounding box
+      // while also hitting other element figure, the latter should be considered.
+      return hitElementItself({
+        point: pointFrom(x, y),
+        element: elementWithHighestZIndex,
+        // when overlapping, we would like to be more precise
+        // this also avoids the need to update past tests
+        threshold: this.getElementHitThreshold(elementWithHighestZIndex) / 2,
+        elementsMap: this.scene.getNonDeletedElementsMap(),
+        frameNameBound: isFrameLikeElement(elementWithHighestZIndex)
+          ? this.frameNameBoundsCache.get(elementWithHighestZIndex)
+          : null,
+      })
+        ? elementWithHighestZIndex
+        : allHitElements[allHitElements.length - 2];
+    }
+    if (allHitElements.length === 1) {
+      return allHitElements[0];
+    }

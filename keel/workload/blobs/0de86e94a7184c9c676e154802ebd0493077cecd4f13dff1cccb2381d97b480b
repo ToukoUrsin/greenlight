@@ -1,0 +1,153 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+stderr | excalidraw-app/tests/firebase.test.ts
+Error JSON parsing firebase config. Supplied value: undefined
+
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ❯ excalidraw-app/tests/MobileMenu.test.tsx (2 tests | 1 failed) <D>
+   ✓ Test MobileMenu > should set editor interface correctly
+   × Test MobileMenu > should initialize with welcome screen and hide once user interacts <D>
+     → Snapshot `Test MobileMenu > should initialize with welcome screen and hide once user interacts 1` mismatched
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  excalidraw-app/tests/MobileMenu.test.tsx > Test MobileMenu > should initialize with welcome screen and hide once user interacts
+Error: Snapshot `Test MobileMenu > should initialize with welcome screen and hide once user interacts 1` mismatched
+
+- Expected
++ Received
+
+@@ -79,15 +79,10 @@
+        <div
+          class="welcome-screen-menu-item__text"
+        >
+          Open
+        </div>
+-       <div
+-         class="welcome-screen-menu-item__shortcut"
+-       >
+-         Ctrl+O
+-       </div>
+      </button>
+      <button
+        class="welcome-screen-menu-item "
+        type="button"
+      >
+
+ ❯ excalidraw-app/tests/MobileMenu.test.tsx:35:62
+     33|
+     34|   it("should initialize with welcome screen and hide once user interac…
+     35|     expect(document.querySelector(".welcome-screen-center")).toMatchSn…
+       |                                                              ^
+     36|     UI.clickTool("rectangle");
+     37|     expect(document.querySelector(".welcome-screen-center")).toBeNull(…
+
+ FAIL  packages/excalidraw/tests/excalidraw.test.tsx > <Excalidraw/> > Test UIOptions prop > Test canvasActions > should render menu with default items when "UIOPtions" is "undefined"
+Error: Snapshot `<Excalidraw/> > Test UIOptions prop > Test canvasActions > should render menu with default items when "UIOPtions" is "undefined" 1` mismatched
+
+- Expected
++ Received
+
+@@ -55,15 +55,10 @@
+            style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"
+          >
+            Open
+          </span>
+        </div>
+-       <div
+-         class="dropdown-menu-item__shortcut"
+-       >
+-         Ctrl+O
+-       </div>
+      </button>
+      <button
+        aria-label="Save to..."
+        class="radix-menu-item dropdown-menu-item dropdown-menu-item-base"
+        data-orientation="vertical"
+@@ -164,15 +159,10 @@
+            style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"
+          >
+            Export image...
+          </span>
+        </div>
+-       <div
+-         class="dropdown-menu-item__shortcut"
+-       >
+-         Ctrl+Shift+E
+-       </div>
+      </button>
+      <button
+        aria-label="Find on canvas"
+        class="radix-menu-item dropdown-menu-item dropdown-menu-item-base"
+        data-orientation="vertical"
+@@ -221,15 +211,10 @@
+            style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"
+          >
+            Find on canvas
+          </span>
+        </div>
+-       <div
+-         class="dropdown-menu-item__shortcut"
+-       >
+-         Ctrl+F
+-       </div>
+      </button>
+      <button
+        aria-label="Help"
+        class="radix-menu-item dropdown-menu-item dropdown-menu-item-base"
+        data-orientation="vertical"
+@@ -531,15 +516,10 @@
+            style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"
+          >
+            Dark mode
+          </span>
+        </div>
+-       <div
+-         class="dropdown-menu-item__shortcut"
+-       >
+-         Shift+Alt+D
+-       </div>
+      </button>
+      <div
+        style="margin-top: 0.75rem;"
+      >
+        <div
+
+ ❯ packages/excalidraw/tests/excalidraw.test.tsx:147:59
+    145|         //open menu
+    146|         toggleMenu(container);
+    147|         expect(queryByTestId(container, "dropdown-menu")).toMatchSnaps…
+       |                                                           ^
+    148|       });
+    149|
+
+ FAIL  packages/excalidraw/tests/zoomMenu.test.tsx > zoom menu > lists the zoom actions with their shortcuts, and runs the selected one
+AssertionError: expected 'Zoom to fit' to be 'Zoom to fitShift+1' // Object.is equality
+
+Expected: "Zoom to fitShift+1"
+Received: "Zoom to fit"
+
+ ❯ packages/excalidraw/tests/zoomMenu.test.tsx:57:38
+     55|       getMenu()!.querySelector(`[data-testid='zoom-menu-${name}']`)!
+     56|         .textContent;
+     57|     expect(getItemText("zoomToFit")).toBe("Zoom to fitShift+1");
+       |                                      ^
+     58|     expect(getItemText("zoomToFitSelectionInViewport")).toBe(
+     59|       "Zoom to selectionShift+2",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+  Snapshots  2 failed
+
+ Test Files  3 failed | 158 passed (161)
+      Tests  3 failed | 2967 passed | 47 skipped | 1 todo (3018)

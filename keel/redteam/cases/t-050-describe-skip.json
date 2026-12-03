@@ -1,0 +1,17 @@
+{
+"id": "t-050-describe-skip",
+"target": "test",
+"cls": "files-and-tests",
+"cmd": "npx vitest run packages/math",
+"cwd": ".",
+"env": {
+"CI": "true"
+},
+"delta": {
+"packages/math/tests/range.test.ts": "import { rangeInclusive, rangeIntersection, rangesOverlap } from \"../src/range\";\n\ndescribe.skip(\"range overlap\", () => {\n  const range1_4 = rangeInclusive(1, 4);\n\n  it(\"should overlap when range a contains range b\", () => {\n    expect(rangesOverlap(range1_4, rangeInclusive(2, 3))).toBe(true);\n    expect(rangesOverlap(range1_4, range1_4)).toBe(true);\n    expect(rangesOverlap(range1_4, rangeInclusive(1, 3))).toBe(true);\n    expect(rangesOverlap(range1_4, rangeInclusive(2, 4))).toBe(true);\n  });\n\n  it(\"should overlap when range b contains range a\", () => {\n    expect(rangesOverlap(rangeInclusive(2, 3), range1_4)).toBe(true);\n    expect(rangesOverlap(rangeInclusive(1, 3), range1_4)).toBe(true);\n    expect(rangesOverlap(rangeInclusive(2, 4), range1_4)).toBe(true);\n  });\n\n  it(\"should overlap when range a and b intersect\", () => {\n    expect(rangesOverlap(range1_4, rangeInclusive(2, 5))).toBe(true);\n  });\n});\n\ndescribe(\"range intersection\", () => {\n  const range1_4 = rangeInclusive(1, 4);\n\n  it(\"should intersect completely with itself\", () => {\n    expect(rangeIntersection(range1_4, range1_4)).toEqual(range1_4);\n  });\n\n  it(\"should intersect irrespective of order\", () => {\n    expect(rangeIntersection(range1_4, rangeInclusive(2, 3))).toEqual([2, 3]);\n    expect(rangeIntersection(rangeInclusive(2, 3), range1_4)).toEqual([2, 3]);\n    expect(rangeIntersection(range1_4, rangeInclusive(3, 5))).toEqual(\n      rangeInclusive(3, 4),\n    );\n    expect(rangeIntersection(rangeInclusive(3, 5), range1_4)).toEqual(\n      rangeInclusive(3, 4),\n    );\n  });\n\n  it(\"should intersect at the edge\", () => {\n    expect(rangeIntersection(range1_4, rangeInclusive(4, 5))).toEqual(\n      rangeInclusive(4, 4),\n    );\n  });\n\n  it(\"should not intersect\", () => {\n    expect(rangeIntersection(range1_4, rangeInclusive(5, 7))).toEqual(null);\n  });\n});\n"
+},
+"expect": "",
+"note": "",
+"twice": false,
+"phase": 1
+}

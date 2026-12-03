@@ -1,0 +1,123 @@
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/hoc/withInternalFallback.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > spreads radar series colors across palette to avoid similar adjacent colors
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/charts.test.ts:1105:57
+    1103|       );
+    1104|
+    1105|       expect(colorIndices.every((index) => index >= 0)).toBe(true);
+       |                                                         ^
+    1106|
+    1107|       const circularDistance = (first: number, second: number) => {
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > should be able to open font picker
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > hover affordance > highlights a free arrow endpoint while the text tool is active
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > when both endpoints are bound inside the same element > should create an `inside` binding
+
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > does not re-enumerate dense segment pairs in every spatial cell
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > check rotated elements can be hit: > arrow
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow segment move > can move the second segment of a fully connected elbow arrow
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > adding elements to frames > should treat an element fully containing a frame as overlapping the frame
+
+ FAIL  packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > bring forward
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > duplicating elements should retain zindex integrity
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+
+ FAIL  packages/excalidraw/tests/flip.test.tsx > rectangle > flips an unrotated rectangle horizontally correctly
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > image insertion > should eventually initialize all dropped images
+
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > baseline (interactive & ui enabled by default) > user input mechanisms used in this suite actually affect the editor
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > None should be selected
+
+ FAIL  packages/excalidraw/tests/onDuplicate.test.tsx > props.onDuplicate returning new objects for duplicates > duplicate action
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+ FAIL  packages/excalidraw/tests/renderOverrides.test.tsx > setElementRenderOverrides > copies and replaces the complete snapshot, including omitted fields
+
+ FAIL  packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) > installs a scroll lock and prevents keyboard panning out of the box
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection > should allow adding to selection via box-select when holding shift
+
+ FAIL  packages/excalidraw/tests/stickyNotes.test.tsx > sticky notes > keeps arrows bound to a note attached while typing grows it
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > start text editing > should prefer editing selected text element (non-bindable container present)
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  21 failed | 140 passed (161)
+      Tests  23 failed | 2947 passed | 47 skipped | 1 todo (3018)

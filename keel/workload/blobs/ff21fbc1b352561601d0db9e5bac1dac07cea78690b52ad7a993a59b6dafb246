@@ -1,0 +1,55 @@
+        hoveredStartElement,
+        elementsMap,
+        offsetFromHeading(
+          startHeading,
+          arrow.startArrowhead
+            ? getBindingGap(hoveredStartElement) * 6
+            : getBindingGap(hoveredStartElement) * 2,
+          1,
+        ),
+      )
+    : startPointBounds;
+  const endElementBounds = hoveredEndElement
+    ? aabbForElement(
+        hoveredEndElement,
+        elementsMap,
+        offsetFromHeading(
+          endHeading,
+          arrow.endArrowhead
+            ? getBindingGap(hoveredEndElement) / 6
+            : getBindingGap(hoveredEndElement) * 2,
+          1,
+        ),
+      )
+    : endPointBounds;
+  const boundsOverlap =
+    pointInsideBounds(
+      startGlobalPoint,
+      hoveredEndElement
+        ? aabbForElement(
+            hoveredEndElement,
+            elementsMap,
+            offsetFromHeading(endHeading, BASE_PADDING, BASE_PADDING),
+          )
+        : endPointBounds,
+    ) ||
+    pointInsideBounds(
+      endGlobalPoint,
+      hoveredStartElement
+        ? aabbForElement(
+            hoveredStartElement,
+            elementsMap,
+
+packages/element/src/binding.ts:132:export const getBindingGap = (
+packages/element/src/binding.ts-133-  // only the stroke width is needed, so the gap can also be computed for a
+packages/element/src/binding.ts-134-  // bind target that doesn't exist yet (see `getTextBindingForArrowEndpoint`)
+packages/element/src/binding.ts-135-  bindTarget: Pick<ExcalidrawBindableElement, "strokeWidth">,
+packages/element/src/binding.ts-136-): number => {
+packages/element/src/binding.ts-137-  return BASE_BINDING_GAP + bindTarget.strokeWidth / 2;
+packages/element/src/binding.ts-138-};
+packages/element/src/binding.ts-139-
+packages/element/src/binding.ts-140-export const maxBindingDistance_simple = (
+packages/element/src/binding.ts-141-  zoom?: ElementsState["zoom"],
+packages/element/src/binding.ts-142-): number => {
+packages/element/src/binding.ts-143-  const BASE_BINDING_DISTANCE = Math.max(BASE_BINDING_GAP, 15);
+packages/element/src/binding.ts-144-  const zoomValue = zoom?.value && zoom.value < 1 ? zoom.value : 1;

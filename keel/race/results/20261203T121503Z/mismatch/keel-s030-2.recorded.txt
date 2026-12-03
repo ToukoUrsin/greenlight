@@ -1,0 +1,184 @@
+⎯⎯⎯⎯⎯⎯ Failed Tests 53 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  excalidraw-app/tests/collab.test.tsx > collaboration > should emit two ephemeral increments even though updates get batched
+
+ FAIL  packages/excalidraw/actions/actionDeleteSelected.test.tsx > deleting selected elements when frame selected should keep children + select them > frame only
+
+ FAIL  packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection > duplicating frames > frame selected only
+
+ FAIL  packages/excalidraw/actions/actionFlip.test.tsx > flipping re-centers selection > elbow arrow touches group selection side yet it remains in place after multiple moves
+
+ FAIL  packages/excalidraw/actions/actionProperties.test.tsx > element locking > properties when tool selected > should show active background top picks
+
+ FAIL  packages/excalidraw/components/DefaultSidebar.test.tsx > DefaultSidebar > when `docked={undefined}` & `onDock={undefined}`, should allow docking
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > should be able to open font picker
+
+ FAIL  packages/excalidraw/components/Sidebar/Sidebar.test.tsx > Sidebar > General behavior > should render custom sidebar
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > binding with linear elements > should remain bound to linear element on small position change
+
+ FAIL  packages/excalidraw/components/UserList.test.tsx > UserList > retains the local dropdown when the same account has multiple clients
+
+ FAIL  packages/excalidraw/components/hoc/withInternalFallback.test.tsx > Test internal component fallback rendering > should render only one menu per excalidraw instance (custom menu first scenario)
+
+ FAIL  packages/excalidraw/tests/MermaidToExcalidraw.test.tsx > Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid
+
+ FAIL  packages/excalidraw/tests/MermaidToExcalidraw.test.tsx > Test <MermaidToExcalidraw/> > should show error in preview when mermaid library throws error
+AssertionError: expected '' not to be '' // Object.is equality
+ ❯ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:155:56
+    153|     // mounts - asserting straight away races it (and under `--update`…
+    154|     // race silently rewrites the snapshot to the empty interim state)
+    155|     await waitFor(() => expect(editor.textContent).not.toBe(""));
+       |                                                        ^
+    156|     expect(editor.textContent).toMatchSnapshot();
+    157|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/actionStyles.test.tsx > actionStyles > should copy & paste styles via keyboard
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > isBindingEnabled defaults to true
+
+ FAIL  packages/excalidraw/tests/clipboard.test.tsx > general paste behavior > should randomize seed on paste
+
+ FAIL  packages/excalidraw/tests/colorInput.test.tsx > ColorInput error handling > shows error for invalid hex length (too short)
+
+ FAIL  packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached > elbowed=false: rectangle -> diamond
+
+ FAIL  packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached > elbowed=false: rectangle -> ellipse
+AssertionError: expected 99.9226971385604 to be less than or equal to 7
+ ❯ packages/excalidraw/tests/convertElementType.binding.test.tsx:86:26
+     84|           globalEnd,
+     85|         );
+     86|         expect(distance).toBeLessThanOrEqual(getBindingGap(converted) …
+       |                          ^
+     87|       },
+     88|     );
+
+ FAIL  packages/excalidraw/tests/convertElementType.test.tsx > convert element type > recalculates roundness type when switching between generic shapes
+
+ FAIL  packages/excalidraw/tests/cursorHint.test.tsx > cursor hint > shows hint when cycling arrow types via shortcut, and auto-hides it
+
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > check rotated elements can be hit: > arrow
+
+ FAIL  packages/excalidraw/tests/element/distribute.test.tsx > distributing > should distribute selected elements horizontally
+
+ FAIL  packages/excalidraw/tests/element/duplicate.test.tsx > group-related duplication > action-duplicating within group
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners > keeps clear of an element by its binding gap, thick strokes included
+AssertionError: expected 4 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 4
+
+ ❯ packages/excalidraw/tests/element/elbowArrow.test.tsx:1980:45
+    1978|
+    1979|     // a binding gap of 6px: the corner above the ellipse fits
+    1980|     expect(connectEllipse(2).points.length).toBe(3);
+       |                                             ^
+    1981|
+    1982|     API.setElements([]);
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow segment move > can move the second segment of a fully connected elbow arrow
+
+ FAIL  packages/excalidraw/tests/element/flowchart.test.tsx > flow chart creation > create multiple successor nodes at once
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > bring forward
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/53]⎯
+
+  Snapshots  2 updated
+             1 files removed
+
+ FAIL  packages/excalidraw/tests/elementLocking.test.tsx > element locking > box-selecting a locked element is disabled
+
+ FAIL  packages/excalidraw/tests/elementLocking.test.tsx > element locking > click-selecting a locked element is disabled
+
+ FAIL  packages/excalidraw/tests/eyeDropper.test.tsx > eye dropper > keeps the color preview within the editor container
+
+ FAIL  packages/excalidraw/tests/fileDrop.test.tsx > file drop overlay > ignores text and library-item drags, and stays visible across child boundaries
+
+ FAIL  packages/excalidraw/tests/fitToContent.test.tsx > scale-down > should zoom to fit the selected element
+
+ FAIL  packages/excalidraw/tests/flip.test.tsx > rectangle > flips an unrotated rectangle horizontally correctly
+
+ FAIL  packages/excalidraw/tests/freedrawMode.test.tsx > freedraw mode action > applies currentItemStrokeVariability to newly drawn freedraw elements
+
+ FAIL  packages/excalidraw/tests/image.test.tsx > image insertion > should eventually initialize all dropped images
+
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > baseline (interactive & ui enabled by default) > user input mechanisms used in this suite actually affect the editor
+
+ FAIL  packages/excalidraw/tests/laser.test.tsx > laser tool interactions > opens links while using the laser tool
+
+ FAIL  packages/excalidraw/tests/library.test.tsx > library items inserting > should regenerate ids but retain bindings on library insert
+
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > announcement dot (temporary) > is shown until the minimap is opened
+
+ FAIL  packages/excalidraw/tests/multiPointCreate.test.tsx > remove shape in non linear elements > rectangle
+
+ FAIL  packages/excalidraw/tests/onDuplicate.test.tsx > props.onDuplicate returning new objects for duplicates > duplicate action
+
+ FAIL  packages/excalidraw/tests/pan.test.tsx > secondary-button pan > pans past five pixels with no context menu (viewModeEnabled=false)
+
+ FAIL  packages/excalidraw/tests/renderEnvironmentLabels.test.tsx > bound labels re-measured with the host's render environment > when dragging a bound shape
+
+ FAIL  packages/excalidraw/tests/scroll.test.tsx > appState > scroll-to-content on init works with non-zero offsets
+
+ FAIL  packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) > installs a scroll lock and prevents keyboard panning out of the box
+
+ FAIL  packages/excalidraw/tests/tool.test.tsx > setActiveTool() > should expose setActiveTool on package API
+
+ FAIL  packages/excalidraw/tests/toolDrag.test.tsx > dragging a tool out of the toolbar > previews while dragging without touching the scene, and drops one note
+
+ FAIL  packages/excalidraw/tests/viewMode.test.tsx > view mode > after switching to view mode – cursor type should be pointer
+
+ FAIL  packages/excalidraw/tests/wheel.test.tsx > wheel navigation > pans on plain wheel, horizontally with shift, and zooms on ctrl/cmd+wheel
+
+ FAIL  packages/math/tests/ellipse.test.ts > segment and ellipse > detects outside segment
+AssertionError: expected [ [ +0, -0.5 ] ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   [
++     0,
++     -0.5,
++   ],
++ ]
+
+ ❯ packages/math/tests/ellipse.test.ts:120:7
+    118|         lineSegment<GlobalPoint>(pointFrom(0, -1), pointFrom(0, 1)),
+    119|       ),
+    120|     ).toEqual([]);
+       |       ^
+    121|   });
+    122| });
+
+ FAIL  packages<ROOT>/packages/events.test.tsx > event callbacks > should resolve editor:mount/editor:initialize when subscribed before mount
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  48 failed | 113 passed (161)
+      Tests  53 failed | 2917 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

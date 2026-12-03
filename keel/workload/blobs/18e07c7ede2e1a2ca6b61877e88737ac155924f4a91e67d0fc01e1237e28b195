@@ -1,0 +1,26 @@
+packages/element/src/frame.ts:284:export const getRootElements = <T extends ExcalidrawElement>(
+packages/element/src/frame.ts-285-  allElements: readonly T[],
+packages/element/src/frame.ts-286-) => {
+packages/element/src/frame.ts-287-  const frameElements = arrayToMap(getFrameLikeElements(allElements));
+packages/element/src/frame.ts-288-  return allElements.filter(
+packages/element/src/frame.ts-289-    (element) =>
+packages/element/src/frame.ts-290-      frameElements.has(element.id) ||
+packages/element/src/frame.ts-291-      !element.frameId ||
+packages/element/src/frame.ts-292-      !frameElements.has(element.frameId),
+packages/element/src/frame.ts-293-  );
+packages/element/src/frame.ts-294-};
+packages/element/src/frame.ts-295-
+packages/element/src/frame.ts-296-export const getElementsInResizingFrame = (
+      const combinedSet = new Set([
+        ...Array.from(elementIdsInGroup),
+        ...Array.from(selectedElementIds),
+      ]);
+      if (combinedSet.size !== elementIdsInGroup.size) {
+        // no incremental ids in the selected ids
+        return {
+          appState,
+          elements,
+          captureUpdate: CaptureUpdateAction.EVENTUALLY,
+        };
+      }
+    }

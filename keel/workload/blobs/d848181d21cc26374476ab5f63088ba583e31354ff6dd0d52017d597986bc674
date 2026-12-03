@@ -1,0 +1,27 @@
+/**
+ * Compare two points coordinate-by-coordinate and if
+ * they are closer than INVERSE_PRECISION it returns TRUE.
+ *
+ * @param a Point The first point to compare
+ * @param b Point The second point to compare
+ * @returns TRUE if the points are sufficiently close to each other
+ */
+export function pointsEqual<Point extends GlobalPoint | LocalPoint>(
+  a: Point,
+  b: Point,
+  tolerance: number = PRECISION,
+): boolean {
+  const abs = Math.abs;
+  return abs(a[0] - b[0]) < tolerance && abs(a[1] - b[1]) < tolerance;
+}
+
+/**
+ * Rotate a point by [angle] radians.
+ *
+ * @param point The point to rotate
+ * @param center The point to rotate around, the center point
+ * @param angle The radians to rotate the point by
+ * @returns The rotated point
+ */
+export function pointRotateRads<Point extends GlobalPoint | LocalPoint>(
+packages/element/src/elbowArrow.ts:115:const DEDUP_TRESHOLD = 1;

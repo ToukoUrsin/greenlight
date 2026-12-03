@@ -1,0 +1,83 @@
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m excalidraw-app/tests/collab.test.tsx[2m > [22mcollaboration[2m > [22mshould allow to undo / redo even on force-deleted elements
+[31m[1mAssertionError[22m: expected [ { id: 'A', …(27) }, …(1) ] to deeply equal [ ObjectContaining{…} ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    ObjectContaining {[22m
+[2m      "height": 200,[22m
+[2m      "id": "A",[22m
+[2m      "type": "rectangle",[22m
+[2m      "width": 100,[22m
+[2m    },[22m
+[31m+   {[39m
+[31m+     "angle": 0,[39m
+[31m+     "backgroundColor": "transparent",[39m
+[31m+     "boundElements": null,[39m
+[31m+     "created": 1,[39m
+[31m+     "customData": undefined,[39m
+[31m+     "fillStyle": "solid",[39m
+[31m+     "frameId": null,[39m
+[31m+     "groupIds": [],[39m
+[31m+     "height": 200,[39m
+[31m+     "id": "B",[39m
+[31m+     "index": "a1",[39m
+[31m+     "isDeleted": true,[39m
+[31m+     "link": null,[39m
+[31m+     "locked": false,[39m
+[31m+     "opacity": 100,[39m
+[31m+     "roughness": 1,[39m
+[31m+     "roundness": null,[39m
+[31m+     "seed": 1,[39m
+[31m+     "strokeColor": "#1e1e1e",[39m
+[31m+     "strokeStyle": "solid",[39m
+[31m+     "strokeWidth": 2,[39m
+[31m+     "type": "rectangle",[39m
+[31m+     "updated": 1,[39m
+[31m+     "version": 3,[39m
+[31m+     "versionNonce": 1332982868,[39m
+[31m+     "width": 100,[39m
+[31m+     "x": 0,[39m
+[31m+     "y": 0,[39m
+[31m+   },[39m
+[2m  ][22m
+
+[36m [2m❯[22m excalidraw-app/tests/collab.test.tsx:[2m201:26[22m[39m
+    [90m199| [39m        expect[33m.[39m[34mobjectContaining[39m({ [33m...[39mrect2Props[33m,[39m isDeleted[33m:[39m [35mtrue[39m })[33m,[39m
+    [90m200| [39m      ])[33m;[39m
+    [90m201| [39m      expect(h.elements).toEqual([expect.objectContaining(rect1Props)]…
+    [90m   | [39m                         [31m^[39m
+    [90m202| [39m    })[33m;[39m
+    [90m203| [39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Unhandled Errors [27m[22m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯[1m[7m Unhandled Rejection [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: Couldn't generate room key[39m
+[36m [2m❯[22m Module.generateCollaborationLinkData excalidraw-app/data/index.ts:[2m125:11[22m[39m
+    [90m123| [39m
+    [90m124| [39m  [35mif[39m ([33m![39mroomKey) {
+    [90m125| [39m    [35mthrow[39m [35mnew[39m [33mError[39m([32m"Couldn't generate room key"[39m)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m126| [39m  }
+    [90m127| [39m
+[90m [2m❯[22m Collab.startCollaboration excalidraw-app/collab/Collab.tsx:[2m508:30[22m[39m
+
+[31mThis error originated in "[1mexcalidraw-app/tests/collab.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mshould allow to undo / redo even on force-deleted elements[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+

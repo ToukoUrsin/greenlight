@@ -1,0 +1,33 @@
+packages/excalidraw/index.tsx:541:export { zoomToFitBounds, DEFAULT_OVERSCROLL } from "./viewport";
+packages/excalidraw/viewport.ts:41:export const DEFAULT_OVERSCROLL = 150;
+packages/excalidraw/viewport.ts:94:     * `true` (default) uses {@link DEFAULT_OVERSCROLL}, `false` disables
+packages/excalidraw/components/App.viewport.ts:32:  DEFAULT_OVERSCROLL,
+packages/excalidraw/components/App.viewport.ts:63:const SNAP_BACK_ANIMATION_DURATION = 250;
+packages/excalidraw/components/App.viewport.ts:67:const SCROLL_CONSTRAINTS_SNAP_BACK_DELAY = 200;
+packages/excalidraw/components/App.viewport.ts:188:    return DEFAULT_OVERSCROLL;
+packages/excalidraw/components/App.viewport.ts:395:  duration = SNAP_BACK_ANIMATION_DURATION,
+packages/excalidraw/components/App.viewport.ts:964:    SCROLL_CONSTRAINTS_SNAP_BACK_DELAY,
+   × rubberband overscroll (integration) > continues rubberband snap-back while wheel-zooming <D>
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) > continues rubberband snap-back while wheel-zooming
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/scrollConstraints.test.tsx:1286:9
+    1284|       expect(
+    1285|         AnimationController.running(h.app.viewport.snapBackAnimationKe…
+    1286|       ).toBe(false);
+       |         ^
+    1287|       expect(h.state.zoom.value).toBeGreaterThan(zoomBefore);
+    1288|       const restingViewport = constrainScrollState(h.state);
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 39 skipped (40)

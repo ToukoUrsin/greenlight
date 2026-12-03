@@ -1,0 +1,142 @@
+        {app.props.aiEnabled !== false && app.plugins.diagramToCode && (
+          <DropdownMenu.Item
+            onSelect={() => app.onMagicframeToolSelect()}
+            icon={MagicIcon}
+            data-testid="toolbar-magicframe"
+            badge={<DropdownMenu.Item.Badge>AI</DropdownMenu.Item.Badge>}
+            disabled={isToolButtonDisabled(app, "magicframe")}
+          >
+            {t("toolBar.magicframe")}
+          </DropdownMenu.Item>
+        )}
+      </DropdownMenu.Content>
+    </DropdownMenu>
+  );
+};
+
+/** the main (desktop/tablet) toolbar island */
+export const Toolbar = ({
+  app,
+  appState,
+  setAppState,
+  UIOptions,
+  onPenModeToggle,
+  onLockToggle,
+  heading,
+  foldedCount = 0,
+}: {
+  app: AppClassProperties;
+  appState: UIAppState;
+  setAppState: React.Component<any, AppState>["setState"];
+  UIOptions: AppProps["UIOptions"];
+  onPenModeToggle: AppClassProperties["togglePenMode"];
+  onLockToggle: () => void;
+  heading: React.ReactNode;
+  /**
+   * how many tools (in `TOOLBAR_FOLD_ORDER`) didn't fit the toolbar's column
+   * and render in the extra-tools dropdown instead (see `useToolbarFolding`)
+   */
+  foldedCount?: number;
+}) => {
+  const editorInterface = useEditorInterface();
+  const isCompactStylesPanel = useStylesPanelMode() === "compact";
+
+  const activeTool = appState.activeTool;
+  const toolProps = { app, activeTool };
+
+  const folded = new Set<FoldableToolType>(
+    TOOLBAR_FOLD_ORDER.slice(0, foldedCount),
+  );
+  // in toolbar order
+  const foldedTools = [...TOOLBAR_FOLD_ORDER]
+    .reverse()
+    .filter((type) => folded.has(type));
+  const shows = (type: FoldableToolType) => !folded.has(type);
+
+  return (
+    <Island
+      padding={1}
+      className={clsx("App-toolbar", {
+        "zen-mode": appState.zenModeEnabled,
+        "App-toolbar--compact": isCompactStylesPanel,
+      })}
+      data-viewport-ui="top"
+    >
+      <HintViewer
+        appState={appState}
+        isMobile={editorInterface.formFactor === "phone"}
+        editorInterface={editorInterface}
+        app={app}
+      />
+      {heading}
+      <Stack.Row gap={isCompactStylesPanel ? 0.5 : 1}>
+        {/* in compact UI the pen mode button is rendered as a separate
+            floating button below the compact actions menu */}
+        {!isCompactStylesPanel && (
+          <PenModeButton
+            checked={appState.penMode}
+            onChange={() => onPenModeToggle(null)}
+            title={t("toolBar.penMode")}
+            penDetected={appState.penDetected}
+          />
+        )}
+        {app.props.activeTool == null && (
+          <>
+            <LockButton
+              checked={appState.activeTool.locked}
+              onChange={onLockToggle}
+              title={t("toolBar.lock")}
+              // the active tool — including its lock state — is host-controlled
+              disabled={app.props.activeTool != null}
+            />
+          )
+        : 0;
+      if (count === renderedCountRef.current) {
+        return;
+      }
+      if (sync) {
+        flushSync(() => setFoldedCount(count));
+      } else {
+        setFoldedCount(count);
+      }
+    };
+
+    /** sets the column track from the rendered toolbar, and folds to fit */
+    const update = (sync: boolean) => {
+      metrics = measure();
+      if (!metrics) {
+        columns.style.removeProperty(TRACK_VAR);
+      } else if (columns.style.getPropertyValue(TRACK_VAR) !== metrics.track) {
+        columns.style.setProperty(TRACK_VAR, metrics.track);
+      }
+      fold(sync);
+    };
+
+    let frame = 0;
+    const observer = new ResizeObserver((entries) => {
+      // the toolbar resizes when tools fold (same track), or when its own
+      // content changes (e.g. the collab laser button, a forced tool hiding
+      // the lock button)
+      if (
+        entries.some((entry) => entry.target === row) &&
+        measure()?.track !== metrics?.track
+      ) {
+        // a new track resizes the regions, which are observed and not
+        // deeper than the toolbar: deferred to the next frame, so it can't
+        // trip the ResizeObserver loop limit
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => update(true));
+        return;
+      }
+      fold(true);
+    });
+    observer.observe(region);
+    observer.observe(row);
+    update(false);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      columns.style.removeProperty(TRACK_VAR);
+    };
+  }, [columnsRef, enabled, layoutKey]);

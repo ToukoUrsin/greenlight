@@ -1,0 +1,93 @@
+FontPickerListItem.tsx:19:  isHovered: boolean;
+FontPickerListItem.tsx:23:  onHover: (fontFamily: FontFamily) => void;
+FontPickerListItem.tsx:51:  isHovered,
+FontPickerListItem.tsx:54:  onHover,
+FontPickerListItem.tsx:73:        isHovered,
+FontPickerListItem.tsx:81:      onMouseMove={() => {
+FontPickerListItem.tsx:83:        if (!dnd?.dragState && !isHovered) {
+FontPickerListItem.tsx:84:          onHover(font.value);
+FontPickerListItem.tsx:122:    prev.isHovered === next.isHovered &&
+FontPickerListItem.tsx:125:    prev.onHover === next.onHover &&
+FontPicker.tsx:275:  hoveredFontFamily: FontFamily | null;
+FontPicker.tsx:280:  onHover: (fontFamily: FontFamily) => void;
+FontPicker.tsx:290:    hoveredFontFamily,
+FontPicker.tsx:294:    onHover,
+FontPicker.tsx:367:                hoveredFontFamily={hoveredFontFamily}
+FontPicker.tsx:369:                onHover={onHover}
+FontPicker.tsx:393:    prev.hoveredFontFamily === next.hoveredFontFamily &&
+FontPickerList.tsx:50:  hoveredFontFamily: FontFamily | null;
+FontPickerList.tsx:52:  onHover: (value: FontFamily) => void;
+FontPickerList.tsx:66:    hoveredFontFamily,
+FontPickerList.tsx:68:    onHover,
+FontPickerList.tsx:98:    const [localHoveredFontFamily, setLocalHoveredFontFamily] =
+FontPickerList.tsx:165:      hoveredFontFamily,
+FontPickerList.tsx:228:    const hoverFontFamily = useCallback(
+FontPickerList.tsx:234:          // an unregistered family has no metrics yet, so its hover stays
+FontPickerList.tsx:238:          setLocalHoveredFontFamily(fontFamily);
+FontPickerList.tsx:243:        setLocalHoveredFontFamily(null);
+FontPickerList.tsx:244:        onHover(fontFamily);
+FontPickerList.tsx:246:      [onHover, onLeave, registeredFonts],
+FontPickerList.tsx:253:    const hoverRowFontFamily = useStableCallback(hoverFontFamily);
+FontPickerList.tsx:256:      setLocalHoveredFontFamily(null);
+FontPickerList.tsx:260:    // Once the family has registered, its hover moves on to the canvas
+FontPickerList.tsx:261:    // preview. The picker's own hover is dropped only when that has caught up
+FontPickerList.tsx:265:    const promotedHoverRef = useRef<FontFamily | null>(null);
+FontPickerList.tsx:267:      if (localHoveredFontFamily === null) {
+FontPickerList.tsx:268:        promotedHoverRef.current = null;
+FontPickerList.tsx:269:      } else if (hoveredFontFamily === localHoveredFontFamily) {
+FontPickerList.tsx:270:        setLocalHoveredFontFamily(null);
+FontPickerList.tsx:272:        isCustomFontFamily(localHoveredFontFamily) &&
+FontPickerList.tsx:273:        registeredFonts.has(localHoveredFontFamily) &&
+FontPickerList.tsx:274:        promotedHoverRef.current !== localHoveredFontFamily
+FontPickerList.tsx:276:        promotedHoverRef.current = localHoveredFontFamily;
+FontPickerList.tsx:277:        onHover(localHoveredFontFamily);
+FontPickerList.tsx:279:    }, [localHoveredFontFamily, hoveredFontFamily, onHover, registeredFonts]);
+FontPickerList.tsx:299:    const hoveredFont = useMemo(() => {
+FontPickerList.tsx:300:      const activeHoveredFontFamily =
+FontPickerList.tsx:301:        localHoveredFontFamily ?? hoveredFontFamily;
+FontPickerList.tsx:302:      if (activeHoveredFontFamily) {
+FontPickerList.tsx:304:          (font) => font.value === activeHoveredFontFamily,
+FontPickerList.tsx:316:      hoveredFontFamily,
+FontPickerList.tsx:317:      localHoveredFontFamily,
+FontPickerList.tsx:323:      if (hoveredFont || !searchTerm) {
+FontPickerList.tsx:330:        hoverFontFamily(firstFont.value);
+FontPickerList.tsx:331:      } else if (hoveredFontFamily || localHoveredFontFamily) {
+FontPickerList.tsx:335:      hoveredFont,
+FontPickerList.tsx:336:      hoveredFontFamily,
+FontPickerList.tsx:337:      localHoveredFontFamily,
+FontPickerList.tsx:341:      hoverFontFamily,
+FontPickerList.tsx:347:    // keyboard. Never when it moves for another reason - a hover preview
+FontPickerList.tsx:350:    const shouldRevealHoveredFontRef = useRef(true);
+FontPickerList.tsx:351:    const hoveredFontValue = hoveredFont?.value;
+FontPickerList.tsx:352:    const isFirstFontHovered = selectableFonts[0]?.value === hoveredFontValue;
+FontPickerList.tsx:354:      if (!shouldRevealHoveredFontRef.current) {
+FontPickerList.tsx:357:      shouldRevealHoveredFontRef.current = false;
+FontPickerList.tsx:358:      if (hoveredFontValue === undefined) {
+FontPickerList.tsx:365:      ).find((button) => button.value === String(hoveredFontValue));
+FontPickerList.tsx:368:      row?.scrollIntoView?.({ block: isFirstFontHovered ? "end" : "nearest" });
+FontPickerList.tsx:370:    }, [hoveredFontValue]);
+FontPickerList.tsx:375:          shouldRevealHoveredFontRef.current = true;
+FontPickerList.tsx:381:          hoveredFont &&
+FontPickerList.tsx:382:          !hoveredFont.next
+FontPickerList.tsx:394:          hoveredFont,
+FontPickerList.tsx:397:          onHover: hoverFontFamily,
+FontPickerList.tsx:416:        hoveredFont,
+FontPickerList.tsx:419:        hoverFontFamily,
+FontPickerList.tsx:457:              isHovered={font.value === hoveredFont?.value}
+FontPickerList.tsx:460:              onHover={hoverRowFontFamily}
+FontPickerList.tsx:537:        onPointerLeave={leaveFontFamily}
+FontPickerList.tsx:547:                setLocalHoveredFontFamily(null);
+FontPickerList.tsx:575:          className="dropdown-menu fonts manual-hover"
+FontPickerList.tsx:604:    prev.hoveredFontFamily !== next.hoveredFontFamily &&
+keyboardNavHandlers.ts:11:  hoveredFont: Node<FontDescriptor> | undefined;
+keyboardNavHandlers.ts:15:  onHover: (value: FontFamily) => void;
+keyboardNavHandlers.ts:21:  hoveredFont,
+keyboardNavHandlers.ts:25:  onHover,
+keyboardNavHandlers.ts:43:    if (hoveredFont?.value) {
+keyboardNavHandlers.ts:44:      onSelect(hoveredFont.value);
+keyboardNavHandlers.ts:51:    if (hoveredFont?.next) {
+keyboardNavHandlers.ts:52:      onHover(hoveredFont.next.value);
+keyboardNavHandlers.ts:54:      onHover(filteredFonts[0].value);
+keyboardNavHandlers.ts:61:    if (hoveredFont?.prev) {
+keyboardNavHandlers.ts:62:      onHover(hoveredFont.prev.value);
+keyboardNavHandlers.ts:64:      onHover(filteredFonts[filteredFonts.length - 1].value);

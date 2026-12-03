@@ -1,0 +1,723 @@
+[
+ {
+  "id": "scale",
+  "file": "deck/charts/scale.svg",
+  "hero": true,
+  "on_chart": "Agents wait less on keel.",
+  "headline": "Tool-wait per agent: 10 agents waited 456 s each on plain sandboxes and 125 s on keel with 20 machines (3.64x less); 100 agents waited 432 s each on plain sandboxes and 302 s on keel with 20 machines (1.43x less).",
+  "source": "Per agent = the run total divided by its agents; tool-wait counts only the calls that finished on both sides; cost = the whole run at Boat list price with recorded think time, in cents per agent. Bars share one scale from zero across both panels (one for seconds, one for cents). 10 agents = the newest 10-session replay with a table.md; 100 agents = the final N=100 claim when it is measured, else race.n100_6large. race/results/micro-20261203T135355Z/table.md: 10 recorded agent sessions replayed, 210 tool calls finished on both sides; plain = one default sandbox per agent, keel = 20 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 10/10, keel 10/10; written 3.12.2026 13:59 UTC; identical outputs 172/210 normalised, 195/210 after dropping fs metadata. Claim memo.micro_w3_20, verdict \"unverified\". Calls that ended in an error (left out of the comparison): plain 0, keel 0. The table's own per-session line, 10 sessions finished on both sides: mean 456 vs 125 s, median 462 vs 74 s. race/results/20261203T140102Z-keelrerun/table.md: 100 recorded agent sessions replayed, 1,638 tool calls finished on both sides; plain = one default sandbox per agent, keel = 20 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 100/100, keel 100/100; written 3.12.2026 14:23 UTC; identical outputs 1344/1638 normalised, 1441/1638 after dropping fs metadata. Claim race.n100_final_cold, verdict \"unverified\". Calls that ended in an error (left out of the comparison): plain 16, keel 0. The table's own per-session line, 95 sessions finished on both sides: mean 454 vs 323 s, median 402 vs 276 s.",
+  "claim_ids": [
+   "memo.micro_w3_20",
+   "race.n100_final_cold",
+   "race.n100_final_cold_cost",
+   "race.n100_final_cold_cpu"
+  ],
+  "repro": "python3 race/report.py <run dir> --keel-machines <machines>; python3 claims/build.py; python3 deck/charts/build.py",
+  "values": {
+   "rows": [
+    {
+     "agents": 10,
+     "run": "race/results/micro-20261203T135355Z",
+     "keel_machines": "20 large",
+     "calls_compared": 210,
+     "tool_wait_s_total": [
+      4561.5,
+      1254.4
+     ],
+     "tool_wait_s_per_agent": [
+      456.15,
+      125.44
+     ],
+     "cost_usd_total": [
+      0.0513,
+      0.1701
+     ],
+     "cents_per_agent": [
+      0.513,
+      1.701
+     ],
+     "sessions_finished": {
+      "plain": 10,
+      "keel": 10
+     },
+     "identical": "172/210",
+     "identical_after_fs_metadata": "195/210"
+    },
+    {
+     "agents": 100,
+     "run": "race/results/20261203T140102Z-keelrerun",
+     "keel_machines": "20 large",
+     "calls_compared": 1638,
+     "tool_wait_s_total": [
+      43173.0,
+      30249.9
+     ],
+     "tool_wait_s_per_agent": [
+      431.73,
+      302.5
+     ],
+     "cost_usd_total": [
+      0.4757,
+      0.5497
+     ],
+     "cents_per_agent": [
+      0.4757,
+      0.5497
+     ],
+     "sessions_finished": {
+      "plain": 100,
+      "keel": 100
+     },
+     "identical": "1344/1638",
+     "identical_after_fs_metadata": "1441/1638"
+    }
+   ]
+  }
+ },
+ {
+  "id": "verify-loop",
+  "file": "deck/charts/verify-loop.svg",
+  "hero": true,
+  "on_chart": "One ticket: seconds waiting on checks.",
+  "headline": "One ticket, two Claude Code agents: the plain one waited 711 s on its checks, the keel one 22.9 s.",
+  "source": "live/demo/card.json, run pair5: one pair of Claude Code agents (haiku), the same ticket, started at the same instant; seconds each agent waited on its shell calls, by check (calls that chain several checks count as tests). Plain: its own default sandbox; keel: one shared large machine. Solved in a cold recheck: plain True, keel True. Time to done: 814 s vs 70.1 s. Written 3.12.2026 14:56 UTC. Per-call files: live/runs/pair5/*/calls.jsonl. Notes written on the card: the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2; build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false).",
+  "claim_ids": [
+   "live.pair5.cost_per_use",
+   "live.pair5.cost_whole",
+   "live.pair5.machine_seconds",
+   "live.pair5.time",
+   "live.pair5.tool_wait"
+  ],
+  "repro": "bash live/demo.sh <mutants>; python3 deck/charts/build.py",
+  "values": {
+   "plain": {
+    "tests": 531.4146000000001,
+    "lint": 136.8988,
+    "typecheck": 37.221999999999994,
+    "other": 5.7137
+   },
+   "keel": {
+    "tests": 13.514199999999999,
+    "lint": 3.1542000000000003,
+    "typecheck": 3.9869000000000003,
+    "other": 2.2243000000000004
+   }
+  }
+ },
+ {
+  "id": "verify-loop-proof",
+  "file": "deck/charts/verify-loop-proof.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "One ticket, two Claude Code agents: the plain one waited 711 s on its checks, the keel one 22.9 s.",
+  "source": "live/demo/card.json, run pair5: one pair of Claude Code agents (haiku), the same ticket, started at the same instant; seconds each agent waited on its shell calls, by check (calls that chain several checks count as tests). Plain: its own default sandbox; keel: one shared large machine. Solved in a cold recheck: plain True, keel True. Time to done: 814 s vs 70.1 s. Written 3.12.2026 14:56 UTC. Per-call files: live/runs/pair5/*/calls.jsonl. Notes written on the card: the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2; build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false).",
+  "claim_ids": [
+   "live.pair5.cost_per_use",
+   "live.pair5.cost_whole",
+   "live.pair5.machine_seconds",
+   "live.pair5.time",
+   "live.pair5.tool_wait"
+  ],
+  "repro": "bash live/demo.sh <mutants>; python3 deck/charts/build.py",
+  "values": {
+   "plain": {
+    "tests": 531.4146000000001,
+    "lint": 136.8988,
+    "typecheck": 37.221999999999994,
+    "other": 5.7137
+   },
+   "keel": {
+    "tests": 13.514199999999999,
+    "lint": 3.1542000000000003,
+    "typecheck": 3.9869000000000003,
+    "other": 2.2243000000000004
+   }
+  }
+ },
+ {
+  "id": "verify-loop-own-baselines",
+  "file": "deck/charts/verify-loop-own-baselines.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Against the cold run of the same command in the same measurement, one verify takes 103 s cold and 6.48 s on keel.",
+  "source": "NOT one run: the medians of three claims added up; grey = the cold run of the same command inside each claim, on the same machine as its keel number. Measured 3.12.2026: tests warm.vitest_cov (median of 183 cases, 16 vCPU, 12:18 UTC, identical 182/183); lint rw.lint_first_call (median of 307 mutants, 12:21 UTC, identical 307/307); typecheck warm.tsc_body (median of 40 edits, 16 vCPU, 10:36 UTC, identical 40/40). Result files: warm/results/tests-verify-wave2-summary.json, rewrite/results/oracle-v3-summary.json, warm/results/verify-tc-proc-xlarge.jsonl.",
+  "claim_ids": [
+   "warm.vitest_cov",
+   "rw.lint_first_call",
+   "warm.tsc_body"
+  ],
+  "repro": "python3 claims/build.py && python3 deck/charts/build.py",
+  "values": {
+   "cold": {
+    "tests": 33.85,
+    "lint": 58.213,
+    "typecheck": 11.1435
+   },
+   "keel": {
+    "tests": 6.181,
+    "lint": 0.1,
+    "typecheck": 0.195
+   }
+  }
+ },
+ {
+  "id": "layer-tests",
+  "file": "deck/charts/layer-tests.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "After an edit, keel answers the full test command in 6.18 s instead of 33.9 s (median); the test verdicts matched in 182 of 183 cases.",
+  "source": "'pnpm test:app' after an edit, served by warm Vitest running only the test files whose v8 coverage touches the edit (183 cases: 123 injected bugs + 60 recorded agent states; files run p50 2, max 116 of 161) vs a cold full run, 16 vCPU. Measured 3.12.2026 12:18 UTC. Identical outputs: 182/183 same per-test verdicts (exit, FAIL set, totals); 96/183 strictly equal text after normalize. Claim warm.vitest_cov, warm/results/tests-verify-wave2-summary.json. Claim verdict \"unverified\": faster, but outputs were not equal in every case.",
+  "claim_ids": [
+   "warm.vitest_cov"
+  ],
+  "repro": "python3 warm/vverify.py <cases_dir> <cold_dir> warm/results/tests-verify-wave2.jsonl   # testd vs cold full run (warm/coldrun.py) on xlarge; summary -> warm/results/tests-verify-wave2-summary.json",
+  "values": {
+   "baseline": 33.85,
+   "keel": 6.181,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "layer-typecheck",
+  "file": "deck/charts/layer-typecheck.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Typecheck after an edit takes 0.195 s on keel instead of 11.1 s, because the type checker is already loaded.",
+  "source": "pnpm test:typecheck after an edit: warm in-process tsc driver (program kept in memory) vs cold tsc, median of 40 edits (16 vCPU). Measured 3.12.2026 10:36 UTC. Identical outputs: 40/40 byte-identical. Claim warm.tsc_body, warm/results/verify-tc-proc-xlarge.jsonl.",
+  "claim_ids": [
+   "warm.tsc_body"
+  ],
+  "repro": "warm/verify.py on an xlarge (40 body edits, cold vs warm) -> warm/results/verify-tc-proc-xlarge.jsonl",
+  "values": {
+   "baseline": 11.1435,
+   "keel": 0.195,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "layer-tsgo",
+  "file": "deck/charts/layer-tsgo.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Where tsgo's answer is proven equal to tsc's, a cold typecheck takes 2.27 s instead of 12.9 s.",
+  "source": "Typecheck with tsgo (TypeScript 7 native) instead of tsc, cold, default 4 vCPU sandbox, wall s median of 3 (CPU 21.4 -> 8.13 CPU-s). Answered only when a safety rule on tsgo's output allows: 708 of 865 oracle cases (mutants, generated type-breaking edits, recorded agent states). Measured 3.12.2026 13:24 UTC. Identical outputs: 708/708 answered natively byte-identical to tsc; verdict 865/865. Claim native.tsgo, native/results/summary.json.",
+  "claim_ids": [
+   "native.tsgo"
+  ],
+  "repro": "bash native/bench_cold.sh   # on a default keel-base sandbox; python3 native/summarize.py -> native/results/summary.json; oracle: python3 native/eval_rule.py native/results/oracle-*.jsonl",
+  "values": {
+   "baseline": 12.87,
+   "keel": 2.27,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "layer-lint",
+  "file": "deck/charts/layer-lint.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "The first lint after an edit takes 0.1 s on keel instead of 58.2 s: unchanged files are proven unchanged, not linted again.",
+  "source": "pnpm test:code after an edit, FIRST call on that state: keel-lint (certificates per file + import-graph proof for import/no-cycle, warm ESLint only on dirty files) vs real ESLint, median of 307 mutants. Measured 3.12.2026 12:21 UTC. Identical outputs: 307/307 byte-identical (stdout, stderr, exit) vs real ESLint. Claim rw.lint_first_call, rewrite/results/oracle-v3-summary.json.",
+  "claim_ids": [
+   "rw.lint_first_call"
+  ],
+  "repro": "on a keel-base sandbox: bash rewrite/oracle.sh 520 12 1 && python3 rewrite/oracle_summary.py rewrite/results/oracle3",
+  "values": {
+   "baseline": 58.213,
+   "keel": 0.1,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "layer-trace",
+  "file": "deck/charts/layer-trace.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Recording every file a full ESLint run reads: 41.8 s with keel-trace, 96.1 s with strace, 40.8 s with no tracer.",
+  "source": "Read-set tracing of a full ESLint run (pnpm test:code): eBPF keel-trace vs strace -f --seccomp-bpf (what memo used), wall s, median of 3 vs 1 runs on sb1. Measured 3.12.2026 11:55 UTC. Identical outputs: lost events 0; read-set: see trace.reads. Claim trace.vs_strace, trace/results/sb1/speed.jsonl. Price of tracing at all: full ESLint run under keel-trace vs untraced, wall s, median of 3 vs 3 runs on sb1. Measured 3.12.2026 11:55 UTC. Identical outputs: exit 0 both. Claim trace.overhead, trace/results/sb1/speed.jsonl.",
+  "claim_ids": [
+   "trace.vs_strace",
+   "trace.overhead"
+  ],
+  "repro": "cd ~/trace && python3 bench.py speed git-status,grep,prettier,vitest-one,tsc,eslint 5 plain,keel,strace   # on a trace- sandbox -> trace/results/<host>/speed.jsonl",
+  "values": {
+   "untraced": 40.84,
+   "keel_trace": 41.81,
+   "strace": 96.08,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "layer-clone",
+  "file": "deck/charts/layer-clone.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "A new isolated machine is ready in 12.4 ms as a memory clone; boat fork --wait takes 8,600 ms.",
+  "source": "A fresh isolated machine that runs 'true': Firecracker memory clone inside a Boat sandbox vs boat fork --wait (2 forks, median). Measured 3.12.2026 10:39 UTC. Identical outputs: same exit; clock and kernel RNG reset per job. Claim sub.clone, substrate/results/report-latest.md.",
+  "claim_ids": [
+   "sub.clone"
+  ],
+  "repro": "bash substrate/bench.sh <sub-dev sandbox id>   # tables -> substrate/results/report-latest.md",
+  "values": {
+   "baseline": 8602.0,
+   "keel": 12.35,
+   "unit": "ms"
+  }
+ },
+ {
+  "id": "layer-remote-fork",
+  "file": "deck/charts/layer-remote-fork.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "A warm template gives its first answer on an empty machine in 93 ms; with boat fork it takes 17,000 ms.",
+  "source": "First result ('true') from a warm microVM template on a machine that has nothing yet (B, 2.2 ms): remote fork (pages on demand over IPv6 + working-set prefetch) vs boat fork of the template machine + restart celld + first clone. Measured 3.12.2026 13:07 UTC. Outputs not compared in this measurement. Claim mesh.first_contact, mesh/results/RESULTS.md.",
+  "claim_ids": [
+   "mesh.first_contact"
+  ],
+  "repro": "python3 mesh/remote_fork.py run ...   # on a target sandbox; see mesh/demo.sh and mesh/results/final-first-contact.txt",
+  "values": {
+   "baseline": 17000.0,
+   "keel": 93.0,
+   "unit": "ms"
+  }
+ },
+ {
+  "id": "layer-resume",
+  "file": "deck/charts/layer-resume.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Best case only: a full test run resumed from a checkpoint finishes in 10.6 s instead of 331 s; the median edit gains nothing.",
+  "source": "FULL vitest suite (161 files, pnpm test:app --watch=false, 2-vCPU microVM) after a syntax error in a SOURCE file that is first read late (excalidraw-app/data/firebaseSDK.ts, reusable 0.993): resumed from checkpoint 63/63 vs a QUIET cold run (331.2 s; the cold run of this pair, next to 5 other VMs, took 446.5 s). Two more late source files: 211.2 vs 446.2 s, 221.1 vs 445.6 s (same load). Such files are rare: 658 of 985 source files give zero gain. Measured 3.12.2026 12:00 UTC. Identical outputs: 3/3 equal. Claim res.w2_full_source_edit, resume/out/w2/ver-vtfull-p-src.txt. Median of other edits, claim res.w2_full_median: 391 s cold vs 388 s resumed (6/6 equal).",
+  "claim_ids": [
+   "res.w2_full_source_edit",
+   "res.w2_full_median"
+  ],
+  "repro": "boat exec bx_p3bfq8sn -- \"cd ~/res && python3 src/verify.py vtfull-p --par 3 --min-fraction 0.2 --tag=-src --src-kind syntaxerror --files /home/user/excalidraw/excalidraw-app/data/firebaseSDK.ts,/home/user/excalidraw/excalidraw-app/collab/Portal.tsx,/home/user/excalidraw/excalidraw-app/data/localStorage.ts\"",
+  "values": {
+   "baseline": 331.2,
+   "keel": 10.58,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "layer-pydantic",
+  "file": "deck/charts/layer-pydantic.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "On a second stack (pydantic, Python) the same 10 agent sessions waited 436 s on tools instead of 1,730 s.",
+  "source": "pydantic, 10 agent sessions: coverage-per-test-file selection (generic core 96 lines + pytest plugin 54 lines), misses in ONE pytest run, vs one cold sandbox per session (tool-wait sum). Measured 3.12.2026 12:38 UTC. Identical outputs: 40/40 test verdicts, 80/80 typecheck+lint outputs. Claim gen.v3_sessions, gen/results/v3/keel.json. Before that, keel unchanged LOST on this stack: 1,730 s vs 5,490 s (claim gen.w2_gitdir).",
+  "claim_ids": [
+   "gen.v3_sessions",
+   "gen.w2_gitdir"
+  ],
+  "repro": "see gen/results/v3/README",
+  "values": {
+   "baseline": 1727.86,
+   "keel": 435.565,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "layers-overview",
+  "file": "deck/charts/layers-overview.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "One number per layer: the same command, cold in grey and on keel in green.",
+  "source": "'pnpm test:app' after an edit, served by warm Vitest running only the test files whose v8 coverage touches the edit (183 cases: 123 injected bugs + 60 recorded agent states; files run p50 2, max 116 of 161) vs a cold full run, 16 vCPU. Measured 3.12.2026 12:18 UTC. Identical outputs: 182/183 same per-test verdicts (exit, FAIL set, totals); 96/183 strictly equal text after normalize. Claim warm.vitest_cov, warm/results/tests-verify-wave2-summary.json. pnpm test:typecheck after an edit: warm in-process tsc driver (program kept in memory) vs cold tsc, median of 40 edits (16 vCPU). Measured 3.12.2026 10:36 UTC. Identical outputs: 40/40 byte-identical. Claim warm.tsc_body, warm/results/verify-tc-proc-xlarge.jsonl. Typecheck with tsgo (TypeScript 7 native) instead of tsc, cold, default 4 vCPU sandbox, wall s median of 3 (CPU 21.4 -> 8.13 CPU-s). Answered only when a safety rule on tsgo's output allows: 708 of 865 oracle cases (mutants, generated type-breaking edits, recorded agent states). Measured 3.12.2026 13:24 UTC. Identical outputs: 708/708 answered natively byte-identical to tsc; verdict 865/865. Claim native.tsgo, native/results/summary.json. pnpm test:code after an edit, FIRST call on that state: keel-lint (certificates per file + import-graph proof for import/no-cycle, warm ESLint only on dirty files) vs real ESLint, median of 307 mutants. Measured 3.12.2026 12:21 UTC. Identical outputs: 307/307 byte-identical (stdout, stderr, exit) vs real ESLint. Claim rw.lint_first_call, rewrite/results/oracle-v3-summary.json. A fresh isolated machine that runs 'true': Firecracker memory clone inside a Boat sandbox vs boat fork --wait (2 forks, median). Measured 3.12.2026 10:39 UTC. Identical outputs: same exit; clock and kernel RNG reset per job. Claim sub.clone, substrate/results/report-latest.md. First result ('true') from a warm microVM template on a machine that has nothing yet (B, 2.2 ms): remote fork (pages on demand over IPv6 + working-set prefetch) vs boat fork of the template machine + restart celld + first clone. Measured 3.12.2026 13:07 UTC. Outputs not compared in this measurement. Claim mesh.first_contact, mesh/results/RESULTS.md.",
+  "claim_ids": [
+   "warm.vitest_cov",
+   "warm.tsc_body",
+   "native.tsgo",
+   "rw.lint_first_call",
+   "sub.clone",
+   "mesh.first_contact"
+  ],
+  "repro": "python3 claims/build.py && python3 deck/charts/build.py",
+  "values": {
+   "rows": [
+    {
+     "label": "Tests after an edit",
+     "baseline": 33.85,
+     "keel": 6.181,
+     "text": [
+      "33.9 s",
+      "6.18 s"
+     ]
+    },
+    {
+     "label": "Typecheck, tsc kept loaded",
+     "baseline": 11.1435,
+     "keel": 0.195,
+     "text": [
+      "11.1 s",
+      "0.195 s"
+     ]
+    },
+    {
+     "label": "Typecheck, tsgo",
+     "baseline": 12.87,
+     "keel": 2.27,
+     "text": [
+      "12.9 s",
+      "2.27 s"
+     ]
+    },
+    {
+     "label": "Lint after an edit",
+     "baseline": 58.213,
+     "keel": 0.1,
+     "text": [
+      "58.2 s",
+      "0.1 s"
+     ]
+    },
+    {
+     "label": "New machine: clone vs boat fork",
+     "baseline": 8602.0,
+     "keel": 12.35,
+     "text": [
+      "8,600 ms",
+      "12.4 ms"
+     ]
+    },
+    {
+     "label": "Remote fork, first answer",
+     "baseline": 17000.0,
+     "keel": 93.0,
+     "text": [
+      "17,000 ms",
+      "93 ms"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "calls-micro",
+  "file": "deck/charts/calls-micro.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "The same 210 tool calls of 10 recorded agent sessions waited 4,560 s on plain sandboxes and 1,250 s on keel.",
+  "source": "race/results/micro-20261203T135355Z/table.md: 10 recorded agent sessions replayed, 210 tool calls finished on both sides; plain = one default sandbox per agent, keel = 20 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 10/10, keel 10/10; written 3.12.2026 13:59 UTC; identical outputs 172/210 normalised, 195/210 after dropping fs metadata. Claim memo.micro_w3_20, verdict \"unverified\". Calls that ended in an error (left out of the comparison): plain 0, keel 0. The table's own per-session line, 10 sessions finished on both sides: mean 456 vs 125 s, median 462 vs 74 s. Dots: race/results/micro-20261203T135355Z/calls.jsonl, tool-wait per call as race/cost.py defines it; build.py checks that their sums equal table.md.",
+  "claim_ids": [
+   "memo.micro_w3_20"
+  ],
+  "repro": "python3 race/report.py race/results/micro-20261203T135355Z --keel-machines large:20",
+  "values": {
+   "calls": 210,
+   "sessions": 10,
+   "baseline_sum_s": 4561.5,
+   "keel_sum_s": 1254.4
+  }
+ },
+ {
+  "id": "calls-n100",
+  "file": "deck/charts/calls-n100.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "The same 1,329 tool calls of 100 agents waited 28,700 s on plain sandboxes and 70,600 s on keel: a loss.",
+  "source": "race/results/20261203T121503Z/table.md: 100 recorded agent sessions replayed, 1,329 tool calls finished on both sides; plain = one default sandbox per agent, keel = 6 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 100/100, keel 54/100; written 3.12.2026 13:23 UTC; identical outputs 1084/1329 normalised, 1169/1329 after dropping fs metadata. Claim race.n100_6large, verdict \"loss\". Calls that ended in an error (left out of the comparison): plain 16, keel 27. The table's own per-session line, 51 sessions finished on both sides: mean 391 vs 778 s, median 354 vs 767 s. Dots: race/results/20261203T121503Z/calls.jsonl, tool-wait per call as race/cost.py defines it; build.py checks that their sums equal table.md.",
+  "claim_ids": [
+   "race.n100_6large"
+  ],
+  "repro": "python3 race/report.py race/results/20261203T121503Z --keel-machines large:6",
+  "values": {
+   "calls": 1329,
+   "sessions": 100,
+   "baseline_sum_s": 28714.7,
+   "keel_sum_s": 70590.6
+  }
+ },
+ {
+  "id": "calls-final",
+  "file": "deck/charts/calls-final.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "The same 1,638 tool calls of 100 agents in the final run (memo emptied first) waited 43,200 s on plain sandboxes and 30,200 s on keel.",
+  "source": "race/results/20261203T140102Z-keelrerun/table.md: 100 recorded agent sessions replayed, 1,638 tool calls finished on both sides; plain = one default sandbox per agent, keel = 20 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 100/100, keel 100/100; written 3.12.2026 14:23 UTC; identical outputs 1344/1638 normalised, 1441/1638 after dropping fs metadata. Claim race.n100_final_cold, verdict \"unverified\". Calls that ended in an error (left out of the comparison): plain 16, keel 0. The table's own per-session line, 95 sessions finished on both sides: mean 454 vs 323 s, median 402 vs 276 s. Dots: race/results/20261203T140102Z-keelrerun/calls.jsonl, tool-wait per call as race/cost.py defines it; build.py checks that their sums equal table.md.",
+  "claim_ids": [
+   "race.n100_final_cold"
+  ],
+  "repro": "python3 race/report.py race/results/20261203T140102Z-keelrerun --keel-machines large:20",
+  "values": {
+   "calls": 1638,
+   "sessions": 100,
+   "baseline_sum_s": 43173.0,
+   "keel_sum_s": 30249.9
+  }
+ },
+ {
+  "id": "calls-final-warm",
+  "file": "deck/charts/calls-final-warm.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "The same 1,143 tool calls of 100 agents in the final run with a warm memo waited 25,200 s on plain sandboxes and 10,200 s on keel.",
+  "source": "race/results/20261203T142359Z-keelrerun/table.md: 100 recorded agent sessions replayed, 1,143 tool calls finished on both sides; plain = one default sandbox per agent, keel = 20 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 100/100, keel 100/100; written 3.12.2026 14:33 UTC; identical outputs 943/1143 normalised, 1023/1143 after dropping fs metadata. Claim race.n100_final_warm_opening, verdict \"win\". Calls that ended in an error (left out of the comparison): plain 16, keel 327. The table's own per-session line, 77 sessions finished on both sides: mean 437 vs 105 s, median 386 vs 29 s. Dots: race/results/20261203T142359Z-keelrerun/calls.jsonl, tool-wait per call as race/cost.py defines it; build.py checks that their sums equal table.md.",
+  "claim_ids": [
+   "race.n100_final_warm_opening"
+  ],
+  "repro": "python3 race/report.py race/results/20261203T142359Z-keelrerun --keel-machines large:20",
+  "values": {
+   "calls": 1143,
+   "sessions": 100,
+   "baseline_sum_s": 25157.4,
+   "keel_sum_s": 10195.6
+  }
+ },
+ {
+  "id": "agents-time-cost",
+  "file": "deck/charts/agents-time-cost.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Every measured run, 1 to 100 agents: keel waited less in 6 of 8 and cost less in 3 of 8.",
+  "source": "Tool-wait and Boat list-price cost of each run divided by its number of agents (tool-wait: calls finished on both sides). race/results/micro-20261203T135355Z/table.md: 10 recorded agent sessions replayed, 210 tool calls finished on both sides; plain = one default sandbox per agent, keel = 20 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 10/10, keel 10/10; written 3.12.2026 13:59 UTC; identical outputs 172/210 normalised, 195/210 after dropping fs metadata. Claim memo.micro_w3_20, verdict \"unverified\". Calls that ended in an error (left out of the comparison): plain 0, keel 0. The table's own per-session line, 10 sessions finished on both sides: mean 456 vs 125 s, median 462 vs 74 s. race/results/micro-20261203T125636Z/table.md: 10 recorded agent sessions replayed, 210 tool calls finished on both sides; plain = one default sandbox per agent, keel = 14 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 10/10, keel 10/10; written 3.12.2026 13:49 UTC; identical outputs 177/210 normalised, 200/210 after dropping fs metadata. Claim race.n10_14large, verdict \"unverified\". Calls that ended in an error (left out of the comparison): plain 0, keel 0. The table's own per-session line, 10 sessions finished on both sides: mean 456 vs 190 s, median 462 vs 158 s. race/results/20261203T121503Z/table.md: 100 recorded agent sessions replayed, 1,329 tool calls finished on both sides; plain = one default sandbox per agent, keel = 6 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 100/100, keel 54/100; written 3.12.2026 13:23 UTC; identical outputs 1084/1329 normalised, 1169/1329 after dropping fs metadata. Claim race.n100_6large, verdict \"loss\". Calls that ended in an error (left out of the comparison): plain 16, keel 27. The table's own per-session line, 51 sessions finished on both sides: mean 391 vs 778 s, median 354 vs 767 s. race/results/20261203T140102Z-keelrerun/table.md: 100 recorded agent sessions replayed, 1,638 tool calls finished on both sides; plain = one default sandbox per agent, keel = 20 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 100/100, keel 100/100; written 3.12.2026 14:23 UTC; identical outputs 1344/1638 normalised, 1441/1638 after dropping fs metadata. Claim race.n100_final_cold, verdict \"unverified\". Calls that ended in an error (left out of the comparison): plain 16, keel 0. The table's own per-session line, 95 sessions finished on both sides: mean 454 vs 323 s, median 402 vs 276 s. race/results/20261203T142359Z-keelrerun/table.md: 100 recorded agent sessions replayed, 1,143 tool calls finished on both sides; plain = one default sandbox per agent, keel = 20 large machines; tool-wait = server-side seconds per call, summed; sessions finished: plain 100/100, keel 100/100; written 3.12.2026 14:33 UTC; identical outputs 943/1143 normalised, 1023/1143 after dropping fs metadata. Claim race.n100_final_warm_opening, verdict \"win\". Calls that ended in an error (left out of the comparison): plain 16, keel 327. The table's own per-session line, 77 sessions finished on both sides: mean 437 vs 105 s, median 386 vs 29 s. LIVE agents, time the agent waits on Bash calls (client side, incl. keel-shell plumbing), sum (10 live Claude Code agents per arm, Haiku, same prompt + mutants, runs r1; plain = one default sandbox per agent, keel = shared keeld fleet). Measured 3.12.2026 13:03 UTC. Identical outputs: solved by cold recheck: plain 10/10, keel 6/10. Claim live.r1.tool_wait, live/runs/r1/summary.json. LIVE agents, time waited on Bash calls, sum (run s1: 5 bugs x 2 live Claude Code agents per arm, Haiku, 600 s limit; plain = one default sandbox per agent, keel = wave-3 fleet of 14 large machines shared). Measured 3.12.2026 13:29 UTC. Identical outputs: solved by cold recheck: plain 10/10, keel 9/10. Claim live.s1.tool_wait, live/runs/s1/summary.json. 1 live agent: live/demo/card.json (run pair5), keel cost = the whole large machine for the session. Notes written on the card: the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2; build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false).",
+  "claim_ids": [
+   "memo.micro_w3_20",
+   "race.n10_14large",
+   "race.n100_6large",
+   "race.n100_final_cold",
+   "race.n100_final_warm_opening",
+   "live.r1.tool_wait",
+   "live.r1.cost",
+   "live.s1.tool_wait",
+   "live.s1.cost",
+   "live.pair5.cost_per_use",
+   "live.pair5.cost_whole",
+   "live.pair5.machine_seconds",
+   "live.pair5.time",
+   "live.pair5.tool_wait"
+  ],
+  "repro": "python3 race/report.py <run dir> --keel-machines <machines>; python3 live/report.py <run>; python3 deck/charts/build.py",
+  "values": {
+   "rows": [
+    {
+     "agents": 1,
+     "label": "1 live agent",
+     "sub": "demo pair pair5, alone on a large",
+     "tool_wait_s_per_agent": [
+      711.2,
+      22.9
+     ],
+     "cents_per_agent": [
+      0.8142,
+      0.1403
+     ]
+    },
+    {
+     "agents": 10,
+     "label": "10 agents",
+     "sub": "14 large, 210 calls",
+     "tool_wait_s_per_agent": [
+      456.15,
+      190.09
+     ],
+     "cents_per_agent": [
+      0.513,
+      1.154
+     ]
+    },
+    {
+     "agents": 10,
+     "label": "10 agents",
+     "sub": "20 large, 210 calls",
+     "tool_wait_s_per_agent": [
+      456.15,
+      125.44
+     ],
+     "cents_per_agent": [
+      0.513,
+      1.701
+     ]
+    },
+    {
+     "agents": 10,
+     "label": "10 live agents",
+     "sub": "run r1, keel solved 6/10",
+     "tool_wait_s_per_agent": [
+      367.9,
+      730.27
+     ],
+     "cents_per_agent": [
+      0.416,
+      1.0821
+     ]
+    },
+    {
+     "agents": 10,
+     "label": "10 live agents",
+     "sub": "run s1, keel solved 9/10",
+     "tool_wait_s_per_agent": [
+      420.01,
+      305.22
+     ],
+     "cents_per_agent": [
+      0.4592,
+      1.6809
+     ]
+    },
+    {
+     "agents": 100,
+     "label": "100 agents",
+     "sub": "6 large, 1,329 calls, 54/100 done",
+     "tool_wait_s_per_agent": [
+      287.15,
+      705.91
+     ],
+     "cents_per_agent": [
+      0.4757,
+      0.1861
+     ]
+    },
+    {
+     "agents": 100,
+     "label": "100 agents",
+     "sub": "final cold, 20 large, 1,638 calls",
+     "tool_wait_s_per_agent": [
+      431.73,
+      302.5
+     ],
+     "cents_per_agent": [
+      0.4757,
+      0.5497
+     ]
+    },
+    {
+     "agents": 100,
+     "label": "100 agents",
+     "sub": "final warm, 20 large, 1,143 calls",
+     "tool_wait_s_per_agent": [
+      251.57,
+      101.96
+     ],
+     "cents_per_agent": [
+      0.4757,
+      0.2738
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "losses",
+  "file": "deck/charts/losses.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Where keel loses, measured: 4 cases, each drawn like a win, with keel in red.",
+  "source": "N=100, keel on 6 large (48 vCPU), memo emptied first, 25-min deadline: 1329 like-for-like tool calls, tool-wait summed (server-side ms both sides); 6 x large vs 100 x default (one per agent); sessions finished baseline 100/100, keel 54/100; keel 27 of 1422 calls ERRORED (excluded from like-for-like, so this row covers less work). Measured 3.12.2026 13:23 UTC. Identical outputs: 1084/1329 normalised-identical; 1169/1329 after fs metadata; 55 verdict or unexplained. Claim race.n100_6large, race/results/20261203T121503Z/table.md. cases where selection picked 21-60 test files (n=13): warm vs cold full run, p50; 2/13 faster (LOSS). Measured 3.12.2026 12:19 UTC. Identical outputs: per-test verdicts equal in bucket except m050 (cold-flaky). Claim warm.vitest_files_21_60, warm/results/tests-verify-wave2-buckets.json. Price of isolation per call vs a plain process on the same sandbox (true: 0.35 -> 12.35 ms; node -e 1: 15.35 -> 97.88 ms; tsc --version: 55.1 -> 283.66 ms): every first write to a guest page is a copy-on-write fault under nested paging. Measured 3.12.2026 10:39 UTC. Identical outputs: same output. Claim sub.clone_vs_process, substrate/results/report-latest.md. Recorded agents rarely repeat a heavy call on the same state: exact repeats 2 call / 85 s (0%); same invocation, pipes stripped: 136 calls / 7205 s (6%). Upper bound of a pure memo: heavy time before vs after. Measured 3.12.2026 13:30 UTC. Outputs not compared in this measurement. Claim wl.memo_ceiling, workload/summary.md.",
+  "claim_ids": [
+   "race.n100_6large",
+   "warm.vitest_files_21_60",
+   "sub.clone_vs_process",
+   "wl.memo_ceiling"
+  ],
+  "repro": "python3 claims/build.py && python3 deck/charts/build.py",
+  "values": {
+   "rows": [
+    {
+     "label": "100 agents on 6 machines",
+     "baseline": 28714.7,
+     "keel": 70590.6,
+     "text": [
+      "28,700 s",
+      "70,600 s"
+     ]
+    },
+    {
+     "label": "Edit reaching 21 to 60 test files",
+     "baseline": 34.1,
+     "keel": 70.474,
+     "text": [
+      "34.1 s",
+      "70.5 s"
+     ]
+    },
+    {
+     "label": "A process in a fresh clone",
+     "baseline": 15.35,
+     "keel": 97.88,
+     "text": [
+      "15.4 ms",
+      "97.9 ms"
+     ]
+    },
+    {
+     "label": "A memo of whole commands alone",
+     "baseline": 117335.0,
+     "keel": 110130.0,
+     "text": [
+      "117,000 s",
+      "110,000 s"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "loss-n100",
+  "file": "deck/charts/loss-n100.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Loss: with 100 agents on 6 machines keel made them wait 70,600 s in total, against 28,700 s on plain sandboxes.",
+  "source": "N=100, keel on 6 large (48 vCPU), memo emptied first, 25-min deadline: 1329 like-for-like tool calls, tool-wait summed (server-side ms both sides); 6 x large vs 100 x default (one per agent); sessions finished baseline 100/100, keel 54/100; keel 27 of 1422 calls ERRORED (excluded from like-for-like, so this row covers less work). Measured 3.12.2026 13:23 UTC. Identical outputs: 1084/1329 normalised-identical; 1169/1329 after fs metadata; 55 verdict or unexplained. Claim race.n100_6large, race/results/20261203T121503Z/table.md.",
+  "claim_ids": [
+   "race.n100_6large"
+  ],
+  "repro": "python3 race/report.py race/results/20261203T121503Z --keel-machines $(cat race/results/20261203T121503Z/keel-machines.txt)",
+  "values": {
+   "baseline": 28714.7,
+   "keel": 70590.6,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "loss-wide-edit",
+  "file": "deck/charts/loss-wide-edit.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Loss: when an edit reaches 21 to 60 test files, keel answers in 70.5 s and a cold full run in 34.1 s.",
+  "source": "cases where selection picked 21-60 test files (n=13): warm vs cold full run, p50; 2/13 faster (LOSS). Measured 3.12.2026 12:19 UTC. Identical outputs: per-test verdicts equal in bucket except m050 (cold-flaky). Claim warm.vitest_files_21_60, warm/results/tests-verify-wave2-buckets.json.",
+  "claim_ids": [
+   "warm.vitest_files_21_60"
+  ],
+  "repro": "on a sandbox with warm/deploy_testd.sh up: bash warm/vloop.sh <ids> <k> (vverify.py: POST testd, no_memo, delta inline) vs python3 warm/coldrun.py (cold pnpm test:app --watch=false, xlarge 16 vCPU); then COLD=~/warm-coldall DUMPS=~/warm/vdump python3 warm/summarize.py vverify-s*.jsonl",
+  "values": {
+   "baseline": 34.1,
+   "keel": 70.474,
+   "unit": "s"
+  }
+ },
+ {
+  "id": "loss-clone-write",
+  "file": "deck/charts/loss-clone-write.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Loss: a clone pays a page fault for every first write, so node starts in 97.9 ms in a clone and in 15.4 ms as a plain process.",
+  "source": "Price of isolation per call vs a plain process on the same sandbox (true: 0.35 -> 12.35 ms; node -e 1: 15.35 -> 97.88 ms; tsc --version: 55.1 -> 283.66 ms): every first write to a guest page is a copy-on-write fault under nested paging. Measured 3.12.2026 10:39 UTC. Identical outputs: same output. Claim sub.clone_vs_process, substrate/results/report-latest.md.",
+  "claim_ids": [
+   "sub.clone_vs_process"
+  ],
+  "repro": "bash substrate/bench.sh <sub-dev sandbox id>",
+  "values": {
+   "baseline": 15.35,
+   "keel": 97.88,
+   "unit": "ms"
+  }
+ },
+ {
+  "id": "loss-memo-ceiling",
+  "file": "deck/charts/loss-memo-ceiling.svg",
+  "hero": false,
+  "on_chart": null,
+  "headline": "Loss: a perfect memo of whole commands would remove only 6.1% of heavy tool time (110,000 s of 117,000 s left).",
+  "source": "Recorded agents rarely repeat a heavy call on the same state: exact repeats 2 call / 85 s (0%); same invocation, pipes stripped: 136 calls / 7205 s (6%). Upper bound of a pure memo: heavy time before vs after. Measured 3.12.2026 13:30 UTC. Outputs not compared in this measurement. Claim wl.memo_ceiling, workload/summary.md.",
+  "claim_ids": [
+   "wl.memo_ceiling"
+  ],
+  "repro": "python3 workload/summary.py   # rewrites workload/summary.md from workload/traces",
+  "values": {
+   "baseline": 117335.0,
+   "keel": 110130.0,
+   "unit": "s"
+  }
+ }
+]

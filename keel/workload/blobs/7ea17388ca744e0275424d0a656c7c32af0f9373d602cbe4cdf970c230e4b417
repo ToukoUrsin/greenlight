@@ -1,0 +1,86 @@
+      app,
+    ),
+});
+
+/** wraps each (unbound) text in a new container, selecting the containers */
+export const wrapTextsInContainers = (
+  elements: readonly ExcalidrawElement[],
+  appState: Readonly<AppState>,
+  textElements: readonly ExcalidrawTextElement[],
+  app: AppClassProperties,
+): ActionResult => {
+  let updatedElements: readonly ExcalidrawElement[] = elements.slice();
+  const containerIds: Mutable<AppState["selectedElementIds"]> = {};
+
+  for (const textElement of textElements) {
+    // a default rectangle (not the current item's style), drawn in the
+    // text's color
+    const container = newElement({
+      type: "rectangle",
+      boundElements: [
+        ...(textElement.boundElements || []),
+        { id: textElement.id, type: "text" },
+      ],
+      angle: textElement.angle,
+      strokeColor: textElement.strokeColor,
+      roundness:
+        getDefaultAppState().currentItemRoundness === "round"
+          ? {
+              type: isUsingAdaptiveRadius("rectangle")
+                ? ROUNDNESS.ADAPTIVE_RADIUS
+                : ROUNDNESS.PROPORTIONAL_RADIUS,
+            }
+          : null,
+      x: textElement.x - BOUND_TEXT_PADDING,
+      y: textElement.y + BOUND_TEXT_PADDING,
+      width: computeContainerDimensionForBoundText(
+        textElement.width,
+        "rectangle",
+      ),
+      height: computeContainerDimensionForBoundText(
+        textElement.height,
+        "rectangle",
+      ),
+      groupIds: textElement.groupIds,
+      frameId: textElement.frameId,
+    });
+
+    // update bindings
+    if (textElement.boundElements?.length) {
+      const linearElementIds = textElement.boundElements
+        .filter((ele) => ele.type === "arrow")
+        .map((el) => el.id);
+      const linearElements = updatedElements.filter((ele) =>
+        linearElementIds.includes(ele.id),
+      ) as ExcalidrawLinearElement[];
+      linearElements.forEach((ele) => {
+        let startBinding = ele.startBinding;
+        let endBinding = ele.endBinding;
+
+        if (startBinding?.elementId === textElement.id) {
+          startBinding = {
+            ...startBinding,
+            elementId: container.id,
+          };
+        }
+
+        if (endBinding?.elementId === textElement.id) {
+          endBinding = { ...endBinding, elementId: container.id };
+        }
+
+        if (startBinding || endBinding) {
+          app.scene.mutateElement(ele, {
+            startBinding,
+            endBinding,
+          });
+        }
+      });
+    }
+
+    app.scene.mutateElement(textElement, {
+      containerId: container.id,
+      verticalAlign: VERTICAL_ALIGN.MIDDLE,
+      boundElements: null,
+      textAlign: TEXT_ALIGN.CENTER,
+      autoResize: true,
+    });

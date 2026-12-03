@@ -1,0 +1,53 @@
+packages/element/src/sceneElements.ts:59:export const getNonDeletedElements = <T extends ExcalidrawElement>(
+packages/element/src/sceneElements.ts-60-  elements: readonly T[],
+packages/element/src/sceneElements.ts-61-): readonly NonDeleted<T>[] => elements.filter(isNonDeletedElement);
+packages/element/src/fractionalIndex.ts:223:export const syncInvalidIndices = <T extends ExcalidrawElement>(
+packages/element/src/fractionalIndex.ts-224-  elements: readonly T[],
+packages/element/src/fractionalIndex.ts-225-): Ordered<T>[] => {
+packages/element/src/fractionalIndex.ts-226-  const elementsMap = arrayToMap(elements);
+packages/element/src/fractionalIndex.ts-227-  const indicesGroups = getInvalidIndicesGroups(elements);
+packages/element/src/fractionalIndex.ts-228-  const elementsUpdates = generateIndices(elements, indicesGroups);
+packages/element/src/fractionalIndex.ts-229-
+packages/element/src/fractionalIndex.ts-230-  for (const [element, { index }] of elementsUpdates) {
+packages/element/src/fractionalIndex.ts-231-    mutateElement(element, elementsMap, { index });
+packages/element/src/fractionalIndex.ts-232-  }
+packages/element/src/fractionalIndex.ts-233-
+packages/element/src/fractionalIndex.ts-234-  return elements as Ordered<T>[];
+packages/element/src/fractionalIndex.ts-235-};
+packages/element/src/fractionalIndex.ts-236-
+packages/element/src/fractionalIndex.ts-237-/**
+packages/element/src/fractionalIndex.ts-238- * Synchronizes all invalid fractional indices within the array order by creating new instances of elements with corrected indices.
+packages/element/src/fractionalIndex.ts-239- *
+packages/element/src/fractionalIndex.ts-240- * WARN: in edge cases it could modify the elements which were not moved, as it's impossible to guess the actually moved elements from the elements array itself.
+packages/element/src/fractionalIndex.ts-241- */
+packages/element/src/fractionalIndex.ts:242:export const syncInvalidIndicesImmutable = (
+packages/element/src/fractionalIndex.ts-243-  elements: readonly ExcalidrawElement[],
+packages/element/src/fractionalIndex.ts-244-): SceneElementsMap | undefined => {
+packages/element/src/fractionalIndex.ts-245-  const syncedElements = arrayToMap(elements);
+packages/element/src/fractionalIndex.ts-246-  const indicesGroups = getInvalidIndicesGroups(elements);
+packages/element/src/fractionalIndex.ts-247-  const elementsUpdates = generateIndices(elements, indicesGroups);
+packages/element/src/fractionalIndex.ts-248-
+packages/element/src/fractionalIndex.ts-249-  for (const [element, { index }] of elementsUpdates) {
+packages/element/src/fractionalIndex.ts-250-    syncedElements.set(element.id, newElementWith(element, { index }));
+packages/element/src/fractionalIndex.ts-251-  }
+packages/element/src/fractionalIndex.ts-252-
+packages/element/src/fractionalIndex.ts-253-  return syncedElements as SceneElementsMap;
+packages/element/src/fractionalIndex.ts-254-};
+packages/element/src/fractionalIndex.ts-255-
+packages/element/src/fractionalIndex.ts-256-/**
+packages/element/src/fractionalIndex.ts-257- * Get contiguous groups of indices of passed moved elements.
+packages/element/src/fractionalIndex.ts-258- *
+packages/element/src/fractionalIndex.ts-259- * NOTE: First and last elements within the groups are indices of lower and upper bounds.
+packages/element/src/fractionalIndex.ts-260- */
+packages/element/src/fractionalIndex.ts-261-const getMovedIndicesGroups = (
+packages/element/src/fractionalIndex.ts-262-  elements: readonly ExcalidrawElement[],
+packages/element/src/fractionalIndex.ts-263-  movedElements: ElementsMap,
+packages/element/src/fractionalIndex.ts-264-) => {
+packages/element/src/fractionalIndex.ts-265-  const indicesGroups: number[][] = [];
+packages/element/src/fractionalIndex.ts-266-
+packages/element/src/fractionalIndex.ts-267-  let i = 0;
+packages/element/src/fractionalIndex.ts-268-
+packages/element/src/fractionalIndex.ts-269-  while (i < elements.length) {
+packages/element/src/fractionalIndex.ts-270-    if (movedElements.has(elements[i].id)) {
+packages/element/src/fractionalIndex.ts-271-      const indicesGroup = [i - 1, i]; // push the lower bound index as the first item
+packages/element/src/fractionalIndex.ts-272-

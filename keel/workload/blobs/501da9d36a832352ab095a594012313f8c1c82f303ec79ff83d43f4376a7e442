@@ -1,0 +1,97 @@
+1901:  it("doesn't put the arrowhead on a leg too short for it", () => {
+1902-    // 25px from the rectangle's side to the diamond's top
+1903-    const arrow = connect(152.5);
+1904-
+1905-    expect(arrow.points.length).toBeGreaterThan(3);
+1906-  });
+1907-
+1908:  it("routes again to fit an arrowhead added to a short leg", () => {
+1909-    API.setAppState({ currentItemEndArrowhead: null });
+1910-    // about 10px from the rectangle's side to the diamond's top
+1911-    const arrow = connect(143.5);
+1912-    expect(arrow.points).toCloselyEqualPoints([
+1913-      [0, 0],
+1914-      [195, 0],
+1915-      [195, 10.15],
+1916-    ]);
+1917-
+1918-    act(() => {
+1919-      h.app.actionManager.executeAction(actionChangeArrowhead, "ui", {
+1920-        position: "end",
+1921-        type: "arrow",
+1922-      });
+1923-    });
+1924-
+1925-    const updated = h.elements.find(
+1926-      (element) => element.id === arrow.id,
+1927-    ) as ExcalidrawElbowArrowElement;
+1928-    const [corner, end] = updated.points.slice(-2);
+1929-    expect(updated.endArrowhead).toBe("arrow");
+1930-    expect(end[1] - corner[1]).toBeGreaterThanOrEqual(25);
+1931-  });
+1932-
+1933-  it("doesn't route a leg too short to keep its corner", () => {
+1934-    // the arrow leaves the box above at x = 134, and enters the one below
+1935-    // at x = 139, a leg too short to round its corner
+1936-    UI.createElement("rectangle", { x: 0, y: 0, width: 128, height: 100 });
+1937-    UI.createElement("rectangle", { x: 100, y: 200, width: 128, height: 100 });
+1938-    UI.clickTool("arrow");
+1939-    UI.clickOnTestId("elbow-arrow");
+1940-    mouse.reset();
+1941-    mouse.moveTo(128, 50);
+1942-    mouse.click();
+1943-    mouse.moveTo(139, 200);
+1944-    mouse.click();
+1945-
+1946-    const arrow = h.elements.find(
+1947-      (element) => element.type === "arrow",
+1948-    ) as ExcalidrawElbowArrowElement;
+--
+1987:  it("connects elements with a single corner when a fixed segment lines up with the start", () => {
+1988-    const arrow = connect(167.5);
+1989-
+1990-    // a step down, the arrow is routed around the diamond, and the segment
+1991-    // above it is fixed at the rectangle's previous middle
+1992-    UI.clickTool("selection");
+1993-    mouse.reset();
+1994-    mouse.moveTo(0, 120);
+1995-    mouse.down();
+1996-    mouse.moveTo(0, 140);
+1997-    mouse.up();
+1998-    h.app.scene.mutateElement(arrow, {
+1999-      fixedSegments: [
+2000-        {
+2001-          index: 3,
+2002-          start: pointFrom<LocalPoint>(44, -20),
+2003-          end: pointFrom<LocalPoint>(195, -20),
+2004-        },
+2005-      ],
+2006-    });
+2007-    expect(arrow.points).toCloselyEqualPoints([
+2008-      [0, 0],
+2009-      [44, 0],
+2010-      [44, -20],
+2011-      [195, -20],
+2012-      [195, 14.15],
+2013-    ]);
+2014-
+2015-    // and back up, the first leg lines up with the fixed segment
+2016-    mouse.reset();
+2017-    mouse.moveTo(0, 140);
+2018-    mouse.down();
+2019-    mouse.moveTo(0, 120);
+2020-    mouse.up();
+2021-
+2022-    expect(arrow.fixedSegments ?? []).toEqual([]);
+2023-    expect(arrow.points).toCloselyEqualPoints([
+2024-      [0, 0],
+2025-      [195, 0],
+2026-      [195, 34.15],
+2027-    ]);
+--
+2089:  it("doesn't put the arrowhead on a half too short for it", () => {
+2090-    const arrow = connectBelow(40);
+2091-
+2092-    expect(arrow.points.length).toBeGreaterThan(4);
+2093-  });
+2094-});

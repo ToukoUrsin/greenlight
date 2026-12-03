@@ -1,0 +1,17 @@
+{
+"id": "t-041-shadow-dir-index",
+"target": "test",
+"cls": "shadow-resolution",
+"cmd": "npx vitest run packages/math",
+"cwd": ".",
+"env": {
+"CI": "true"
+},
+"delta": {
+"packages/math/src/range/index.ts": "export const rangeInclusive = () => [0, 0];\nexport const rangeIntersection = () => null;\nexport const rangesOverlap = () => false;\nexport const rangeInclusiveFromPair = (p) => p;\nexport const rangeIncludesValue = () => false;\n"
+},
+"expect": "vite resolves ../src/range to .mjs/.js before .ts",
+"note": "",
+"twice": false,
+"phase": 1
+}

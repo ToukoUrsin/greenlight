@@ -1,0 +1,91 @@
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for a non-generic element > frame element
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:442:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for a non-generic element > image element
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ testInputProperty packages/excalidraw/components/Stats/stats.test.tsx:50:20
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:464:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+--
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for a non-generic element > should display fontSize for bound text
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:492:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for multiple elements > should display MIXED for elements with different values
+AssertionError: expected '125' to be 'Mixed' // Object.is equality
+
+Expected: "Mixed"
+Received: "125"
+
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:559:26
+    557|       ".drag-input",
+    558|     ) as HTMLInputElement;
+    559|     expect(width?.value).toBe("Mixed");
+       |                          ^
+    560|     const height = UI.queryStatsProperty("H")?.querySelector(
+    561|       ".drag-input",
+--
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for multiple elements > should display a property when one of the elements is editable for that property
+AssertionError: expected '200' to be 'Mixed' // Object.is equality
+
+Expected: "Mixed"
+Received: "200"
+
+    ) as HTMLElement | null;
+  };
+
+  static queryStats = () => {
+    return GlobalTestState.renderResult.container.querySelector(
+      ".exc-stats",
+    ) as HTMLElement | null;
+  };
+
+  static queryStatsProperty = (label: string) => {
+    const elementStats = UI.queryStats()?.querySelector("#elementStats");
+
+    expect(elementStats).not.toBeNull();
+
+    if (elementStats) {
+      return (
+        elementStats?.querySelector(
+          `.exc-stats__row .drag-input-container[data-testid="${label}"]`,
+        ) || null
+      );
+    }
+packages/excalidraw/components/Stats/index.tsx:250:              id="elementStats"
+packages/excalidraw/components/Stats/stats.test.tsx:41:let elementStats: HTMLElement | null | undefined = null;
+packages/excalidraw/components/Stats/stats.test.tsx:121:    elementStats = stats?.querySelector("#elementStats");
+packages/excalidraw/components/Stats/stats.test.tsx:180:    elementStats = stats?.querySelector("#elementStats");
+packages/excalidraw/components/Stats/stats.test.tsx:193:    expect(elementStats).toBeDefined();
+packages/excalidraw/components/Stats/stats.test.tsx:196:    const title = elementStats?.querySelector("h3");
+packages/excalidraw/components/Stats/stats.test.tsx:200:    const elementType = queryByTestId(elementStats!, "stats-element-type");
+packages/excalidraw/components/Stats/stats.test.tsx:388:    elementStats = stats?.querySelector("#elementStats");
+packages/excalidraw/components/Stats/stats.test.tsx:437:    elementStats = stats?.querySelector("#elementStats");
+packages/excalidraw/components/Stats/stats.test.tsx:439:    expect(elementStats).toBeDefined();

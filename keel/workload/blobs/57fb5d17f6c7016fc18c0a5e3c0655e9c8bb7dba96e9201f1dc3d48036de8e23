@@ -1,0 +1,39 @@
+packages/element/src/comparisons.ts:2:export const hasBackground = (type: ElementOrToolType) =>
+packages/element/src/comparisons.ts-3-  type === "rectangle" ||
+packages/element/src/comparisons.ts-4-  type === "stickynote" ||
+packages/element/src/comparisons.ts-5-  type === "iframe" ||
+packages/element/src/comparisons.ts-6-  type === "embeddable" ||
+packages/element/src/comparisons.ts-7-  type === "ellipse" ||
+packages/element/src/comparisons.ts-8-  type === "diamond" ||
+packages/element/src/comparisons.ts-9-  type === "line" ||
+packages/element/src/comparisons.ts-10-  type === "freedraw" ||
+packages/element/src/comparisons.ts-11-  type === "autoshape" ||
+packages/element/src/comparisons.ts-12-  // tool-only type; makes the `G` background shortcut work for bucket fill
+packages/element/src/comparisons.ts-13-  type === "bucketfill";
+packages/element/src/comparisons.ts-14-
+packages/common/src/colors.ts:389:export const isTransparent = (color: string) => {
+packages/common/src/colors.ts-390-  return tinycolor(color).getAlpha() === 0;
+packages/common/src/colors.ts-391-};
+packages/common/src/colors.ts-392-
+packages/common/src/colors.ts-393-/**
+packages/common/src/colors.ts-394- * Whether the color is fully opaque (alpha exactly 1).
+packages/common/src/colors.ts-395- *
+packages/common/src/colors.ts-396- * NOT the negation of `isTransparent`, which is true only at alpha 0 — a
+packages/common/src/colors.ts-397- * partial-alpha color (`#RRGGBBAA`, `rgba(…, 0.5)`) is neither transparent
+packages/common/src/colors.ts-398- * (it renders) nor opaque (what's beneath shows through it).
+packages/common/src/colors.ts-399- */
+packages/common/src/colors.ts-400-export const isOpaqueColor = (color: string) => {
+packages/common/src/colors.ts-401-  return tinycolor(color).getAlpha() === 1;
+packages/element/src/utils.ts:509:export const isPathALoop = (
+packages/element/src/utils.ts-510-  points: ExcalidrawLinearElement["points"],
+packages/element/src/utils.ts-511-  /** supply if you want the loop detection to account for current zoom */
+packages/element/src/utils.ts-512-  zoomValue: Zoom["value"] = 1 as NormalizedZoomValue,
+packages/element/src/utils.ts-513-): boolean => {
+packages/element/src/utils.ts-514-  if (points.length >= 3) {
+packages/element/src/utils.ts-515-    const [first, last] = [points[0], points[points.length - 1]];
+packages/element/src/utils.ts-516-    const distance = pointDistance(first, last);
+packages/element/src/utils.ts-517-
+packages/element/src/utils.ts-518-    // Adjusting LINE_CONFIRM_THRESHOLD to current zoom so that when zoomed in
+packages/element/src/utils.ts-519-    // really close we make the threshold smaller, and vice versa.
+packages/element/src/utils.ts-520-    return distance <= LINE_CONFIRM_THRESHOLD / zoomValue;
+packages/element/src/utils.ts-521-  }

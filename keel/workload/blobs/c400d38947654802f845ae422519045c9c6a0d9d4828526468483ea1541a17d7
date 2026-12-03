@@ -1,0 +1,136 @@
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+   ✓ textWysiwyg > autoResize handle > hints at Alt+W for a selected wrapped text, and while editing a text
+   ✓ textWysiwyg > autoResize handle > toggles auto-resizing of the text being edited with Alt+W
+   ✓ textWysiwyg > autoResize handle > snaps the dragged side of a text being edited to other elements
+   ✓ textWysiwyg > history > does not open a history entry until the text is submitted
+   ✓ textWysiwyg > history > removes a plain text in a single undo
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > binding with linear elements > should remain bound to linear element on small position change
+
+ FAIL  packages/excalidraw/components/hoc/withInternalFallback.test.tsx > Test internal component fallback rendering > should render only one menu per excalidraw instance (custom menu first scenario)
+
+ FAIL  packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount > folds as many tools as needed to fit
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/hooks/useToolbarFolding.test.ts:16:24
+     14|
+     15|   it("folds as many tools as needed to fit", () => {
+     16|     expect(count(513)).toBe(1);
+       |                        ^
+     17|     expect(count(476)).toBe(1);
+     18|     expect(count(475)).toBe(2);
+
+ FAIL  packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount > folds at most every foldable tool
+AssertionError: expected +0 to be 9 // Object.is equality
+
+- Expected
++ Received
+
+- 9
++ 0
+
+ ❯ packages/excalidraw/hooks/useToolbarFolding.test.ts:23:33
+     21|
+     22|   it("folds at most every foldable tool", () => {
+     23|     expect(count(514 - 9 * 38)).toBe(TOOLBAR_FOLD_ORDER.length);
+       |                                 ^
+     24|     expect(count(10)).toBe(TOOLBAR_FOLD_ORDER.length);
+     25|   });
+
+ FAIL  packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount > folds nothing while the toolbar fits
+AssertionError: expected -7 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ -7
+
+ ❯ packages/excalidraw/hooks/useToolbarFolding.test.ts:9:24
+      7|
+      8|   it("folds nothing while the toolbar fits", () => {
+      9|     expect(count(800)).toBe(0);
+       |                        ^
+     10|     expect(count(514)).toBe(0);
+     11|     // sub-pixel rounding doesn't fold a tool
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > hover affordance > highlights the label midpoint when hovering the arrow itself
+
+ FAIL  packages/excalidraw/tests/crossDocument.test.tsx > cross-document rendering > preserves color picker focus and keyboard shortcuts in its owning document
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/crossDocument.test.tsx:93:58
+     91|     try {
+     92|       await waitFor(() =>
+     93|         expect(editor.getAPI()?.getAppState().isLoading).toBe(false),
+       |                                                          ^
+     94|       );
+     95|       act(() => {
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+  Snapshots  1 failed
+             4 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > draw every type of shape > [end of test] appState 1
+               · regression tests > draw every type of shape > [end of test] number of elements 1
+               · regression tests > draw every type of shape > [end of test] redo stack 1
+               · regression tests > draw every type of shape > [end of test] undo stack 1
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched
+
+Expected: "35"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it > keeps the edit when the window loses focus
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > start text editing > should prefer editing selected text element (non-bindable container present)
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  9 failed | 152 passed (161)
+      Tests  11 failed | 2959 passed | 47 skipped | 1 todo (3018)

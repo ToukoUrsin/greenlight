@@ -1,0 +1,116 @@
+packages/element/src/frame.ts:174:export const elementOverlapsWithFrame = (
+packages/element/src/frame.ts-175-  element: ExcalidrawElement,
+packages/element/src/frame.ts-176-  frame: ExcalidrawFrameLikeElement,
+packages/element/src/frame.ts-177-  elementsMap: ElementsMap,
+packages/element/src/frame.ts-178-) => {
+packages/element/src/frame.ts-179-  return (
+packages/element/src/frame.ts-180-    elementsAreInFrameBounds([element], frame, elementsMap) ||
+packages/element/src/frame.ts-181-    isElementIntersectingFrame(element, frame, elementsMap) ||
+packages/element/src/frame.ts-182-    isElementContainingFrame(element, frame, elementsMap)
+packages/element/src/frame.ts-183-  );
+packages/element/src/frame.ts-184-};
+packages/element/src/frame.ts-185-
+packages/element/src/frame.ts-186-export const isCursorInFrame = (
+packages/element/src/frame.ts-187-  cursorCoords: {
+packages/element/src/frame.ts-188-    x: number;
+packages/element/src/frame.ts-189-    y: number;
+packages/element/src/frame.ts-190-  },
+packages/element/src/frame.ts-191-  frame: NonDeleted<ExcalidrawFrameLikeElement>,
+packages/element/src/frame.ts-192-  elementsMap: ElementsMap,
+packages/element/src/frame.ts-193-) => {
+packages/element/src/frame.ts-194-  const [fx1, fy1, fx2, fy2] = getElementAbsoluteCoords(frame, elementsMap);
+packages/element/src/frame.ts-195-
+packages/element/src/frame.ts-196-  return isPointWithinBounds(
+--
+packages/element/src/frame.ts:468:export const isFrameClippable = (
+packages/element/src/frame.ts-469-  element: ExcalidrawElement,
+packages/element/src/frame.ts-470-  elementsMap: ElementsMap,
+packages/element/src/frame.ts-471-) => {
+packages/element/src/frame.ts-472-  if (isArrowElement(element)) {
+packages/element/src/frame.ts-473-    return false;
+packages/element/src/frame.ts-474-  }
+packages/element/src/frame.ts-475-  if (isTextElement(element) && element.containerId) {
+packages/element/src/frame.ts-476-    return !isArrowElement(elementsMap.get(element.containerId));
+packages/element/src/frame.ts-477-  }
+packages/element/src/frame.ts-478-  return true;
+packages/element/src/frame.ts-479-};
+packages/element/src/frame.ts-480-
+packages/element/src/frame.ts-481-// --------------------------- Frame Operations -------------------------------
+packages/element/src/frame.ts-482-
+packages/element/src/frame.ts-483-/** */
+packages/element/src/frame.ts-484-export const filterElementsEligibleAsFrameChildren = (
+packages/element/src/frame.ts-485-  elements: readonly ExcalidrawElement[],
+packages/element/src/frame.ts-486-  frame: ExcalidrawFrameLikeElement,
+packages/element/src/frame.ts-487-) => {
+packages/element/src/frame.ts-488-  const otherFrames = new Set<ExcalidrawFrameLikeElement["id"]>();
+packages/element/src/frame.ts-489-  const elementsMap = arrayToMap(elements);
+packages/element/src/frame.ts-490-  elements = omitGroupsContainingFrameLikes(elements);
+packages/element/src/collision.ts:607:export const intersectElementWithLineSegment = (
+packages/element/src/collision.ts-608-  element: ExcalidrawElement,
+packages/element/src/collision.ts-609-  elementsMap: ElementsMap,
+packages/element/src/collision.ts-610-  line: LineSegment<GlobalPoint>,
+packages/element/src/collision.ts-611-  offset: number = 0,
+packages/element/src/collision.ts-612-  onlyFirst = false,
+packages/element/src/collision.ts-613-): GlobalPoint[] => {
+packages/element/src/collision.ts-614-  // First check if the line intersects the element's axis-aligned bounding box
+packages/element/src/collision.ts-615-  // as it is much faster than checking intersection against the element's shape
+packages/element/src/collision.ts-616-  const intersectorBounds = [
+packages/element/src/collision.ts-617-    Math.min(line[0][0] - offset, line[1][0] - offset),
+packages/element/src/collision.ts-618-    Math.min(line[0][1] - offset, line[1][1] - offset),
+packages/element/src/collision.ts-619-    Math.max(line[0][0] + offset, line[1][0] + offset),
+packages/element/src/collision.ts-620-    Math.max(line[0][1] + offset, line[1][1] + offset),
+packages/element/src/collision.ts-621-  ] as Bounds;
+packages/element/src/collision.ts-622-  const elementBounds = getElementBounds(element, elementsMap);
+packages/element/src/collision.ts-623-
+packages/element/src/collision.ts-624-  if (!doBoundsIntersect(intersectorBounds, elementBounds)) {
+packages/element/src/collision.ts-625-    return [];
+packages/element/src/collision.ts-626-  }
+packages/element/src/collision.ts-627-
+packages/element/src/collision.ts-628-  // Do the actual intersection test against the element's shape
+packages/element/src/collision.ts-629-  switch (element.type) {
+packages/element/src/bounds.ts:1512:export const pointInsideBoundsInclusive = <P extends GlobalPoint | LocalPoint>(
+packages/element/src/bounds.ts-1513-  p: P,
+packages/element/src/bounds.ts-1514-  bounds: Bounds,
+packages/element/src/bounds.ts-1515-): boolean =>
+packages/element/src/bounds.ts-1516-  p[0] >= bounds[0] &&
+packages/element/src/bounds.ts-1517-  p[0] <= bounds[2] &&
+packages/element/src/bounds.ts-1518-  p[1] >= bounds[1] &&
+packages/element/src/bounds.ts-1519-  p[1] <= bounds[3];
+packages/element/src/bounds.ts-1520-
+packages/element/src/bounds.ts:1521:export const doBoundsIntersect = (
+packages/element/src/bounds.ts-1522-  bounds1: Bounds | null,
+packages/element/src/bounds.ts-1523-  bounds2: Bounds | null,
+packages/element/src/bounds.ts-1524-): boolean => {
+packages/element/src/bounds.ts-1525-  if (bounds1 == null || bounds2 == null) {
+packages/element/src/bounds.ts-1526-    return false;
+packages/element/src/bounds.ts-1527-  }
+packages/element/src/bounds.ts-1528-
+packages/element/src/bounds.ts-1529-  const [minX1, minY1, maxX1, maxY1] = bounds1;
+packages/element/src/bounds.ts-1530-  const [minX2, minY2, maxX2, maxY2] = bounds2;
+packages/element/src/bounds.ts-1531-
+packages/element/src/bounds.ts-1532-  return minX1 < maxX2 && maxX1 > minX2 && minY1 < maxY2 && maxY1 > minY2;
+packages/element/src/bounds.ts-1533-};
+packages/element/src/bounds.ts-1534-
+packages/element/src/bounds.ts:1535:export const boundsContainBounds = (outerBounds: Bounds, innerBounds: Bounds) =>
+packages/element/src/bounds.ts-1536-  [
+packages/element/src/bounds.ts-1537-    pointFrom<GlobalPoint>(innerBounds[0], innerBounds[1]),
+packages/element/src/bounds.ts-1538-    pointFrom<GlobalPoint>(innerBounds[0], innerBounds[3]),
+packages/element/src/bounds.ts-1539-    pointFrom<GlobalPoint>(innerBounds[2], innerBounds[1]),
+packages/element/src/bounds.ts-1540-    pointFrom<GlobalPoint>(innerBounds[2], innerBounds[3]),
+packages/element/src/bounds.ts-1541-  ].every((point) => pointInsideBoundsInclusive(point, outerBounds));
+packages/element/src/bounds.ts-1542-
+packages/element/src/bounds.ts-1543-/**
+packages/element/src/bounds.ts-1544- * High level helper to get elements overlapping a bounding box.
+packages/element/src/bounds.ts-1545- * It can be used to get elements overlapping a selection box, for example.
+packages/element/src/bounds.ts-1546- *
+packages/element/src/bounds.ts-1547- */
+packages/element/src/bounds.ts-1548-export const elementsOverlappingBBox = <T extends ExcalidrawElement>({
+packages/element/src/bounds.ts-1549-  elements,
+packages/element/src/bounds.ts-1550-  elementsMap,
+packages/element/src/bounds.ts-1551-  bounds,
+packages/element/src/bounds.ts-1552-  type,
+packages/element/src/bounds.ts-1553-  excludeElementsInFrames,
+packages/element/src/bounds.ts-1554-  shouldIgnoreElementFromSelection,
+packages/element/src/bounds.ts-1555-  includeStroke = true,
+packages/element/src/bounds.ts-1556-}: {
+packages/element/src/bounds.ts-1557-  elements: readonly T[];

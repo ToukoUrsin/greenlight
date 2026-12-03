@@ -1,0 +1,47 @@
+1395:    const openAndSearch = async (
+1396-      providers: Record<string, FontProvider>,
+1397-      query: string,
+1398-      elements?: ExcalidrawElement[],
+1399-    ) => {
+1400-      const { queryByTestId } = await render(
+1401-        <Excalidraw
+1402-          handleKeyboardGlobally={true}
+1403-          fontProviders={providers}
+1404-          initialData={{ elements }}
+1405-        />,
+1406-      );
+1407-      Keyboard.keyPress(KEYS.T);
+1408-      fireEvent.click(queryByTestId("font-family-show-fonts")!);
+1409-      const input = document.querySelector<HTMLInputElement>(
+1410-        ".properties-content .QuickSearch__input",
+1411-      )!;
+1412-      fireEvent.input(input, { target: { value: query } });
+1413-      return input;
+1414-    };
+1415-
+1416:    const rowValues = () =>
+1417-      Array.from(
+1418-        document.querySelectorAll<HTMLButtonElement>(
+1419-          ".properties-content .dropdown-menu.fonts button[value]",
+1420-        ),
+1421-        (button) => button.value,
+1422-      );
+1423-
+1424-    it("lists the first matches, selecting one applies it", async () => {
+1425-      vi.spyOn(document.fonts, "check").mockReturnValue(false);
+1426-      vi.spyOn(document.fonts, "load").mockResolvedValue([]);
+1427-      const names = Array.from({ length: 12 }, (_, i) => `Sans ${i}`);
+1428-      await openAndSearch(
+1429-        {
+1430-          "test.provider": {
+1431-            icon: <span />,
+1432-            resolve,
+1433-            availableFonts: ["Sans 0"],
+1434-            search: async () => ({ kind: "match", fonts: names }),
+1435-          },
+1436-        },
+1437-        "sans",
+1438-      );
+1439-
+1440-      expect(await screen.findByText("Search results")).not.toBeNull();
+1441-      // "Sans 0" is listed already, so 11 left - 10 shown

@@ -1,0 +1,39 @@
+{
+ "id": "m026",
+ "file": "packages/element/src/frameChildren.ts",
+ "line": 11,
+ "op": "eq-flip",
+ "description": "eq-flip at packages/element/src/frameChildren.ts:11: 'if (element.frameId === frameId) {' -> 'if (element.frameId !== frameId) {'",
+ "package": "element",
+ "orig_line": "    if (element.frameId === frameId) {",
+ "new_line": "    if (element.frameId !== frameId) {",
+ "failing_tests": [
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frames frame selected only",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frames frame selected only (with text container)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frames frame + text container selected (order A)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frames frame + text container selected (order B)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating multiple frames multiple frames selected (no children)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating multiple frames multiple frames selected (no children) + unrelated element",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating groups duplicate group containing frame (children don't have groupIds set)",
+  "packages/excalidraw/tests/lasso.test.tsx > Special cases Select only frame if its children are also selected",
+  "packages/excalidraw/tests/element/duplicate.test.tsx > duplicating list items leaves the texts of a duplicated frame as they are",
+  "packages/excalidraw/tests/element/groups.test.ts > selectGroupsFromGivenElements does not repeatedly scan already selected groups during frame dragging",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames moving whole frame by one (normalized)",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames moving whole frame by one (DENORMALIZED)",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames moving whole frame to front/end",
+  "packages/excalidraw/tests/scene/export.test.ts > exporting frames exportToSvg should export multiple frames when selected, excluding overlapping elements"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/element/groups.test.ts",
+  "packages/excalidraw/tests/scene/export.test.ts",
+  "packages/excalidraw/actions/actionDeleteSelected.test.tsx",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/element/duplicate.test.tsx",
+  "packages/excalidraw/tests/element/zindex.test.tsx",
+  "packages/excalidraw/tests/lasso.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 14.4,
+ "miner_tsc_s": 12.6
+}

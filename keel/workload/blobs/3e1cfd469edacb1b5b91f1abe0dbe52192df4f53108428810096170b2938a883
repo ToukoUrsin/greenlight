@@ -1,0 +1,73 @@
+    app,
+    onClose,
+    renderCustomStats,
+    selectedElements,
+    appState,
+    sceneNonce,
+    gridModeEnabled,
+  }: StatsProps & {
+    sceneNonce: number;
+    selectedElements: readonly NonDeletedExcalidrawElement[];
+    appState: AppState;
+    gridModeEnabled: boolean;
+  }) => {
+    const scene = app.scene;
+    const elements = scene.getNonDeletedElements();
+    const elementsMap = scene.getNonDeletedElementsMap();
+    const setAppState = useExcalidrawSetAppState();
+
+    const singleElement =
+      selectedElements.length === 1 ? selectedElements[0] : null;
+
+    const multipleElements =
+      selectedElements.length > 1 ? selectedElements : null;
+
+    const cropMode =
+      appState.croppingElementId && isImageElement(singleElement);
+
+    const unCroppedDimension = cropMode
+      ? getUncroppedWidthAndHeight(singleElement)
+      : null;
+
+    const [sceneDimension, setSceneDimension] = useState<{
+      width: number;
+      height: number;
+    }>({
+      width: 0,
+      height: 0,
+    });
+
+    const throttledSetSceneDimension = useMemo(
+      () =>
+        throttle((elements: readonly NonDeletedExcalidrawElement[]) => {
+          const boundingBox = getCommonBounds(elements);
+          setSceneDimension({
+            width: Math.round(boundingBox[2]) - Math.round(boundingBox[0]),
+            height: Math.round(boundingBox[3]) - Math.round(boundingBox[1]),
+          });
+        }, STATS_TIMEOUT),
+      [],
+    );
+
+    useEffect(() => {
+      throttledSetSceneDimension(elements);
+    }, [sceneNonce, elements, throttledSetSceneDimension]);
+
+    useEffect(
+      () => () => throttledSetSceneDimension.cancel(),
+      [throttledSetSceneDimension],
+    );
+
+    const atomicUnits = useMemo(() => {
+packages/element/src/frame.ts:1143:export const frameAndChildrenSelectedTogether = (
+packages/element/src/frame.ts-1144-  selectedElements: readonly ExcalidrawElement[],
+packages/element/src/frame.ts-1145-) => {
+packages/element/src/frame.ts-1146-  const selectedElementsMap = arrayToMap(selectedElements);
+packages/element/src/frame.ts-1147-
+packages/element/src/frame.ts-1148-  return (
+packages/element/src/frame.ts-1149-    selectedElements.length > 1 &&
+packages/element/src/frame.ts-1150-    selectedElements.some(
+packages/element/src/frame.ts-1151-      (element) => element.frameId && selectedElementsMap.has(element.frameId),
+packages/element/src/frame.ts-1152-    )
+packages/element/src/frame.ts-1153-  );
+packages/element/src/frame.ts-1154-};

@@ -1,0 +1,55 @@
+    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+      button: 2,
+      clientX: 1,
+      clientY: 1,
+    });
+    const contextMenu = UI.queryContextMenu();
+    fireEvent.click(queryByTestId(contextMenu!, "stats")!);
+    stats = UI.queryStats();
+  });
+
+  beforeAll(() => {
+    mockBoundingClientRect();
+  });
+
+  afterAll(() => {
+    restoreOriginalGetBoundingClientRect();
+  });
+
+  it("text element", async () => {
+    UI.clickTool("text");
+    mouse.clickAt(20, 30);
+    const editor = await getTextEditor();
+    updateTextEditor(editor, "Hello!");
+    Keyboard.exitTextEditor(editor);
+
+    const text = h.elements[0] as ExcalidrawTextElement;
+    API.setSelectedElements([text] as NonDeletedExcalidrawElement[]);
+
+    elementStats = stats?.querySelector("#elementStats");
+
+    // can change font size
+    const input = UI.queryStatsProperty("F")?.querySelector(
+      ".drag-input",
+    ) as HTMLInputElement;
+    expect(input).toBeDefined();
+    expect(input.value).toBe(text.fontSize.toString());
+    UI.updateInput(input, "36");
+    expect(text.fontSize).toBe(36);
+
+    // can change width or height
+    const width = UI.queryStatsProperty("W")?.querySelector(
+----
+packages/excalidraw/components/Stats/index.tsx:353:                          property="fontSize"
+packages/excalidraw/components/Stats/index.tsx:423:                          property="fontSize"
+packages/excalidraw/components/Stats/MultiDimension.tsx:78:      ? { fontSize: origElement.fontSize * scale }
+packages/excalidraw/components/Stats/MultiDimension.tsx:130:    const newFontSize = boundTextElement.fontSize * scale;
+packages/excalidraw/components/Stats/MultiDimension.tsx:135:        fontSize: newFontSize,
+packages/excalidraw/components/Stats/MultiFontSize.tsx:19:import { fontSizeIcon } from "../icons";
+packages/excalidraw/components/Stats/MultiFontSize.tsx:32:  property: "fontSize";
+packages/excalidraw/components/Stats/MultiFontSize.tsx:152:  const value = new Set(fontSizes).size === 1 ? fontSizes[0] : "Mixed";
+packages/excalidraw/components/Stats/MultiFontSize.tsx:153:  const editable = fontSizes.length > 0;
+packages/excalidraw/components/Stats/MultiFontSize.tsx:158:      icon={fontSizeIcon}
+packages/excalidraw/components/Stats/FontSize.tsx:16:import { fontSizeIcon } from "../icons";
+packages/excalidraw/components/Stats/FontSize.tsx:28:  property: "fontSize";
+packages/excalidraw/components/Stats/FontSize.tsx:108:      icon={fontSizeIcon}

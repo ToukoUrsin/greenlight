@@ -1,0 +1,1261 @@
+{
+ "id": "m093",
+ "kind": "mutant",
+ "changed_files": [
+  "packages/element/src/typeChecks.ts"
+ ],
+ "base_commit": "548eff0c3dedbee7a1839f66940098e65d9446a2",
+ "identical_to_base": false,
+ "changed_test_files": [
+  "packages/element/src/__tests__/stickyNote.test.ts",
+  "packages/element/src/__tests__/transform.test.ts",
+  "packages/excalidraw/actions/actionDeleteSelected.test.tsx",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+  "packages/excalidraw/actions/actionFlip.test.tsx",
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/MermaidToExcalidraw.test.tsx",
+  "packages/excalidraw/tests/arrowBinding.test.tsx",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx",
+  "packages/excalidraw/tests/clipboard.test.tsx",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx",
+  "packages/excalidraw/tests/data/restore.test.ts",
+  "packages/excalidraw/tests/dragCreate.test.tsx",
+  "packages/excalidraw/tests/drawShape.test.tsx",
+  "packages/excalidraw/tests/element/align.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/bounds.test.ts",
+  "packages/excalidraw/tests/element/collision.test.tsx",
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/dragElements.test.ts",
+  "packages/excalidraw/tests/element/duplicate.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+  "packages/excalidraw/tests/element/flowchart.test.tsx",
+  "packages/excalidraw/tests/element/frame.test.tsx",
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+  "packages/excalidraw/tests/element/resize.test.tsx",
+  "packages/excalidraw/tests/element/textElement.test.ts",
+  "packages/excalidraw/tests/element/typeChecks.test.ts",
+  "packages/excalidraw/tests/element/zindex.test.tsx",
+  "packages/excalidraw/tests/elementLocking.test.tsx",
+  "packages/excalidraw/tests/flip.test.tsx",
+  "packages/excalidraw/tests/history.test.tsx",
+  "packages/excalidraw/tests/history/delta.test.tsx",
+  "packages/excalidraw/tests/interactivity.test.tsx",
+  "packages/excalidraw/tests/lasso.test.tsx",
+  "packages/excalidraw/tests/library.test.tsx",
+  "packages/excalidraw/tests/move.test.tsx",
+  "packages/excalidraw/tests/onDuplicate.test.tsx",
+  "packages/excalidraw/tests/pixelSnap.test.tsx",
+  "packages/excalidraw/tests/regressionTests.test.tsx",
+  "packages/excalidraw/tests/renderEnvironmentLabels.test.tsx",
+  "packages/excalidraw/tests/renderOverrides.test.tsx",
+  "packages/excalidraw/tests/rotate.test.tsx",
+  "packages/excalidraw/tests/scene/export.test.ts",
+  "packages/excalidraw/tests/selection.test.tsx",
+  "packages/excalidraw/tests/stickyNotes.test.tsx",
+  "packages/excalidraw/tests/toolDrag.test.tsx",
+  "packages/excalidraw/tests/viewMode.test.tsx",
+  "packages/excalidraw/tests/wrap.test.tsx",
+  "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx",
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx"
+ ],
+ "detail": {
+  "packages/element/src/__tests__/stickyNote.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 31,
+   "examples": {
+    "sticky note creation date reserves the footer below the label body": [
+     "passed",
+     "failed"
+    ],
+    "sticky note text layout applies the minimum to a flipped size's magnitude": [
+     "passed",
+     "failed"
+    ],
+    "sticky note text layout centers a middle-aligned label in the whole note, footer ignored, at angle 0": [
+     "passed",
+     "failed"
+    ],
+    "sticky note text layout centers a middle-aligned label in the whole note, footer ignored, at angle 0.7853981633974483": [
+     "passed",
+     "failed"
+    ],
+    "sticky note text layout centers a middle-aligned label in the whole note, footer ignored, at angle 1.5707963267948966": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/element/src/__tests__/transform.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 30,
+   "examples": {
+    "Test Transform Test Frames should consider user defined frame coordinates calculated when provided": [
+     "passed",
+     "failed"
+    ],
+    "Test Transform Test Frames should consider user defined frame dimensions over calculated when provided": [
+     "passed",
+     "failed"
+    ],
+    "Test Transform Test Frames should transform frames and update frame ids when regenerated": [
+     "passed",
+     "failed"
+    ],
+    "Test Transform Test arrow bindings should bind arrows to existing elements if ids are correct": [
+     "passed",
+     "failed"
+    ],
+    "Test Transform Test arrow bindings should bind arrows to existing shapes when start / end provided with ids": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/actions/actionDeleteSelected.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 5,
+   "examples": {
+    "cutting a selected frame takes its children along frame + children selected": [
+     "passed",
+     "failed"
+    ],
+    "cutting a selected frame takes its children along frame only": [
+     "passed",
+     "failed"
+    ],
+    "deleting selected elements when frame selected should keep children + select them frame + text container (text selected too)": [
+     "passed",
+     "failed"
+    ],
+    "deleting selected elements when frame selected should keep children + select them frame + text container (text's frameId not set)": [
+     "passed",
+     "failed"
+    ],
+    "deleting selected elements when frame selected should keep children + select them frame + text container (text's frameId set)": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 9,
+   "examples": {
+    "actionDuplicateSelection duplicating containers/bound elements labeled arrow (arrow selected)": [
+     "passed",
+     "failed"
+    ],
+    "actionDuplicateSelection duplicating frame children frame bound container selected (text has no frameId)": [
+     "passed",
+     "failed"
+    ],
+    "actionDuplicateSelection duplicating frame children frame bound text selected (container not selected)": [
+     "passed",
+     "failed"
+    ],
+    "actionDuplicateSelection duplicating frame children frame text container selected (rectangle selected)": [
+     "passed",
+     "failed"
+    ],
+    "actionDuplicateSelection duplicating frames frame + text container selected (order A)": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/actions/actionFlip.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 4,
+   "examples": {
+    "flipping arrowheads flipping bound arrow should flip arrowheads only": [
+     "passed",
+     "failed"
+    ],
+    "flipping arrowheads flipping bound arrow should flip arrowheads only 2": [
+     "passed",
+     "failed"
+    ],
+    "flipping arrowheads flipping bound arrow shouldn't flip arrowheads if selected alongside non-arrow eleemnt": [
+     "passed",
+     "failed"
+    ],
+    "flipping re-centers selection elbow arrow touches group selection side yet it remains in place after multiple moves": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "FontPicker restores the font size a preview refitted on a sticky note": [
+     "passed",
+     "failed"
+    ],
+    "FontPicker reverts a hover preview as a newer version, so collab syncs it": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/components/Stats/stats.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "stats for a non-generic element should display fontSize for bound text": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/MermaidToExcalidraw.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "Test <MermaidToExcalidraw/> should open mermaid popup when active tool is mermaid": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/arrowBinding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Arrow drawing with binding disabled elbow arrow does not snap to rectangle when binding is disabled": [
+     "passed",
+     "failed"
+    ],
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Midpoint snapping does not snap an angle-locked elbow binding to midpoint on finalize": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 35,
+   "examples": {
+    "binding text to an arrow endpoint binding toggle (ctrl/cmd) clears the highlight the moment ctrl is pressed, restores on release": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint binding toggle (ctrl/cmd) clears the highlight when switching away from the text tool": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint binding toggle (ctrl/cmd) does not highlight an endpoint that is already bound": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint binding toggle (ctrl/cmd) still offers the label anchor \u2014 a label is not an arrow binding": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint drag-sizing does not let the drag run back over the arrow": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/clipboard.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 6,
+   "examples": {
+    "Paste bound text container should fix diamond bounding box": [
+     "passed",
+     "failed"
+    ],
+    "Paste bound text container should fix ellipse bounding box": [
+     "passed",
+     "failed"
+    ],
+    "Paste bound text container should preserve custom-font geometry until the font loads": [
+     "passed",
+     "failed"
+    ],
+    "clipboard - pasting mermaid definition should detect and paste as mermaid": [
+     "passed",
+     "failed"
+    ],
+    "clipboard - pasting mermaid definition should support directives": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 4,
+   "examples": {
+    "convert element type keeps bound arrows attached elbowed=false: rectangle -> diamond": [
+     "passed",
+     "failed"
+    ],
+    "convert element type keeps bound arrows attached elbowed=false: rectangle -> ellipse": [
+     "passed",
+     "failed"
+    ],
+    "convert element type keeps bound arrows attached elbowed=true: rectangle -> diamond": [
+     "passed",
+     "failed"
+    ],
+    "convert element type keeps bound arrows attached elbowed=true: rectangle -> ellipse": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/data/restore.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "restoreElements should refit a sticky note together with its label when refreshing dimensions": [
+     "passed",
+     "failed"
+    ],
+    "restoreElements should remove imperceptibly small elements": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/dragCreate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 8,
+   "examples": {
+    "Test dragCreate sticky note creation drags out a free-form note with Shift": [
+     "passed",
+     "failed"
+    ],
+    "Test dragCreate sticky note creation drags out a square note by default and keeps it square through the snap": [
+     "passed",
+     "failed"
+    ],
+    "Test dragCreate sticky note creation keeps the origin corner fixed when a drag toward the top-left snaps to the minimum": [
+     "passed",
+     "failed"
+    ],
+    "Test dragCreate sticky note creation places a clicked note on the grid": [
+     "passed",
+     "failed"
+    ],
+    "Test dragCreate sticky note creation previews a drag at its true size and snaps to the minimum on release": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/drawShape.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 9,
+   "examples": {
+    "autoshape double-click to type binds text to a transparent container even off-center (unlike selection mode)": [
+     "passed",
+     "failed"
+    ],
+    "autoshape double-click to type edits the existing bound text instead of creating another": [
+     "passed",
+     "failed"
+    ],
+    "autoshape styles panel & selection (preview path) upgrades a line between two bindable shapes identically with a live preview": [
+     "passed",
+     "failed"
+    ],
+    "autoshape tool does not select a recognized arrow, yet still binds it": [
+     "passed",
+     "failed"
+    ],
+    "autoshape tool keeps inside-bindings for an arrow sketched within a single shape": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/align.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "aligning keeps a bound text within its container when aligning a group to the left": [
+     "passed",
+     "failed"
+    ],
+    "aligning keeps a bound text within its container when aligning a group to the top": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/binding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 7,
+   "examples": {
+    "binding for simple arrows additional binding behavior should unbind on bound element deletion": [
+     "passed",
+     "failed"
+    ],
+    "binding for simple arrows midpoint snapping on diamonds elbow arrow binds above the rounded top vertex when the pointer is slightly inside": [
+     "passed",
+     "failed"
+    ],
+    "binding for simple arrows midpoint snapping on diamonds elbow arrow binds above the sharp top vertex when the pointer is slightly inside": [
+     "passed",
+     "failed"
+    ],
+    "binding for simple arrows to text elements should keep binding on text update": [
+     "passed",
+     "failed"
+    ],
+    "binding for simple arrows to text elements should unbind on text element deletion by submitting empty text": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/bounds.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "getArrowheadPoints() fits cardinality markers before the rounded corner of elbow arrows": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/collision.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "hitElementItself cache rechecks a bound label when only its arrow changes": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/cropElement.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "Crop an image In the crop editor, double-clicking a handle uncrops its side(s), mirrored with alt": [
+     "passed",
+     "failed"
+    ],
+    "Cropping and other features Flipping does not change crop": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/dragElements.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 4,
+   "examples": {
+    "dragSelectedElements moves grouped elements and their bound label across z-order": [
+     "passed",
+     "failed"
+    ],
+    "dragSelectedElements passes every bound-arrow update the same moved-element array": [
+     "passed",
+     "failed"
+    ],
+    "dragSelectedElements unbinds a translated arrow from an unselected element": [
+     "passed",
+     "failed"
+    ],
+    "dragSelectedElements updates an unselected bound arrow": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/duplicate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 14,
+   "examples": {
+    "alt-dragging the text being edited duplicates \"1. foo\", editing the duplicate \"2. foo\" with \"foo\" selected": [
+     "passed",
+     "failed"
+    ],
+    "alt-dragging the text being edited duplicates \"foo\", editing the duplicate \"foo\" with \"foo\" selected": [
+     "passed",
+     "failed"
+    ],
+    "alt-dragging the text being edited duplicates a labeled arrow when pressed on its label": [
+     "passed",
+     "failed"
+    ],
+    "alt-dragging the text being edited duplicates the text when pressed past its bounds": [
+     "passed",
+     "failed"
+    ],
+    "duplicating list items advances the marker of a ellipse label \"3\"": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 51,
+   "examples": {
+    "elbow arrow routes with one or two corners connects elements closer than the padding with a single corner": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow routes with one or two corners connects elements closer than the padding with two corners, turning halfway": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow routes with one or two corners connects elements with a single corner when a fixed segment lines up with the start": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow routes with one or two corners doesn't put the arrowhead on a half too short for it": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow routes with one or two corners doesn't put the arrowhead on a leg too short for it": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/flowchart.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 11,
+   "examples": {
+    "flow chart band-search placement keeps a gap from nodes between the parent's row and the band": [
+     "passed",
+     "failed"
+    ],
+    "flow chart band-search placement keeps pending nodes in place while an obstacle blocks the centered slot": [
+     "passed",
+     "failed"
+    ],
+    "flow chart band-search placement slides into the nearest free gap between obstacles without moving them": [
+     "passed",
+     "failed"
+    ],
+    "flow chart creation does not overlap a previous batch of children (down)": [
+     "passed",
+     "failed"
+    ],
+    "flow chart creation does not overlap a sibling reached through a shared parent": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/frame.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 15,
+   "examples": {
+    "adding elements to frames dragging elements into the frame should put a dragged mixed selection above the highest frame child": [
+     "passed",
+     "failed"
+    ],
+    "adding elements to frames should clip a frame's child to it, even if inside it (but for its stroke)": [
+     "passed",
+     "failed"
+    ],
+    "adding elements to frames should not add grid-snapped text outside the frame to the clicked frame": [
+     "passed",
+     "failed"
+    ],
+    "arrows in frames should export an arrow reaching into a frame from another one": [
+     "passed",
+     "failed"
+    ],
+    "arrows in frames should keep an arrow bound to an element in another frame when dragging its frame": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 14,
+   "examples": {
+    "Test Linear Elements Test bound text element Test getBoundTextElementPosition should return correct position for arrow with even points": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Test bound text element dragging the label along the arrow grabs an elbow arrow's label lying over an intermediate route point": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Test bound text element dragging the label along the arrow grabs the label when the covering element is below the arrow": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Test bound text element should bind text to arrow when clicked on arrow and enter pressed": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Test bound text element should bind text to arrow when double clicked": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/resize.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 17,
+   "examples": {
+    "arrow element flips the fixed point binding on negative resize for group selection": [
+     "passed",
+     "failed"
+    ],
+    "arrow element flips the fixed point binding on negative resize for single bindable": [
+     "passed",
+     "failed"
+    ],
+    "arrow element resizes with a label": [
+     "passed",
+     "failed"
+    ],
+    "generic element diamond with a label flips horizontally while resizing (proportional: false)": [
+     "passed",
+     "failed"
+    ],
+    "generic element diamond with a label flips horizontally while resizing (proportional: true)": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/textElement.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 17,
+   "examples": {
+    "Test computeBoundTextPosition 90-degree rotation with all alignment combinations should position text with CENTER + BOTTOM alignment at 90-degree rotation": [
+     "passed",
+     "failed"
+    ],
+    "Test computeBoundTextPosition 90-degree rotation with all alignment combinations should position text with CENTER + MIDDLE alignment at 90-degree rotation": [
+     "passed",
+     "failed"
+    ],
+    "Test computeBoundTextPosition 90-degree rotation with all alignment combinations should position text with CENTER + TOP alignment at 90-degree rotation": [
+     "passed",
+     "failed"
+    ],
+    "Test computeBoundTextPosition 90-degree rotation with all alignment combinations should position text with LEFT + BOTTOM alignment at 90-degree rotation": [
+     "passed",
+     "failed"
+    ],
+    "Test computeBoundTextPosition 90-degree rotation with all alignment combinations should position text with LEFT + MIDDLE alignment at 90-degree rotation": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/typeChecks.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 5,
+   "examples": {
+    "Test NonDeleted type should be preserved by type guards": [
+     "passed",
+     null
+    ],
+    "Test NonDeleted type should only allow `isDeleted: false` elements": [
+     "passed",
+     null
+    ],
+    "Test TypeChecks Test hasBoundTextElement should return false for non text bindable containers": [
+     "passed",
+     null
+    ],
+    "Test TypeChecks Test hasBoundTextElement should return false for text bindable containers without bound text": [
+     "passed",
+     null
+    ],
+    "Test TypeChecks Test hasBoundTextElement should return true for text bindable containers with bound text": [
+     "passed",
+     null
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/zindex.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "z-index manipulation send back": [
+     "passed",
+     "failed"
+    ],
+    "z-index manipulation text-container binding should be atomic": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/elementLocking.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 4,
+   "examples": {
+    "element locking bound text shouldn't be editable via double-click": [
+     "passed",
+     "failed"
+    ],
+    "element locking bound text shouldn't be editable via text tool": [
+     "passed",
+     "failed"
+    ],
+    "element locking locking should include bound text": [
+     "passed",
+     "failed"
+    ],
+    "element locking should ignore locked text element in center of container on ENTER": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/flip.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 18,
+   "examples": {
+    "diamond flips a rotated diamond horizontally correctly": [
+     "passed",
+     "failed"
+    ],
+    "diamond flips a rotated diamond vertically correctly": [
+     "passed",
+     "failed"
+    ],
+    "diamond flips an unrotated diamond horizontally correctly": [
+     "passed",
+     "failed"
+    ],
+    "diamond flips an unrotated diamond vertically correctly": [
+     "passed",
+     "failed"
+    ],
+    "ellipse flips a rotated ellipse horizontally correctly": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/history.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 20,
+   "examples": {
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind bindings when both are updated through the history and the arrow got bound to a different element in the meantime": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind bindings when both are updated through the history and there are no conflicting updates in the meantime": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind remotely added arrow when it's bindable elements are added through the history": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind remotely added bindable elements when it's arrow is added through the history": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should update bound element points when rectangle was remotely moved and arrow is added back through the history": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/history/delta.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 6,
+   "examples": {
+    "ElementsDelta visible changes detects a bound arrow repositioned by a container's redraw": [
+     "passed",
+     "failed"
+    ],
+    "ElementsDelta visible changes detects a bound label repositioned by a container's redraw": [
+     "passed",
+     "failed"
+    ],
+    "ElementsDelta visible changes detects a container resized by restoring an empty label": [
+     "passed",
+     "failed"
+    ],
+    "ElementsDelta visible changes ignores empty-label deletion and restoration on a rectangle": [
+     "passed",
+     "failed"
+    ],
+    "ElementsDelta visible changes ignores empty-label deletion and restoration on a stickynote": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/interactivity.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "toggling `interaction` at runtime submits an active text editor when interaction is disabled": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/lasso.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "Box selection mode (through the lasso tool) contains an element whose frame-clipped part is enclosed": [
+     "passed",
+     "failed"
+    ],
+    "Box selection mode (through the lasso tool) does not select a container whose label alone is enclosed": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/library.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "library items inserting should regenerate ids but retain bindings on library insert": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/move.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "move element rectangles with binding arrow": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/onDuplicate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 4,
+   "examples": {
+    "props.onDuplicate data duplicate action": [
+     "passed",
+     "failed"
+    ],
+    "props.onDuplicate returning new objects for duplicates alt-drag of a container with bound text": [
+     "passed",
+     "failed"
+    ],
+    "props.onDuplicate returning new objects for duplicates paste over a frame": [
+     "passed",
+     "failed"
+    ],
+    "reconcileDuplicatedElements() should clear references to vetoed duplicates": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/pixelSnap.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 3,
+   "examples": {
+    "element pixel snap keeps a label at a constant device offset from its container while dragged (fractional)": [
+     "passed",
+     "failed"
+    ],
+    "element pixel snap keeps a label at a constant device offset from its container while dragged (half-pixel tie)": [
+     "passed",
+     "failed"
+    ],
+    "element pixel snap keeps bound-label snapping stable through inherited fractional offsets": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/regressionTests.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "regression tests key 6 selects line tool": [
+     "passed",
+     "failed"
+    ],
+    "regression tests key l selects line tool": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/renderEnvironmentLabels.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "mermaid labels measured with the host's render environment when inserting from the mermaid dialog": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/renderOverrides.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 10,
+   "examples": {
+    "render override geometry clips a translated child against the translated frame boundary": [
+     "passed",
+     "failed"
+    ],
+    "render override geometry culls a rectangle by its container offset; its label needs no entry of its own": [
+     "passed",
+     "failed"
+    ],
+    "render override geometry keeps the label gap with its arrow (arrow 0, ignored label 80)": [
+     "passed",
+     "failed"
+    ],
+    "render override geometry keeps the label gap with its arrow (arrow 30, ignored label 80)": [
+     "passed",
+     "failed"
+    ],
+    "render override geometry keeps the label gap with its arrow (arrow 80, ignored label 0)": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/rotate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "unselected bound arrow updates when rotating its target element": [
+     "passed",
+     "failed"
+    ],
+    "unselected bound arrows update when rotating their target elements": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/scene/export.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "exportToCanvas does not paint over elements beneath a labeled arrow's label (#11591)": [
+     "passed",
+     "failed"
+    ],
+    "exporting frames exportToSvg should not export frame-overlapping elements belonging to different frame": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/selection.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 3,
+   "examples": {
+    "app.selection ends text editing (after the event), submitting the text, unless selecting the edited text": [
+     "passed",
+     "failed"
+    ],
+    "box-selection overlap mode should not select a framed element when selection only overlaps its clipped-out outline": [
+     "passed",
+     "failed"
+    ],
+    "inner box-selection ignores grouped bound text when checking box-selection containment": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/stickyNotes.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 34,
+   "examples": {
+    "sticky notes Stats keeps the base height on a width edit and scales the ceiling on a group edit": [
+     "passed",
+     "failed"
+    ],
+    "sticky notes binds free text with a seeded ceiling and unbinding returns the note to its base height": [
+     "passed",
+     "failed"
+    ],
+    "sticky notes bound arrows are not moved twice when they are part of a multi-select resize": [
+     "passed",
+     "failed"
+    ],
+    "sticky notes bound arrows follow a font-size change that grows the note": [
+     "passed",
+     "failed"
+    ],
+    "sticky notes bound arrows follow the note back to its base height on unbind": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/toolDrag.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "dragging a tool out of the toolbar previews while dragging without touching the scene, and drops one note": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/viewMode.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "view mode submits active text editing when entering view mode": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/wrap.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 13,
+   "examples": {
+    "wrap (w) binds a note's label back with its new font size and color": [
+     "passed",
+     "failed"
+    ],
+    "wrap (w) binds a text to the selected arrow, selecting the arrow to edit": [
+     "passed",
+     "failed"
+    ],
+    "wrap (w) binds a text to the selected container": [
+     "passed",
+     "failed"
+    ],
+    "wrap (w) brings back the container it made and removed, arrows included": [
+     "passed",
+     "failed"
+    ],
+    "wrap (w) brings the container back into the frame its text was moved to": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 12,
+   "examples": {
+    "text editor & the world outside it a collaborator editing the same text keeps the draft while typing, and the submit writes it on top": [
+     "passed",
+     "failed"
+    ],
+    "text editor & the world outside it a collaborator editing the same text shows their edits until the first keystroke": [
+     "passed",
+     "failed"
+    ],
+    "text editor & the world outside it a collaborator editing the same text shows their edits while the window is away, until the next keystroke": [
+     "passed",
+     "failed"
+    ],
+    "text editor & the world outside it closes when the element is deleted from outside, which stays deleted": [
+     "passed",
+     "failed"
+    ],
+    "text editor & the world outside it closes when the element is removed from outside": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 109,
+   "examples": {
+    "textWysiwyg Test container-bound text should align correctly when bottom center": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg Test container-bound text should align correctly when bottom left": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg Test container-bound text should align correctly when bottom right": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg Test container-bound text should align correctly when center center": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg Test container-bound text should align correctly when center left": [
+     "passed",
+     "failed"
+    ]
+   }
+  }
+ },
+ "exit": 1,
+ "wall_s": 76.5,
+ "files_seen": 161,
+ "host": "box-node-53f2aaa14fae9d11"
+}

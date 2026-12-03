@@ -1,0 +1,20 @@
+page server up
+1. first contact on target (working set prefetch), node -e:
+   -> mode uffd exit 0 out '42' ms 434.78 remote fetches 39 source 0 fail_page 0 in_ws -1 err ''
+page server KILLED
+2. same request again, source dead (pages are in the local cache), 5 clones:
+   -> mode uffd exit 255 out '' ms 551.06 remote fetches 0 source 0 fail_page 28418 in_ws 0 err 'remote-fork: page source lost'
+   -> mode uffd exit 0 out '42' ms 122.34 remote fetches 0 source 0 fail_page 0 in_ws -1 err ''
+   -> mode uffd exit 255 out '' ms 448.48 remote fetches 0 source 0 fail_page 4677 in_ws 0 err 'remote-fork: page source lost'
+   -> mode uffd exit 255 out '' ms 443.22 remote fetches 0 source 0 fail_page 4677 in_ws 0 err 'remote-fork: page source lost'
+   -> mode uffd exit 255 out '' ms 446.34 remote fetches 0 source 0 fail_page 4677 in_ws 0 err 'remote-fork: page source lost'
+3. a request whose pages were never fetched (git --version), source dead:
+   -> mode uffd exit 255 out '' ms 432.69 remote fetches 0 source 0 fail_page 5137 in_ws 0 err 'remote-fork: page source lost'
+page server up
+4. source back: fill the whole template (mem + disk), then kill the source again:
+{"object":"benchp/mem","size":1073741824,"pages_had":9532,"fetched_bytes":1067450368,"rx_bytes":30007817,"zero_bytes":970272768,"ms":535.3,"mb_per_s_logical":1901.9,"raw":0}
+{"object":"benchp/disk","size":2940207104,"pages_had":1472,"fetched_bytes":2937061376,"rx_bytes":715008401,"zero_bytes":590086144,"ms":8107.8,"mb_per_s_logical":345.5,"raw":0}
+page server KILLED
+5. never-fetched request after the fill, source dead (plain file restore):
+   -> mode local-file exit 0 out 'git version 2.43.0' ms 56.97 remote fetches None source None fail_page None in_ws None err ''
+{"summary": true, "tpl": "benchp", "n": 5, "parallel": 1, "ok": 5, "wall_ms": 802.4, "setup_ms": 0.1, "total_ms_p50": 157.35, "total_ms_max": 198.5, "total_ms_min": 133.36, "clones_per_s": 6.2, "rx_bytes": 0}

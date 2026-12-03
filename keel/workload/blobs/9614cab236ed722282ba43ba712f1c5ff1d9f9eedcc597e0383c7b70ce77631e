@@ -1,0 +1,31 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/colorInput.test.tsx > ColorInput error handling > shows error for invalid hex length (too short)
+
+ FAIL  packages/excalidraw/tests/library.test.tsx > library items inserting > should regenerate ids but retain bindings on library insert
+
+ FAIL  packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) > installs a scroll lock and prevents keyboard panning out of the box
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/shortcuts.test.tsx > shortcuts > Clear canvas shortcut should display confirm dialog
+AssertionError: expected null not to be null // Object.is equality
+ ❯ packages/excalidraw/tests/shortcuts.test.tsx:26:31
+     24|     });
+     25|     const confirmDialog = document.querySelector(".confirm-dialog")!;
+     26|     expect(confirmDialog).not.toBe(null);
+       |                               ^
+     27|
+     28|     fireEvent.click(confirmDialog.querySelector('[aria-label="Confirm"…
+
+ Test Files  4 failed | 157 passed (161)
+      Tests  4 failed | 2966 passed | 47 skipped | 1 todo (3018)
+[ELIFECYCLE] Command failed with exit code 1.

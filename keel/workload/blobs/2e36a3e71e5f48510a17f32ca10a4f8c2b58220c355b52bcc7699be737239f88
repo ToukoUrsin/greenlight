@@ -1,0 +1,345 @@
+import { DEFAULT_EXPORT_PADDING, EDITOR_LS_KEYS } from "@excalidraw/common";
+
+import { convertToExcalidrawElements } from "@excalidraw/element";
+
+import type { RenderEnvironment } from "@excalidraw/element";
+import type {
+  NonDeletedExcalidrawElement,
+  Theme,
+} from "@excalidraw/element/types";
+
+import { exportScene } from "../../scene/export";
+
+import { EditorLocalStorage } from "../../data/EditorLocalStorage";
+
+import type { MermaidToExcalidrawLibProps } from "./types";
+
+import type { AppClassProperties, BinaryFiles } from "../../types";
+
+export const resetPreview = ({
+  canvasRef,
+  setError,
+}: {
+  canvasRef: React.RefObject<HTMLDivElement | null>;
+  setError: (error: Error | null) => void;
+}) => {
+  const canvasNode = canvasRef.current;
+
+  if (!canvasNode) {
+    return;
+  }
+  const parent = canvasNode.parentElement;
+  if (!parent) {
+    return;
+  }
+  parent.style.background = "";
+  setError(null);
+  canvasNode.replaceChildren();
+};
+
+export const convertMermaidToExcalidraw = async ({
+  canvasRef,
+  mermaidToExcalidrawLib,
+  mermaidDefinition,
+  setError,
+  data,
+  theme,
+  renderEnvironment,
+}: {
+  canvasRef: React.RefObject<HTMLDivElement | null>;
+  mermaidToExcalidrawLib: MermaidToExcalidrawLibProps;
+  mermaidDefinition: string;
+  setError: (error: Error | null) => void;
+  data: React.MutableRefObject<{
+    elements: readonly NonDeletedExcalidrawElement[];
+    files: BinaryFiles | null;
+  }>;
+  theme: Theme;
+  /** the host's environment (`app.renderEnvironment`), to measure labels with */
+  renderEnvironment?: RenderEnvironment;
+}): Promise<{ success: true } | { success: false; error?: Error }> => {
+  const canvasNode = canvasRef.current;
+  const parent = canvasNode?.parentElement;
+
+  if (!canvasNode || !parent) {
+    return { success: false };
+  }
+
+  if (!mermaidDefinition) {
+    resetPreview({ canvasRef, setError });
+    return { success: false };
+  }
+
+  let ret;
+  try {
+    const api = await mermaidToExcalidrawLib.api;
+
+    try {
+      ret = await api.parseMermaidToExcalidraw(mermaidDefinition);
+    } catch (err: unknown) {
+      const originalParseError = err as Error;
+
+      if (!mermaidDefinition.includes('"')) {
+        return { success: false, error: originalParseError };
+      }
+
+      try {
+        ret = await api.parseMermaidToExcalidraw(
+          mermaidDefinition.replace(/"/g, "'"),
+        );
+      } catch {
+        // Keep the original error so line/column references stay aligned with
+        // the user's unmodified input.
+        return { success: false, error: originalParseError };
+      }
+    }
+
+    const { elements, files = {} } = ret;
+    setError(null);
+
+    data.current = {
+      elements: convertToExcalidrawElements(elements, {
+        regenerateIds: true,
+        renderEnvironment,
+      }),
+      files,
+    };
+
+    const canvas = await exportScene({
+      type: "canvas",
+      data: {
+        elements: data.current.elements,
+        files: data.current.files,
+      },
+      config: {
+        padding: DEFAULT_EXPORT_PADDING,
+        maxWidthOrHeight:
+          Math.max(parent.offsetWidth, parent.offsetHeight) *
+          (parent.ownerDocument.defaultView?.devicePixelRatio ?? 1),
+        theme,
+      },
+    });
+
+    parent.style.background = "var(--default-bg-color)";
+    canvasNode.replaceChildren(canvas);
+    return { success: true };
+  } catch (err: any) {
+    parent.style.background = "var(--default-bg-color)";
+    if (mermaidDefinition) {
+      setError(err);
+    }
+
+    // Return error so caller can display meaningful error message
+    return { success: false, error: err };
+  }
+};
+export const saveMermaidDataToStorage = (mermaidDefinition: string) => {
+  EditorLocalStorage.set(
+    EDITOR_LS_KEYS.MERMAID_TO_EXCALIDRAW,
+    mermaidDefinition,
+  );
+};
+
+export const insertToEditor = ({
+  app,
+  data,
+  text,
+  shouldSaveMermaidDataToStorage,
+}: {
+  app: AppClassProperties;
+  data: React.MutableRefObject<{
+    elements: readonly NonDeletedExcalidrawElement[];
+    files: BinaryFiles | null;
+  }>;
+  text?: string;
+  shouldSaveMermaidDataToStorage?: boolean;
+}) => {
+  const { elements: newElements, files } = data.current;
+
+  if (!newElements.length) {
+    return;
+  }
+
+  app.addElementsFromPasteOrLibrary({
+    elements: newElements,
+    files,
+    position: "center",
+    fit: "scale-down",
+  });
+  app.setOpenDialog(null);
+
+  if (shouldSaveMermaidDataToStorage && text) {
+    saveMermaidDataToStorage(text);
+  }
+};
+----
+import clsx from "clsx";
+
+import { useApp } from "../App.context";
+import { Button } from "../Button";
+import Spinner from "../Spinner";
+import { t } from "../../i18n";
+import { alertTriangleIcon } from "../icons";
+
+import {
+  formatMermaidParseErrorMessage,
+  getMermaidSyntaxErrorGuidance,
+  isMermaidCaretLine,
+  isModuleLoadError,
+} from "./utils/mermaidError";
+
+import type { MermaidToExcalidrawLibProps } from "./types";
+
+interface TTDDialogOutputProps {
+  error: Error | null;
+  canvasRef: React.RefObject<HTMLDivElement | null>;
+  loadStatus: MermaidToExcalidrawLibProps["status"];
+  loadErrorReloadRequired?: boolean;
+  onRetryLoad?: () => void;
+  hideErrorDetails?: boolean;
+  sourceText?: string;
+  autoFixAvailable?: boolean;
+  onApplyAutoFix?: () => void;
+}
+
+export const TTDDialogOutput = ({
+  error,
+  canvasRef,
+  loadStatus,
+  loadErrorReloadRequired,
+  onRetryLoad,
+  hideErrorDetails,
+  sourceText,
+  autoFixAvailable,
+  onApplyAutoFix,
+}: TTDDialogOutputProps) => {
+  const app = useApp();
+  const loadFailed = loadStatus === "error";
+  // a chunk failing to load is shown as a load failure (see `loadStatus`),
+  // not as a syntax error
+  const parseError = isModuleLoadError(error) ? null : error;
+
+  const errorMessage = parseError
+    ? hideErrorDetails
+      ? t("chat.errors.mermaidParseError")
+      : formatMermaidParseErrorMessage(parseError.message)
+    : null;
+  const syntaxGuidance =
+    parseError && !hideErrorDetails
+      ? getMermaidSyntaxErrorGuidance(parseError.message, sourceText)
+      : null;
+  const showAutoFixButton =
+    !!autoFixAvailable && !!onApplyAutoFix && !hideErrorDetails;
+
+  const errorMessageLines = errorMessage?.split(/\r?\n/) ?? [];
+
+  return (
+    <div
+      className={`ttd-dialog-output-wrapper ${
+        parseError || loadFailed ? "ttd-dialog-output-wrapper--error" : ""
+      }`}
+    >
+      {parseError && !loadFailed && (
+        <div
+          key="error"
+          data-testid="ttd-dialog-output-error"
+          className="ttd-dialog-output-error"
+        >
+          <div className="ttd-dialog-output-error-content">
+            <div className="ttd-dialog-output-error-icon">
+              {alertTriangleIcon}
+            </div>
+            {syntaxGuidance && (
+              <div className="ttd-dialog-output-error-summary">
+                <div className="ttd-dialog-output-error-summary__headline">
+                  {syntaxGuidance.summary}
+                </div>
+                <div className="ttd-dialog-output-error-summary__label">
+                  Likely causes:
+                </div>
+                <ul className="ttd-dialog-output-error-summary__causes">
+                  {syntaxGuidance.likelyCauses.map((cause) => (
+                    <li key={cause}>{cause}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="ttd-dialog-output-error-message">
+              {errorMessageLines.map((line, index) => (
+                <span
+                  key={`error-line-${index}`}
+                  className={
+                    isMermaidCaretLine(line)
+                      ? "ttd-dialog-output-error-message__caret"
+                      : undefined
+                  }
+                >
+                  {line}
+                  {index < errorMessageLines.length - 1 ? "\n" : ""}
+                </span>
+              ))}
+            </div>
+            {!hideErrorDetails && (
+              <div className="ttd-dialog-output-error-autofix-slot">
+                {showAutoFixButton ? (
+                  <Button
+                    className="ttd-dialog-panel-button ttd-dialog-output-error-autofix"
+                    onSelect={onApplyAutoFix}
+                  >
+                    {t("mermaid.autoFixAvailable")}
+                  </Button>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {loadFailed ? (
+        <div
+          key="load-error"
+          data-testid="ttd-dialog-output-load-error"
+          className="ttd-dialog-output-error"
+        >
+          <div className="ttd-dialog-output-error-content">
+            <div className="ttd-dialog-output-error-icon">
+              {alertTriangleIcon}
+            </div>
+            <div className="ttd-dialog-output-error-title">
+              {loadErrorReloadRequired
+                ? t("mermaid.loadErrorReload")
+                : t("mermaid.loadError")}
+            </div>
+            {loadErrorReloadRequired ? (
+              <Button
+                className="ttd-dialog-panel-button"
+                onSelect={() => app.ownerWindow.location.reload()}
+              >
+                {t("mermaid.reload")}
+              </Button>
+            ) : (
+              onRetryLoad && (
+                <Button
+                  className="ttd-dialog-panel-button"
+                  onSelect={onRetryLoad}
+                >
+                  {t("chat.retry")}
+                </Button>
+              )
+            )}
+          </div>
+        </div>
+      ) : loadStatus === "loaded" ? (
+        <div
+          key="canvas"
+          className={clsx("ttd-dialog-output-canvas-container", {
+            invisible: !!parseError,
+          })}
+        >
+          <div ref={canvasRef} className="ttd-dialog-output-canvas-content" />
+        </div>
+      ) : (
+        <Spinner size="2rem" />
+      )}
+    </div>
+  );
+};

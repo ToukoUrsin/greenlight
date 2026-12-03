@@ -1,0 +1,71 @@
+packages/element/src/textElement.ts:57:export const redrawTextBoundingBox = (
+packages/element/src/textElement.ts-58-  textElement: ExcalidrawTextElement,
+packages/element/src/textElement.ts-59-  container: ExcalidrawElement | null,
+packages/element/src/textElement.ts-60-  scene: Scene,
+packages/element/src/textElement.ts-61-  renderEnvironment?: RenderEnvironment,
+packages/element/src/textElement.ts-62-) => {
+packages/element/src/textElement.ts-63-  const elementsMap = scene.getNonDeletedElementsMap();
+packages/element/src/textElement.ts-64-
+packages/element/src/textElement.ts-65-  if (container && isStickyNoteElement(container)) {
+packages/element/src/textElement.ts-66-    // the sticky fit owns both halves (label + note geometry). `textElement`
+packages/element/src/textElement.ts-67-    // may be an uncommitted clone (font actions clone before install), so it
+packages/element/src/textElement.ts-68-    // is passed explicitly instead of looked up in the scene
+packages/element/src/textElement.ts-69-    updateStickyNoteLayout(container, scene, {
+packages/element/src/textElement.ts-70-      text: textElement,
+packages/element/src/textElement.ts-71-      renderEnvironment,
+packages/element/src/textElement.ts-72-    });
+packages/element/src/textElement.ts-73-    return;
+packages/element/src/textElement.ts-74-  }
+packages/element/src/textElement.ts-75-
+packages/element/src/textElement.ts-76-  let maxWidth = undefined;
+packages/element/src/textElement.ts-77-
+packages/element/src/textElement.ts-78-  if (!isProdEnv()) {
+packages/element/src/textElement.ts-79-    invariant(
+packages/element/src/textElement.ts-80-      !container || !isArrowElement(container) || textElement.angle === 0,
+packages/element/src/textElement.ts-81-      "text element angle must be 0 if bound to arrow container",
+packages/element/src/textElement.ts-82-    );
+packages/element/src/textElement.ts-83-  }
+packages/element/src/textElement.ts-84-
+packages/element/src/textElement.ts-85-  const boundTextUpdates = {
+packages/element/src/textElement.ts-86-    x: textElement.x,
+packages/element/src/textElement.ts-87-    y: textElement.y,
+packages/element/src/textElement.ts-88-    text: textElement.text,
+packages/element/src/textElement.ts-89-    width: textElement.width,
+packages/element/src/textElement.ts-90-    height: textElement.height,
+packages/element/src/textElement.ts-91-    angle: (container
+packages/element/src/textElement.ts-92-      ? isArrowElement(container)
+packages/element/src/textElement.ts-93-        ? 0
+packages/element/src/textElement.ts-94-        : container.angle
+packages/element/src/textElement.ts-95-      : textElement.angle) as Radians,
+packages/element/src/textElement.ts-96-  };
+packages/element/src/textElement.ts-97-
+packages/element/src/textElement.ts-98-  boundTextUpdates.text = textElement.text;
+packages/element/src/textElement.ts-99-
+packages/element/src/textElement.ts-100-  if (container || !textElement.autoResize) {
+packages/element/src/textElement.ts-101-    maxWidth = container
+packages/element/src/textElement.ts-102-      ? getBoundTextMaxWidth(container, textElement)
+packages/element/src/textElement.ts-103-      : textElement.width;
+packages/element/src/textElement.ts-104-    boundTextUpdates.text = wrapText(
+packages/element/src/textElement.ts-105-      textElement.originalText,
+packages/element/src/textElement.ts-106-      getFontString(textElement),
+packages/element/src/textElement.ts-107-      maxWidth,
+packages/element/src/textElement.ts-108-      renderEnvironment,
+packages/element/src/textElement.ts-109-    );
+packages/element/src/textElement.ts-110-  }
+packages/element/src/textElement.ts-111-
+packages/element/src/textElement.ts-112-  const metrics = measureText(
+packages/element/src/textElement.ts-113-    boundTextUpdates.text,
+packages/element/src/textElement.ts-114-    getFontString(textElement),
+packages/element/src/textElement.ts-115-    textElement.lineHeight,
+packages/element/src/textElement.ts-116-    renderEnvironment,
+packages/element/src/textElement.ts-117-  );
+packages/element/src/textElement.ts-118-
+packages/element/src/textElement.ts-119-  // Note: only update width for unwrapped text and bound texts (which always have autoResize set to true)
+packages/element/src/textElement.ts-120-  if (textElement.autoResize) {
+packages/element/src/textElement.ts-121-    boundTextUpdates.width = metrics.width;
+packages/element/src/textElement.ts-122-  }
+packages/element/src/textElement.ts-123-  boundTextUpdates.height = metrics.height;
+packages/element/src/textElement.ts-124-
+packages/element/src/textElement.ts-125-  if (container) {
+packages/element/src/textElement.ts-126-    const maxContainerHeight = getBoundTextMaxHeight(
+packages/element/src/textElement.ts-127-      container,

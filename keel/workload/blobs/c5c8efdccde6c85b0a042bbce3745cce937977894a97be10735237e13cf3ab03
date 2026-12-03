@@ -1,0 +1,146 @@
+    1463|           "x": "271.11716",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > freedraw element > resizes
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > line element > resizes
+AssertionError: expected 22.82908955609792 to be close to 70.49522414559812, received difference is 47.666134589500196, but expected 0.005
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:375:26
+    373|     expect(newBounds[0]).toBeCloseTo(bounds[0]);
+    374|     expect(newBounds[1]).toBeCloseTo(bounds[1] - 60);
+    375|     expect(newBounds[2]).toBeCloseTo(bounds[2] + 30);
+       |                          ^
+    376|     expect(newBounds[3]).toBeCloseTo(bounds[3]);
+    377|     expect(element.angle).toBeCloseTo(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > freedraw element > flips while resizing
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > line element > flips while resizing
+AssertionError: expected 59.5244164109304 to be close to 137.52539919243856, received difference is 78.00098278150816, but expected 0.005
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:389:26
+    387|     expect(newBounds[0]).toBeCloseTo(bounds[2]);
+    388|     expect(newBounds[1]).toBeCloseTo(bounds[3] - 80);
+    389|     expect(newBounds[2]).toBeCloseTo(bounds[0] + 140);
+       |                          ^
+    390|     expect(newBounds[3]).toBeCloseTo(bounds[1]);
+    391|     expect(element.angle).toBeCloseTo(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > freedraw element > resizes with locked aspect ratio
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > line element > resizes with locked aspect ratio
+AssertionError: expected 16.58806757373706 to be close to 94.3851787139979, received difference is 77.79711114026084, but expected 0.005
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:404:26
+    402|     expect(newBounds[0]).toBeCloseTo(bounds[0]);
+    403|     expect(newBounds[1]).toBeCloseTo(bounds[1] - 60);
+    404|     expect(newBounds[2]).toBeCloseTo(
+       |                          ^
+    405|       bounds[0] + (bounds[2] - bounds[0]) * scale,
+    406|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > freedraw element > resizes from center
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > line element > resizes from center
+AssertionError: expected -0.22065658690582168 to be close to 60.495224145598115, received difference is 60.71588073250393, but expected 0.005
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:420:26
+    418|     expect(newBounds[0]).toBeCloseTo(bounds[0] - 20);
+    419|     expect(newBounds[1]).toBeCloseTo(bounds[1] - 30);
+    420|     expect(newBounds[2]).toBeCloseTo(bounds[2] + 20);
+       |                          ^
+    421|     expect(newBounds[3]).toBeCloseTo(bounds[3] + 30);
+    422|     expect(element.angle).toBeCloseTo(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > line element > resizes
+AssertionError: expected 76.92307692307692 to be 130 // Object.is equality
+
+- Expected
++ Received
+
+- 130
++ 76.92307692307692
+
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:468:19
+    466|
+    467|     const { width, height } = getSizeFromPoints(element.points);
+    468|     expect(width).toBe(element.width);
+       |                   ^
+    469|     expect(height).toBe(element.height);
+    470|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > line element > resizes from center
+AssertionError: expected -19.712690275577188 to be close to +0, received difference is 19.712690275577188, but expected 0.005
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:556:23
+    554|     expect(element.height).toBeCloseTo(prevHeight);
+    555|
+    556|     expect(element.x).toBeCloseTo(prevX);
+       |                       ^
+    557|     expect(element.y).toBeCloseTo(prevY);
+    558|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > arrow element > resizes with a label
+AssertionError: expected -448.8 to be close to +0, received difference is 448.8, but expected 0.005
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:655:43
+    653|       );
+    654|     });
+    655|     expect(getBoundsFromPoints(arrow)[2]).toBeCloseTo(x);
+       |                                           ^
+    656|     expect(arrow.width).toBeCloseTo(2 * width);
+    657|     expect(label.fontSize).toBeCloseTo(40);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > multiple selection > resizes with labeled arrows
+AssertionError: expected [ [ +0, +0 ], …(1) ] to deeply equal [ [ +0, +0 ], [ 300, +0 ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      0,
+      0,
+    ],
+    [
+-     300,
++     161.33333333333334,
+      0,
+    ],
+  ]
+
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:1323:29
+    1321|     expect(topArrow.y).toBeCloseTo(selectionTop + (20 - selectionTop) …
+    1322|     expect(topArrow.width).toBeCloseTo(300);
+    1323|     expect(topArrow.points).toEqual([
+       |                             ^
+    1324|       [0, 0],
+    1325|       [300, 0],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > multiple selection > flips while resizing
+AssertionError: expected -102.50626566416041 to be close to -110.52631578947367, received difference is 8.020050125313261, but expected 0.005
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:1523:30
+    1521|     expect(line.x).toBeCloseTo(60 * scaleX);
+    1522|     expect(line.y).toBeCloseTo(0);
+    1523|     expect(lineNewBounds[0]).toBeCloseTo(
+       |                              ^
+    1524|       (lineOrigBounds[2] - lineOrigBounds[0]) * scaleX,
+    1525|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+  Snapshots  1 failed
+             1 obsolete
+             ↳ packages/excalidraw/tests/element/linearElementEditor.test.tsx
+               · Test Linear Elements > Test bound text element > should resize and position the bound text and bounding box correctly when 3 pointer arrow element resized 6
+
+ Test Files  3 failed | 158 passed (161)
+      Tests  15 failed | 2955 passed | 47 skipped | 1 todo (3018)

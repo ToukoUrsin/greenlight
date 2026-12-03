@@ -1,0 +1,111 @@
+        </>
+      )}
+      {/* Keep supporting surfaces available to host-supplied UI, including
+          MainMenu.DefaultItems. */}
+      <DefaultOverwriteConfirmDialog />
+      {appState.openDialog?.name === "ttd" && <TTDDialog __fallback />}
+      {/* ------------------------------------------------------------------ */}
+
+      {defaultUIEnabled && appState.isLoading && <LoadingMessage delay={250} />}
+      {defaultUIEnabled && appState.errorMessage && (
+        <ErrorDialog onClose={() => setAppState({ errorMessage: null })}>
+          {appState.errorMessage}
+        </ErrorDialog>
+      )}
+      {defaultUIEnabled &&
+        eyeDropperState &&
+        editorInterface.formFactor !== "phone" && (
+          <EyeDropper
+            colorPickerType={eyeDropperState.colorPickerType}
+            onCancel={() => {
+              setEyeDropperState(null);
+import React, { useState } from "react";
+
+import { t } from "../i18n";
+
+import { useExcalidrawContainer } from "./App.context";
+import { Dialog } from "./Dialog";
+
+export const ErrorDialog = ({
+  children,
+  onClose,
+}: {
+  children?: React.ReactNode;
+  onClose?: () => void;
+}) => {
+  const [modalIsShown, setModalIsShown] = useState(!!children);
+  const { container: excalidrawContainer } = useExcalidrawContainer();
+
+  const handleClose = React.useCallback(() => {
+    setModalIsShown(false);
+
+    if (onClose) {
+      onClose();
+    }
+    // TODO: Fix the A11y issues so this is never needed since we should always focus on last active element
+    excalidrawContainer?.focus();
+  }, [onClose, excalidrawContainer]);
+
+  return (
+    <>
+      {modalIsShown || (
+        <Dialog
+          size="small"
+          onCloseRequest={handleClose}
+          title={t("errorDialog.title")}
+        >
+          <div style={{ whiteSpace: "pre-wrap" }}>{children}</div>
+        </Dialog>
+      )}
+    </>
+  );
+import clsx from "clsx";
+import { useMemo } from "react";
+import { createPortal } from "react-dom";
+
+import { KEYS } from "@excalidraw/common";
+
+import { useCreatePortalContainer } from "../hooks/useCreatePortalContainer";
+
+import "./Modal.scss";
+
+import type { AppState } from "../types";
+
+export const Modal: React.FC<{
+  className?: string;
+  children: React.ReactNode;
+  maxWidth?: number;
+  onCloseRequest(): void;
+  labelledBy: string;
+  theme?: AppState["theme"];
+  closeOnClickOutside?: boolean;
+}> = (props) => {
+  const { closeOnClickOutside = true } = props;
+  const modalRoot = useCreatePortalContainer({
+    className: "excalidraw-modal-container",
+  });
+
+  const animationsDisabled = useMemo(
+    () =>
+      modalRoot?.ownerDocument.body.classList.contains(
+        "excalidraw-animations-disabled",
+      ) ?? false,
+    [modalRoot],
+  );
+
+  if (!modalRoot) {
+    return null;
+  }
+
+  const handleKeydown = (event: React.KeyboardEvent) => {
+    if (event.key === KEYS.ESCAPE) {
+      event.preventDefault();
+      event.nativeEvent.stopImmediatePropagation();
+      event.stopPropagation();
+      props.onCloseRequest();
+    }
+  };
+
+  return createPortal(
+    <div
+      className={clsx("Modal", props.className, {

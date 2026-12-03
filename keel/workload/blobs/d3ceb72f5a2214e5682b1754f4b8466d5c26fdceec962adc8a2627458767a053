@@ -1,0 +1,55 @@
+packages/element/src/elementLink.ts:30:export const getLinkIdAndTypeFromSelection = (
+packages/element/src/elementLink.ts:39:    canCreateLinkFromElements(selectedElements)
+packages/element/src/elementLink.ts:67:export const canCreateLinkFromElements = (
+67:export const canCreateLinkFromElements = (
+68-  selectedElements: ExcalidrawElement[],
+69-) => {
+70-  if (selectedElements.length === 1) {
+71-    return true;
+72-  }
+73-
+74-  if (selectedElements.length > 1 && elementsAreInSameGroup(selectedElements)) {
+75-    return true;
+76-  }
+77-
+78-  return true;
+79-};
+80-
+81-export const isElementLink = (url: string) => {
+82-  try {
+83-    const _url = new URL(url);
+84-    return (
+85-      _url.searchParams.has(ELEMENT_LINK_KEY) &&
+86-      _url.host === window.location.host
+87-    );
+88-  } catch (error) {
+89-    return false;
+90-  }
+91-};
+92-
+30:export const getLinkIdAndTypeFromSelection = (
+31-  selectedElements: ExcalidrawElement[],
+32-  appState: Pick<ElementsState, "selectedGroupIds">,
+33-): {
+34-  id: string;
+35-  type: "element" | "group";
+36-} | null => {
+37-  if (
+38-    selectedElements.length > 0 &&
+39-    canCreateLinkFromElements(selectedElements)
+40-  ) {
+41-    if (selectedElements.length === 1) {
+42-      return {
+43-        id: selectedElements[0].id,
+44-        type: "element",
+45-      };
+46-    }
+47-
+48-    if (selectedElements.length > 1) {
+49-      const selectedGroupId = Object.keys(appState.selectedGroupIds)[0];
+50-
+51-      if (selectedGroupId) {
+52-        return {
+53-          id: selectedGroupId,
+54-          type: "group",
+55-        };

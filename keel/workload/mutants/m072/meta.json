@@ -1,0 +1,21 @@
+{
+ "id": "m072",
+ "file": "packages/excalidraw/actions/actionToggleArrowBinding.tsx",
+ "line": 15,
+ "op": "eq-flip",
+ "description": "eq-flip at packages/excalidraw/actions/actionToggleArrowBinding.tsx:15: 'appState.bindingPreference === \"enabled\" ? \"disabled\" : \"enabled\";' -> 'appState.bindingPreference !== \"enabled\" ? \"disabled\" : \"enabled\";'",
+ "package": "excalidraw",
+ "orig_line": "      appState.bindingPreference === \"enabled\" ? \"disabled\" : \"enabled\";",
+ "new_line": "      appState.bindingPreference !== \"enabled\" ? \"disabled\" : \"enabled\";",
+ "failing_tests": [
+  "packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding \u2013 non-default case (bindingPreference: disabled) actionToggleArrowBinding executing the action toggles binding from enabled \u2192 disabled",
+  "packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding \u2013 non-default case (bindingPreference: disabled) actionToggleArrowBinding executing the action toggles binding from disabled \u2192 enabled",
+  "packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding \u2013 non-default case (bindingPreference: disabled) actionToggleArrowBinding checked() returns false after action disables binding"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/arrowBinding.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 7.4,
+ "miner_tsc_s": 11.7
+}

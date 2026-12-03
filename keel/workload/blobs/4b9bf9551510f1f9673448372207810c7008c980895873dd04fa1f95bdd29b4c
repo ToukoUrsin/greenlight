@@ -1,0 +1,133 @@
+                  ...(renderTopRightUI
+                    ? [
+                        editorItem(
+                          "host-top-right",
+                          10,
+                          <div className="exc-region-top-right-host-slot">
+                            {renderTopRightUI(
+                              editorInterface.formFactor === "phone",
+                              appState,
+                            )}
+                          </div>,
+                        ),
+                      ]
+                    : []),
+                  ...(!appState.viewModeEnabled &&
+                  appState.openDialog?.name !== "elementLinkSelector" &&
+                  // hide button when sidebar docked
+                  (!isSidebarDocked ||
+                    appState.openSidebar?.name !== DEFAULT_SIDEBAR.name)
+                    ? [
+                        editorItem(
+                          "sidebar-trigger",
+                          100,
+                          <tunnels.DefaultSidebarTriggerTunnel.Out />,
+                        ),
+                      ]
+                    : []),
+                ]}
+              />
+            </div>
+            <div className="exc-region exc-region-center-right">
+              <RegionCluster
+                area="center-right"
+                budget="column"
+                editorItems={
+                  shouldShowStats
+                    ? [
+                        editorItem(
+                          "stats",
+                          0,
+                          <Stats
+                            app={app}
+                            onClose={() => {
+                              actionManager.executeAction(actionToggleStats);
+                            }}
+                            renderCustomStats={renderCustomStats}
+                          />,
+                          // scrolls (down to this height) instead of
+                          // collapsing
+                          {
+                            minHeight: 120,
+                            className: "exc-region-item--self-scrolling",
+                          },
+                        ),
+                      ]
+                    : []
+                }
+              />
+            </div>
+          </div>
+        </div>
+
+        <footer className="exc-region-bottom">
+          <div className="exc-region exc-region-bottom-left">
+            {shouldRenderMinimap && (
+              <Minimap
+                className={clsx("zen-mode-transition", {
+                  "transition-bottom": appState.zenModeEnabled,
+                })}
+              />
+            )}
+            <RegionCluster
+              area="bottom-left"
+              budget="band"
+              className="exc-region-row"
+              editorItems={
+                shouldRenderCanvasActions
+                  ? [
+                      editorItem(
+                        "canvas-actions",
+                        0,
+----
+60:        top={top}
+61:        left={left}
+62:        fitInViewport={true}
+63:        viewportWidth={appState.width}
+64:        viewportHeight={appState.height}
+65:        className="context-menu-popover"
+66:      >
+67:        <ul
+68:          className="context-menu"
+69:          onContextMenu={(event) => event.preventDefault()}
+70:        >
+71:          {filteredItems.map((item, idx) => {
+72:            if (item === CONTEXT_MENU_SEPARATOR) {
+73:              if (
+74:                !filteredItems[idx - 1] ||
+75:                filteredItems[idx - 1] === CONTEXT_MENU_SEPARATOR
+76:              ) {
+77:                return null;
+78:              }
+79:              return <hr key={idx} className="context-menu-item-separator" />;
+80:            }
+81:
+82:            const actionName = item.name;
+83:            let label = "";
+84:            if (item.label) {
+85:              if (typeof item.label === "function") {
+86:                label = t(
+87:                  item.label(
+88:                    elements,
+89:                    appState,
+90:                    actionManager.app,
+91:                  ) as unknown as TranslationKeys,
+92:                );
+93:              } else {
+94:                label = t(item.label as unknown as TranslationKeys);
+95:              }
+96:            }
+97:
+98:            return (
+99:              <li
+100:                key={idx}
+101:                data-testid={actionName}
+102:                onClick={() => {
+103:                  // we need update state before executing the action in case
+104:                  // the action uses the appState it's being passed (that still
+105:                  // contains a defined contextMenu) to return the next state.
+106:                  onClose(() => {
+107:                    actionManager.executeAction(item, "contextMenu");
+108:                  });
+109:                }}
+110:              >

@@ -1,0 +1,117 @@
+packages/excalidraw/actions/actionFinalize.tsx:79:        "Arrow element should exist if selectedLinearElement is set",
+packages/element/src/linearElementEditor.ts:364:    invariant(element, "Element being dragged must exist in the scene");
+packages/element/src/linearElementEditor.ts:529:    invariant(element, "Element being dragged must exist in the scene");
+----
+  elementsToUpdate.forEach((element) => {
+    if (frameArrowIds.has(element.id)) {
+      // moved with their frame once the rest has (below)
+      return;
+    }
+    if (!isArrowElement(element)) {
+      updateElementCoords(pointerDownState, element, scene, adjustedOffset);
+
+      // skip arrow labels since we calculate its position during render
+      const textElement = getBoundTextElement(
+        element,
+        scene.getNonDeletedElementsMap(),
+      );
+      if (textElement) {
+        updateElementCoords(
+          pointerDownState,
+          textElement,
+          scene,
+          adjustedOffset,
+        );
+      }
+      updateBoundElements(element, scene, {
+        simultaneouslyUpdated: elementsToUpdateArray,
+        renderEnvironment,
+      });
+    } else if (
+      // NOTE: Add a little initial drag to the arrow dragging when the arrow
+      // is the single element being dragged to avoid accidentally unbinding
+      // the arrow when the user just wants to select it.
+      elementsToUpdate.size > 1 ||
+      Math.max(Math.abs(adjustedOffset.x), Math.abs(adjustedOffset.y)) >
+        DRAGGING_THRESHOLD ||
+      (!element.startBinding && !element.endBinding)
+    ) {
+      updateElementCoords(pointerDownState, element, scene, adjustedOffset);
+
+      const shouldUnbindStart = element.startBinding
+        ? !elementsToUpdateIds.has(element.startBinding.elementId)
+        : true;
+      const shouldUnbindEnd = element.endBinding
+        ? !elementsToUpdateIds.has(element.endBinding.elementId)
+        : true;
+      if (shouldUnbindStart || shouldUnbindEnd) {
+        // NOTE: Moving the bound arrow should unbind it, otherwise we would
+        // have weird situations, like 0 lenght arrow when the user moves
+        // the arrow outside a filled shape suddenly forcing the arrow start
+        // and end point to jump "outside" the shape.
+        if (shouldUnbindStart) {
+          unbindBindingElement(element, "start", scene);
+        }
+        if (shouldUnbindEnd) {
+          unbindBindingElement(element, "end", scene);
+        }
+      }
+    }
+  });
+
+  moveFrameArrows(frameArrowIds, adjustedOffset, scene, {
+    originalElements: pointerDownState.originalElements,
+    renderEnvironment,
+  });
+};
+
+const calculateOffset = (
+  commonBounds: Bounds,
+  dragOffset: { x: number; y: number },
+  snapOffset: { x: number; y: number },
+  gridSize: NullableGridSize,
+): { x: number; y: number } => {
+  const [x, y] = commonBounds;
+  let nextX = x + dragOffset.x + snapOffset.x;
+  let nextY = y + dragOffset.y + snapOffset.y;
+
+  if (snapOffset.x === 0 || snapOffset.y === 0) {
+    const [nextGridX, nextGridY] = getGridPoint(
+      x + dragOffset.x,
+      y + dragOffset.y,
+      gridSize,
+    );
+
+    if (snapOffset.x === 0) {
+----
+    }
+
+    // an alt-resize resizes only once it's a deliberate drag, leaving
+    // alt-clicks to cycle the selection
+    if (
+      event.altKey &&
+      transformHandleType &&
+      transformHandleType !== "rotation" &&
+      !this.app.state.isResizing &&
+      pointDistance(
+        pointFrom(pointerDownState.origin.x, pointerDownState.origin.y),
+        pointFrom(pointerDownState.lastCoords.x, pointerDownState.lastCoords.y),
+      ) *
+        this.app.state.zoom.value <
+        DRAGGING_THRESHOLD
+    ) {
+      return true;
+    }
+
+    this.app.activeResizeHandle =
+      transformHandleType && transformHandleType !== "rotation"
+        ? transformHandleType
+        : null;
+    this.app.setState({
+      // TODO: rename this state field to "isScaling" to distinguish
+      // it from the generic "isResizing" which includes scaling and
+      // rotating
+      isResizing: transformHandleType && transformHandleType !== "rotation",
+      isRotating: transformHandleType === "rotation",
+      activeEmbeddable: null,
+    });

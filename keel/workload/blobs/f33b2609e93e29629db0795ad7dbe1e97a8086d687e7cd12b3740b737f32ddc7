@@ -1,0 +1,45 @@
+ FAIL  packages/excalidraw/tests/element/duplicate.test.tsx > duplicating multiple elements > should remove id references of elements that aren't found
+AssertionError: expected [ { id: 'id7', type: 'arrow' } ] to deeply equal [ { id: 'id8', type: 'arrow' } ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "id": "id8",
++     "id": "id7",
+      "type": "arrow",
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/element/duplicate.test.tsx:369:43
+    367|     ] = duplicatedElements;
+    368| 
+    369|     expect(clonedRectangle.boundElements).toEqual([
+       |                                           ^
+    370|       { id: clonedArrow1.id, type: "arrow" },
+    371|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui > keeps arrow shape when the whole set of arrow and bindables are duplicated
+AssertionError: expected 'rectangle' to be 'arrow' // Object.is equality
+
+Expected: "arrow"
+Received: "rectangle"
+
+ ❯ packages/excalidraw/tests/element/elbowArrow.test.tsx:1782:34
+    1780| 
+    1781|     expect(duplicatedArrow.id).not.toBe(originalArrowId);
+    1782|     expect(duplicatedArrow.type).toBe("arrow");
+       |                                  ^
+    1783|     expect(duplicatedArrow.elbowed).toBe(true);
+    1784|     expect(duplicatedArrow.points).toCloselyEqualPoints([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 129 skipped (131)
+   Start at  11:36:35
+   Duration  17.15s (transform 8.74s, setup 1.57s, collect 25.04s, tests 1.93s, environment 1.89s, prepare 551ms)

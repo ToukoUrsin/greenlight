@@ -1,0 +1,160 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/crossDocument.test.tsx:[2m93:58[22m[39m
+    [90m 91| [39m    [35mtry[39m {
+    [90m 92| [39m      [35mawait[39m [34mwaitFor[39m(() [33m=>[39m
+    [90m 93| [39m        [34mexpect[39m(editor[33m.[39m[34mgetAPI[39m()[33m?.[39m[34mgetAppState[39m()[33m.[39misLoading)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m,[39m
+    [90m   | [39m                                                         [31m^[39m
+    [90m 94| [39m      )[33m;[39m
+    [90m 95| [39m      [34mact[39m(() [33m=>[39m {
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/60]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/hostAbstraction.test.tsx[2m > [22mmulti-window editors[2m > [22mscopes host objects, scheduling and tooltips to each editor's own realm
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/60]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/hostAbstraction.test.tsx[2m > [22mheadless (server-side) export[2m > [22mrenders a scene with no browser globals, through an injected environment
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/60]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mdraw every type of shape
+[31m[1mError[22m: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"35"[39m
+Received: [31m"2"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/regressionTests.test.tsx:[2m45:47[22m[39m
+    [90m 43| [39m */[39m
+    [90m 44| [39m[35mconst[39m checkpoint [33m=[39m (name[33m:[39m string) [33m=>[39m {
+    [90m 45| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 46| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 47| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/regressionTests.test.tsx:[2m73:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/60]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mclick to select a shape
+[31m[1mError[22m: Snapshot `regression tests > click to select a shape > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"10"[39m
+Received: [31m"2"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/regressionTests.test.tsx:[2m45:47[22m[39m
+    [90m 43| [39m */[39m
+    [90m 44| [39m[35mconst[39m checkpoint [33m=[39m (name[33m:[39m string) [33m=>[39m {
+    [90m 45| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 46| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 47| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/regressionTests.test.tsx:[2m73:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/60]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mkey 2 selects rectangle tool
+[31m[1mError[22m: Snapshot `regression tests > key 2 selects rectangle tool > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"6"[39m
+Received: [31m"2"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/regressionTests.test.tsx:[2m45:47[22m[39m
+    [90m 43| [39m */[39m
+    [90m 44| [39m[35mconst[39m checkpoint [33m=[39m (name[33m:[39m string) [33m=>[39m {
+    [90m 45| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 46| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 47| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/regressionTests.test.tsx:[2m73:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/60]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mkey r selects rectangle tool
+[31m[1mError[22m: Snapshot `regression tests > key r selects rectangle tool > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"6"[39m
+Received: [31m"2"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/regressionTests.test.tsx:[2m45:47[22m[39m
+    [90m 43| [39m */[39m
+    [90m 44| [39m[35mconst[39m checkpoint [33m=[39m (name[33m:[39m string) [33m=>[39m {
+    [90m 45| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 46| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 47| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/regressionTests.test.tsx:[2m73:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/60]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mkey 3 selects diamond tool
+[31m[1mError[22m: Snapshot `regression tests > key 3 selects diamond tool > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"6"[39m
+Received: [31m"2"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/regressionTests.test.tsx:[2m45:47[22m[39m
+    [90m 43| [39m */[39m
+    [90m 44| [39m[35mconst[39m checkpoint [33m=[39m (name[33m:[39m string) [33m=>[39m {
+    [90m 45| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 46| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 47| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/regressionTests.test.tsx:[2m73:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/60]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m6 failed[39m[22m
+[2m            [22m [1m[33m23 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mexport[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m export > exporting svg containing transformed images > svg export output 1
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mdragCreate[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 3
+[2m            [22m   [90m·[39m Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 4
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mregressionTests[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m regression tests > click to select a shape > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > click to select a shape > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > click to select a shape > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > click to select a shape > [end of test] undo stack 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] undo stack 1
+[2m            [22m   [90m·[39m regression tests > key 2 selects rectangle tool > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > key 2 selects rectangle tool > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > key 2 selects rectangle tool > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > key 2 selects rectangle tool > [end of test] undo stack 1
+[2m            [22m   [90m·[39m regression tests > key 3 selects diamond tool > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > key 3 selects diamond tool > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > key 3 selects diamond tool > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > key 3 selects diamond tool > [end of test] undo stack 1
+[2m            [22m   [90m·[39m regression tests > key r selects rectangle tool > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > key r selects rectangle tool > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > key r selects rectangle tool > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > key r selects rectangle tool > [end of test] undo stack 1
+
+[2m Test Files [22m [1m[31m33 failed[39m[22m[2m | [22m[1m[32m128 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m55 failed[39m[22m[2m | [22m[1m[32m2915 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 10:06:40
+[2m   Duration [22m 111.09s[2m (transform 173.96s, setup 557.91s, collect 3237.25s, tests 1164.05s, environment 223.03s, prepare 68.30s)[22m
+
+[ELIFECYCLE] Command failed with exit code 1.

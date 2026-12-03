@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""keel-run: one agent Bash call, executed on keel (or on any Exec API server) instead of locally.
+
+  keel-run <session> -- <command...>      what the PreToolUse hook rewrites every Bash call to
+  keel-run <session> b64:<base64 command> same, quoting-proof (the hook uses this form)
+  keel-run <session> --init               first contact: push the workspace delta, check remote == local for every file
+  keel-run <session> --pull <abs path>    copy a remote file outside the workspace (/tmp/x.log) to a local mirror, print its path
+
+Per call: (a) workspace delta vs the base commit (path -> sha256 | null), missing blobs PUT; (b) POST /exec to KEEL_URL;
+(c) stdout/stderr printed, exit code returned exactly; (d) files the command changed on the remote side are written back
+to the local workspace (second /exec, mode cold: listing + sha of files with ctime after the previous sync).
+The agent's Read/Edit/Write/Grep/Glob stay local. Env: KEEL_URL, KEEL_TOKEN_FILE, LIVE_WS (local checkout),
+LIVE_STATE (dir for state.json, calls.jsonl), LIVE_BASE (base manifest json), KEEL_TOOL_TIMEOUT_MS."""
+import base64, fcntl, hashlib, http.client, json, os, re, shlex, signal, stat, sys, time, urllib.parse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REMOTE_WS = os.environ.get('KEEL_REMOTE_WS', '/home/user/excalidraw')
+IGN = ('node_modules', '.git')
+PRUNE = r"\( -name node_modules -o -name .git \) -prune -o -type f"
+MAX_PULL = 300
+
+
+def sha(b): return hashlib.sha256(b).hexdigest()
+
+
+class Api:
+    def __init__(self, url, token):
+        self.u = urllib.parse.urlparse(url); self.token = token; self.c = None
+    def conn(self, timeout):
+        if self.c is None:
+            C = http.client.HTTPSConnection if self.u.scheme == 'https' else http.client.HTTPConnection
+            self.c = C(self.u.hostname, self.u.port, timeout=timeout)
+        elif self.c.sock is not None:
+            self.c.sock.settimeout(timeout)
+        return self.c
+    def req(self, method, path, body=None, timeout=900):
+        hdr = {'Authorization': 'Bearer ' + self.token, 'Connection': 'keep-alive'}
+        if body is not None and not isinstance(body, bytes):
+            body = json.dumps(body).encode(); hdr['Content-Type'] = 'application/json'
+        last = None
+        for attempt in range(4):
+            ts = time.time()
+            try:
+                c = self.conn(timeout); c.request(method, path, body=body, headers=hdr)
+                r = c.getresponse(); data = r.read()
+                if r.status in (502, 503, 504) and attempt < 3 and time.time() - ts < 10:   # fast proxy/front error: the command did not run
+                    last = '%d %s' % (r.status, data[:200]); self.c = None; time.sleep(2 + 3 * attempt); continue
+                if r.status >= 400 and r.status != 409:
+                    raise RuntimeError('%s %s -> %d %s' % (method, path, r.status, data[:400]))
+                return json.loads(data)
+            except (http.client.RemoteDisconnected, BrokenPipeError, ConnectionResetError, http.client.CannotSendRequest, ConnectionRefusedError) as e:
+                last = repr(e); self.c = None; time.sleep(0.5 * (attempt + 1))
+        raise RuntimeError('%s %s failed: %s' % (method, path, last))
+
+
+class Sess:
+    def __init__(self, sid):
+        self.sid = sid
+        self.ws = os.path.realpath(os.environ['LIVE_WS'])
+        self.dir = os.environ['LIVE_STATE']
+        os.makedirs(self.dir, exist_ok=True)
+        self.lockf = open(os.path.join(self.dir, 'lock'), 'w')
+        self.base = json.load(open(os.environ.get('LIVE_BASE', os.path.join(HERE, 'state', 'base.json'))))   # path -> [size, mtime_ns, sha]
+        self.st = None
+        tf = os.environ.get('KEEL_TOKEN_FILE', os.path.join(HERE, '..', '.keel-token'))
+        self.api = Api(os.environ.get('KEEL_URL') or open(os.path.join(HERE, '..', 'memo', 'url')).read().strip(), open(tf).read().strip())
+
+    def acquire(self):
+        """state.json is shared by every keel-run of the session: held while reading/writing it, NOT while the command runs
+        (an agent may run a long test in the background and keep issuing calls)"""
+        fcntl.flock(self.lockf, fcntl.LOCK_EX)
+        sp = os.path.join(self.dir, 'state.json')
+        self.st = json.load(open(sp)) if os.path.exists(sp) else dict(cwd='.', tprev=None, uploaded=[], cache={}, remote_extra=[], local_extra=[], seq=0)
+        return self.st
+
+    def release(self):
+        p = os.path.join(self.dir, 'state.json')
+        json.dump(self.st, open(p + '.tmp', 'w')); os.replace(p + '.tmp', p)
+        fcntl.flock(self.lockf, fcntl.LOCK_UN)
+
+    def save(self): self.release()
+
+    def log(self, rec):
+        with open(os.path.join(self.dir, 'calls.jsonl'), 'a') as f: f.write(json.dumps(rec) + '\n')
+
+    def walk(self):
+        """every regular file of the local checkout: path -> (size, mtime_ns, sha); hashes only what changed"""
+        cache, out = self.st['cache'], {}
+        for dp, dns, fns in os.walk(self.ws):
+            dns[:] = [d for d in dns if d not in IGN]
+            for f in fns:
+                p = os.path.join(dp, f)
+                try: s = os.lstat(p)
+                except OSError: continue
+                if not stat.S_ISREG(s.st_mode): continue
+                rel = os.path.relpath(p, self.ws)
+                c = cache.get(rel) or self.base.get(rel)
+                if c and c[0] == s.st_size and c[1] == s.st_mtime_ns:
+                    h = c[2]
+                else:
+                    h = sha(open(p, 'rb').read()); cache[rel] = [s.st_size, s.st_mtime_ns, h]
+                out[rel] = (s.st_size, s.st_mtime_ns, h)
+        return out
+
+    def delta(self, cur):
+        d = {p: v[2] for p, v in cur.items() if (self.base.get(p) or [0, 0, None])[2] != v[2]}
+        d.update({p: None for p in self.base if p not in cur and p not in self.st['local_extra']})
+        return d
+
+    def push_blobs(self, delta, only=None):
+        up = set(self.st['uploaded']); n = 0
+        for p, h in delta.items():
+            if h and (h in only if only is not None else h not in up):
+                self.api.req('PUT', '/blob/' + h, open(os.path.join(self.ws, p), 'rb').read()); up.add(h); n += 1
+        self.st['uploaded'] = sorted(up)
+        return n
+
+    def exec(self, cmd, delta, timeout_s, mode='auto', cwd=None):
+        body = dict(session=self.sid, cmd=cmd, cwd=cwd or self.st['cwd'], delta=delta, timeout_s=timeout_s, mode=mode)
+        r = self.api.req('POST', '/exec', body, timeout=timeout_s + 600)
+        if isinstance(r, dict) and r.get('error') == 'missing blobs':
+            self.push_blobs(delta, only=set(r['missing']))
+            r = self.api.req('POST', '/exec', body, timeout=timeout_s + 600)
+        if 'exit' not in r: raise RuntimeError('exec: %s' % json.dumps(r)[:400])
+        return r
+
+    def sync(self, cur, delta, since):
+        """what the remote workspace looks like now; pull what differs from the local state 'cur' (taken before the command)"""
+        t0 = time.time()
+        cmd = "date +%%s.%%N; find . %s -printf '%%P\\n'; echo ::keel-newer::; find . %s -newerct @%s -size -4096k -print0 | xargs -0 -r sha256sum" % (PRUNE, PRUNE, since)
+        r = self.exec(cmd, delta, 120, mode='cold', cwd='.')
+        if r['exit'] != 0: raise RuntimeError('sync failed: exit %s %s' % (r['exit'], r['stderr'][-300:]))
+        head, _, tail = r['stdout'].partition('::keel-newer::\n')
+        lines = head.split('\n')
+        now = float(lines[0]); remote = set(l for l in lines[1:] if l)
+        newer = {}
+        for l in tail.split('\n'):
+            if len(l) > 66 and l[64:66] == '  ': newer[l[66:][2:] if l[66:].startswith('./') else l[66:]] = l[:64]
+        extra = set(self.st['remote_extra'])
+        need = [p for p, h in newer.items() if p not in extra and (cur.get(p) or (0, 0, None))[2] != h]
+        need += [p for p in remote if p not in cur and p not in newer and p not in extra]
+        gone = [p for p in cur if p not in remote and p not in self.st['local_extra']]
+        return dict(now=now, remote=remote, newer=newer, need=need, gone=gone, ms=round((time.time() - t0) * 1000, 1), server_ms=r.get('ms'))
+
+    def pull(self, s, cur, delta):
+        """apply remote-side changes to the local checkout; never overwrite a local file that changed since 'cur'"""
+        wrote, removed, conflicts = [], [], []
+        def unchanged(p):
+            try: st_ = os.lstat(os.path.join(self.ws, p))
+            except OSError: return p not in cur
+            return p in cur and (st_.st_size, st_.st_mtime_ns) == cur[p][:2]
+        need = s['need'][:MAX_PULL]
+        if need:
+            cmd = 'for f in %s; do echo "::f:: $f"; base64 -w0 -- "$f"; echo; done' % ' '.join(shlex.quote(p) for p in need)
+            r = self.exec(cmd, delta, 120, mode='cold', cwd='.')
+            cur_p = None
+            for l in r['stdout'].split('\n'):
+                if l.startswith('::f:: '): cur_p = l[6:]; continue
+                if cur_p is None: continue
+                p, cur_p = cur_p, None
+                if not unchanged(p): conflicts.append(p); continue
+                data = base64.b64decode(l)
+                full = os.path.join(self.ws, p); os.makedirs(os.path.dirname(full), exist_ok=True)
+                with open(full, 'wb') as f: f.write(data)
+                st_ = os.lstat(full); self.st['cache'][p] = [st_.st_size, st_.st_mtime_ns, sha(data)]
+                wrote.append(p)
+        for p in s['gone']:
+            if unchanged(p):
+                try: os.remove(os.path.join(self.ws, p)); removed.append(p)
+                except OSError: pass
+            else: conflicts.append(p)
+        return wrote, removed, conflicts
+
+
+VT = re.compile(r'(?<![\w./"\'-])(pnpm (?:run )?test(?::app)?|npx vitest|pnpm vitest|pnpm exec vitest)(?![\w:."\'-])((?: [^|;&\n]*)?)')
+
+
+def norm_tests(cmd):
+    def f(m):
+        name, args = m.group(1), m.group(2) or ''
+        if re.search(r'(^| )(run|--run|--watch=false|--watch|-w|--ui|--update|-u|watch|dev|related|bench|list|init)( |=|$)', args): return m.group(0)
+        if name in ('pnpm test', 'pnpm run test', 'pnpm run test:app'): name = 'pnpm test:app'
+        if args.startswith(' -- '): args = args[3:]
+        elif args == ' --': args = ''
+        return name + ' --watch=false' + args
+    return VT.sub(f, cmd)
+
+
+SEG_OK = re.compile(r'^(?:timeout \d+[smh]? )?(?:pnpm (?:run |exec )?[\w:.-]+|npx [\w:.-]+)(?: |$)')
+FILT = re.compile(r'''^(?:tail|head|grep|egrep|sort|uniq|wc|cut|tr|cat|sed)(?: (?!-i\b|--in-place)(?:'[^']*'|"[^"$`\\]*"|[^\s|&;<>'"`$()]+))*$''')
+ECHO = re.compile(r'''^echo(?: (?:'[^']*'|"[^"`\\]*"|[^\s|&;<>'"`()]+))*$''')
+REF = re.compile(r'\$\{PIPESTATUS\[0\]\}|\$\?')
+
+
+def top_split(s, seps):
+    """quote-aware split on the separators; [(piece, separator before it)] or None (open quote, lone &)"""
+    out, cur, q, i, join = [], '', None, 0, None
+    while i < len(s):
+        c = s[i]
+        if q:
+            cur += c
+            if c == q: q = None
+        elif c in '"\'': q = c; cur += c
+        else:
+            for sep in seps:
+                if s.startswith(sep, i) and not (sep == '|' and s.startswith('||', i)):
+                    out.append((cur.strip(), join)); cur = ''; join = sep; i += len(sep) - 1; break
+            else:
+                if c == '&' and '&&' in seps and not (cur.endswith('>') or s[i + 1:i + 2] == '>'): return None
+                cur += c
+        i += 1
+    if q: return None
+    if cur.strip(): out.append((cur.strip(), join))
+    return out
+
+
+def plan_checks(cmd):
+    """A line of checks the way agents type them:
+         pnpm test:typecheck && pnpm test:code && pnpm test:app --watch=false
+         pnpm test:app --watch=false 2>&1 | tail -60; echo "TESTS_EXIT=${PIPESTATUS[0]}"
+       keeld routes such a line cold as a whole (r1, s1, pair1). Here each check becomes its own Exec call (so its handler can
+       serve it); && / ; are applied here; an echo of $? / ${PIPESTATUS[0]} is done here, and when it asks for PIPESTATUS the
+       text filters after the check (tail, grep, ...) run here too, on the check's full output. Only pnpm/npx checks, pure
+       filters and echo: anything with other shell state ($var, (), cd, redirects to files, ||) is sent as is."""
+    if re.search(r'[`\\\n]|\|\||<<', cmd): return None
+    segs = top_split(cmd, ['&&', ';'])
+    if not segs or len(segs) < 2: return None
+    steps = []
+    for seg, join in segs:
+        if seg.startswith('echo') and ECHO.match(seg) and '$' not in REF.sub('', seg):
+            steps.append(dict(kind='echo', text=seg, join=join)); continue
+        if not SEG_OK.match(seg) or re.search(r'[$(){}<]', seg) or '>' in seg.replace('2>&1', ''): return None
+        ps = top_split(seg, ['|'])
+        if not ps or not all(FILT.match(p) for p, _ in ps[1:]): return None
+        steps.append(dict(kind='check', text=seg, head=ps[0][0], filt=' | '.join(p for p, _ in ps[1:]), join=join))
+    if not any(s['kind'] == 'check' for s in steps): return None
+    for i, s in enumerate(steps):   # does an echo right after this check ask for PIPESTATUS?
+        if s['kind'] == 'check':
+            j = i + 1; s['need_ps'] = False
+            while j < len(steps) and steps[j]['kind'] == 'echo':
+                s['need_ps'] = s['need_ps'] or 'PIPESTATUS' in steps[j]['text']; j += 1
+    return steps
+
+
+CHK = re.compile(r'(?:timeout \d+[smh]? )?(?:pnpm (?:run )?test:(?:typecheck|code)|pnpm (?:run )?test:app --watch=false(?: [\w./@+=-]+)*|(?:npx|pnpm exec|pnpm) vitest(?: [\w./@+=-]+)*|npx tsc(?: --noEmit)?|npx eslint(?: [\w./@+=,-]+)*)(?= |$)')
+PURE = {'echo', 'grep', 'egrep', 'cat', 'ls', 'head', 'tail', 'wc', 'sed', 'sort', 'uniq', 'cut', 'tr', 'true', 'printf', 'awk'}
+REDIR = re.compile(r'(?<!>)\d?>>?(?!>)(?! ?(?:&1|/dev/null|/tmp/[\w./-]+))')
+
+
+def presolve(cmd):
+    """Checks inside a longer line, the way agents wrap them:
+         (pnpm test:typecheck > /tmp/tc.log 2>&1; echo "tc $?"); (pnpm test:app --watch=false > /tmp/t.log 2>&1; echo "t $?"); tail -5 /tmp/*.log
+         pnpm test:app --watch=false 2>&1 | sed 's/x//' > /tmp/t2.log; grep -c FAIL /tmp/t2.log
+       keeld runs such a line cold as a whole. Here every check in it is run FIRST as its own Exec call (its handler can serve
+       it), then the line is sent unchanged except that each check is replaced by a shell function that prints the check's
+       real output and returns its real exit code. Only when everything else on the line is a read-only text command (echo,
+       grep, tail, sed without -i, ...) writing at most to /tmp: an edit before a check must stay before it.
+       Returns [(start, end, head, merged 2>&1)] or None."""
+    if re.search(r'`|\$\(|<<|<\(|\\\n', cmd): return None
+    if re.search(r'\$(?!\?|\{PIPESTATUS\[\d\]\})', re.sub(r"'[^']*'", "''", cmd)): return None
+    pieces, cur, q, i, start, kind = [], '', None, 0, 0, 'cmd'
+    def close(nextkind, at):
+        nonlocal cur, start, kind
+        if cur.strip(): pieces.append((start, cur, kind))
+        cur = ''; start = at; kind = nextkind
+    while i < len(cmd):
+        c = cmd[i]
+        if q:
+            cur += c
+            if c == q: q = None
+        elif c in '"\'': q = c; cur += c
+        elif cmd.startswith('&&', i) or cmd.startswith('||', i): close('cmd', i + 2); i += 1
+        elif c in ';()\n': close('cmd', i + 1)
+        elif c == '|': close('stage', i + 1)
+        elif c == '&' and not (cur.endswith('>') or cmd[i + 1:i + 2] == '>'): return None
+        else: cur += c
+        i += 1
+    if q: return None
+    close('cmd', len(cmd))
+    checks = []
+    for st, text, kd in pieces:
+        t = text.strip(); off = st + len(text) - len(text.lstrip())
+        m = CHK.match(t) if kd == 'cmd' else None
+        if m:
+            head = m.group(0); rest = t[len(head):]
+            if not re.fullmatch(r'(?: (?:2>&1|2>/dev/null|>>? ?/tmp/[\w./-]+|>>? ?/dev/null))*', rest): return None
+            if 'vitest' in head and (re.search(r' (-u|--update|-w|--watch|--ui|--coverage)( |$)', head) or not re.search(r' (run|--run|--watch=false)( |$)', head)): return None
+            checks.append((off, off + len(head), head, '2>&1' in rest)); continue
+        w = (t.split() or [''])[0]
+        if w not in PURE or (w == 'sed' and re.search(r' (-i|--in-place)', t)) or REDIR.search(re.sub(r"'[^']*'|\"[^\"]*\"", "''", t)): return None
+    ncmd = sum(1 for p in pieces if p[2] == 'cmd')
+    if not checks or (ncmd == 1 and '>' not in re.sub(r"'[^']*'|\"[^\"]*\"", "''", cmd).replace('2>&1', '')): return None   # one plain pipeline: keeld routes it itself
+    return checks
+
+
+def run_presolved(S, cmd, checks, delta, tmo, cwd, rec):
+    """the outputs go back to the machine as files under /tmp written by the same Exec call that runs the rest of the line
+    (never through the workspace delta: a file under node_modules there makes the test and tsc handlers decline every later check)"""
+    import shlex
+    rec['parts'] = []; left = tmo; defs = ''; new = ''; pos = 0; ms = 0.0; pre = []
+    tagid = '%s-%d' % (re.sub(r'[^A-Za-z0-9_-]', '-', S.sid), os.getpid())
+    for k, (a, b, head, merged) in enumerate(checks):
+        ts = time.time(); x = S.exec(head + (' 2>&1' if merged else ''), delta, max(5.0, left), cwd=cwd); left -= time.time() - ts; ms += x.get('ms') or 0
+        xd = x.get('detail') or {}
+        rec['parts'].append(dict(cmd=head + (' 2>&1' if merged else ''), how=x.get('how'), ms=x.get('ms'), exit=x['exit'], handler=xd.get('handler'), fallback=str(xd.get('router_fallback') or '')[:120] or None))
+        name = '__keel_check_%d' % (k + 1); body = ''
+        for stream, redir in (('stdout', ''), ('stderr', ' >&2')):
+            data = x.get(stream) or ''
+            if not data: continue
+            f = '/tmp/.keel-%s-%d.%s' % (tagid, k + 1, stream)
+            for j in range(0, len(data), 20000):
+                pre.append('printf %%s %s %s %s\n' % (shlex.quote(data[j:j + 20000]), '>' if j == 0 else '>>', f))
+            body += 'cat %s%s; ' % (f, redir)
+        defs += '%s() { %sreturn %d; }; ' % (name, body, x['exit'] & 255)
+        new += cmd[pos:a] + name; pos = b
+    new += cmd[pos:]
+    cur = 'rm -rf node_modules/.keel-out node_modules/.cache/keel-out 2>/dev/null\n'
+    for p in pre:
+        if len((cur + p).encode()) > 100000:
+            w = S.exec(cur, delta, 60, mode='cold', cwd=cwd); ms += w.get('ms') or 0; cur = ''
+        cur += p
+    r = S.exec(cur + "trap 'rm -f /tmp/.keel-%s-*' EXIT\n" % tagid + defs + new, delta, max(5.0, left), cwd=cwd)   # the rest of the line: filters, echo, redirects, with the real outputs
+    hs = [p['how'] for p in rec['parts']]
+    r = dict(r, ms=(r.get('ms') or 0) + ms, how=hs[0] if len(set(hs)) == 1 else '+'.join(str(h) for h in hs)); rec['presolved'] = len(checks); rec['wrapper_ms'] = r['ms'] - ms
+    return r
+
+
+def run_plan(S, steps, delta, tmo, cwd, rec):
+    import subprocess
+    r = dict(exit=0, stdout='', stderr='', ms=0.0, how=None, detail={}); rec['parts'] = []; left = tmo; last = 0; ps0 = 0
+    for s in steps:
+        if s['join'] == '&&' and last != 0: continue
+        if s['kind'] == 'echo':
+            f = subprocess.run(['bash', '-c', s['text'].replace('${PIPESTATUS[0]}', str(ps0)).replace('$?', str(last))], capture_output=True, text=True)
+            r['stdout'] += f.stdout; last = ps0 = f.returncode; continue
+        local = bool(s['filt']) and s['need_ps']
+        ts = time.time(); x = S.exec(s['head'] if local else s['text'], delta, max(5.0, left), cwd=cwd); left -= time.time() - ts
+        out = x.get('stdout') or ''; ps0 = last = x['exit']
+        if local:
+            f = subprocess.run(['bash', '-c', s['filt']], input=out, capture_output=True, text=True); out = f.stdout; r['stderr'] += f.stderr; last = f.returncode
+        r['stdout'] += out; r['stderr'] += x.get('stderr') or ''; r['ms'] += x.get('ms') or 0
+        xd = x.get('detail') or {}
+        rec['parts'].append(dict(cmd=s['head'] if local else s['text'], how=x.get('how'), ms=x.get('ms'), exit=x['exit'], handler=xd.get('handler'), local_filter=s['filt'] if local else None,
+                                 fallback=str(xd.get('router_fallback') or '')[:120] or None))
+    r['exit'] = last
+    hs = [p['how'] for p in rec['parts']]; r['how'] = hs[0] if len(set(hs)) == 1 else '+'.join(str(h) for h in hs)
+    return r
+
+
+def to_remote(s, ws): return s.replace(ws, REMOTE_WS)
+def to_local(s, ws): return s.replace(REMOTE_WS, ws)
+
+
+def main(a):
+    if len(a) < 2 or a[0] in ('-h', '--help'):
+        print(__doc__); return 2
+    S = Sess(a[0]); st = S.acquire()
+    if a[1] == '--init':
+        t0 = time.time()
+        cur = S.walk(); delta = S.delta(cur); S.push_blobs(delta)
+        st['local_extra'] = []
+        s = S.sync(cur, delta, 0)
+        st['remote_extra'] = sorted(p for p in s['remote'] if p not in cur)
+        st['local_extra'] = sorted(p for p in cur if p not in s['remote'])
+        mism = sorted(p for p, h in s['newer'].items() if p in cur and cur[p][2] != h)
+        st['tprev'] = s['now'] - 0.5
+        S.save()
+        rec = dict(kind='init', t=t0, session=S.sid, ms=round((time.time() - t0) * 1000, 1), delta=len(delta), remote_files=len(s['remote']), local_files=len(cur),
+                   remote_extra=len(st['remote_extra']), local_extra=len(st['local_extra']), content_mismatch=mism[:20])
+        S.log(rec); print(json.dumps(rec))
+        return 0 if not mism else 3
+    if a[1] == '--pull':
+        path = to_remote(a[2], S.ws)
+        cur = S.walk(); delta = S.delta(cur)
+        r = S.exec('test -f %s && base64 -w0 -- %s' % (shlex.quote(path), shlex.quote(path)), delta, 60, mode='cold', cwd='.')
+        if r['exit'] != 0: return 1
+        dst = os.path.join(S.dir, 'mirror', path.lstrip('/')); os.makedirs(os.path.dirname(dst), exist_ok=True)
+        open(dst, 'wb').write(base64.b64decode(r['stdout'])); print(dst)
+        S.log(dict(kind='pull', t=time.time(), path=path, bytes=os.path.getsize(dst)))
+        return 0
+    cmd = base64.b64decode(a[1][4:]).decode() if a[1].startswith('b64:') else ' '.join(a[2:]) if a[1] == '--' else ' '.join(a[1:])
+    t0 = time.time(); st['seq'] += 1
+    rec = dict(kind='call', seq=st['seq'], t=t0, session=S.sid, cmd=cmd)
+    # the recorded workload has no .git in the agent's checkout (else 'git diff' shows the injected bug): same here, both arms
+    # r1/r2 refused the WHOLE command line (11 of 728 calls, incl. 'vitest ...; git status'): now only git itself fails, remotely
+    nogit = bool(re.search(r'(^|[;&|(]\s*)git\s', re.sub(r"'[^']*'|\"[^\"]*\"", "''", cmd)))
+    m = re.match(r'^\s*cd\s+("[^"]+"|\S+)\s*$', cmd)   # the shell is per call on the remote side: a bare cd is kept here
+    if m:
+        d = os.path.normpath(os.path.join(S.ws, st['cwd'], m.group(1).strip('"')))
+        if os.path.isdir(d) and (d + '/').startswith(S.ws + '/'):
+            st['cwd'] = os.path.relpath(d, S.ws); rec.update(how='local-cd', exit=0, client_ms=0.0, ms=0.0); S.log(rec); S.save(); return 0
+    tmo = max(5.0, float(os.environ.get('KEEL_TOOL_TIMEOUT_MS') or 120000) / 1000.0 - 3)
+    cur = S.walk(); delta = S.delta(cur); nb = S.push_blobs(delta); cwd = st['cwd']
+    S.release()
+    # agents like to start every command with 'cd <checkout>[/sub] &&': that is the cwd field of the Exec API, not shell text
+    rcmd = to_remote(cmd, S.ws)
+    m = re.match(r'^\s*cd\s+"?(' + re.escape(REMOTE_WS) + r'(/[\w./@+-]*)?)"?\s*(&&|;)\s*(?=\S)', rcmd)
+    if m and os.path.isdir(os.path.join(S.ws, (m.group(2) or '/').lstrip('/'))):
+        cwd = os.path.normpath((m.group(2) or '/').lstrip('/') or '.'); rcmd = rcmd[m.end():]; rec['cd_prefix'] = cwd
+    # The agent's shell has CI=true (set by the harness, both arms) so 'pnpm test' runs once; the Exec API has no env field and
+    # under keeld a bare vitest sits in watch mode until the timeout. Say run-once explicitly (same text for both arms).
+    n = norm_tests(rcmd)
+    if n != rcmd: rec['normalised'] = True; rcmd = n
+    if nogit:
+        rcmd = 'git() { echo "fatal: not a git repository (or any of the parent directories): .git" >&2; return 128; }; ' + rcmd; rec['nogit'] = True
+    rec['rcmd'] = rcmd
+    t1 = time.time()
+    infl = os.path.join(S.dir, 'inflight', '%d.json' % os.getpid())   # for live status bars: what is running right now
+    try:
+        os.makedirs(os.path.dirname(infl), exist_ok=True); json.dump(dict(t=t0, cmd=rcmd), open(infl, 'w'))
+    except OSError: pass
+    def unfl():
+        try: os.remove(infl)
+        except OSError: pass
+    def killed(sig, frm):   # the harness timeout fired: say so in the log (the remote command keeps running: no cancel in the Exec API)
+        rec.update(how='client-killed', signal=sig, client_ms=round((time.time() - t0) * 1000, 1)); S.log(rec); unfl(); os._exit(128 + sig)
+    signal.signal(signal.SIGTERM, killed); signal.signal(signal.SIGINT, killed); signal.signal(signal.SIGHUP, killed)
+    try:
+        thin = os.environ.get('LIVE_THIN') == '1' or os.path.exists(os.path.join(HERE, 'state', 'thin'))   # keeld with tool shims: the line runs for real remotely, no client-side splitting
+        steps = None if (nogit or thin) else plan_checks(rcmd)
+        pres = None if (nogit or steps or thin) else presolve(rcmd)
+        if steps: r = run_plan(S, steps, delta, tmo, cwd, rec)
+        elif pres: r = run_presolved(S, rcmd, pres, delta, tmo, cwd, rec)
+        else: r = S.exec(rcmd, delta, tmo, cwd=cwd)
+    except Exception as e:
+        rec.update(how='error', error=repr(e)[:500], client_ms=round((time.time() - t0) * 1000, 1)); S.log(rec); unfl()
+        sys.stderr.write('keel-run: %r\n' % (e,)); return 125
+    t2 = time.time()
+    st = S.acquire(); rec['lock_wait_ms'] = round((time.time() - t2) * 1000, 1)
+    sys.stdout.write(to_local(r.get('stdout') or '', S.ws)); sys.stdout.flush()
+    sys.stderr.write(to_local(r.get('stderr') or '', S.ws)); sys.stderr.flush()
+    d = r.get('detail') or {}
+    rec.update(exit=r['exit'], how=r.get('how'), ms=r.get('ms'), delta_ms=round((t1 - t0) * 1000, 1), exec_rt_ms=round((t2 - t1) * 1000, 1), delta=len(delta), blobs_put=nb,
+               out_bytes=len(r.get('stdout') or '') + len(r.get('stderr') or ''), out_sha=sha(((r.get('stdout') or '') + '\x00' + (r.get('stderr') or '')).encode()),
+               detail={k: d[k] for k in ('run_ms', 'queue_ms', 'cpu_s', 'router_fallback', 'lintsplit_fallback', 'handler', 'entry', 'from_session', 'dedupe_wait_ms', 'timed_out', 'files', 'selected', 'check_ms', 'orig_ms', 'trace', 'transport_ms') if k in d})
+    try:
+        s = S.sync(cur, delta, st['tprev'] if st['tprev'] is not None else 0)
+        wrote, removed, conflicts = S.pull(s, cur, delta) if (s['need'] or s['gone']) else ([], [], [])
+        st['tprev'] = s['now'] - 0.5
+        rec.update(sync_ms=round((time.time() - t2) * 1000, 1), sync_server_ms=s['server_ms'], pulled=wrote[:50], removed=removed[:50], conflicts=conflicts[:50], pull_skipped=max(0, len(s['need']) - MAX_PULL))
+    except Exception as e:
+        rec.update(sync_error=repr(e)[:400], sync_ms=round((time.time() - t2) * 1000, 1))
+    rec['client_ms'] = round((time.time() - t0) * 1000, 1)
+    S.log(rec); S.save(); unfl()
+    return int(r['exit']) & 255 if r['exit'] >= 0 else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

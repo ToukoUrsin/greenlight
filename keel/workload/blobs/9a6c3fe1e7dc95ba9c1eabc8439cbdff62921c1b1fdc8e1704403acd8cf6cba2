@@ -1,0 +1,164 @@
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > baseline (interactive & ui enabled by default) > user input mechanisms used in this suite actually affect the editor
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+import React from "react";
+import { vi } from "vitest";
+
+import { CODES, CURSOR_TYPE, POINTER_BUTTON } from "@excalidraw/common";
+
+import type { ExcalidrawElement } from "@excalidraw/element/types";
+
+import { actionZoomIn } from "../actions/actionCanvas";
+import { createPasteEvent, serializeAsClipboardJSON } from "../clipboard";
+import { DefaultSidebar, Excalidraw, Footer, MainMenu } from "../index";
+
+import { API } from "./helpers/api";
+import { Keyboard, Pointer, UI } from "./helpers/ui";
+import { getTextEditor, updateTextEditor } from "./queries/dom";
+import {
+  act,
+  fireEvent,
+  mockBoundingClientRect,
+  render,
+  restoreOriginalGetBoundingClientRect,
+  waitFor,
+} from "./test-utils";
+import { GlobalTestState } from "./test-utils";
+
+import type { MockInstance } from "vitest";
+
+import type { ExcalidrawProps } from "../types";
+
+const { h } = window;
+
+const mouse = new Pointer("mouse");
+
+const sleep = (ms: number) =>
+  new Promise((resolve) => setTimeout(() => resolve(null), ms));
+
+// the wheel listener is attached natively on the excalidraw container
+// (not via React), so we dispatch a bubbling wheel event from the canvas
+const wheelZoom = () => {
+  fireEvent.wheel(GlobalTestState.interactiveCanvas, {
+    ctrlKey: true,
+    deltaY: -100,
+  });
+};
+
+const wheelPan = () => {
+  fireEvent.wheel(GlobalTestState.interactiveCanvas, {
+    deltaX: 30,
+    deltaY: 40,
+  });
+};
+
+// zoom shortcuts' keyTest matches on `event.code` (CODES.EQUAL/MINUS/ZERO)
+const pressZoomShortcut = (code: string) => {
+  Keyboard.withModifierKeys({ ctrl: true }, () => {
+    Keyboard.codePress(code);
+  });
+};
+
+const rightClickCanvas = () => {
+  const event = new MouseEvent("contextmenu", {
+    bubbles: true,
+    cancelable: true,
+    button: 2,
+    clientX: 5,
+    clientY: 5,
+  });
+  fireEvent(GlobalTestState.interactiveCanvas, event);
+  return event;
+};
+
+const dispatchPaste = async () => {
+  const clipboardJSON = await serializeAsClipboardJSON({
+    elements: [API.createElement({ type: "rectangle", width: 10, height: 10 })],
+    files: null,
+  });
+  document.dispatchEvent(
+    createPasteEvent({ types: { "text/plain": clipboardJSON } }),
+  );
+};
+
+const queryContainer = (selector: string) =>
+  GlobalTestState.renderResult.container.querySelector(selector);
+
+beforeEach(() => {
+  localStorage.clear();
+  mouse.reset();
+});
+
+describe("baseline (interactive & ui enabled by default)", () => {
+  beforeEach(async () => {
+    mockBoundingClientRect();
+    await render(<Excalidraw autoFocus={true} handleKeyboardGlobally={true} />);
+    await waitFor(() => expect(h.state.width).toBe(200));
+    Object.assign(document, {
+      elementFromPoint: () => GlobalTestState.canvas,
+    });
+  });
+
+  afterEach(() => {
+    restoreOriginalGetBoundingClientRect();
+  });
+
+  it("user input mechanisms used in this suite actually affect the editor", async () => {
+    expect(h.state.viewModeEnabled).toBe(false);
+
+    // ctrl+wheel zooms
+    const initialZoom = h.state.zoom.value;
+    wheelZoom();
+    expect(h.state.zoom.value).toBeGreaterThan(initialZoom);
+
+    // plain wheel pans
+    const { scrollX, scrollY } = h.state;
+    wheelPan();
+    expect([h.state.scrollX, h.state.scrollY]).not.toEqual([scrollX, scrollY]);
+
+    // ctrl+"=" zooms in
+    const zoomBeforeKeyboard = h.state.zoom.value;
+    pressZoomShortcut(CODES.EQUAL);
+    expect(h.state.zoom.value).toBeGreaterThan(zoomBeforeKeyboard);
+
+    // paste inserts elements
+    await dispatchPaste();
+    await waitFor(() => expect(h.elements.length).toBe(1));
+
+    // right-click opens the context menu
+    rightClickCanvas();
+    expect(h.state.contextMenu).not.toBe(null);
+    expect(UI.queryContextMenu()).not.toBe(null);
+  });
+
+  it("renders UI chrome", () => {
+    expect(queryContainer(".layer-ui__wrapper")).not.toBe(null);
+    expect(queryContainer(".App-toolbar")).not.toBe(null);
+    expect(queryContainer(".excalidraw--non-interactive")).toBe(null);
+    expect(queryContainer(".excalidraw--ui-hidden")).toBe(null);
+  });
+});
+
+describe("interaction={false}", () => {
+  let rectangle: ExcalidrawElement;
+
+  beforeEach(async () => {
+    mockBoundingClientRect();
+    rectangle = API.createElement({
+      type: "rectangle",
+      x: 10,
+      y: 10,
+      width: 50,
+      height: 50,
+    });

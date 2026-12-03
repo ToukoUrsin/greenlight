@@ -1,0 +1,44 @@
+81-    expect(API.getSelectedElements()[0].x).toEqual(0);
+82-    expect(API.getSelectedElements()[1].x).toEqual(150);
+83-    expect(API.getSelectedElements()[2].x).toEqual(300);
+84-  });
+85-
+86:  it("should distribute selected elements vertically", async () => {
+87-    createAndSelectThreeRectanglesWithGap();
+88-    expect(API.getSelectedElements()[0].y).toEqual(0);
+89-    expect(API.getSelectedElements()[1].y).toEqual(10);
+90-    expect(API.getSelectedElements()[2].y).toEqual(300);
+91-
+92-    API.executeAction(distributeVertically);
+93-
+94-    expect(API.getSelectedElements()[0].y).toEqual(0);
+95-    expect(API.getSelectedElements()[1].y).toEqual(150);
+96-    expect(API.getSelectedElements()[2].y).toEqual(300);
+97-  });
+98-
+99-  it("should distribute selected elements horizontally based on their centers", async () => {
+100-    createAndSelectThreeRectanglesWithoutGap();
+101-    expect(API.getSelectedElements()[0].x).toEqual(0);
+102-    expect(API.getSelectedElements()[1].x).toEqual(10);
+103-    expect(API.getSelectedElements()[2].x).toEqual(200);
+104-
+105-    API.executeAction(distributeHorizontally);
+106-
+107-    expect(API.getSelectedElements()[0].x).toEqual(0);
+108-    expect(API.getSelectedElements()[1].x).toEqual(50);
+109-    expect(API.getSelectedElements()[2].x).toEqual(200);
+110-  });
+111-
+112:  it("should distribute selected elements vertically with based on their centers", async () => {
+113-    createAndSelectThreeRectanglesWithoutGap();
+114-    expect(API.getSelectedElements()[0].y).toEqual(0);
+115-    expect(API.getSelectedElements()[1].y).toEqual(10);
+116-    expect(API.getSelectedElements()[2].y).toEqual(200);
+117-
+118-    API.executeAction(distributeVertically);
+119-
+120-    expect(API.getSelectedElements()[0].y).toEqual(0);
+121-    expect(API.getSelectedElements()[1].y).toEqual(50);
+122-    expect(API.getSelectedElements()[2].y).toEqual(200);
+123-  });
+124-});

@@ -1,0 +1,145 @@
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:1319:7
+ ❯ Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:80:7
+ ❯ packages/excalidraw/tests/selection.test.tsx:1312:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/43]⎯
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > autoResize handle > resizes a text dragged by its side while editing it
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:3886:34
+    3884|
+    3885|       const resized = h.elements[0] as ExcalidrawTextElement;
+    3886|       expect(resized.autoResize).toBe(false);
+       |                                  ^
+    3887|       expect(resized.width).toBeCloseTo(width - 80);
+    3888|       expect(resized.height).toBeGreaterThan(height);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/43]⎯
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > autoResize handle > snaps the dragged side of a text being edited to other elements
+AssertionError: expected 200 to be 300 // Object.is equality
+
+- Expected
++ Received
+
+- 300
++ 200
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:3931:35
+    3929|       // 3px short of the rectangle's left edge
+    3930|       mouse.moveTo(307, y);
+    3931|       expect(text.x + text.width).toBe(300);
+       |                                   ^
+    3932|       // the guide line follows the snapped side
+    3933|       mouse.moveTo(306, y);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/43]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Element being dragged must exist in the scene
+ ❯ Proxy.invariant packages/common/src/utils.ts:857:11
+    855| export function invariant(condition: any, message: string): asserts co…
+    856|   if (!condition) {
+    857|     throw new Error(message);
+       |           ^
+    858|   }
+    859| }
+ ❯ LinearElementEditor.handlePointDragging packages/element/src/linearElementEditor.ts:529:5
+ ❯ packages/excalidraw/components/App.tsx:9215:48
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ packages/excalidraw/reactUtils.ts:32:7
+ ❯ ret packages/excalidraw/tests/helpers/mocks.ts:17:5
+ ❯ callTheUserObjectsOperation node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30
+ ❯ innerInvokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25
+ ❯ invokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3
+ ❯ HTMLCanvasElementImpl._dispatch node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9
+
+This error originated in "packages/excalidraw/tests/element/elbowArrow.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "moves the click-to-place preview inside when Alt is pressed without moving". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Element being dragged must exist in the scene
+ ❯ Proxy.invariant packages/common/src/utils.ts:857:11
+    855| export function invariant(condition: any, message: string): asserts co…
+    856|   if (!condition) {
+    857|     throw new Error(message);
+       |           ^
+    858|   }
+    859| }
+ ❯ LinearElementEditor.handlePointDragging packages/element/src/linearElementEditor.ts:529:5
+ ❯ packages/excalidraw/components/App.tsx:9215:48
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ packages/excalidraw/reactUtils.ts:32:7
+ ❯ ret packages/excalidraw/tests/helpers/mocks.ts:17:5
+ ❯ callTheUserObjectsOperation node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30
+ ❯ innerInvokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25
+ ❯ invokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3
+ ❯ HTMLCanvasElementImpl._dispatch node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9
+
+This error originated in "packages/excalidraw/tests/element/elbowArrow.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "moves the click-to-place preview inside when Alt is pressed without moving". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Arrow element should exist if selectedLinearElement is set
+ ❯ Proxy.invariant packages/common/src/utils.ts:857:11
+    855| export function invariant(condition: any, message: string): asserts co…
+    856|   if (!condition) {
+    857|     throw new Error(message);
+       |           ^
+    858|   }
+    859| }
+ ❯ Object.perform packages/excalidraw/actions/actionFinalize.tsx:77:7
+ ❯ ActionManager.executeAction packages/excalidraw/actions/manager.tsx:176:25
+ ❯ packages/excalidraw/components/App.tsx:9791:32
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ packages/excalidraw/reactUtils.ts:16:5
+ ❯ callTheUserObjectsOperation node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30
+ ❯ innerInvokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25
+ ❯ invokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3
+ ❯ HTMLCanvasElementImpl._dispatch node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9
+
+This error originated in "packages/excalidraw/tests/element/elbowArrow.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "moves the click-to-place preview inside when Alt is pressed without moving". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+  Snapshots  1 failed
+             3 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] number of elements 1
+               · regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] redo stack 1
+               · regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] undo stack 1
+
+ Test Files  14 failed | 147 passed (161)
+      Tests  42 failed | 2928 passed | 47 skipped | 1 todo (3018)
+     Errors  3 errors

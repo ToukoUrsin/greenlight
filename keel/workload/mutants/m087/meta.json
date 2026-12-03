@@ -1,0 +1,22 @@
+{
+ "id": "m087",
+ "file": "packages/excalidraw/data/validate.ts",
+ "line": 25,
+ "op": "eq-flip",
+ "description": "eq-flip at packages/excalidraw/data/validate.ts:25: '(json.version === 1 || json.version === 2)' -> '(json.version !== 1 || json.version === 2)'",
+ "package": "excalidraw",
+ "orig_line": "    (json.version === 1 || json.version === 2)",
+ "new_line": "    (json.version !== 1 || json.version === 2)",
+ "failing_tests": [
+  "packages/excalidraw/tests/library.test.tsx > library import library via drag&drop",
+  "packages/excalidraw/tests/library.test.tsx > library drop library item onto canvas",
+  "packages/excalidraw/tests/library.test.tsx > library inserting library item should revert to selection tool",
+  "packages/excalidraw/tests/library.test.tsx > library menu should load library from file picker"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/library.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 6.7,
+ "miner_tsc_s": 12.1
+}

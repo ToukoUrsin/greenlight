@@ -1,0 +1,34 @@
+ ✓ packages/excalidraw/tests/element/zindex.test.tsx (20 tests | 19 skipped) 4456ms
+   ✓ z-index manipulation > send back 4455ms
+      Tests  1 passed | 19 skipped (20)
+162:  it("send back", () => {
+163-    assertZindex({
+164-      elements: [
+165-        { id: "A" },
+166-        { id: "B", isDeleted: true },
+167-        { id: "C", isDeleted: true },
+168-        { id: "D", isSelected: true },
+169-      ],
+170-      operations: [
+171-        [actionSendBackward, ["D", "A", "B", "C"]],
+172-        // noop
+173-        [actionSendBackward, ["D", "A", "B", "C"]],
+174-      ],
+175-    });
+176-
+177-    assertZindex({
+178-      elements: [
+179-        { id: "A", isSelected: true },
+180-        { id: "B", isSelected: true },
+181-        { id: "C", isSelected: true },
+182-      ],
+183-      operations: [
+184-        // noop
+185-        [actionSendBackward, ["A", "B", "C"]],
+186-      ],
+187-    });
+188-
+189-    assertZindex({
+190-      elements: [
+191-        { id: "A", isDeleted: true },
+192-        { id: "B" },

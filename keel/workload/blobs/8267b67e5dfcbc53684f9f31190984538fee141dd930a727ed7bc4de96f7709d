@@ -1,0 +1,210 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    [90m493| [39m      [34mexpect[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/bounds.test.ts[2m > [22mgetElementBounds[2m > [22mcurved line
+[31m[1mAssertionError[22m: expected 176.73387669454752 to deeply equal 185.24770129343722[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 185.24770129343722[39m
+[31m+ 176.73387669454752[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/bounds.test.ts:[2m159:16[22m[39m
+    [90m157| [39m    const [x1, y1, x2, y2] = getElementBounds(element, arrayToMap([ele…
+    [90m158| [39m    [34mexpect[39m(x1)[33m.[39m[34mtoEqual[39m([34m360.9291017525165[39m)[33m;[39m
+    [90m159| [39m    [34mexpect[39m(y1)[33m.[39m[34mtoEqual[39m([34m185.24770129343722[39m)[33m;[39m
+    [90m   | [39m               [31m^[39m
+    [90m160| [39m    [34mexpect[39m(x2)[33m.[39m[34mtoEqual[39m([34m481.4815539037601[39m)[33m;[39m
+    [90m161| [39m    [34mexpect[39m(y2)[33m.[39m[34mtoEqual[39m([34m319.8162855827246[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/bounds.test.ts[2m > [22mgetArrowheadPoints()[2m > [22mlets triangle arrowheads cover a short last segment
+[31m[1mAssertionError[22m: expected -8.688041854667816 to be greater than 7[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/bounds.test.ts:[2m272:34[22m[39m
+    [90m270| [39m
+    [90m271| [39m    [90m// the last segment points down[39m
+    [90m272| [39m    [34mexpect[39m(tipY [33m-[39m (y1 [33m+[39m y2) [33m/[39m [34m2[39m)[33m.[39m[34mtoBeGreaterThan[39m(lastSegmentLength)[33m;[39m
+    [90m   | [39m                                 [31m^[39m
+    [90m273| [39m  })[33m;[39m
+    [90m274| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/bounds.test.ts[2m > [22mgetArrowheadPoints()[2m > [22mgrows arrow arrowheads on a short last segment clear of the previous one
+[31m[1mAssertionError[22m: expected -6.133463057811696 to be greater than 5.25[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/bounds.test.ts:[2m278:34[22m[39m
+    [90m276| [39m    [35mconst[39m [[33m,[39m tipY[33m,[39m x1[33m,[39m y1[33m,[39m x2[33m,[39m y2] [33m=[39m [34mgetEndArrowheadPoints[39m([32m"arrow"[39m)[33m;[39m
+    [90m277| [39m
+    [90m278| [39m    expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength * 0…
+    [90m   | [39m                                 [31m^[39m
+    [90m279| [39m    [35mfor[39m ([35mconst[39m sideEnd [35mof[39m [[34mpointFrom[39m(x1[33m,[39m y1)[33m,[39m [34mpointFrom[39m(x2[33m,[39m y2)]) {
+    [90m280| [39m      [90m// stroke width[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/bucketFill.test.ts[2m > [22mcomputeBucketFillPolygon[2m > [22mfills a rotated rectangle
+[31m[1mAssertionError[22m: expected 3089.5519406624235 to be close to 10000, received difference is 6910.4480593375765, but expected 5[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/bucketFill.test.ts:[2m123:45[22m[39m
+    [90m121| [39m    }
+    [90m122| [39m    [34mexpect[39m([34misClosed[39m(result[33m.[39mscenePoints))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m123| [39m    [34mexpect[39m([34mpolygonArea[39m(result[33m.[39mscenePoints))[33m.[39m[34mtoBeCloseTo[39m([34m10000[39m[33m,[39m [33m-[39m[34m1[39m)[33m;[39m
+    [90m   | [39m                                            [31m^[39m
+    [90m124| [39m  })[33m;[39m
+    [90m125| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/collision.test.tsx[2m > [22mcheck rotated elements can be hit:[2m > [22marrow
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/collision.test.tsx:[2m68:17[22m[39m
+    [90m 66| [39m      elementsMap[33m:[39m window[33m.[39mh[33m.[39mscene[33m.[39m[34mgetNonDeletedElementsMap[39m()[33m,[39m
+    [90m 67| [39m    })[33m;[39m
+    [90m 68| [39m    [34mexpect[39m(hit)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                [31m^[39m
+    [90m 69| [39m  })[33m;[39m
+    [90m 70| [39m})[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/collision.test.tsx[2m > [22mvariable freedraw loop containment[2m > [22mhits the fill independently of the stroke at angle 0.7853981633974483
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/collision.test.tsx[2m > [22mconstant freedraw loop containment[2m > [22mhits the fill independently of the stroke at angle 0.7853981633974483
+[31m[1mAssertionError[22m: expected 0 to be greater than 10[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/collision.test.tsx:[2m443:11[22m[39m
+    [90m441| [39m        [34mexpect[39m(
+    [90m442| [39m          distance[33m.[39m[34mdistanceToElement[39m(element[33m,[39m elementsMap[33m,[39m point)[33m,[39m
+    [90m443| [39m        )[33m.[39m[34mtoBeGreaterThan[39m([34m10[39m)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m444| [39m        expect(isPointInElement(point, element, elementsMap)).toBe(tru…
+    [90m445| [39m        [34mexpect[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/collision.test.tsx[2m > [22mvariable freedraw loop containment[2m > [22mdoes not hit the interior of a transparent loop at angle 0.7853981633974483
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/collision.test.tsx[2m > [22mconstant freedraw loop containment[2m > [22mdoes not hit the interior of a transparent loop at angle 0.7853981633974483
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/collision.test.tsx:[2m473:11[22m[39m
+    [90m471| [39m        [34mexpect[39m(
+    [90m472| [39m          hitElementItself({ element, elementsMap, point, threshold: 1…
+    [90m473| [39m        )[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m474| [39m      }[33m,[39m
+    [90m475| [39m    )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/collision.test.tsx[2m > [22mfreedraw loop fill containment[2m > [22mimplicitly closes the fill of an unsnapped loop at angle 0.7853981633974483
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/collision.test.tsx:[2m531:61[22m[39m
+    [90m529| [39m      )[33m;[39m
+    [90m530| [39m
+    [90m531| [39m      [34mexpect[39m([34misPointInElement[39m(point[33m,[39m element[33m,[39m elementsMap))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                                            [31m^[39m
+    [90m532| [39m    }[33m,[39m
+    [90m533| [39m  )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/collision.test.tsx[2m > [22mfreedraw loop fill containment[2m > [22mrotates around the unrotated bounds center of an asymmetric loop
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/collision.test.tsx:[2m551:69[22m[39m
+    [90m549| [39m    )[33m;[39m
+    [90m550| [39m
+    [90m551| [39m    expect(isPointInElement(point, element, arrayToMap([element]))).to…
+    [90m   | [39m                                                                    [31m^[39m
+    [90m552| [39m  })[33m;[39m
+    [90m553| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/collision.test.tsx[2m > [22mfreedraw loop fill containment[2m > [22mhits smoothed fill outside the rotated bounds of the points
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/element/collision.test.tsx:[2m576:59[22m[39m
+    [90m574| [39m      point[[34m0[39m] [33m<[39m x1 [33m||[39m point[[34m0[39m] [33m>[39m x2 [33m||[39m point[[34m1[39m] [33m<[39m y1 [33m||[39m point[[34m1[39m] [33m>[39m y2[33m,[39m
+    [90m575| [39m    )[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m576| [39m    [34mexpect[39m([34misPointInElement[39m(point[33m,[39m element[33m,[39m elementsMap))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                                          [31m^[39m
+    [90m577| [39m    [34mexpect[39m(
+    [90m578| [39m      [34mhitElementItself[39m({ element[33m,[39m elementsMap[33m,[39m point[33m,[39m threshold[33m:[39m [34m1[39m })[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mmultiple selection[2m > [22mflips while resizing
+[31m[1mAssertionError[22m: expected 66.31578947368422 to be close to 63.40354208105561, received difference is 2.9122473926286077, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/resize.test.tsx:[2m1557:37[22m[39m
+    [90m1555| [39m    [34mexpect[39m(boundArrow[33m.[39mx)[33m.[39m[34mtoBeCloseTo[39m([34m380[39m [33m*[39m scaleX)[33m;[39m
+    [90m1556| [39m    [34mexpect[39m(boundArrow[33m.[39my)[33m.[39m[34mtoBeCloseTo[39m([34m240[39m [33m*[39m scaleY)[33m;[39m
+    [90m1557| [39m    [34mexpect[39m(boundArrow[33m.[39mpoints[[34m1[39m][[34m0[39m])[33m.[39m[34mtoBeCloseTo[39m([34m63.40354208105561[39m)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m1558| [39m    [34mexpect[39m(boundArrow[33m.[39mpoints[[34m1[39m][[34m1[39m])[33m.[39m[34mtoBeCloseTo[39m([33m-[39m[34m84.53805610807356[39m)[33m;[39m
+    [90m1559| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/zindex.test.tsx[2m > [22mz-index manipulation[2m > [22msend back
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/37]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m2 failed[39m[22m
+[2m            [22m [1m[33m4 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mregressionTests[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] undo stack 1
+
+[2m Test Files [22m [1m[31m23 failed[39m[22m[2m | [22m[1m[32m138 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m35 failed[39m[22m[2m | [22m[1m[32m2935 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 13:07:43
+[2m   Duration [22m 196.03s[2m (transform 29.58s, setup 123.27s, collect 802.26s, tests 1569.54s, environment 164.52s, prepare 34.36s)[22m
+
+[ELIFECYCLE] Command failed with exit code 1.

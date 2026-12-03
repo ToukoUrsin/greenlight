@@ -1,0 +1,125 @@
+54-
+55- ❯ packages/excalidraw/tests/renderOverrides.test.tsx (54 tests | 1 failed) <D>
+56-   × setElementRenderOverrides > copies and replaces the complete snapshot, including omitted fields <D>
+57:     → still loading
+58-   ✓ setElementRenderOverrides > rejects an invalid snapshot atomically and clamps finite opacity <D>
+59-   ✓ setElementRenderOverrides > drops empty entries and rejects null offsets without replacing the snapshot <D>
+60-   ✓ setElementRenderOverrides > skips empty submissions and repeated clears, but repaints the first clear
+61-   ✓ setElementRenderOverrides > detects caller mutations and complete replacements in a reused map <D>
+62-   ✓ setElementRenderOverrides > preserves a pending visual update when followed by an equivalent snapshot <D>
+63-   ✓ setElementRenderOverrides > does not repaint for unrelated updates with a opacity snapshot <D>
+64-   ✓ setElementRenderOverrides > does not repaint for unrelated updates with a translation snapshot <D>
+65-   ✓ setElementRenderOverrides > does not repaint for unrelated updates with a unknown snapshot <D>
+66-   ✓ setElementRenderOverrides > does not repaint for unrelated updates with a empty snapshot <D>
+67-   ✓ setElementRenderOverrides > repaints without changing elements, history, store or onChange <D>
+68-   ✓ setElementRenderOverrides > still commits document changes batched with visual updates <D>
+69-   ✓ setElementRenderOverrides > does not skip ordinary forceUpdate calls after a visual-only commit <D>
+--
+118-
+119- ❯ packages/excalidraw/tests/lasso.test.tsx (17 tests | 1 failed) <D>
+120-   × Basic lasso selection tests > None should be selected <D>
+121:     → still loading
+122-   ✓ Basic lasso selection tests > Intersects some, does not enclose/intersect the rest <D>
+123-   ✓ Basic lasso selection tests > Intersects some and encloses some <D>
+124-   ✓ Basic lasso selection tests > Single linear element <D>
+125-   ✓ Special cases > Select only frame if its children are also selected <D>
+126-   ✓ Special cases > Selects group if any group from group is selected <D>
+127-   ✓ Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection <D>
+128-   ✓ Box selection mode (through the lasso tool) > does not treat an element as contained when the lasso cuts through it <D>
+129-   ✓ Box selection mode (through the lasso tool) > does not select a container whose label alone is enclosed <D>
+130-   ✓ Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed <D>
+131-   ✓ Box selection mode (through the lasso tool) > contains elements without an outline, such as a freedraw dot <D>
+132-   ✓ Box selection mode (through the lasso tool) > contains elements whose outline lies exactly on the lasso path <D>
+133-   ✓ Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects only enclosed elements with the default mode ('contain') <D>
+--
+157-
+158- ❯ packages/excalidraw/tests/interactivity.test.tsx (61 tests | 1 failed) <D>
+159-   × baseline (interactive & ui enabled by default) > user input mechanisms used in this suite actually affect the editor <D>
+160:     → still loading
+161-   ✓ baseline (interactive & ui enabled by default) > renders UI chrome <D>
+162-   ✓ interaction={false} > forces viewModeEnabled <D>
+163-   ✓ interaction={false} > container gets the excalidraw--non-interactive class <D>
+164-   ✓ interaction={false} > wheel does not zoom or pan <D>
+165-   ✓ interaction={false} > keyboard zoom shortcuts are inert <D>
+166-   ✓ interaction={false} > pointer down+drag neither selects nor pans <D>
+167-   ✓ interaction={false} > prevents the native context menu without opening Excalidraw's <D>
+168-   ✓ interaction={false} > paste is inert <D>
+169-   ✓ interaction={false} > programmatic viewport API still works <D>
+170-   ✓ interaction={false} > programmatic updateScene still works <D>
+171-   ✓ interaction={false} > executeAction no-ops for user sources but works for "api" <D>
+172-   ✓ interaction={false} > viewModeEnabled cannot be unset while non-interactive <D>
+--
+241-   ✓ animateToConstraints (rubberband snap-back) > does not supersede an active viewport navigation
+242-   ✓ getViewportForZoomWithScrollConstraints > preserves the screen-space overscroll distance while zooming
+243-   × setViewport lock (integration) > installs a scroll lock and prevents keyboard panning out of the box <D>
+244:     → still loading
+245-   ✓ setViewport lock (integration) > withholds user viewport input until an animated lock settles <D>
+246-   ✓ setViewport lock (integration) > lets a newer animated lock supersede an older one <D>
+247-   ✓ setViewport lock (integration) > clears both active and pending locks with setViewport(null) <D>
+248-   ✓ setViewport lock (integration) > still lets user input cancel an unlocked viewport animation <D>
+249-   ✓ setViewport lock (integration) > applies back-to-back lock updates in call order <D>
+----
+933:     → Snapshot `history > multiplayer undo/redo > should redraw arrows on undo > [end of test] number of renders 1` mismatched
+934-   ✓ history > multiplayer undo/redo > should override remotely added groups on undo, but restore them on redo <D>
+935-   ✓ history > multiplayer undo/redo > should override remotely added points on undo, but restore them on redo <D>
+936-   ✓ history > multiplayer undo/redo > should redistribute deltas when element gets removed locally but is restored remotely <D>
+937-   ✓ history > multiplayer undo/redo > should iterate through the history when when element change relates to remotely deleted element <D>
+938-   ✓ history > multiplayer undo/redo > should iterate through the history when element changes relate only to remotely deleted elements <D>
+939-   ✓ history > multiplayer undo/redo > should iterate through the history when selected elements relate only to remotely deleted elements <D>
+940-   ✓ history > multiplayer undo/redo > should iterate through the history when selected groups contain only remotely deleted elements <D>
+941-   ✓ history > multiplayer undo/redo > should iterate through the history when editing group contains only remotely deleted elements <D>
+942-   ✓ history > multiplayer undo/redo > should iterate through the history when selected or editing linear element was remotely deleted <D>
+943-   ✓ history > multiplayer undo/redo > should iterate through the history when z-index changes do not produce visible change and we synced changed indices <D>
+944-   ✓ history > multiplayer undo/redo > should iterate through the history when z-index changes do not produce visible change and we synced all indices <D>
+945-   ✓ history > multiplayer undo/redo > should not let remote changes to interfere with in progress freedraw <D>
+946-   ✓ history > multiplayer undo/redo > should not let remote changes to interfere with in progress resizing <D>
+947-   ✓ history > multiplayer undo/redo > should not let remote changes to interfere with in progress dragging <D>
+--
+1218:     → Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched
+1219-   ✓ regression tests > click to select a shape <D>
+1220-   ✓ regression tests > key 2 selects rectangle tool <D>
+1221-   ✓ regression tests > key r selects rectangle tool <D>
+1222-   ✓ regression tests > key 3 selects diamond tool <D>
+1223-   ✓ regression tests > key d selects diamond tool <D>
+1224-   ✓ regression tests > key 4 selects ellipse tool <D>
+1225-   ✓ regression tests > key o selects ellipse tool <D>
+1226-   ✓ regression tests > key 5 selects arrow tool <D>
+1227-   ✓ regression tests > key a selects arrow tool <D>
+1228-   ✓ regression tests > key 6 selects line tool <D>
+1229-   ✓ regression tests > key l selects line tool <D>
+1230-   ✓ regression tests > key 7 selects freedraw tool <D>
+1231-   ✓ regression tests > key p selects freedraw tool <D>
+1232-   ✓ regression tests > change the properties of a shape <D>
+--
+2024:Error: Snapshot `history > multiplayer undo/redo > should redraw arrows on undo > [end of test] number of renders 1` mismatched
+2025-
+2026-Expected: "4"
+2027-Received: "8"
+2028-
+2029- ❯ checkpoint packages/excalidraw/tests/history.test.tsx:90:47
+2030-     88|
+2031-     89| const checkpoint = (name: string) => {
+2032-     90|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+2033-       |                                               ^
+2034-     91|     `[${name}] number of renders`,
+2035-     92|   );
+2036- ❯ packages/excalidraw/tests/history.test.tsx:145:5
+2037-
+2038-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/23]⎯
+--
+2041:Error: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched
+2042-
+2043-Expected: "35"
+2044-Received: "2"
+2045-
+2046- ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+2047-     43|  */
+2048-     44| const checkpoint = (name: string) => {
+2049-     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+2050-       |                                               ^
+2051-     46|     `[${name}] number of renders`,
+2052-     47|   );
+----
+packages/excalidraw/tests/__snapshots__/history.test.tsx.snap
+packages/excalidraw/tests/__snapshots__/regressionTests.test.tsx.snap
+packages/excalidraw/tests/__snapshots__/contextmenu.test.tsx.snap

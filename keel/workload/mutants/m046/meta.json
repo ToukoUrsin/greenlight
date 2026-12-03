@@ -1,0 +1,25 @@
+{
+ "id": "m046",
+ "file": "packages/element/src/resizeElements.ts",
+ "line": 1087,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/element/src/resizeElements.ts:1087: 'nextHeight = 2 * nextHeight - origElement.height;' -> 'nextHeight = 2 / nextHeight - origElement.height;'",
+ "package": "element",
+ "orig_line": "    nextHeight = 2 * nextHeight - origElement.height;",
+ "new_line": "    nextHeight = 2 / nextHeight - origElement.height;",
+ "failing_tests": [
+  "packages/excalidraw/tests/element/cropElement.test.tsx > Crop an image In the crop editor, alt-dragging a handle crops the image from its center",
+  "packages/excalidraw/tests/element/resize.test.tsx > generic element resizes from center",
+  "packages/excalidraw/tests/element/resize.test.tsx > line element resizes from center",
+  "packages/excalidraw/tests/element/resize.test.tsx > freedraw element resizes from center",
+  "packages/excalidraw/tests/element/resize.test.tsx > image element resizes from center"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/resize.test.tsx",
+  "packages/excalidraw/tests/selection.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 17.2,
+ "miner_tsc_s": 12.7
+}

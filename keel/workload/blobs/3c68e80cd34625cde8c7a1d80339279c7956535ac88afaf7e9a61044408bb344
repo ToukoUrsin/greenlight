@@ -1,0 +1,200 @@
+1:import { deflate, inflate } from "pako";
+2:
+3:import { MIME_TYPES, EXPORT_DATA_TYPES } from "@excalidraw/common";
+4:
+5:import { encryptData, decryptData } from "./encryption";
+6:
+7:// -----------------------------------------------------------------------------
+8:// byte (binary) strings
+9:// -----------------------------------------------------------------------------
+10:
+11:// Buffer-compatible implem.
+12://
+13:// Note that in V8, spreading the uint8array (by chunks) into
+14:// `String.fromCharCode(...uint8array)` tends to be faster for large
+15:// strings/buffers, in case perf is needed in the future.
+16:export const toByteString = (data: string | Uint8Array | ArrayBuffer) => {
+17:  const bytes =
+18:    typeof data === "string"
+19:      ? new TextEncoder().encode(data)
+20:      : data instanceof Uint8Array
+21:      ? data
+22:      : new Uint8Array(data);
+23:  let bstring = "";
+24:  for (const byte of bytes) {
+25:    bstring += String.fromCharCode(byte);
+26:  }
+27:  return bstring;
+28:};
+29:
+30:const byteStringToArrayBuffer = (byteString: string) => {
+31:  const buffer = new ArrayBuffer(byteString.length);
+32:  const bufferView = new Uint8Array(buffer);
+33:  for (let i = 0, len = byteString.length - 1; i < len; i++) {
+34:    bufferView[i] = byteString.charCodeAt(i);
+35:  }
+36:  return buffer;
+37:};
+38:
+39:const byteStringToString = (byteString: string) => {
+40:  return new TextDecoder("utf-8").decode(byteStringToArrayBuffer(byteString));
+41:};
+42:
+43:// -----------------------------------------------------------------------------
+44:// base64
+45:// -----------------------------------------------------------------------------
+46:
+47:/**
+48: * @param isByteString set to true if already byte string to prevent bloat
+49: *  due to reencoding
+50: */
+51:export const stringToBase64 = (str: string, isByteString = false) => {
+52:  return isByteString ? window.btoa(str) : window.btoa(toByteString(str));
+53:};
+54:
+55:// async to align with stringToBase64
+56:export const base64ToString = (base64: string, isByteString = false) => {
+57:  return isByteString
+58:    ? window.atob(base64)
+59:    : byteStringToString(window.atob(base64));
+60:};
+61:
+62:export const base64ToArrayBuffer = (base64: string): ArrayBuffer => {
+63:  if (typeof Buffer !== "undefined") {
+64:    // Node.js environment
+65:    return Buffer.from(base64, "base64").buffer;
+66:  }
+67:  // Browser environment
+68:  return byteStringToArrayBuffer(atob(base64));
+69:};
+70:
+71:// -----------------------------------------------------------------------------
+72:// base64url
+73:// -----------------------------------------------------------------------------
+74:
+75:export const base64urlToString = (str: string) => {
+76:  return window.atob(
+77:    // normalize base64URL to base64
+78:    str
+79:      .replace(/-/g, "+")
+80:      .replace(/_/g, "/")
+81:      .padEnd(str.length + ((4 - (str.length % 4)) % 4), "="),
+82:  );
+83:};
+84:
+85:// -----------------------------------------------------------------------------
+86:// text encoding
+87:// -----------------------------------------------------------------------------
+88:
+89:type EncodedData = {
+90:  encoded: string;
+91:  encoding: "bstring";
+92:  /** whether text is compressed (zlib) */
+93:  compressed: boolean;
+94:  /** version for potential migration purposes */
+95:  version?: string;
+96:};
+97:
+98:/**
+99: * Encodes (and potentially compresses via zlib) text to byte string
+100: */
+101:export const encode = ({
+102:  text,
+103:  compress,
+104:}: {
+105:  text: string;
+106:  /** defaults to `true`. If compression fails, falls back to bstring alone. */
+107:  compress?: boolean;
+108:}): EncodedData => {
+109:  let deflated!: string;
+110:  if (compress !== false) {
+111:    try {
+112:      deflated = toByteString(deflate(text));
+113:    } catch (error: any) {
+114:      console.error("encode: cannot deflate", error);
+115:    }
+116:  }
+117:  return {
+118:    version: "1",
+119:    encoding: "bstring",
+120:    compressed: !!deflated,
+121:    encoded: deflated || toByteString(text),
+122:  };
+123:};
+124:
+125:export const decode = (data: EncodedData): string => {
+126:  let decoded: string;
+127:
+128:  switch (data.encoding) {
+129:    case "bstring":
+130:      // if compressed, do not double decode the bstring
+131:      decoded = data.compressed
+132:        ? data.encoded
+133:        : byteStringToString(data.encoded);
+134:      break;
+135:    default:
+136:      throw new Error(`decode: unknown encoding "${data.encoding}"`);
+137:  }
+138:
+139:  if (data.compressed) {
+140:    return inflate(new Uint8Array(byteStringToArrayBuffer(decoded)), {
+141:      to: "string",
+142:    });
+143:  }
+144:
+145:  return decoded;
+146:};
+147:
+148:// -----------------------------------------------------------------------------
+149:// binary encoding
+150:// -----------------------------------------------------------------------------
+151:
+152:type FileEncodingInfo = {
+153:  /* version 2 is the version we're shipping the initial image support with.
+154:    version 1 was a PR version that a lot of people were using anyway.
+155:    Thus, if there are issues we can check whether they're not using the
+156:    unoffic version */
+157:  version: 1 | 2;
+158:  compression: "pako@1" | null;
+159:  encryption: "AES-GCM" | null;
+160:};
+161:
+162:// -----------------------------------------------------------------------------
+163:const CONCAT_BUFFERS_VERSION = 1;
+164:/** how many bytes we use to encode how many bytes the next chunk has.
+165: * Corresponds to DataView setter methods (setUint32, setUint16, etc).
+166: *
+167: * NOTE ! values must not be changed, which would be backwards incompatible !
+168: */
+169:const VERSION_DATAVIEW_BYTES = 4;
+170:const NEXT_CHUNK_SIZE_DATAVIEW_BYTES = 4;
+171:// -----------------------------------------------------------------------------
+172:
+173:const DATA_VIEW_BITS_MAP = { 1: 8, 2: 16, 4: 32 } as const;
+174:
+175:// getter
+176:function dataView(buffer: Uint8Array, bytes: 1 | 2 | 4, offset: number): number;
+177:// setter
+178:function dataView(
+179:  buffer: Uint8Array,
+180:  bytes: 1 | 2 | 4,
+181:  offset: number,
+182:  value: number,
+183:): Uint8Array;
+184:/**
+185: * abstraction over DataView that serves as a typed getter/setter in case
+186: * you're using constants for the byte size and want to ensure there's no
+187: * discrepenancy in the encoding across refactors.
+188: *
+189: * DataView serves for an endian-agnostic handling of numbers in ArrayBuffers.
+190: */
+191:function dataView(
+192:  buffer: Uint8Array,
+193:  bytes: 1 | 2 | 4,
+194:  offset: number,
+195:  value?: number,
+196:): Uint8Array | number {
+197:  if (value != null) {
+198:    if (value > Math.pow(2, DATA_VIEW_BITS_MAP[bytes]) - 1) {
+199:      throw new Error(
+200:        `attempting to set value higher than the allocated bytes (value: ${value}, bytes: ${bytes})`,

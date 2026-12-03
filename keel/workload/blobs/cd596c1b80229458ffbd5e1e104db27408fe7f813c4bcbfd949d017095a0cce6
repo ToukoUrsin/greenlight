@@ -1,0 +1,59 @@
+    // Sparse to the left of the origin, piled up to the right of it.
+    const lopsided: GlobalPoint[] = [
+      ...Array.from({ length: 5 }, (_, i) =>
+        pointFrom<GlobalPoint>(-100 + i * 10, 0),
+      ),
+      ...Array.from({ length: 30 }, (_, i) => pointFrom<GlobalPoint>(i, 0)),
+    ];
+
+    for (const angle of [0, 1, 2.5, 4]) {
+      const points = rotate(lopsided, angle);
+      const axes = orientPrincipalAxes(points, principalAxes(points));
+      const us = principalCoords(points, axes).map(([u]) => u);
+
+      // The dense end is at +u, i.e. the projection is skewed negative.
+      expect(skewness(us)).toBeLessThan(0);
+    }
+  });
+
+  it("leaves a symmetric point set alone", () => {
+    const axes = principalAxes(horizontalSpread);
+
+    expect(orientPrincipalAxes(horizontalSpread, axes)).toEqual(axes);
+  });
+});
+
+describe("elongation", () => {
+  it("is 0 for a straight spread and 1 for an isotropic one", () => {
+    expect(elongation(principalAxes(horizontalSpread))).toBeCloseTo(0);
+    expect(
+      elongation(
+        principalAxes(
+          Array.from({ length: 36 }, (_, i) =>
+            pointFrom<GlobalPoint>(
+              Math.cos((i * Math.PI) / 18),
+              Math.sin((i * Math.PI) / 18),
+            ),
+          ),
+        ),
+      ),
+    ).toBeCloseTo(1);
+  });
+
+  it("is invariant to rotation and scale", () => {
+    const points = Array.from({ length: 40 }, (_, i) =>
+      pointFrom<GlobalPoint>(Math.cos(i / 6) * 4, Math.sin(i / 6)),
+    );
+
+    expect(elongation(principalAxes(rotate(points, 0.9, 7)))).toBeCloseTo(
+      elongation(principalAxes(points)),
+    );
+  });
+/home/user/ws/s019-cd5fc970/excalidraw/packages/math/src/pca.ts:150:export function elongation<Point extends GlobalPoint | LocalPoint>(
+/home/user/ws/s019-cd5fc970/excalidraw/packages/element/src/convertToShape.ts:9:  elongation,
+/home/user/ws/s019-cd5fc970/excalidraw/packages/element/src/convertToShape.ts:102:// Maximum elongation for an open stroke to count as straight.
+/home/user/ws/s019-cd5fc970/excalidraw/packages/element/src/convertToShape.ts:112:// that only *statistically* look straight (their point-cloud elongation
+/home/user/ws/s019-cd5fc970/excalidraw/packages/element/src/convertToShape.ts:193:  // Point cloud elongation along the major axis.
+/home/user/ws/s019-cd5fc970/excalidraw/packages/element/src/convertToShape.ts:194:  elongation: number;
+/home/user/ws/s019-cd5fc970/excalidraw/packages/element/src/convertToShape.ts:345:    elongation: elongation(axes),
+/home/user/ws/s019-cd5fc970/excalidraw/packages/element/src/convertToShape.ts:421:    features.elongation > LINEAR_MAX_ELONGATION ||

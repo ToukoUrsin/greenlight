@@ -1,0 +1,83 @@
+ ✓ packages/excalidraw/tests/renderOverrides.test.tsx (54 tests | 52 skipped) <D>
+      Tests  2 passed | 52 skipped (54)
+---
+import React from "react";
+import rough from "roughjs/bin/rough";
+
+import * as Element from "@excalidraw/element";
+import {
+  BOUND_TEXT_PADDING,
+  DEFAULT_REDUCED_GLOBAL_ALPHA,
+  ELEMENT_READY_TO_ERASE_OPACITY,
+} from "@excalidraw/common";
+import { pointFrom, type LocalPoint } from "@excalidraw/math";
+
+import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
+
+import { Excalidraw } from "../index";
+import { getDefaultAppState } from "../appState";
+import * as StaticScene from "../renderer/staticScene";
+import { Renderer } from "../scene/Renderer";
+import { exportScene } from "../scene/export";
+import { getNormalizedZoom } from "../scene";
+import { getElementRenderOffsets } from "../renderOverrides";
+
+import { API } from "./helpers/api";
+import {
+  act,
+  mockBoundingClientRect,
+  render,
+  restoreOriginalGetBoundingClientRect,
+  waitFor,
+} from "./test-utils";
+import { GlobalTestState } from "./test-utils";
+
+import type {
+  AppState,
+  ElementRenderOffsets,
+  ElementRenderOverride,
+  ElementRenderOverrides,
+} from "../types";
+import type {
+  RenderableElementsMap,
+  StaticCanvasRenderConfig,
+} from "../scene/types";
+
+const { h } = window;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  restoreOriginalGetBoundingClientRect();
+});
+
+describe("setElementRenderOverrides", () => {
+  const setup = async () => {
+    const element = API.createElement({ type: "rectangle", opacity: 70 });
+    const onChange = vi.fn();
+    const mounted = await render(
+      <Excalidraw initialData={{ elements: [element] }} onChange={onChange} />,
+    );
+    const rendering = vi.spyOn(StaticScene, "renderStaticScene");
+    const submit = (snapshot: ElementRenderOverrides | null) => {
+      act(() => h.app.api.setElementRenderOverrides(snapshot));
+      // Equivalent snapshots need not render, but the published state remains
+      // available for checking snapshot ownership and identity.
+      // eslint-disable-next-line dot-notation -- inspect private state without triggering a render
+      return h.app["elementRenderOverrides"];
+    };
+    onChange.mockClear();
+    return { element: h.elements[0], onChange, rendering, submit, ...mounted };
+  };
+
+  it("copies and replaces the complete snapshot, including omitted fields", async () => {
+    const { element, submit } = await setup();
+    const value = { opacity: 25, offset: { x: 100, y: 20 } };
+    const input = new Map([[element.id, value]]);
+    const published = submit(input);
+    value.opacity = 99;
+    value.offset.x = 999;
+    input.clear();
+    expect(published.get(element.id)).toEqual({
+      opacity: 25,
+      offset: { x: 100, y: 20 },
+    });

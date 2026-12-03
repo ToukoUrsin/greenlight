@@ -1,0 +1,170 @@
+ RUN  v3.0.6 /home/user/excalidraw
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx (164 tests | 1 failed | 1 skipped) <D>
+   ✓ textWysiwyg > start text editing > should prefer editing selected text element (non-bindable container present)
+   ✓ textWysiwyg > start text editing > should prefer editing selected text element (bindable container present)
+   ✓ textWysiwyg > start text editing > should not create bound text on ENTER if text exists at container center
+   ✓ textWysiwyg > start text editing > should edit existing bound text on ENTER even if higher z-index unbound text exists at container center
+   ✓ textWysiwyg > start text editing > should edit text under cursor when clicked with text tool
+   ✓ textWysiwyg > start text editing > should vertically center newly created text on the cursor when clicked with text tool
+   ✓ textWysiwyg > start text editing > should snap newly created text top-left to the current grid cell when clicked with text tool in grid mode
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'rectangle' from 220 to 380
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'ellipse' from 220 to 380
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'diamond' from 220 to 380
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'rectangle' from 380 to 220
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'rectangle' from 350 to 510
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'ellipse' from 350 to 510
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'diamond' from 350 to 510
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'rectangle' from 350 to 190
+   ✓ textWysiwyg > start text editing > should set a fixed text width when dragging inside a 'rectangle' from 365 to 525
+   ✓ textWysiwyg > start text editing > should bind text on a center click with 0 pixels of pointer movement
+   ✓ textWysiwyg > start text editing > should bind text on a center click with 10 pixels of pointer movement
+   ✓ textWysiwyg > start text editing > should not resize a small shape when dragging text from its center
+   ✓ textWysiwyg > start text editing > should cancel a pending center click when switching tools
+   ✓ textWysiwyg > start text editing > should clear binding highlights when a locked text tool starts a center drag
+   ✓ textWysiwyg > start text editing > should set a fixed text width when ctrl/cmd-dragging at a shape's center
+   ✓ textWysiwyg > start text editing > should redraw dashed text bounds while dragging from 'canvas' (tool locked: false)
+   ✓ textWysiwyg > start text editing > should redraw dashed text bounds while dragging from 'canvas' (tool locked: true)
+   ✓ textWysiwyg > start text editing > should redraw dashed text bounds while dragging from 'container center' (tool locked: false)
+   ✓ textWysiwyg > start text editing > should redraw dashed text bounds while dragging from 'container center' (tool locked: true)
+   ✓ textWysiwyg > start text editing > should edit text under cursor when double-clicked with selection tool
+   ✓ textWysiwyg > start text editing > should reselect text after exiting wysiwyg with escape
+   ✓ textWysiwyg > start text editing > should edit selected bound text on single click
+   ✓ textWysiwyg > start text editing > should not edit selected bound text container when only the container was single-clicked
+   ✓ textWysiwyg > Test text wrapping > should keep width when editing a wrapped text
+   ✓ textWysiwyg > Test text wrapping > should restore original text after unwrapping a wrapped text
+   ✓ textWysiwyg > Test container-unbound text > should add a tab at the start of the first line
+   ✓ textWysiwyg > Test container-unbound text > should add a tab at the start of the second line
+   ✓ textWysiwyg > Test container-unbound text > should add a tab at the start of the first and second line
+   ✓ textWysiwyg > Test container-unbound text > should remove a tab at the start of the first line
+   ✓ textWysiwyg > Test container-unbound text > should remove a tab at the start of the second line
+   ✓ textWysiwyg > Test container-unbound text > should remove a tab at the start of the first and second line
+   ✓ textWysiwyg > Test container-unbound text > should remove a tab at the start of the second line and cursor stay on this line
+   ✓ textWysiwyg > Test container-unbound text > should remove partial tabs
+   ✓ textWysiwyg > Test container-unbound text > should remove nothing
+   ✓ textWysiwyg > Test container-unbound text > should resize text via shortcuts while in wysiwyg
+   ✓ textWysiwyg > Test container-unbound text > should commit text before saving via 'Cmd/Ctrl+S'
+   ✓ textWysiwyg > Test container-unbound text > should commit text before saving via 'Cmd/Ctrl+Shift+S'
+   ✓ textWysiwyg > Test container-unbound text > zooming via keyboard should zoom canvas
+   ✓ textWysiwyg > Test container-unbound text > should keep the caret in place when zooming via keyboard
+   ✓ textWysiwyg > Test container-unbound text > should not cut the editor off at the viewport's edges
+   ✓ textWysiwyg > Test container-unbound text > should keep a wrapping editor at its text's exact width
+   ✓ textWysiwyg > Test container-unbound text > should stop a growing text at the view's width and wrap it from there
+   ✓ textWysiwyg > Test container-unbound text > should stop a growing text at a width that follows the zoom and a docked sidebar
+   ✓ textWysiwyg > Test container-unbound text > should stop a growing text at TEXT_MAX_WRAP_WIDTH, scaled when zoomed out, however wide the view (zoom 2)
+   ✓ textWysiwyg > Test container-unbound text > should stop a growing text at TEXT_MAX_WRAP_WIDTH, scaled when zoomed out, however wide the view (zoom 0.5)
+   ✓ textWysiwyg > Test container-unbound text > should stop a growing text at TEXT_MAX_WRAP_WIDTH, scaled when zoomed out, however wide the view (zoom 0.2)
+   ✓ textWysiwyg > Test container-unbound text > should bring a text that starts wrapping into view, with room at its right edge
+   ✓ textWysiwyg > Test container-unbound text > should leave the vertical to the caret when a text that starts wrapping is taller than the view
+   ✓ textWysiwyg > Test container-unbound text > should keep a right-aligned text's right edge where it stops growing
+   ✓ textWysiwyg > Test container-unbound text > should pan the canvas instead of scrolling the editor to reveal the caret
+   ✓ textWysiwyg > Test container-unbound text > should pan the canvas by a wheel-button drag on the editor and keep editing
+   ✓ textWysiwyg > Test container-unbound text > should keep the editor's box off a docked sidebar
+   ✓ textWysiwyg > Test container-unbound text > next to the side panels (desktop) > should keep a text being edited clear of the full styles panel and the stats panel
+   ✓ textWysiwyg > Test container-unbound text > next to the side panels (desktop) > should keep a text being edited clear of the stats panel only beside it
+   ✓ textWysiwyg > Test container-unbound text > next to the side panels (desktop) > should pan the canvas while typing only once the caret is under the stats panel
+   ✓ textWysiwyg > Test container-unbound text > next to the side panels (desktop) > should find the caret in a bidirectional line where the browser lays it out
+   ✓ textWysiwyg > Test container-bound text > should bind text to container when double clicked inside filled container
+   ✓ textWysiwyg > Test container-bound text > should not add bound text to a frame when its container is not a frame child
+   ✓ textWysiwyg > Test container-bound text > should bind text to a frame child container when single clicking its center
+   ✓ textWysiwyg > Test container-bound text > should bind text to a shape nested in a transparent one above it on a text tool click at its center
+   ✓ textWysiwyg > Test container-bound text > should bind text to a shape nested in a transparent one above it on a double-click at its center
+   ✓ textWysiwyg > Test container-bound text > should not reach a shape below a filled one at its center
+   ✓ textWysiwyg > Test container-bound text > should not let an arrow below a shape take its label off the arrow's path
+   ✓ textWysiwyg > Test container-bound text > should not bind to a frame child's clipped-off part
+   ✓ textWysiwyg > Test container-bound text > should label an arrow below a transparent shape when clicking its midpoint
+   ✓ textWysiwyg > Test container-bound text > should set the text element angle to same as container angle when binding to rotated container
+   ✓ textWysiwyg > Test container-bound text > should compute the container height correctly and not throw error when height is updated while editing the text
+   ✓ textWysiwyg > Test container-bound text > should shrink a bound-text container using a custom font
+   ✓ textWysiwyg > Test container-bound text > should bind text to container when double clicked inside of the transparent container
+   ✓ textWysiwyg > Test container-bound text > should bind text to container when clicked on container and enter pressed
+   ✓ textWysiwyg > Test container-bound text > should bind text to container when double clicked on container stroke
+   ✓ textWysiwyg > Test container-bound text > shouldn't bind to non-text-bindable containers
+   ✓ textWysiwyg > Test container-bound text > shouldn't create text element when pressing 'Enter' key on freedraw
+   ✓ textWysiwyg > Test container-bound text > shouldn't create text element when pressing 'Enter' key on line
+   ✓ textWysiwyg > Test container-bound text > should'nt bind text to container when not double clicked on center
+   ✓ textWysiwyg > Test container-bound text > should bind text to container when triggered via context menu
+   ✓ textWysiwyg > Test container-bound text > should update font family correctly on undo/redo by selecting bounded text when font family was updated
+   ✓ textWysiwyg > Test container-bound text > should wrap text and vertcially center align once text submitted
+   ✓ textWysiwyg > Test container-bound text > should unbind bound text when unbind action from context menu is triggered
+   ✓ textWysiwyg > Test container-bound text > shouldn't bind to container if container has bound text
+   ✓ textWysiwyg > Test container-bound text > should respect text alignment when resizing
+   ✓ textWysiwyg > Test container-bound text > should always bind to selected container and insert it in correct position
+   ✓ textWysiwyg > Test container-bound text > should scale font size correctly when resizing using shift
+   ✓ textWysiwyg > Test container-bound text > should bind text correctly when container duplicated with alt-drag
+   ✓ textWysiwyg > Test container-bound text > undo should work
+   ✓ textWysiwyg > Test container-bound text > should not allow bound text with only whitespaces
+   ✓ textWysiwyg > Test container-bound text > should reselect 'container' after deleting bound text with escape
+   ✓ textWysiwyg > Test container-bound text > should reselect 'arrow' after deleting bound text with escape
+   ✓ textWysiwyg > Test container-bound text > should restore original container height and clear cache once text is unbind
+   ✓ textWysiwyg > Test container-bound text > should reset the container height cache when resizing
+   ✓ textWysiwyg > Test container-bound text > should reset the container height cache when font properties updated
+   ✓ textWysiwyg > Test container-bound text > should update line height when font family updated
+   × textWysiwyg > Test container-bound text > should wrap text in a container when wrap text in container triggered from context menu <D>
+     → expected { id: 'id622', …(27) } to deeply equal ObjectContaining{…}
+   ✓ textWysiwyg > Test container-bound text > shouldn't bind to container if container has bound text not centered and text tool is used
+   ✓ textWysiwyg > Test container-bound text > shouldn't inherit groupIds or angle when creating unbound text inside a grouped/rotated container
+   ✓ textWysiwyg > Test container-bound text > should edit the existing label only when clicking on the label itself
+   ✓ textWysiwyg > Test container-bound text > should allow dragging a free text box inside a labeled container with mouse
+   ✓ textWysiwyg > Test container-bound text > should allow dragging a free text box inside a labeled container with pen
+   ✓ textWysiwyg > Test container-bound text > should allow dragging a free text box inside a labeled container with touch
+   ✓ textWysiwyg > Test container-bound text > should highlight an empty container the text tool would bind to on hover
+   ✓ textWysiwyg > Test container-bound text > should edit the arrow label when clicking on the label with the text tool
+   ✓ textWysiwyg > Test container-bound text > should hit the arrow label at its derived position after the arrow moves (labelPosition: null)
+   ✓ textWysiwyg > Test container-bound text > should hit the arrow label at its derived position after the arrow moves (labelPosition: 0.25)
+   ✓ textWysiwyg > Test container-bound text > should hit the arrow label at its derived position after the arrow moves (labelPosition: 0.75)
+   ✓ textWysiwyg > Test container-bound text > should clear the hover highlights when the text tool is canceled
+   ✓ textWysiwyg > Test container-bound text > should highlight the text the text tool would edit on hover
+   ✓ textWysiwyg > Test container-bound text > should refresh the container hover when ctrl/cmd is pressed or released without moving
+   ✓ textWysiwyg > Test container-bound text > should create free text on a ctrl/cmd click at an empty container's center
+   ✓ textWysiwyg > Test container-bound text > should not advertise a label on an empty arrow's midpoint while ctrl/cmd is held
+   ✓ textWysiwyg > Test container-bound text > should show the text cursor over a label the text tool would edit
+   ✓ textWysiwyg > Test container-bound text > should not edit a host-selected text when the text tool clicks elsewhere
+   ✓ textWysiwyg > Test container-bound text > should not label a host-selected container when the text tool clicks elsewhere
+   ✓ textWysiwyg > Test container-bound text > should end the text tool's turn when the pending container is deleted before pointerup
+   ✓ textWysiwyg > Test container-bound text > should not revive a pending center click when the text tool is left and picked again mid-press
+   ✓ textWysiwyg > Test container-bound text > should drop a pending center click when the browser cancels the pointer
+   ✓ textWysiwyg > Test container-bound text > should clear the armed outline when a second finger discards a pending center click
+   ✓ textWysiwyg > Test container-bound text > should not refresh the hover from a lifted finger's position when the viewport moves
+   ✓ textWysiwyg > Test container-bound text > should refresh the hover when the viewport scrolls or zooms under a still pointer
+   ✓ textWysiwyg > Test container-bound text > should reset the text element angle to the container's when binding to rotated non-arrow container
+   ✓ textWysiwyg > Test container-bound text > should reset the text element angle to 0 when binding to rotated arrow container
+   ✓ textWysiwyg > Test container-bound text > should keep the text label at 0 degrees when used as an arrow label
+   ✓ textWysiwyg > Test container-bound text > should keep the text label at the same degrees when used as a non-arrow label
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when top left
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when top center
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when top right
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when center left
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when center center
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when center right
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when bottom left
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when bottom center
+   ✓ textWysiwyg > Test container-bound text > should align correctly > when bottom right
+   ✓ textWysiwyg > Test theme change > should update textarea color when theme changes to dark mode and back
+   ✓ textWysiwyg > autoResize handle > keeps the 'left' anchor when unwrapping
+   ✓ textWysiwyg > autoResize handle > keeps the 'right' anchor when unwrapping
+   ✓ textWysiwyg > autoResize handle > keeps the 'center' anchor when unwrapping
+   ✓ textWysiwyg > autoResize handle > keeps the 'top' anchor when unwrapping
+   ✓ textWysiwyg > autoResize handle > keeps the 'bottom' anchor when unwrapping
+   ✓ textWysiwyg > autoResize handle > keeps the 'middle' anchor when unwrapping
+   ✓ textWysiwyg > autoResize handle > keeps the anchor of a rotated left text where it's drawn when (un)wrapping
+   ✓ textWysiwyg > autoResize handle > keeps the anchor of a rotated center text where it's drawn when (un)wrapping
+   ✓ textWysiwyg > autoResize handle > keeps the anchor of a rotated right text where it's drawn when (un)wrapping
+   ✓ textWysiwyg > autoResize handle > unwraps a text clicked on its handle
+   ✓ textWysiwyg > autoResize handle > unwraps the text being edited clicked on its handle, still editing it
+   ✓ textWysiwyg > autoResize handle > toggles auto-resizing of the selected texts with Alt+W, wrapping at the max width at most
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+   ✓ textWysiwyg > autoResize handle > tells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+   ✓ textWysiwyg > autoResize handle > hints at Alt+W for a selected wrapped text, and while editing a text
+   ✓ textWysiwyg > autoResize handle > toggles auto-resizing of the text being edited with Alt+W
+   ✓ textWysiwyg > autoResize handle > leaves the canvas no cursor of the text's own while it's edited
+   ✓ textWysiwyg > autoResize handle > gives the canvas, from over the editor, the cursor of where the pointer would leave it
+   ✓ textWysiwyg > autoResize handle > resizes a text dragged by its side while editing it
+   ✓ textWysiwyg > autoResize handle > snaps the dragged side of a text being edited to other elements
+   ✓ textWysiwyg > history > does not open a history entry until the text is submitted
+   ✓ textWysiwyg > history > removes a plain text in a single undo
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 162 passed | 1 skipped (164)

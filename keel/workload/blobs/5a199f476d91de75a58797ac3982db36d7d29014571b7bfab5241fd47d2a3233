@@ -1,0 +1,108 @@
+      selectedElementIds: appState.selectedElementIds,
+    })[0] as ExcalidrawLinearElement;
+
+    if (!selectedElement) {
+      return null;
+    }
+
+    const label = t(
+      selectedElement.type === "arrow"
+        ? "labels.lineEditor.editArrow"
+        : "labels.lineEditor.edit",
+    );
+    return (
+      <IconButton
+        type="button"
+        icon={lineEditorIcon}
+        title={label}
+        aria-label={label}
+        onClick={() => updateData(null)}
+      />
+    );
+  },
+});
+
+export const actionTogglePolygon = register({
+  name: "togglePolygon",
+  category: DEFAULT_CATEGORIES.elements,
+  icon: polygonIcon,
+  keywords: ["loop"],
+  label: (elements, appState, app) => {
+    const selectedElements = app.scene.getSelectedElements({
+      selectedElementIds: appState.selectedElementIds,
+    });
+
+    const allPolygons = !selectedElements.some(
+      (element) => !isLineElement(element) || !element.polygon,
+    );
+
+    return allPolygons
+      ? "labels.polygon.breakPolygon"
+      : "labels.polygon.convertToPolygon";
+  },
+  trackEvent: {
+    category: "element",
+  },
+  predicate: (elements, appState, _, app) => {
+    const selectedElements = app.scene.getSelectedElements({
+      selectedElementIds: appState.selectedElementIds,
+    });
+
+    return (
+      selectedElements.length > 0 &&
+      selectedElements.every(
+        (element) => isLineElement(element) && element.points.length >= 4,
+      )
+    );
+  },
+  perform(elements, appState, _, app) {
+    const selectedElements = app.scene.getSelectedElements(appState);
+
+    if (selectedElements.some((element) => !isLineElement(element))) {
+----
+92:  handleKeyDown(event: React.KeyboardEvent | KeyboardEvent) {
+93-    if (!this.app.isInteractionEnabled() && !this.app.isNavigationEnabled()) {
+94-      return false;
+95-    }
+96-
+97-    const canvasActions = this.app.props.UIOptions.canvasActions;
+98-    const data = Object.values(this.actions)
+99-      .sort((a, b) => (b.keyPriority || 0) - (a.keyPriority || 0))
+100-      .filter(
+101-        (action) =>
+102-          (action.name in canvasActions
+103-            ? canvasActions[action.name as keyof typeof canvasActions]
+104-            : true) &&
+105-          action.keyTest &&
+106-          action.keyTest(
+107-            event,
+108-            this.getAppState(),
+109-            this.getElementsIncludingDeleted(),
+110-            this.app,
+111-          ),
+112-      );
+113-
+114-    if (data.length !== 1) {
+115-      if (data.length > 1) {
+116-        console.warn("Canceling as multiple actions match this shortcut", data);
+117-      }
+118-      return false;
+119-    }
+120-
+121-    const action = data[0];
+122-
+123-    // in the non-interactive editor, only navigation actions are allowed
+124-    // (when navigation itself is)
+125-    if (!this.app.isInteractionEnabled() && action.navigation !== true) {
+126-      return false;
+127-    }
+128-
+129-    if (this.getAppState().viewModeEnabled && action.viewMode !== true) {
+130-      return false;
+131-    }
+132-
+133-    if (this.isActionBlockedByViewportTransition(action)) {
+134-      event.preventDefault();
+135-      event.stopPropagation();
+136-      return true;
+137-    }

@@ -1,0 +1,68 @@
+packages/excalidraw/components/App.tsx
+packages/excalidraw/components/App.flowchart.ts
+5160:        if (this.flowchart.handleKeyEvent(event)) {
+5161-          return;
+5162-        }
+5163-      }
+5164-
+5165-      if (
+5166-        event[KEYS.CTRL_OR_CMD] &&
+5167-        event.key === KEYS.P &&
+5168-        !event.shiftKey &&
+5169-        !event.altKey
+5170-      ) {
+5171-        this.setToast({
+5172-          message: t("commandPalette.shortcutHint", {
+5173-            shortcut: getShortcutFromShortcutName("commandPalette"),
+5174-          }),
+5175-        });
+5176-        event.preventDefault();
+5177-        return;
+5178-      }
+5179-
+5180-      if (event[KEYS.CTRL_OR_CMD] && event.key.toLowerCase() === KEYS.V) {
+5181-        this.clipboard.onPasteShortcut(event);
+5182-      }
+5183-
+5184-      // prevent browser zoom in input fields
+5185-      if (event[KEYS.CTRL_OR_CMD] && isWritableElement(event.target)) {
+--
+5700:    this.flowchart.handleKeyEvent(event);
+5701-  });
+5702-
+5703-  setActiveTool = (
+5704-    tool: ({ type: ToolType } | { type: "custom"; customType: string }) & {
+5705-      locked?: boolean;
+5706-      fromSelection?: boolean;
+5707-    },
+5708-    opts: {
+5709-      keepSelection?: boolean;
+5710-      /**
+5711-       * When `true`, re-activating an already-active toggle tool (see
+5712-       * `TOGGLE_TOOLS`) switches back to the previously active tool.
+54:  handleKeyEvent = (event: React.KeyboardEvent | KeyboardEvent): boolean => {
+55-    const operation = this.resolveKeyboardEventToOperation(event);
+56-
+57-    switch (operation.type) {
+58-      case "none":
+59-        return false;
+60-      case "canceled":
+61-        this.app.triggerRender(true);
+62-        return true;
+63-      case "creating":
+64-        event.preventDefault();
+65-        if (operation.pending.length) {
+66-          this.app.revealIfHidden(operation.pending);
+67-        }
+68-        return true;
+69-      case "navigating": {
+70-        event.preventDefault();
+71-        const node =
+72-          operation.nodeId &&
+73-          this.app.scene.getNonDeletedElementsMap().get(operation.nodeId);
+74-        if (node) {
+75-          this.selectAndReveal(node);
+76-        }
+77-        return true;
+78-      }
+79-      case "committed": {

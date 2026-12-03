@@ -1,0 +1,41 @@
+ RUN  v3.0.6 /home/user/excalidraw
+
+ ❯ packages/excalidraw/tests/bucketFill.test.tsx (31 tests | 3 failed) <D>
+   ✓ bucket fill tool > uses the paint droplet as the bucket fill cursor hotspot
+   ✓ bucket fill tool > colorizes the cursor with the effective fill color and keeps it updated
+   ✓ bucket fill tool > does not rebuild or reapply an unchanged bucket fill cursor
+   ✓ bucket fill tool > cycles the non-white top picks on repeated B presses
+   ✓ bucket fill tool > temporarily activates the background eye dropper while Alt is held
+   × bucket fill tool > clears the bucket fill cursor immediately when Escape exits the tool <D>
+     → expected 'bucketfill' to be 'selection' // Object.is equality
+   ✓ bucket fill tool > creates a unselected line polygon with the current background color
+   ✓ bucket fill tool > fires the public onPointerDown/onPointerUp callbacks
+   ✓ bucket fill tool > recovers from a lost pointer-up via the shared cleanup
+   ✓ bucket fill tool > dragging with the bucket tool neither selects nor creates extras
+   ✓ bucket fill tool > re-clicking a filled region does not stack a duplicate fill
+   × bucket fill tool > re-clicking with a changed color restyles the existing fill <D>
+     → expected '#ffc9c9' to be '#ffec99' // Object.is equality
+   ✓ bucket fill tool > restyles an orphaned fill even when no region can be derived
+   ✓ bucket fill tool > clicking a since-subdivided part of a filled region creates a new fill
+   ✓ bucket fill tool > can fill multiple regions in a row without re-selecting the tool
+   ✓ bucket fill tool > shows fill color, fill style and opacity in the panel when the tool is active
+   ✓ bucket fill tool > uses the current fill style and opacity for created fills
+   ✓ bucket fill tool > selects the tool with the b shortcut
+   ✓ bucket fill tool > opens the background color popup with the g shortcut
+   ✓ bucket fill tool > swallows the hidden transparent entry's hotkey (q) inside the picker
+   ✓ bucket fill tool > shift+f opens the font popup instead of switching to bucket fill
+   ✓ bucket fill tool > falls back to green when the shared background color is transparent
+   ✓ bucket fill tool > inserts the overlap fill below the lowest participating shape
+   ✓ bucket fill tool > inserts the fill above a participant whose opaque background covers it
+   ✓ bucket fill tool > does nothing when clicking empty canvas
+   ✓ bucket fill tool > does not fill on right-click or middle-click
+   ✓ bucket fill tool > a normal touch tap fills once, on release
+   ✓ bucket fill tool > a second touch pointer aborts the fill (pinch/pan intent)
+   ✓ bucket fill tool > pointercancel aborts the fill
+   ✓ bucket fill tool > does not fill in view mode
+   × bucket fill tool > undo removes the generated fill in one step <D>
+     → expected { id: 'id130', type: 'line', …(32) } to be undefined
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 28 passed (31)
+     Errors  3 errors

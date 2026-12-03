@@ -1,0 +1,300 @@
+    { side: "left" | "right"; offset: number }
+  >();
+
+  /** @see beginGesture */
+  private activeExternalGestures = 0;
+
+  /** Unique per instance (see `ViewportAnimationKeys`); exposed for tests
+   * observing the animations. */
+  readonly scrollToContentAnimationKey = Symbol("scrollToContentAnimation");
+  readonly snapBackAnimationKey = Symbol("snapBackAnimation");
+
+  constructor(
+    private app: App,
+    private dependencies: AppViewportDependencies,
+  ) {}
+
+  get isAnimating() {
+    return (
+      AnimationController.running(this.scrollToContentAnimationKey) ||
+      AnimationController.running(this.snapBackAnimationKey)
+    );
+  }
+
+  /** Whether a programmatic transition into a locked viewport currently owns
+   * user pan/zoom input. */
+  get isLockedTransitionPending() {
+    return !!this.activeTransition?.target.scrollConstraints;
+  }
+
+  invalidateUIOffset = (name: ViewportUIName) => {
+    this.uiLastMeasured.delete(name);
+  };
+
+  /**
+   * The side a rendered side UI (`data-viewport-ui="side"`) docks to, and
+   * how far it reaches into the canvas from it, in screen px.
+   */
+  private measureSide = (node: HTMLElement, containerRect: DOMRect) => {
+    const domRect = node.getBoundingClientRect();
+    const left = domRect.left - containerRect.left;
+    const right = domRect.right - containerRect.left;
+----
+  resolveInitialViewport = (
+    opts: Omit<SetViewportOptions, "animation">,
+    elementsMap: NonDeletedSceneElementsMap,
+    appState: AppState,
+  ) => {
+    const { bounds } = resolveViewportTarget(
+      opts.target,
+      elementsMap,
+      appState,
+    );
+
+    if (!bounds) {
+      return null;
+    }
+
+    return getConstrainedTargetViewport(appState, bounds, {
+      ...opts,
+      // Initial state is resolved post-mount so UI-derived offsets measure
+      // the actually-rendered editor UI.
+      offsets: this.resolveOffsets(opts.offsets),
+    });
+  };
+
+  /**
+   * Navigates to a target and optionally installs scroll/zoom constraints.
+   * Navigating stops following a collaborator, as a user's pan does.
+   */
+  setViewport = (opts: SetViewportOptions | null) => {
+    if (opts === null) {
+      this.cancelTransition();
+      AnimationController.cancel(this.snapBackAnimationKey);
+      this.snapBackDebounced.cancel();
+      this.app.setState({
+        scrollConstraints: null,
+        shouldCacheIgnoreZoom: false,
+      });
+      return;
+    }
+
+    const { target, fit, lock, animation } = opts;
+    const offsets = this.resolveOffsets(opts.offsets);
+    const { bounds, type } = resolveViewportTarget(
+      target,
+      this.app.scene.getNonDeletedElementsMap(),
+      this.app.state,
+    );
+
+    if (!bounds) {
+      if (type === "link") {
+        this.app.setState({
+          toast: {
+            message: t("elementLink.notFound"),
+            duration: 3000,
+            closable: true,
+          },
+        });
+      }
+      return;
+    }
+
+    // the view is about to show something other than what the followed
+    // user sees
+    this.app.requestUnfollow();
+
+    const viewportUpdate = getConstrainedTargetViewport(
+      this.app.state,
+      bounds,
+      { fit, offsets, lock },
+    );
+    const duration = resolveAnimationDuration(animation);
+    const from = {
+      scrollX: this.app.state.scrollX,
+      scrollY: this.app.state.scrollY,
+      zoom: this.app.state.zoom,
+    };
+
+    // A new programmatic navigation supersedes the previous one and starts
+    // from whatever viewport its last rendered frame reached.
+    this.cancelTransition();
+    AnimationController.cancel(this.snapBackAnimationKey);
+    this.snapBackDebounced.cancel();
+
+    if (duration === null) {
+      this.app.setState({
+        ...viewportUpdate,
+        shouldCacheIgnoreZoom: false,
+      });
+      return;
+    }
+
+    const transition = {
+      target: viewportUpdate,
+    };
+    this.activeTransition = transition;
+
+    // The old lock has been superseded. Keep the new lock pending outside
+    // AppState so it cannot constrain animation frames back toward either
+    // endpoint, and install it together with the final viewport.
+    if (this.app.state.scrollConstraints) {
+      this.app.setState({ scrollConstraints: null });
+    }
+
+    animateToViewport(
+      from,
+      viewportUpdate,
+      duration,
+      this.scrollToContentAnimationKey,
+      this.app.ownerWindow,
+      (state) => {
+        if (this.activeTransition === transition) {
+          this.app.setState(state);
+        }
+      },
+      () => {
+        if (this.activeTransition !== transition) {
+          return;
+        }
+
+        this.activeTransition = null;
+        this.app.setState({
+          ...transition.target,
+          shouldCacheIgnoreZoom: false,
+        });
+      },
+    );
+  };
+
+  /** Use when changing scrollX/scrollY/zoom based on user interaction. */
+  translate = <K extends keyof AppState>(
+    state:
+      | AppState
+      | Pick<AppState, K>
+      | null
+      | ((
+          prevState: Readonly<AppState>,
+          props: Readonly<AppProps>,
+        ) => AppState | Pick<AppState, K> | null),
+    opts?: {
+      zoomPreConstrained?: boolean;
+      preserveScrollConstraintsSnapBack?: boolean;
+    },
+  ) => {
+    if (this.isLockedTransitionPending) {
+      return false;
+    }
+
+    // a user gesture interrupting an animated `setViewport` takes over from
+    // frames that draw from zoom-scaled bitmaps, and the completion handler
+    // that would switch back to crisp ones no longer runs. Otherwise the
+    // flag is left alone: wheel and touch zoom set it and clear it on a
+    // debounce once the gesture is over, and a pan frame landing between two
+    // zoom ticks must not force every element to be re-rasterized at the
+    // in-progress zoom
+    if (this.activeTransition) {
+      this.app.setState({ shouldCacheIgnoreZoom: false });
+    }
+    this.cancelTransition();
+    if (!opts?.preserveScrollConstraintsSnapBack) {
+      AnimationController.cancel(this.snapBackAnimationKey);
+    }
+    this.app.requestUnfollow();
+
+    this.app.setState((prevState, props) => {
+      const update =
+        typeof state === "function" ? state(prevState, props) : state;
+      if (!update) {
+        return null;
+      }
+      const nextState = { ...prevState, ...update };
+      if (!nextState.scrollConstraints) {
+        return update;
+      }
+      const zoomed =
+        !opts?.zoomPreConstrained &&
+        nextState.zoom.value !== prevState.zoom.value;
+      const overscroll = zoomed ? 0 : nextState.scrollConstraints.overscroll;
+      if (overscroll > 0) {
+        this.snapBackDebounced();
+      }
+      return { ...nextState, ...constrainScrollState(nextState, overscroll) };
+    });
+
+    return true;
+  };
+
+  /** Clamps the viewport into the active scroll constraints. */
+  constrain = (overscroll = 0) => {
+    this.app.setState((prevState) =>
+      prevState.scrollConstraints
+        ? constrainScrollState(prevState, overscroll)
+        : null,
+    );
+  };
+
+  /**
+   * Marks a viewport gesture driven from outside of the canvas (e.g. dragging
+   * the minimap) as active, so that a rubberband overscroll is held for as
+   * long as it lasts, same as during a pan — including one that's snapping
+   * back already. Returns the function ending it, which releases the
+   * overscroll.
+   */
+  beginGesture = () => {
+    let isActive = true;
+    this.activeExternalGestures++;
+    AnimationController.cancel(this.snapBackAnimationKey);
+    return () => {
+      if (isActive) {
+        isActive = false;
+        this.activeExternalGestures--;
+        this.releaseOverscroll();
+      }
+    };
+  };
+
+  /** Releases a held rubberband overscroll. */
+  releaseOverscroll = () => {
+    if (!this.app.state.scrollConstraints) {
+      return;
+    }
+    this.snapBackDebounced.cancel();
+    this.snapBack();
+  };
+
+  private snapBack = () => {
+    if (
+      this.app.unmounted ||
+      this.dependencies.isGestureActive() ||
+      this.activeExternalGestures > 0
+    ) {
+      return;
+    }
+    snapBackToConstraints(
+      this.app.state,
+      (updater) => this.app.setState((state) => updater(state)),
+      {
+        scrollToContent: this.scrollToContentAnimationKey,
+        snapBack: this.snapBackAnimationKey,
+      },
+      this.app.ownerWindow,
+    );
+  };
+
+  private snapBackDebounced = debounce(
+    this.snapBack,
+    SCROLL_CONSTRAINTS_SNAP_BACK_DELAY,
+  );
+
+  private cancelTransition = () => {
+    this.activeTransition = null;
+    AnimationController.cancel(this.scrollToContentAnimationKey);
+  };
+
+  destroy = () => {
+    this.cancelTransition();
+    AnimationController.cancel(this.snapBackAnimationKey);
+    this.snapBackDebounced.cancel();
+  };
+}

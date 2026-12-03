@@ -1,0 +1,50 @@
+== 0. celld on bx_e98vf8nx
+celld up
+42
+   [fresh clone: 14602 ms total = restore 9069.13 ms + command 4574.098 ms | exit 0 | 12.7 MB written | memory backing 4k]
+   (first clone, as seen from here through boat exec: 14801 ms)
+
+== (a) the platform way: boat fork of one sandbox, until a command has run in the fork
+   boat fork --wait: 10720 ms, + first command in the fork (node -e, prints 42): 346 ms = 11066 ms for ONE isolated copy
+
+== (b) 1000 isolated microVM clones on one sandbox, each starts a real process: node -e 'console.log(i*i, pid, ...)' with its own i
+   100 clones done, 4.0 s
+   200 clones done, 9.6 s
+   300 clones done, 14.2 s
+   400 clones done, 17.4 s
+   500 clones done, 20.4 s
+   600 clones done, 23.5 s
+   700 clones done, 26.5 s
+   800 clones done, 29.5 s
+   900 clones done, 32.5 s
+  1000 clones done, 38.1 s
+   1000 clones, 999 correct outputs, 38.1 s wall = 26 clones/s (32 at a time)
+   per clone: p50 1102 ms end to end with 32 running at once (the command itself 1009 ms), 12.5 MB of RAM written
+   peak extra RAM for all running clones: 0.59 GB; template memory backing used: {'null': 1, 'thp': 516, 'hugetlb': 483}
+   errors: ['ConnectionRefusedError: [Errno 111] Connection refused']
+
+== (b2) 1000 clones of a VM in which node was ALREADY RUNNING at snapshot time; each clone evaluates its own input (same JS)
+   100 clones done, 1.6 s
+   200 clones done, 3.0 s
+   300 clones done, 4.4 s
+   400 clones done, 5.6 s
+   500 clones done, 6.8 s
+   600 clones done, 8.0 s
+   700 clones done, 9.2 s
+   800 clones done, 10.3 s
+   900 clones done, 11.5 s
+  1000 clones done, 12.6 s
+   1000 clones, 1000 correct outputs, 12.6 s wall = 80 clones/s (32 at a time)
+   per clone: p50 386 ms end to end with 32 running at once (the command itself 275 ms), 2.6 MB of RAM written
+   peak extra RAM for all running clones: 0.67 GB; template memory backing used: {'4k': 219, 'thp': 397, 'hugetlb': 384}
+
+== (c) type a command: it runs in a fresh microVM clone that is thrown away afterwards (empty line quits)
+6.1.155+
+keel
+327 42
+   [fresh clone: 132 ms total = restore 2.835 ms + command 121.407 ms | exit 0 | 12.7 MB written | memory backing thp]
+node-compile-cache
+x
+   [fresh clone: 27 ms total = restore 2.563 ms + command 17.493 ms | exit 0 | 2.6 MB written | memory backing thp]
+ls: cannot access '/tmp/x': No such file or directory
+   [fresh clone: 23 ms total = restore 2.78 ms + command 13.587 ms | exit 2 | 2.2 MB written | memory backing thp]

@@ -1,0 +1,85 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv3.0.6 [39m[90m/home/user/excalidraw[39m
+
+ [31m❯[39m packages/excalidraw/tests/interactivity.test.tsx [2m([22m[2m61 tests[22m[2m | [22m[31m13 failed[39m[2m)[22m[33m 8572[2mms[22m[39m
+   [32m✓[39m baseline (interactive & ui enabled by default)[2m > [22muser input mechanisms used in this suite actually affect the editor
+   [32m✓[39m baseline (interactive & ui enabled by default)[2m > [22mrenders UI chrome
+   [32m✓[39m interaction={false}[2m > [22mforces viewModeEnabled
+   [32m✓[39m interaction={false}[2m > [22mcontainer gets the excalidraw--non-interactive class
+   [32m✓[39m interaction={false}[2m > [22mwheel does not zoom or pan
+   [32m✓[39m interaction={false}[2m > [22mkeyboard zoom shortcuts are inert
+   [32m✓[39m interaction={false}[2m > [22mpointer down+drag neither selects nor pans
+   [32m✓[39m interaction={false}[2m > [22mprevents the native context menu without opening Excalidraw's
+   [32m✓[39m interaction={false}[2m > [22mpaste is inert
+   [32m✓[39m interaction={false}[2m > [22mprogrammatic viewport API still works
+   [32m✓[39m interaction={false}[2m > [22mprogrammatic updateScene still works
+   [32m✓[39m interaction={false}[2m > [22mexecuteAction no-ops for user sources but works for "api"
+   [32m✓[39m interaction={false}[2m > [22mviewModeEnabled cannot be unset while non-interactive
+   [32m✓[39m browser zoom prevention (non-interactive)[2m > [22mprevents ctrl+wheel & keyboard zoom by default, keeps page scroll
+   [32m✓[39m browser zoom prevention (non-interactive)[2m > [22menabled.browserZoom keeps the browser defaults
+[31m   [31m×[31m browser zoom prevention (non-interactive)[2m > [22mtoggling enabled.browserZoom at runtime re-attaches listeners[90m 25[2mms[22m[31m[39m
+[31m     → expected false to be true // Object.is equality[39m
+[31m   [31m×[31m toggling `interaction` at runtime[2m > [22mclears transient state when disabled and re-enables input when re-enabled[33m 1085[2mms[22m[31m[39m
+[31m     → expected false to be true // Object.is equality[39m
+[31m   [31m×[31m toggling `interaction` at runtime[2m > [22mdeselects when disabled while already in view mode[33m 1039[2mms[22m[31m[39m
+[31m     → expected { id21: true } to deeply equal {}[39m
+[31m   [31m×[31m toggling `interaction` at runtime[2m > [22msubmits an active text editor when interaction is disabled[33m 1086[2mms[22m[31m[39m
+[31m     → expected { id: 'id22', type: 'text', …(37) } to be null // Object.is equality[39m
+[31m   [31m×[31m toggling `interaction` at runtime[2m > [22mcommits and closes frame-name editing when interaction is disabled[33m 1051[2mms[22m[31m[39m
+[31m     → expected 'id23' to be null // Object.is equality[39m
+[31m   [31m×[31m toggling `interaction` at runtime[2m > [22mclears held-key state before interaction is re-enabled[33m 1037[2mms[22m[31m[39m
+[31m     → expected false to be true // Object.is equality[39m
+[31m   [31m×[31m toggling `interaction` at runtime[2m > [22mcloses native-listener interaction surfaces when disabled[33m 1042[2mms[22m[31m[39m
+[31m     → expected <div …(2)></div> to be null // Object.is equality[39m
+   [32m✓[39m ui={false}[2m > [22mrenders canvases but no default UI chrome
+   [32m✓[39m ui={false}[2m > [22mhost children still mount
+   [32m✓[39m ui={false}[2m > [22mcontainer gets the excalidraw--ui-hidden class
+   [32m✓[39m ui={false}[2m > [22minteraction still works (drawing via pointer)
+   [32m✓[39m ui={false}[2m > [22mright-click sets contextMenu state but renders no menu
+   [32m✓[39m ui={{ enabled: ... }}[2m > [22mrenders opted-in zoom controls while the rest of the default UI stays hidden
+   [32m✓[39m ui={{ enabled: ... }}[2m > [22mrenders an opted-in scroll-back-to-content control
+   [32m✓[39m ui={{ enabled: ... }}[2m > [22mkeeps omitted or false controls hidden
+   [32m✓[39m ui={{ enabled: ... }}[2m > [22msupports the scroll-back-to-content control on mobile
+   [32m✓[39m ui={false} with host UI[2m > [22mrenders host outlets and dialogs invoked by host UI
+   [32m✓[39m host top-right UI on phone[2m > [22mrenders alongside the default sidebar trigger
+   [32m✓[39m interaction={false} ui={false}[2m > [22mrenders canvases without chrome and stays fully inert
+   [32m✓[39m interaction={{ enabled: { links } }}[2m > [22m{enabled: {links: true}}: editor is otherwise inert
+   [32m✓[39m interaction={{ enabled: { links } }}[2m > [22m{enabled: {links: true}}: clicking a linked element opens the link
+   [32m✓[39m interaction={{ enabled: { links } }}[2m > [22m{enabled: {links: true}}: clicking an element without a link does nothing
+   [32m✓[39m interaction={{ enabled: { links } }}[2m > [22m{enabled: {links: false}} and {} behave like interaction={false}
+   [32m✓[39m interaction={{ enabled: { links } }}[2m > [22minteraction={false}: links are disabled
+[31m   [31m×[31m interaction={{ enabled: { links } }}[2m > [22mtoggling enabled.links false → true at runtime enables link clicks[90m 30[2mms[22m[31m[39m
+[31m     → expected false to be true // Object.is equality[39m
+   [32m✓[39m interaction={{ enabled: { navigation } }}[2m > [22mwheel pans & ctrl+wheel zooms the canvas
+   [32m✓[39m interaction={{ enabled: { navigation } }}[2m > [22mpointer drag pans without selecting
+   [32m✓[39m interaction={{ enabled: { navigation } }}[2m > [22msupports page-scroll keys (PageUp/PageDown)
+   [32m✓[39m interaction={{ enabled: { navigation } }}[2m > [22msupports canvas zoom & zoom-to-fit keyboard shortcuts
+   [32m✓[39m interaction={{ enabled: { navigation } }}[2m > [22meditor is otherwise inert
+[31m   [31m×[31m interaction={{ enabled: { navigation } }}[2m > [22mcomposes with links[90m 31[2mms[22m[31m[39m
+[31m     → expected "spy" to be called 1 times, but got 0 times[39m
+[31m   [31m×[31m interaction={{ enabled: { navigation } }}[2m > [22mtoggling enabled.navigation at runtime re-attaches listeners[90m 43[2mms[22m[31m[39m
+[31m     → expected 1.1 to be 1 // Object.is equality[39m
+   [32m✓[39m interaction={{ enabled: { embeds / interactiveContent } }}[2m > [22membeds: hovering & clicking an embeddable activates it
+   [32m✓[39m interaction={{ enabled: { embeds / interactiveContent } }}[2m > [22mwithout embeds allowed, embeddables stay inert
+   [32m✓[39m interaction={{ enabled: { embeds / interactiveContent } }}[2m > [22minteractiveContent enables links & embeds together (additive)
+   [32m✓[39m interaction={{ enabled: { tools } }}[2m > [22mlaser: pointer strokes draw the laser trail without editing effects
+   [32m✓[39m interaction={{ enabled: { tools } }}[2m > [22mlaser: pointer positions broadcast via onPointerUpdate
+   [32m✓[39m interaction={{ enabled: { tools } }}[2m > [22mcustom: onPointerDown/onPointerUp keep dispatching when enabled
+   [32m✓[39m interaction={{ enabled: { tools } }}[2m > [22mpointer input stays inert when the active tool is not enabled
+   [32m✓[39m interaction={{ enabled: { tools } }}[2m > [22msetActiveTool only activates enabled tools while non-interactive
+[31m   [31m×[31m interaction={{ enabled: { tools } }}[2m > [22mactive tool resets to selection when it loses its interaction exception[90m 31[2mms[22m[31m[39m
+[31m     → expected 'laser' to be 'selection' // Object.is equality[39m
+   [32m✓[39m interaction={{ enabled: { tools } }}[2m > [22minteraction={false} refuses tool switching and keeps the laser inert
+[31m   [31m×[31m interaction={{ enabled: { tools } }}[2m > [22mcontainer gets the excalidraw--tools class only while the active tool is enabled[90m 34[2mms[22m[31m[39m
+[31m     → expected <div translate="no" …(3)>…(7)</div> to be null // Object.is equality[39m
+   [32m✓[39m interaction={{ enabled: { tools } }}[2m > [22meditor is otherwise inert (keyboard, context menu, wheel, eraser button)
+   [32m✓[39m interaction={{ enabled: { tools } }}[2m > [22mcomposes with navigation: drag draws the laser, wheel pans
+[31m   [31m×[31m interaction={{ enabled: { tools } }}[2m > [22mdisabling the tool exception mid-stroke ends the trail[90m 30[2mms[22m[31m[39m
+[31m     → expected true to be false // Object.is equality[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m13 failed[39m[22m[2m | [22m[1m[32m48 passed[39m[22m[90m (61)[39m
+[2m   Start at [22m 11:50:56
+[2m   Duration [22m 13.42s[2m (transform 3.03s, setup 169ms, collect 4.26s, tests 8.57s, environment 157ms, prepare 67ms)[22m
+
+JSON report written to /home/user/rwt/oracle/runs/m042_packages_excalidraw_tests_interactivity_test_tsx.stock.json

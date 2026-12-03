@@ -1,0 +1,116 @@
+packages/excalidraw/components/Stats/DragInput.tsx:103:    updatePending: boolean;
+packages/excalidraw/components/Stats/DragInput.tsx:110:      updatePending: false,
+packages/excalidraw/components/Stats/DragInput.tsx:125:    if (!stateRef.current.updatePending) {
+packages/excalidraw/components/Stats/DragInput.tsx:128:    stateRef.current.updatePending = false;
+packages/excalidraw/components/Stats/DragInput.tsx:386:          stateRef.current.updatePending = true;
+1:import clsx from "clsx";
+2:import { useEffect, useRef, useState } from "react";
+4:import { EVENT, KEYS, cloneJSON } from "@excalidraw/common";
+6:import { deepCopyElement } from "@excalidraw/element";
+8:import { CaptureUpdateAction } from "@excalidraw/history";
+10:import type {
+16:import type { Scene } from "@excalidraw/element";
+18:import { useApp, useExcalidrawSetAppState } from "../App.context";
+19:import { InlineIcon } from "../InlineIcon";
+21:import { SMALLEST_DELTA } from "./utils";
+        );
+      }
+
+      // generally not needed, but in case `pointerup` doesn't fire and
+      // we don't remove the listeners that way, we should at least remove
+      // on unmount
+      ownerWindow.removeEventListener(
+        EVENT.POINTER_MOVE,
+        callbacks.onPointerMove!,
+        false,
+      );
+      ownerWindow.removeEventListener(
+        EVENT.POINTER_UP,
+        callbacks.onPointerUp!,
+        false,
+      );
+    };
+  }, [
+    // we need to track change of `editable` state as mount/unmount
+    // because react doesn't trigger `blur` when a an input is blurred due
+    // to being disabled (https://github.com/facebook/react/issues/9142).
+    // As such, if we keep rendering disabled inputs, then change in selection
+    // to an element that has a given property as non-editable would not trigger
+    // blur/unmount and wouldn't update the value.
+    editable,
+    ownerWindow,
+  ]);
+
+  if (!editable) {
+    return null;
+  }
+
+  return (
+    <div
+      className={clsx("drag-input-container", !editable && "disabled")}
+      data-testid={label}
+    >
+      <div
+        className="drag-input-label"
+        ref={labelRef}
+        onPointerDown={(event) => {
+          if (inputRef.current && editable) {
+            ownerDocument.body.classList.add("excalidraw-cursor-resize");
+
+            let startValue = Number(inputRef.current.value);
+            if (isNaN(startValue)) {
+              startValue = 0;
+            }
+
+            let lastPointer: {
+              x: number;
+              y: number;
+            } | null = null;
+
+            let originalElementsMap: ElementsMap | null = app.scene
+              .getNonDeletedElements()
+              .reduce((acc: ElementsMap, element) => {
+                acc.set(element.id, deepCopyElement(element));
+                return acc;
+              }, new Map());
+
+            let originalElements: readonly E[] | null = elements.map(
+              (element) => originalElementsMap!.get(element.id) as E,
+            );
+
+            const originalAppState: AppState = cloneJSON(appState);
+
+            let accumulatedChange = 0;
+            let stepChange = 0;
+
+            const onPointerMove = (event: PointerEvent) => {
+              if (
+                lastPointer &&
+                originalElementsMap !== null &&
+                originalElements !== null
+              ) {
+                const instantChange = event.clientX - lastPointer.x;
+
+                if (instantChange !== 0) {
+                  stepChange += instantChange;
+
+                  if (Math.abs(stepChange) >= sensitivity) {
+                    stepChange =
+                      Math.sign(stepChange) *
+                      Math.floor(Math.abs(stepChange) / sensitivity);
+
+                    accumulatedChange += stepChange;
+
+                    dragInputCallback({
+                      accumulatedChange,
+                      instantChange: stepChange,
+                      originalElements,
+                      originalElementsMap,
+                      shouldKeepAspectRatio: shouldKeepAspectRatio!!,
+                      shouldChangeByStepSize: event.shiftKey,
+                      property,
+                      scene,
+                      originalAppState,
+                      setInputValue: (value) => setInputValue(String(value)),
+                      app,
+                      setAppState,

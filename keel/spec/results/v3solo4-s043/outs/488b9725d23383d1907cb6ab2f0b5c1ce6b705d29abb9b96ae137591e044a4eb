@@ -1,0 +1,70 @@
+32:      | "zenMode"
+34:      | "stats"
+36:      | "viewMode"
+97:  zenMode: [getShortcutKey("Alt+Z")],
+99:  stats: [getShortcutKey("Alt+/")],
+103:  viewMode: [getShortcutKey("Alt+R")],
+---
+101:                data-testid={actionName}
+---
+---
+1:import { reseed } from "@excalidraw/common";
+2:
+3:import type {
+4:  ExcalidrawElement,
+5:  ExcalidrawFrameElement,
+6:  ExcalidrawSelectionElement,
+7:} from "@excalidraw/element/types";
+8:
+9:import {
+10:  actionSendBackward,
+11:  actionBringForward,
+12:  actionBringToFront,
+13:  actionSendToBack,
+14:  actionDuplicateSelection,
+15:} from "../../actions/index";
+16:
+17:import { Excalidraw, getNonDeletedElements } from "../../index";
+18:
+19:import { API } from "../helpers/api";
+20:import { act, getCloneByOrigId, render, unmountComponent } from "../test-utils";
+21:
+22:import { selectGroupsForSelectedElements } from "../../components/App.selection";
+23:
+24:import type { AppState } from "../../types";
+25:
+26:unmountComponent();
+27:
+28:beforeEach(() => {
+29:  localStorage.clear();
+30:  reseed(7);
+31:});
+32:
+33:const { h } = window;
+34:
+35:type ExcalidrawElementType = Exclude<
+36:  ExcalidrawElement,
+37:  ExcalidrawSelectionElement
+38:>["type"];
+39:
+40:const populateElements = (
+41:  elements: {
+42:    id: string;
+43:    type?: ExcalidrawElementType;
+44:    isDeleted?: boolean;
+45:    isSelected?: boolean;
+46:    groupIds?: string[];
+47:    y?: number;
+48:    x?: number;
+49:    width?: number;
+50:    height?: number;
+51:    containerId?: string;
+52:    frameId?: ExcalidrawFrameElement["id"];
+53:    index?: ExcalidrawElement["index"];
+54:  }[],
+55:  appState?: Partial<AppState>,
+56:) => {
+57:  const selectedElementIds: any = {};
+58:
+59:  const newElements = elements.map(
+60:    ({

@@ -1,0 +1,32 @@
+249:      const normalizedBaseUrl = this.normalizeBaseUrl(assetPath);
+250-
+251-      urls.push(new URL(assetUrl, normalizedBaseUrl));
+252-    } else if (Array.isArray(assetPath)) {
+253-      assetPath.forEach((path) => {
+254:        const normalizedBaseUrl = this.normalizeBaseUrl(path);
+255-        urls.push(new URL(assetUrl, normalizedBaseUrl));
+256-      });
+257-    }
+258-
+259-    // fallback url for bundled fonts
+260-    urls.push(new URL(assetUrl, ExcalidrawFontFace.ASSETS_FALLBACK_URL));
+261-
+262-    return urls;
+263-  }
+264-
+265-  private static getFormat(url: URL | DataURL) {
+266-    if (!(url instanceof URL)) {
+--
+284:  private static normalizeBaseUrl(baseUrl: string) {
+285-    let result = baseUrl;
+286-
+287-    // in case user passed a root-relative url (~absolute path),
+288-    // like "/" or "/some/path", or relative (starts with "./"),
+289-    // prepend it with `location.origin`
+290-    if (/^\.?\//.test(result)) {
+291-      result = new URL(
+292-        result.replace(/^\.?\/+/, ""),
+293-        window?.location?.origin,
+294-      ).toString();
+295-    }
+296-

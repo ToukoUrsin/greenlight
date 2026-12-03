@@ -1,0 +1,174 @@
+     1	import { type ParseSpreadsheetResult } from "./charts.types";
+     2
+     3	/**
+     4	 * @private exported for testing
+     5	 */
+     6	export const tryParseNumber = (s: string): number | null => {
+     7	  const match =
+     8	    /^([-+]?)[$\u20AC\u00A3\u00A5\u20A9]?([-+]?)([\d.,]+)[%]?$/.exec(s);
+     9	  if (!match) {
+    10	    return null;
+    11	  }
+    12	  return parseFloat(`${(match[1] || match[2]) + match[3]}`.replace(/,/g, ""));
+    13	};
+    14
+    15	const isNumericColumn = (lines: string[][], columnIndex: number) =>
+    16	  lines.slice(1).every((line) => tryParseNumber(line[columnIndex]) !== null);
+    17
+    18	/**
+    19	 * @private exported for testing
+    20	 */
+    21	export const tryParseCells = (cells: string[][]): ParseSpreadsheetResult => {
+    22	  const numCols = cells[0].length;
+    23
+    24	  if (numCols > 2) {
+    25	    const hasHeader = cells[0].every((cell) => tryParseNumber(cell) === null);
+    26	    const rows = hasHeader ? cells.slice(1) : cells;
+    27
+    28	    if (rows.length < 1) {
+    29	      return { ok: false, reason: "No data rows" };
+    30	    }
+    31
+    32	    const invalidNumericColumn = rows.some((row) =>
+    33	      row.slice(1).some((value) => tryParseNumber(value) === null),
+    34	    );
+    35	    if (invalidNumericColumn) {
+    36	      return { ok: false, reason: "Value is not numeric" };
+    37	    }
+    38
+    39	    // When there are more value columns than data rows, the data is in
+    40	    // "wide" format — transpose so columns become labels (dimensions)
+    41	    // and rows become series. This enables e.g. radar charts for wide data.
+    42	    const numValueCols = numCols - 1;
+    43	    if (numValueCols > rows.length) {
+    44	      const labels = hasHeader ? cells[0].slice(1).map((h) => h.trim()) : null;
+    45	      const series = rows.map((row) => ({
+    46	        title: row[0]?.trim() || null,
+    47	        values: row.slice(1).map((v) => tryParseNumber(v)!),
+    48	      }));
+    49	      const title =
+    50	        series.length === 1
+    51	          ? series[0].title
+    52	          : hasHeader
+    53	          ? cells[0][0].trim() || null
+    54	          : null;
+    55	      return {
+    56	        ok: true,
+    57	        data: { title, labels, series },
+    58	      };
+    59	    }
+    60
+    61	    const series = cells[0].slice(1).map((seriesTitle, index) => {
+    62	      const valueColumnIndex = index + 1;
+    63	      const fallbackTitle = `Series ${valueColumnIndex}`;
+    64	      return {
+    65	        title: hasHeader ? seriesTitle.trim() || fallbackTitle : fallbackTitle,
+    66	        values: rows.map((row) => tryParseNumber(row[valueColumnIndex])!),
+    67	      };
+    68	    });
+    69
+    70	    return {
+    71	      ok: true,
+    72	      data: {
+    73	        title: hasHeader ? cells[0][0].trim() || null : null,
+    74	        labels: rows.map((row) => row[0]),
+    75	        series,
+    76	      },
+    77	    };
+    78	  }
+    79
+    80	  if (numCols === 1) {
+    81	    if (!isNumericColumn(cells, 0)) {
+    82	      return { ok: false, reason: "Value is not numeric" };
+    83	    }
+    84
+    85	    const hasHeader = tryParseNumber(cells[0][0]) === null;
+    86	    const title = hasHeader ? cells[0][0] : null;
+    87	    const values = (hasHeader ? cells.slice(1) : cells).map((line) =>
+    88	      tryParseNumber(line[0]),
+    89	    );
+    90
+    91	    if (values.length < 2) {
+    92	      return { ok: false, reason: "Less than two rows" };
+    93	    }
+    94
+    95	    return {
+    96	      ok: true,
+    97	      data: {
+    98	        title,
+    99	        labels: null,
+   100	        series: [{ title, values: values as number[] }],
+   101	      },
+   102	    };
+   103	  }
+   104
+   105	  const hasHeader = tryParseNumber(cells[0][1]) !== null;
+   106	  const rows = hasHeader ? cells.slice(1) : cells;
+   107
+   108	  if (rows.length < 2) {
+   109	    return { ok: false, reason: "Less than 2 rows" };
+   110	  }
+   111
+   112	  const invalidNumericColumn = rows.some(
+   113	    (row) => tryParseNumber(row[1]) === null,
+   114	  );
+   115	  if (invalidNumericColumn) {
+   116	    return { ok: false, reason: "Value is not numeric" };
+   117	  }
+   118
+   119	  const title = hasHeader ? cells[0][1] : null;
+   120
+   121	  return {
+   122	    ok: true,
+   123	    data: {
+   124	      title,
+   125	      labels: rows.map((row) => row[0]),
+   126	      series: [{ title, values: rows.map((row) => tryParseNumber(row[1])!) }],
+   127	    },
+   128	  };
+   129	};
+   130
+   131	export const tryParseSpreadsheet = (text: string): ParseSpreadsheetResult => {
+   132	  // Copy/paste from excel, spreadsheets, TSV, CSV, semicolon-separated.
+   133	  const parseDelimitedLines = (delimiter: "\t" | "," | ";") =>
+   134	    text
+   135	      .replace(/\r\n?/g, "\n")
+   136	      .split("\n")
+   137	      .filter((line) => line.trim().length > 0)
+   138	      .map((line) => line.split(delimiter).map((cell) => cell.trim()));
+   139
+   140	  // Score each delimiter: prefer consistent column counts with the most columns.
+   141	  // A delimiter that produces all single-column rows likely isn't the right one.
+   142	  const candidates = (["\t", ",", ";"] as const).map((delimiter) => {
+   143	    const parsed = parseDelimitedLines(delimiter);
+   144	    const numCols = parsed[0]?.length ?? 0;
+   145	    const isConsistent =
+   146	      parsed.length > 0 && parsed.every((line) => line.length === numCols);
+   147	    return { delimiter, parsed, numCols, isConsistent };
+   148	  });
+   149
+   150	  // Prefer: consistent + most columns. Among ties, tab > comma > semicolon
+   151	  // (the array order already encodes this priority).
+   152	  const best =
+   153	    candidates.find((c) => c.isConsistent && c.numCols > 1) ??
+   154	    candidates.find((c) => c.isConsistent) ??
+   155	    candidates[0];
+   156
+   157	  const lines = best.parsed;
+   158
+   159	  if (lines.length === 0) {
+   160	    return { ok: false, reason: "No values" };
+   161	  }
+   162
+   163	  const numColsFirstLine = lines[0].length;
+   164	  const isSpreadsheet = lines.every((line) => line.length === numColsFirstLine);
+   165
+   166	  if (!isSpreadsheet) {
+   167	    return {
+   168	      ok: false,
+   169	      reason: "All rows don't have same number of columns",
+   170	    };
+   171	  }
+   172
+   173	  return tryParseCells(lines);
+   174	};

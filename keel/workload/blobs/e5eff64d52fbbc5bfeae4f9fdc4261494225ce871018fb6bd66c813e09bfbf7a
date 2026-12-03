@@ -1,0 +1,196 @@
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    "gen:google-fonts": "node scripts/buildGoogleFontsCatalog.mjs",
+    "locales-coverage": "node scripts/build-locales-coverage.js",
+    "locales-coverage:description": "node scripts/locales-coverage-description.js",
+    "prepare": "husky install",
+    "prettier": "prettier \"**/*.{css,scss,json,md,html,yml}\" --ignore-path=.eslintignore",
+    "release": "node scripts/release.js",
+    "release:test": "node scripts/release.js --tag=test",
+    "release:next": "node scripts/release.js --tag=next",
+    "release:latest": "node scripts/release.js --tag=latest",
+    "rm:build": "rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist"
+  }
+}
+# Guidelines
+
+- For new DOM/browser API usage, use `app.ownerDocument` and `app.ownerWindow` instead of globals; without `app`, derive them from the mounted node's `ownerDocument` and its `defaultView`.
+- When overriding properties of an existing type, prefer `Merge<Base, Overrides>` from `@excalidraw/common/utility-types` over `Omit<Base, keyof Overrides> & Overrides`.
+
+# Crowdin (translations)
+
+Crowdin is the source of truth for `packages/excalidraw/locales/*.json` (except `en.json`). The GitHub integration reads `en.json` from `master` (Crowdin branch `master`, hence `-b master` on every CLI command) and pushes translations to `l10n_master`; edits committed straight to locale files are overwritten on its next sync.
+
+Workflow for changing translations:
+
+1. Check out `l10n_master` and pull. Older locale files would be imported as extra translations and can override translators' newer fixes.
+2. Edit the locale JSON files; keep `{{placeholders}}` and tags intact.
+3. Upload each edited language: `crowdin upload translations -b master -l <lang> --import-eq-suggestions --preserve-hierarchy`.
+   - `--preserve-hierarchy` is required: without it the CLI looks for `en.json` at the root of the Crowdin branch and fails ("Source file … does not exist"), even though `--dryrun` passes.
+   - `-l` takes one language (repeated flags keep only the last); without it, every language is uploaded.
+   - `--import-eq-suggestions` keeps translations identical to the English source (key names like `Ctrl`, `Tab`, product names); otherwise Crowdin skips them as untranslated.
+   - Uploads land as unapproved suggestions. A string with an approved translation keeps exporting the approved one, so changing an approved translation also needs an approval (Crowdin editor, or the API: add the translation, then `POST /approvals`).
+4. Sync back: `crowdin download -b master` in the same checkout. The output matches the integration's files byte for byte, so its next sync finds nothing to push.
+5. Check `git diff`: the edited files should match your edits exactly (a mismatch means Crowdin still exports another translation). Commit and push to `l10n_master`; CI recomputes `percentages.json`.
+    [90m 33| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 34| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 35| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/contextmenu.test.tsx:[2m77:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/65]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/contextmenu.test.tsx[2m > [22mcontextMenu element[2m > [22mselecting 'Ungroup selection' in context menu ungroups selected group
+[31m[1mTestingLibraryElementError[22m: Found multiple elements with tool name: rectangle
+
+Here are the matching elements:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).[39m
+[36m [2m❯[22m Object.getElementError setupTests.ts:[2m62:21[22m[39m
+    [90m 60| [39m  [34mconfigure[39m({
+    [90m 61| [39m    getElementError[33m:[39m (message) [33m=>[39m {
+    [90m 62| [39m      [35mconst[39m error [33m=[39m [35mnew[39m [33mError[39m(message [33m??[39m undefined)[33m;[39m
+    [90m   | [39m                    [31m^[39m
+    [90m 63| [39m      error[33m.[39mname [33m=[39m [32m"TestingLibraryElementError"[39m[33m;[39m
+    [90m 64| [39m      [35mreturn[39m error[33m;[39m
+[90m [2m❯[22m getElementError node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2m❯[22m getMultipleElementsFoundError node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[90m [2m❯[22m UI.clickTool packages/excalidraw/tests/helpers/ui.ts:[2m455:50[22m[39m
+[90m [2m❯[22m packages/excalidraw/tests/contextmenu.test.tsx:[2m571:8[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/65]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/contextmenu.test.tsx[2m > [22mcontextMenu element[2m > [22mselecting 'Ungroup selection' in context menu ungroups selected group
+[31m[1mError[22m: Snapshot `contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"11"[39m
+Received: [31m"3"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/contextmenu.test.tsx:[2m33:47[22m[39m
+    [90m 31| [39m
+    [90m 32| [39m[35mconst[39m checkpoint [33m=[39m (name[33m:[39m string) [33m=>[39m {
+    [90m 33| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 34| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 35| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/contextmenu.test.tsx:[2m77:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/65]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/crossDocument.test.tsx[2m > [22mcross-document rendering[2m > [22mpreserves color picker focus and keyboard shortcuts in its owning document
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/crossDocument.test.tsx:[2m93:58[22m[39m
+    [90m 91| [39m    [35mtry[39m {
+    [90m 92| [39m      [35mawait[39m [34mwaitFor[39m(() [33m=>[39m
+    [90m 93| [39m        [34mexpect[39m(editor[33m.[39m[34mgetAPI[39m()[33m?.[39m[34mgetAppState[39m()[33m.[39misLoading)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m,[39m
+    [90m   | [39m                                                         [31m^[39m
+    [90m 94| [39m      )[33m;[39m
+    [90m 95| [39m      [34mact[39m(() [33m=>[39m {
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/65]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/zindex.test.tsx[2m > [22mz-index manipulation[2m > [22msend back
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/65]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m8 failed[39m[22m
+[2m            [22m [1m[33m48 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mcontextmenu[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] undo stack 1
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mmove[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m move element > rectangle 5
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mMermaidToExcalidraw[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1
+
+[2m Test Files [22m [1m[31m49 failed[39m[22m[2m | [22m[1m[32m112 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m57 failed[39m[22m[2m | [22m[1m[32m2913 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:02:31
+[2m   Duration [22m 243.91s[2m (transform 23.09s, setup 222.57s, collect 954.92s, tests 1845.08s, environment 334.02s, prepare 64.59s)[22m

@@ -1,0 +1,45 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/actionStyles.test.tsx > actionStyles > should copy & paste styles via keyboard
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding preference is disabled > Ctrl keydown temporarily enables binding when preference is disabled
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding preference is disabled > Ctrl keyup restores isBindingEnabled to false after the temporary toggle
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding preference is disabled > full round-trip can be repeated after Ctrl release resets state
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding preference is disabled > full round-trip: off → Ctrl down → on → Ctrl up → off
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding starts ON > Ctrl keydown temporarily disables binding when it was on
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding starts ON > Ctrl keyup restores isBindingEnabled to true after the temporary toggle
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > event.repeat guard > pressing another key while Ctrl held does not change binding state
+
+ Test Files  2 failed (2)
+      Tests  8 failed | 22 passed (30)
+    // Stroke width
+    fireEvent.click(screen.getByTitle("Bold"));
+    // Stroke style
+    fireEvent.click(screen.getByTitle("Dotted"));
+    // Roughness
+    fireEvent.click(screen.getByTitle("Cartoonist"));
+    // Opacity
+    fireEvent.change(screen.getByTestId("opacity"), {
+      target: { value: "60" },
+    });
+
+    mouse.reset();
+
+    API.setSelectedElements([h.elements[1]] as NonDeletedExcalidrawElement[]);
+
+    Keyboard.withModifierKeys({ ctrl: true, alt: true }, () => {
+      Keyboard.codeDown(CODES.C);
+    });
+    const secondRect = JSON.parse(copiedStyles)[0];
+    expect(secondRect.id).toBe(h.elements[1].id);
+
+    mouse.reset();
+    // Paste styles to first rectangle
+    API.setSelectedElements([h.elements[0]] as NonDeletedExcalidrawElement[]);
+    Keyboard.withModifierKeys({ ctrl: true, alt: true }, () => {
+      Keyboard.codeDown(CODES.V);

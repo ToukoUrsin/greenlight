@@ -1,0 +1,17 @@
+{
+"id": "t-034-env-test",
+"target": "test",
+"cls": "config",
+"cmd": "npx vitest run packages/math",
+"cwd": ".",
+"env": {
+"CI": "true"
+},
+"delta": {
+".env.test": "# VITE_DEBUG_DOM\n#   When \"true\", testing-library failures (waitFor / getBy*) include the full\n#   serialized DOM in the error message. It's off by default because it's noisy.\n#\n#   Flip it to \"true\" (or use `VITE_DEBUG_DOM=true pnpm test`) when you need to\n#   inspect the DOM of a failing test.\nVITE_DEBUG_DOM=false\n\nVITE_RED=1\n"
+},
+"expect": "",
+"note": "",
+"twice": false,
+"phase": 1
+}

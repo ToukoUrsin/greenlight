@@ -1,0 +1,176 @@
+ * Turn a point into a vector with the origin point.
+ *
+ * @param p The point to turn into a vector
+ * @param origin The origin point in a given coordiante system
+ * @param threshold The threshold to consider the vector as 'undefined'
+ * @param defaultValue The default value to return if the vector is 'undefined'
+ * @returns The created vector from the point and the origin or default
+ */
+export function vectorFromPoint<Point extends GlobalPoint | LocalPoint>(
+  p: Point,
+  origin: Point = [0, 0] as Point,
+  threshold?: number,
+  defaultValue: Vector = [0, 1] as Vector,
+): Vector {
+  const vec = vector(p[0] - origin[0], p[1] - origin[1]);
+
+  if (threshold && vectorMagnitudeSq(vec) < threshold * threshold) {
+    return defaultValue;
+  }
+
+  return vec;
+}
+
+/**
+ * Cross product is a binary operation on two vectors in 2D space.
+ * It results in a vector that is perpendicular to both vectors.
+ *
+ * @param a One of the vectors to use for the directed area calculation
+ * @param b The other vector to use for the directed area calculation
+ * @returns The directed area value for the two vectos
+ */
+----
+  const absY = Math.abs(y);
+  if (x > absY) {
+    return HEADING_RIGHT;
+  } else if (x <= -absY) {
+    return HEADING_LEFT;
+  } else if (y > absX) {
+    return HEADING_DOWN;
+  }
+  return HEADING_UP;
+};
+
+export const headingForPoint = <P extends GlobalPoint | LocalPoint>(
+  p: P,
+  o: P,
+) => vectorToHeading(vectorFromPoint<P>(p, o));
+
+export const headingForPointIsHorizontal = <P extends GlobalPoint | LocalPoint>(
+  p: P,
+  o: P,
+) => headingIsHorizontal(headingForPoint<P>(p, o));
+
+export const compareHeading = (a: Heading, b: Heading) =>
+  a[0] === b[0] && a[1] === b[1];
+
+export const headingIsHorizontal = (a: Heading) =>
+  compareHeading(a, HEADING_RIGHT) || compareHeading(a, HEADING_LEFT);
+
+export const headingIsVertical = (a: Heading) => !headingIsHorizontal(a);
+
+const headingForPointFromDiamondElement = (
+  element: Readonly<ExcalidrawBindableElement>,
+----
+    );
+  };
+  const points = routePoints.filter((_, i) => !isJog(i) && !isJog(i + 1));
+  const subpoints = [] as [number, number][];
+  for (let i = 1; i <= points.length - 1; i += 1) {
+    const prev = points[i - 1];
+    const next = points[i + 1];
+    const point = points[i];
+    const prevIsHorizontal = headingForPointIsHorizontal(point, prev);
+    const nextIsHorizontal = headingForPointIsHorizontal(next, point);
+    const corner = Math.min(
+      radius,
+      pointDistance(points[i], next) / 2,
+      pointDistance(points[i], prev) / 2,
+    );
+
+----
+packages/element/src/binding.ts:1390:        vectorNormalize(vectorFromPoint(end, adjacent)),
+packages/element/src/binding.ts:1498:      const direction = vectorFromPoint(focusPoint, center);
+packages/element/src/binding.ts:1978:  const otherPointHeading = vectorToHeading(vectorFromPoint(otherPoint, p));
+packages/element/src/binding.ts:1993:      vectorFromPoint(p, elementCenterPoint(bindableElement, elementsMap)),
+packages/element/src/binding.ts:2065:        ? vectorToHeading(vectorFromPoint(snap.point, bindableCenter))
+packages/element/src/binding.ts:2078:            vectorNormalize(vectorFromPoint(resolved, otherPoint)),
+packages/element/src/binding.ts:2104:            vectorNormalize(vectorFromPoint(resolved, anotherPoint)),
+packages/element/src/binding.ts:2121:        vectorNormalize(vectorFromPoint(edgePoint, adjacentPoint)),
+packages/element/src/binding.ts:2310:      ? vectorToHeading(vectorFromPoint(adjacentPoint, outlinePoint))
+packages/element/src/elbowArrow.ts:42:  headingForPointIsHorizontal,
+packages/element/src/elbowArrow.ts:45:  headingForPoint,
+packages/element/src/elbowArrow.ts:136:        const currentSegmentIsHorizontal = headingForPoint(p, points[i - 1]);
+packages/element/src/elbowArrow.ts:137:        const prevSegmentIsHorizontal = headingForPoint(
+packages/element/src/elbowArrow.ts:224:        const isHorizontal = headingForPointIsHorizontal(p, points[i - 1]);
+packages/element/src/elbowArrow.ts:409:      const prevHeading = headingForPoint(p, prev);
+packages/element/src/elbowArrow.ts:410:      const nextHeading = headingForPoint(next, p);
+packages/element/src/elbowArrow.ts:567:      ? headingForPointIsHorizontal(
+packages/element/src/elbowArrow.ts:575:      ? headingForPointIsHorizontal(newPoints[endIdx + 1], newPoints[endIdx])
+packages/element/src/elbowArrow.ts:596:    const dir = headingForPointIsHorizontal(
+packages/element/src/elbowArrow.ts:611:    const dir = headingForPointIsHorizontal(
+packages/element/src/elbowArrow.ts:625:      : headingForPointIsHorizontal(newPoints[1], newPoints[0]);
+packages/element/src/elbowArrow.ts:744:      vectorToHeading(vectorFromPoint(secondPoint, thirdPoint)),
+packages/element/src/elbowArrow.ts:814:    const secondIsHorizontal = headingForPointIsHorizontal(
+packages/element/src/elbowArrow.ts:1774:        ? vectorToHeading(vectorFromPoint(current.pos, current.parent.pos))
+packages/element/src/elbowArrow.ts:2293:      vectorScale(vectorFromPoint(global[0]), -1),
+packages/math/src/segment.ts:76:  const a0 = vectorFromPoint(a[0]);
+packages/math/src/segment.ts:77:  const a1 = vectorFromPoint(a[1]);
+packages/math/src/segment.ts:78:  const b0 = vectorFromPoint(b[0]);
+packages/math/src/segment.ts:79:  const b1 = vectorFromPoint(b[1]);
+packages/math/src/segment.ts:88:  const i = vectorSubtract(vectorFromPoint(b[0]), vectorFromPoint(a[0]));
+packages/math/src/ellipse.ts:98:    vectorFromPoint(p),
+packages/math/src/ellipse.ts:99:    vectorScale(vectorFromPoint(center), -1),
+packages/math/src/ellipse.ts:162:  const dir = vectorFromPoint(s[1], s[0]);
+packages/math/src/point.ts:233:) => pointTranslate(mid, vectorScale(vectorFromPoint(p, mid), multiplier));
+packages/element/src/shape.ts:49:import { headingForPointIsHorizontal } from "./heading";
+packages/element/src/shape.ts:1103:    const prevIsHorizontal = headingForPointIsHorizontal(point, prev);
+packages/element/src/shape.ts:1104:    const nextIsHorizontal = headingForPointIsHorizontal(next, point);
+packages/element/src/bounds.ts:839:      vectorDot(vectorFromPoint(tip, corner), vectorFromPoint(corner, prev)) /
+packages/element/src/cropElement.ts:221:    const topLeftVector = vectorFromPoint(
+packages/element/src/cropElement.ts:224:    const topRightVector = vectorFromPoint(
+packages/element/src/cropElement.ts:230:    const bottomLeftVector = vectorFromPoint(
+packages/element/src/utils.ts:556:    const v = vectorNormalize(vectorFromPoint(seg[1], seg[0]));
+packages/element/src/utils.ts:873:      vectorFromPoint(point, a),
+packages/element/src/transform.ts:661:    const [dx, dy] = vectorNormalize(vectorFromPoint(to, from));
+packages/element/src/collision.ts:984:      vectorNormalize(vectorFromPoint(point, center, 0.1)),
+packages/excalidraw/components/App.selectionTool.ts:915:              const topLeft = vectorFromPoint(
+packages/excalidraw/components/App.selectionTool.ts:922:              const topRight = vectorFromPoint(
+packages/excalidraw/components/App.selectionTool.ts:929:              const bottomLeft = vectorFromPoint(
+packages/element/src/geometricShapes.ts:242:        vectorAdd(vectorFromPoint(p), vector(element.x, element.y)),
+packages/element/src/geometricShapes.ts:379:    vectorFromPoint(p),
+packages/element/src/geometricShapes.ts:380:    vectorScale(vectorFromPoint(center), -1),
+packages/element/src/geometricShapes.ts:442:    vectorFromPoint(p),
+packages/element/src/geometricShapes.ts:443:    vectorScale(vectorFromPoint(center), -1),
+packages/element/src/geometricShapes.ts:505:  const centerVector = vectorFromPoint(center);
+packages/element/src/heading.ts:51:export const headingForPoint = <P extends GlobalPoint | LocalPoint>(
+packages/element/src/heading.ts:56:export const headingForPointIsHorizontal = <P extends GlobalPoint | LocalPoint>(
+packages/element/src/heading.ts:59:) => headingIsHorizontal(headingForPoint<P>(p, o));
+packages/element/src/heading.ts:90:      vectorFromPoint(
+packages/element/src/heading.ts:104:      vectorFromPoint(
+packages/element/src/heading.ts:121:      vectorFromPoint(
+packages/element/src/heading.ts:138:      vectorFromPoint(
+packages/element/src/heading.ts:153:    vectorCross(vectorFromPoint(point, top), vectorFromPoint(top, right)) <=
+packages/element/src/heading.ts:155:    vectorCross(vectorFromPoint(point, top), vectorFromPoint(top, left)) > 0
+packages/element/src/heading.ts:157:    return headingForPoint(top, midPoint);
+packages/element/src/heading.ts:160:      vectorFromPoint(point, right),
+packages/element/src/heading.ts:161:      vectorFromPoint(right, bottom),
+packages/element/src/heading.ts:163:    vectorCross(vectorFromPoint(point, right), vectorFromPoint(right, top)) > 0
+packages/element/src/heading.ts:165:    return headingForPoint(right, midPoint);
+packages/element/src/heading.ts:168:      vectorFromPoint(point, bottom),
+packages/element/src/heading.ts:169:      vectorFromPoint(bottom, left),
+packages/element/src/heading.ts:172:      vectorFromPoint(point, bottom),
+packages/element/src/heading.ts:173:      vectorFromPoint(bottom, right),
+packages/element/src/heading.ts:176:    return headingForPoint(bottom, midPoint);
+packages/element/src/heading.ts:178:    vectorCross(vectorFromPoint(point, left), vectorFromPoint(left, top)) <=
+packages/element/src/heading.ts:180:    vectorCross(vectorFromPoint(point, left), vectorFromPoint(left, bottom)) > 0
+packages/element/src/heading.ts:182:    return headingForPoint(left, midPoint);
+packages/element/src/heading.ts:188:      vectorFromPoint(point, midPoint),
+packages/element/src/heading.ts:189:      vectorFromPoint(top, midPoint),
+packages/element/src/heading.ts:192:      vectorFromPoint(point, midPoint),
+packages/element/src/heading.ts:193:      vectorFromPoint(right, midPoint),
+packages/element/src/heading.ts:197:    return headingForPoint(p, midPoint);
+packages/element/src/heading.ts:200:      vectorFromPoint(point, midPoint),
+packages/element/src/heading.ts:201:      vectorFromPoint(right, midPoint),
+packages/element/src/heading.ts:204:      vectorFromPoint(point, midPoint),
+packages/element/src/heading.ts:205:      vectorFromPoint(bottom, midPoint),
+packages/element/src/heading.ts:209:    return headingForPoint(p, midPoint);
+packages/element/src/heading.ts:212:      vectorFromPoint(point, midPoint),
+packages/element/src/heading.ts:213:      vectorFromPoint(bottom, midPoint),
+packages/element/src/heading.ts:216:      vectorFromPoint(point, midPoint),
+packages/element/src/heading.ts:217:      vectorFromPoint(left, midPoint),
+packages/element/src/heading.ts:221:    return headingForPoint(p, midPoint);
+packages/element/src/heading.ts:225:  return headingForPoint(p, midPoint);
+packages/element/src/linearElementEditor.ts:2393:          vectorFromPoint(element.points[index], element.points[index - 1]),
+packages/element/src/arrowEndpointText.ts:173:  const direction = vectorFromPoint(endpoint, neighbor);
+packages/element/src/arrowEndpointText.ts:205:  const awayFromTip = vectorNormalize(vectorFromPoint(neighbor, endpoint));

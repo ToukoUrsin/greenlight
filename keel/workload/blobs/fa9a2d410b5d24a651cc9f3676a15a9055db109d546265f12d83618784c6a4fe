@@ -1,0 +1,57 @@
+          return;
+        } else if (event.key === KEYS.Q) {
+          this.toggleLock("keyboard");
+          event.stopPropagation();
+          return;
+        }
+      }
+
+      if (this.state.viewModeEnabled) {
+        return;
+      }
+
+      if (event[KEYS.CTRL_OR_CMD] && !event.repeat) {
+        if (getFeatureFlag("COMPLEX_BINDINGS")) {
+          this.resetDelayedBindMode();
+        }
+
+        flushSync(() => {
+          this.setState({
+            isBindingEnabled: this.state.bindingPreference !== "enabled",
+          });
+        });
+
+        // the toggle changes what a text-tool click at the current position
+        // would do, with no pointermove to refresh the affordance
+        this.textTool.refresh(event);
+
+        maybeHandleArrowPointlikeDrag({ app: this, event });
+      }
+
+----
+        this.state.openDialog?.name === "elementLinkSelector"
+      ) {
+        this.cursor.set(CURSOR_TYPE.GRAB);
+      } else if (isSelectionLikeTool(this.state.activeTool.type)) {
+        this.cursor.reset();
+      } else {
+        this.cursor.applyForTool();
+        this.selection.clear();
+      }
+      this.pan.setSpaceHeld(false);
+    }
+
+    if (event.key === KEYS.ALT) {
+      this.bucketFill.closeTemporaryEyeDropper();
+    }
+
+    if (
+      (event.key === KEYS.ALT && this.state.bindMode === "skip") ||
+      (!event[KEYS.CTRL_OR_CMD] && !isBindingEnabled(this.state))
+    ) {
+      // Handle Alt key release for bind mode
+      this.setState({
+        bindMode: "orbit",
+      });
+
+      // Restart the timer if we're creating/editing a linear element and hovering over an element

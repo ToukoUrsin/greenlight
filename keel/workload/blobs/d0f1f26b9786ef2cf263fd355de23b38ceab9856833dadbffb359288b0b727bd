@@ -1,0 +1,102 @@
+import { Keyboard, Pointer, UI } from "./helpers/ui";
+import {
+  assertSelectedElements,
+  checkpointHistory,
+  fireEvent,
+  render,
+  screen,
+  togglePopover,
+  unmountComponent,
+} from "./test-utils";
+
+const { h } = window;
+
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+
+const mouse = new Pointer("mouse");
+const finger1 = new Pointer("touch", 1);
+const finger2 = new Pointer("touch", 2);
+
+/**
+ * This is always called at the end of your test, so usually you don't need to call it.
+...
+  renderStaticScene.mockClear();
+  reseed(7);
+  setDateTimeForTests("201933152653");
+
+  mouse.reset();
+  finger1.reset();
+  finger2.reset();
+
+  await render(<Excalidraw handleKeyboardGlobally={true} />);
+  API.setAppState({ height: 768, width: MQ_MIN_WIDTH_DESKTOP });
+});
+
+afterEach(() => {
+  checkpoint("end of test");
+});
+
+describe("regression tests", () => {
+  it("draw every type of shape", () => {
+    UI.clickTool("rectangle");
+    mouse.down(10, -10);
+    mouse.up(20, 10);
+
+    UI.clickTool("diamond");
+    mouse.down(10, -10);
+    mouse.up(20, 10);
+
+    UI.clickTool("ellipse");
+    mouse.down(10, -10);
+    mouse.up(20, 10);
+
+    UI.clickTool("arrow");
+    mouse.down(40, -10);
+    mouse.up(50, 10);
+
+    UI.clickTool("line");
+    mouse.down(40, -10);
+    mouse.up(50, 10);
+
+    UI.clickTool("arrow");
+    mouse.click(40, -10);
+    mouse.click(50, 10);
+    mouse.click(30, 10);
+    Keyboard.keyPress(KEYS.ENTER);
+
+    UI.clickTool("line");
+    mouse.click(40, -20);
+    mouse.click(50, 10);
+    mouse.click(30, 10);
+    Keyboard.keyPress(KEYS.ENTER);
+
+    UI.clickTool("freedraw");
+    mouse.down(40, -20);
+    mouse.up(50, 10);
+
+    expect(h.elements.map((element) => element.type)).toEqual([
+      "rectangle",
+      "diamond",
+      "ellipse",
+      "arrow",
+      "line",
+      "arrow",
+      "line",
+      "freedraw",
+    ]);
+  });
+
+  it("click to select a shape", () => {
+    UI.clickTool("rectangle");
+    mouse.down(10, 10);
+    mouse.up(10, 10);
+
+    const firstRectPos = mouse.getPosition();
+
+    UI.clickTool("rectangle");
+    mouse.down(10, -10);
+    mouse.up(10, 10);
+
+    const prevSelectedId = API.getSelectedElement().id;
+    mouse.restorePosition(...firstRectPos);
+    mouse.click();

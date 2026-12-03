@@ -1,0 +1,71 @@
+  return state.pending;
+};
+
+/**
+ * This component is meant to be rendered inside <Sidebar.Tab/> inside our
+ * <DefaultSidebar/> or host apps Sidebar components.
+ */
+export const LibraryMenu = memo(() => {
+  const app = useApp();
+  const { onInsertElements } = app;
+  const appProps = useAppProps();
+  const appState = useUIAppState();
+  const setAppState = useExcalidrawSetAppState();
+  const [selectedItems, setSelectedItems] = useState<LibraryItem["id"][]>([]);
+  const memoizedLibrary = useMemo(() => app.library, [app.library]);
+  const pendingElements = usePendingElementsMemo(appState, app);
+
+  useEffect(() => {
+    const ownerDocument = app.ownerDocument;
+    const ownerWindow = app.ownerWindow;
+    return addEventListener(
+      ownerDocument,
+      EVENT.KEYDOWN,
+      (event) => {
+        if (
+          event.key === KEYS.ESCAPE &&
+          event.target instanceof ownerWindow.HTMLElement
+        ) {
+          const target = event.target;
+          if (target.closest(`.${CLASSES.SIDEBAR}`)) {
+            // stop propagation so that we don't prevent it downstream
+            // (default browser behavior is to clear search input on ESC)
+            if (selectedItems.length > 0) {
+              event.stopPropagation();
+              setSelectedItems([]);
+            } else if (
+              target instanceof ownerWindow.HTMLInputElement &&
+              isWritableElement(target) &&
+              !target.value
+            ) {
+              event.stopPropagation();
+              // if search input empty -> close library
+              // (maybe not a good idea?)
+              setAppState({ openSidebar: null });
+              app.focusContainer();
+            }
+          } else if (selectedItems.length > 0) {
+            const { x, y } = app.viewport.lastPosition;
+            const elementUnderCursor = ownerDocument.elementFromPoint(x, y);
+            // also deselect elements if sidebar doesn't have focus but the
+            // cursor is over it
+            if (elementUnderCursor?.closest(`.${CLASSES.SIDEBAR}`)) {
+              event.stopPropagation();
+              setSelectedItems([]);
+            }
+          }
+----
+fatal: not a git repository (or any of the parent directories): .git
+packages/excalidraw/components/Modal.tsx:40:    if (event.key === KEYS.ESCAPE) {
+packages/excalidraw/components/App.tsx:2184:              if (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) {
+packages/excalidraw/components/App.tsx:5096:          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+packages/excalidraw/components/App.tsx:5119:          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+packages/excalidraw/components/App.tsx:5197:          event.key !== KEYS.ESCAPE) ||
+packages/excalidraw/components/App.tsx:5264:        event.key === KEYS.ESCAPE
+packages/excalidraw/components/EyeDropper.tsx:203:      if (event.key === KEYS.ESCAPE) {
+packages/excalidraw/components/FileDropOverlay.tsx:90:      if (event.key === KEYS.ESCAPE) {
+packages/excalidraw/components/ElementLinkDialog.tsx:101:        event.key === KEYS.ESCAPE
+packages/excalidraw/components/IconPicker.tsx:182:    } else if (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) {
+packages/excalidraw/components/LibraryMenu.tsx:280:          event.key === KEYS.ESCAPE &&
+packages/excalidraw/components/LibraryMenuItems.tsx:410:              if (event.key === KEYS.ESCAPE && searchInputValue) {
+packages/excalidraw/components/SearchMenu.tsx:279:        event.key === KEYS.ESCAPE &&

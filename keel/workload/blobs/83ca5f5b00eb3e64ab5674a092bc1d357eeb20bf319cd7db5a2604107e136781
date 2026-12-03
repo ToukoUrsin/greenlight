@@ -1,0 +1,119 @@
+     1	import { arrayToMap } from "@excalidraw/common";
+     2
+     3	import type { ExcalidrawElement } from "./types";
+     4
+     5	const defragmentGroups = (elements: readonly ExcalidrawElement[]) => {
+     6	  const groupIdAtLevel = (element: ExcalidrawElement, level: number) => {
+     7	    return element.groupIds[element.groupIds.length - level - 1];
+     8	  };
+     9
+    10	  const orderLevel = (
+    11	    levelElements: readonly ExcalidrawElement[],
+    12	    level: number,
+    13	  ): ExcalidrawElement[] => {
+    14	    const buckets = new Map<string, ExcalidrawElement[]>();
+    15	    // Slots preserve first-occurrence order: a groupId reserves its slot
+    16	    // the first time one of its members is seen; loose elements occupy
+    17	    // their own slot. Groups are then expanded (and recursed into) in place.
+    18	    const slots: (ExcalidrawElement | string)[] = [];
+    19
+    20	    for (const element of levelElements) {
+    21	      const groupId = groupIdAtLevel(element, level);
+    22	      if (groupId === undefined) {
+    23	        slots.push(element);
+    24	        continue;
+    25	      }
+    26	      let bucket = buckets.get(groupId);
+    27	      if (!bucket) {
+    28	        bucket = [];
+    29	        buckets.set(groupId, bucket);
+    30	        slots.push(groupId);
+    31	      }
+    32	      bucket.push(element);
+    33	    }
+    34
+    35	    return slots.flatMap((slot) =>
+    36	      typeof slot === "string"
+    37	        ? orderLevel(buckets.get(slot)!, level + 1)
+    38	        : [slot],
+    39	    );
+    40	  };
+    41
+    42	  // `groupIds` is stored innermost-first, so the outermost group is the
+    43	  // last entry. We recurse from level 0 (outermost) inward.
+    44	  const sortedElements = orderLevel(elements, 0);
+    45
+    46	  // if there's a bug which resulted in losing some of the elements, return
+    47	  // original instead as that's better than losing data
+    48	  if (sortedElements.length !== elements.length) {
+    49	    console.error("defragmentGroups: lost some elements... bailing!");
+    50	    return elements;
+    51	  }
+    52
+    53	  return sortedElements;
+    54	};
+    55
+    56	/**
+    57	 * In theory, when we have text elements bound to a container, they
+    58	 * should be right after the container element in the elements array.
+    59	 * However, this is not guaranteed due to old and potential future bugs.
+    60	 *
+    61	 * This function sorts containers and their bound texts together. It prefers
+    62	 * original z-index of container (i.e. it moves bound text elements after
+    63	 * containers).
+    64	 */
+    65	export const normalizeBoundElementsOrder = <T extends ExcalidrawElement>(
+    66	  elements: readonly T[],
+    67	) => {
+    68	  const elementsMap = arrayToMap(elements);
+    69
+    70	  const sortedElements = new Set<T>();
+    71
+    72	  for (const element of elements) {
+    73	    if (sortedElements.has(element)) {
+    74	      continue;
+    75	    }
+    76
+    77	    if (element.boundElements?.length) {
+    78	      sortedElements.add(element);
+    79	      for (const boundElement of element.boundElements) {
+    80	        const child = elementsMap.get(boundElement.id);
+    81	        if (child && boundElement.type !== "text") {
+    82	          sortedElements.add(child);
+    83	        }
+    84	      }
+    85	      continue;
+    86	    }
+    87
+    88	    // if element has a container and container lists it, skip this element
+    89	    // as it'll be taken care of by the container
+    90	    if (
+    91	      element.type === "text" &&
+    92	      element.containerId &&
+    93	      elementsMap
+    94	        .get(element.containerId)
+    95	        ?.boundElements?.some((el) => el.id === element.id)
+    96	    ) {
+    97	      continue;
+    98	    }
+    99
+   100	    sortedElements.add(element);
+   101	  }
+   102
+   103	  // if there's a bug which resulted in losing some of the elements, return
+   104	  // original instead as that's better than losing data
+   105	  if (sortedElements.size !== elements.length) {
+   106	    console.error(
+   107	      "normalizeBoundElementsOrder: lost some elements... bailing!",
+   108	    );
+   109	    return elements;
+   110	  }
+   111
+   112	  return [...sortedElements];
+   113	};
+   114
+   115	export const normalizeElementOrder = (
+   116	  elements: readonly ExcalidrawElement[],
+   117	) => {
+   118	  return normalizeBoundElementsOrder(defragmentGroups(elements));
+   119	};

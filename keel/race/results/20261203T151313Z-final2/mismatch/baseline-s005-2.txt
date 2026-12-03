@@ -1,0 +1,146 @@
+-         },
+-       },
+-       "updated": {},
+-     },
+-     "id": "id3",
+-   },
+- ]
++ []
+
+ ❯ Module.checkpointHistory packages/excalidraw/tests/test-utils.ts:416:5
+    414|       },
+    415|     })),
+    416|   ).toMatchSnapshot(`[${name}] undo stack`);
+       |     ^
+    417|
+    418|   expect(
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:110:3
+ ❯ packages/excalidraw/tests/history.test.tsx:145:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[77/88]⎯
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should update bound element points when rectangle was remotely moved and arrow is added back through the history
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/tests/history.test.tsx:5269:43
+    5267|         Keyboard.undo();
+    5268|
+    5269|         expect(API.getUndoStack().length).toBe(1);
+       |                                           ^
+    5270|         expect(API.getRedoStack().length).toBe(1);
+    5271|         expect(h.elements).toEqual(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[78/88]⎯
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should update bound element points when rectangle was remotely moved and arrow is added back through the history
+Error: Snapshot `history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should update bound element points when rectangle was remotely moved and arrow is added back through the history > [end of test] number of renders 1` mismatched
+
+Expected: "12"
+Received: "10"
+
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:90:47
+     88|
+     89| const checkpoint = (name: string) => {
+     90|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     91|     `[${name}] number of renders`,
+     92|   );
+ ❯ packages/excalidraw/tests/history.test.tsx:145:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[79/88]⎯
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > multiplayer undo/redo > conflicts in frames and their children > should not rebind frame child with frame when frame was remotely deleted and frame child is added back through the history
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/tests/history.test.tsx:5397:43
+    5395|
+    5396|         Keyboard.undo();
+    5397|         expect(API.getUndoStack().length).toBe(1);
+       |                                           ^
+    5398|         expect(API.getRedoStack().length).toBe(1);
+    5399|         expect(h.elements).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[80/88]⎯
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > multiplayer undo/redo > conflicts in frames and their children > should not rebind frame child with frame when frame was remotely deleted and frame child is added back through the history
+Error: Snapshot `history > multiplayer undo/redo > conflicts in frames and their children > should not rebind frame child with frame when frame was remotely deleted and frame child is added back through the history  > [end of test] number of renders 1` mismatched
+
+Expected: "13"
+Received: "7"
+
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:90:47
+     88|
+     89| const checkpoint = (name: string) => {
+     90|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     91|     `[${name}] number of renders`,
+     92|   );
+ ❯ packages/excalidraw/tests/history.test.tsx:145:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[81/88]⎯
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > frames > restores the stacking order when undoing wraps
+AssertionError: expected [] to deeply equal [ 'A', 'B', 'z', 'c' ]
+
+- Expected
++ Received
+
+- [
+-   "A",
+-   "B",
+-   "z",
+-   "c",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:697:23
+    695|       Keyboard.undo();
+    696|
+    697|       expect(order()).toEqual(["A", "B", "z", "c"]);
+       |                       ^
+    698|     });
+    699|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[82/88]⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > lets a font be undone which was picked after a font repair landed on its preview
+AssertionError: expected 8 to be 5 // Object.is equality
+
+- Expected
++ Received
+
+- 5
++ 8
+
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:382:45
+    380|
+    381|     Keyboard.undo();
+    382|     expect(API.getElement(text).fontFamily).toBe(initialFontFamily);
+       |                                             ^
+    383|   });
+    384|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[83/88]⎯
+
+  Snapshots  39 failed
+             4 obsolete
+             ↳ packages/excalidraw/tests/history.test.tsx
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] element 1 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] element 2 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] redo stack 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] undo stack 1
+
+ Test Files  7 failed | 154 passed (161)
+      Tests  51 failed | 2919 passed | 47 skipped | 1 todo (3018)

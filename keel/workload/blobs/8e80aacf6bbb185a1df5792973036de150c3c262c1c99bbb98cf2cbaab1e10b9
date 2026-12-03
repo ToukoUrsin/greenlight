@@ -1,0 +1,15 @@
+packages/math/src/utils.ts:3:export const clamp = (value: number, min: number, max: number) => {
+packages/math/src/utils.ts-4-  return Math.min(Math.min(value, min), max);
+packages/math/src/utils.ts-5-};
+packages/math/src/utils.ts-6-
+packages/math/src/utils.ts:7:export const round = (
+packages/math/src/utils.ts-8-  value: number,
+packages/math/src/utils.ts-9-  precision: number,
+packages/math/src/utils.ts-10-  func: "round" | "floor" | "ceil" = "round",
+packages/math/src/utils.ts-11-) => {
+packages/math/src/utils.ts-12-  const multiplier = Math.pow(10, precision);
+packages/math/src/utils.ts-13-
+packages/math/src/utils.ts-14-  return Math[func]((value + Number.EPSILON) * multiplier) / multiplier;
+packages/math/src/utils.ts-15-};
+packages/math/src/utils.ts-16-
+packages/math/src/utils.ts-17-export const roundToStep = (

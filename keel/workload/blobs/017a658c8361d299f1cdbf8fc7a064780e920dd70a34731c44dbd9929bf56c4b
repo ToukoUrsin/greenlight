@@ -1,0 +1,50 @@
+import { CODES, KEYS } from "@excalidraw/common";
+
+import { CaptureUpdateAction } from "@excalidraw/history";
+
+import { magnetIcon } from "../components/icons";
+
+import { register } from "./register";
+
+export const actionToggleObjectsSnapMode = register({
+  name: "objectsSnapMode",
+  label: "buttons.objectsSnapMode",
+  icon: magnetIcon,
+  viewMode: false,
+  trackEvent: {
+    category: "canvas",
+    predicate: (appState) => !appState.objectsSnapModeEnabled,
+  },
+  perform(elements, appState) {
+    return {
+      appState: {
+        ...appState,
+        objectsSnapModeEnabled: !this.checked!(appState),
+        gridModeEnabled: false,
+      },
+      captureUpdate: CaptureUpdateAction.EVENTUALLY,
+    };
+  },
+  checked: (appState) => appState.objectsSnapModeEnabled,
+  predicate: (elements, appState, appProps) => {
+    return typeof appProps.objectsSnapModeEnabled !== "undefined";
+  },
+  keyTest: (event) =>
+    !event[KEYS.CTRL_OR_CMD] && event.altKey && event.code === CODES.S,
+});
+---
+packages/excalidraw/types.ts:448:  objectsSnapModeEnabled: boolean;
+packages/excalidraw/types.ts:1077:  objectsSnapModeEnabled?: boolean;
+packages/excalidraw/appState.ts:145:    objectsSnapModeEnabled: false,
+packages/excalidraw/appState.ts:299:  objectsSnapModeEnabled: { browser: true, export: false, server: false },
+packages/excalidraw/snapping.ts:180:      ((app.state.objectsSnapModeEnabled && !event[KEYS.CTRL_OR_CMD]) ||
+packages/excalidraw/snapping.ts:181:        (!app.state.objectsSnapModeEnabled &&
+packages/excalidraw/snapping.ts:191:  return app.state.objectsSnapModeEnabled;
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx:16:    predicate: (appState) => !appState.objectsSnapModeEnabled,
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx:22:        objectsSnapModeEnabled: !this.checked!(appState),
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx:28:  checked: (appState) => appState.objectsSnapModeEnabled,
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx:30:    return typeof appProps.objectsSnapModeEnabled !== "undefined";
+packages/excalidraw/actions/actionToggleGridMode.tsx:24:        objectsSnapModeEnabled: false,
+packages/excalidraw/components/main-menu/DefaultItems.tsx:522:      checked={appState.objectsSnapModeEnabled}
+packages/excalidraw/components/App.tsx:787:      objectsSnapModeEnabled = false,
+packages/excalidraw/components/App.tsx:820:      objectsSnapModeEnabled,

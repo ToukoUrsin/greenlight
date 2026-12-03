@@ -1,0 +1,43 @@
+import React from "react";
+
+import { KEYS } from "@excalidraw/common";
+
+import { Excalidraw } from "../../index";
+import { Keyboard } from "../../tests/helpers/ui";
+import {
+  render,
+  waitFor,
+  getByTestId,
+  fireEvent,
+} from "../../tests/test-utils";
+
+describe("Test <DropdownMenu/>", () => {
+  it("closes on Escape", async () => {
+    const { container } = await render(<Excalidraw />);
+
+    expect(window.h.state.openMenu).toBe(null);
+
+    fireEvent.click(getByTestId(container, "main-menu-trigger"));
+    expect(window.h.state.openMenu).toBe("canvas");
+
+    await waitFor(() => {
+      Keyboard.keyDown(KEYS.ESCAPE);
+      expect(window.h.state.openMenu).toBe(null);
+    });
+  });
+
+  it.each([
+    ["main menu", '[data-testid="main-menu-trigger"]'],
+---
+packages/excalidraw/components/dropdownMenu/DropdownMenuContent.tsx:69:        event.stopImmediatePropagation();
+---
+packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx:24:      Keyboard.keyDown(KEYS.ESCAPE);
+packages/excalidraw/components/LibraryMenu.tsx:280:          event.key === KEYS.ESCAPE &&
+packages/excalidraw/components/SearchMenu.tsx:279:        event.key === KEYS.ESCAPE &&
+packages/excalidraw/components/App.tsx:2184:              if (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) {
+packages/excalidraw/components/App.tsx:5096:          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+packages/excalidraw/components/App.tsx:5119:          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+packages/excalidraw/components/App.tsx:5197:          event.key !== KEYS.ESCAPE) ||
+packages/excalidraw/components/App.tsx:5264:        event.key === KEYS.ESCAPE
+packages/excalidraw/components/FileDropOverlay.tsx:90:      if (event.key === KEYS.ESCAPE) {
+packages/excalidraw/components/ElementLinkDialog.tsx:101:        event.key === KEYS.ESCAPE

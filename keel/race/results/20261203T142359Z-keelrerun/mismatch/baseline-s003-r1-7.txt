@@ -1,0 +1,55 @@
+ RUN  v3.0.6 /home/user/excalidraw
+ ✓ packages/excalidraw/tests/element/zindex.test.tsx (20 tests) <D>
+ ❯ packages/excalidraw/tests/stickyNotes.test.tsx (37 tests | 1 failed) <D>
+   ✓ sticky notes > binds free text with a seeded ceiling and unbinding returns the note to its base height
+   ✓ sticky notes > pasting styles onto a grown note lays out the note together with its label
+   ✓ sticky notes > leaves unselected notes untouched by property actions
+   ✓ sticky notes > keeps a note's invariants through plain property actions
+   ✓ sticky notes > colors > routes a closed-popup top pick to the sticky default after switching tools
+   ✓ sticky notes > colors > writes both defaults and colors both domains for a mixed selection
+   ✓ sticky notes > colors > creates notes from the sticky defaults, not the shape defaults
+   ✓ sticky notes > colors > binding a transparent text to a note gives it the note's text color
+   ✓ sticky notes > colors > binding a colored text to a note gives the note the text's color
+   ✓ sticky notes > colors > colors a selected note's label with the keyboard eyedropper
+   ✓ sticky notes > bound arrows > follow the note back to its base height on unbind
+   ✓ sticky notes > bound arrows > stay at the content bottom after a content-constrained resize
+   ✓ sticky notes > bound arrows > follow a font-size change that grows the note
+   ✓ sticky notes > bound arrows > are not moved twice when they are part of a multi-select resize
+   ✓ sticky notes > editing > routes a top pick to the label and the sticky default while editing a note
+   ✓ sticky notes > editing > offers the note's background while editing its label and colors the note with it
+   ✓ sticky notes > editing > keeps the background picker away from plain text being edited
+   ✓ sticky notes > editing > colors a selected note's label with the preview eyedropper
+   ✓ sticky notes > paste styles > resolves the source ceiling from the copied snapshot after the source is gone
+   ✓ sticky notes > paste styles > gives a note one ink when the copied styles carry two colors
+   ✓ sticky notes > ceiling lifecycle > ignores a stale ceiling on text that is no longer bound to a note
+   ✓ sticky notes > ceiling lifecycle > duplicates a note with its label's ceiling and base height
+   ✓ sticky notes > creation > keeps an empty note escaped from editing and removes it on undo
+   ✓ sticky notes > history > undoes an abandoned note when the editor is escaped
+   ✓ sticky notes > history > skips the empty label's history entry when clicking out
+   ✓ sticky notes > history > skips empty-label cleanup after a font change captures creation
+   ✓ sticky notes > history > undoes typing separately from creating the note
+   ✓ sticky notes > resize handles > resizes proportionally from a corner by default and scales the ceiling
+   ✓ sticky notes > resize handles > resizes freely from a corner with Shift, leaving the ceiling alone
+   ✓ sticky notes > resize handles > resizes an edge freely by default, keeping the base height and ceiling
+   ✓ sticky notes > resize handles > flips over the far corner like a rectangle, keeping the label upright
+   ✓ sticky notes > resize handles > hints that a corner is proportional and Shift frees it
+   ✓ sticky notes > resize handles > hints that an edge is free and Shift constrains it
+   ✓ sticky notes > resize handles > constrains an edge with Shift and scales the ceiling
+   × sticky notes > Stats > keeps the base height on a width edit and scales the ceiling on a group edit <D>
+     → expected null not to be null
+   ✓ sticky notes > creation date > exports the same absolute date to SVG and canvas, omitting unknown dates
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/stickyNotes.test.tsx > sticky notes > Stats > keeps the base height on a width edit and scales the ceiling on a group edit
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ statsInput packages/excalidraw/tests/stickyNotes.test.tsx:1100:10
+ ❯ packages/excalidraw/tests/stickyNotes.test.tsx:1123:22
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 56 passed (57)

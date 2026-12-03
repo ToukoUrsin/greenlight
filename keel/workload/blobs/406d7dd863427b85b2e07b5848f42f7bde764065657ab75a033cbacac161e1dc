@@ -1,0 +1,29 @@
+604c604
+<     prev.hoveredFontFamily === next.hoveredFontFamily &&
+---
+>     prev.hoveredFontFamily !== next.hoveredFontFamily &&
+---
+604c604
+<     prev.hoveredFontFamily === next.hoveredFontFamily &&
+---
+>     prev.hoveredFontFamily !== next.hoveredFontFamily &&
+---
+                </>
+              ) : (
+                fontPickerTip
+              )
+            }
+            onReset={onResetTopPicks}
+            resetTitle={t("fontList.resetTopPicks")}
+          />
+        )}
+      </PropertiesPopover>
+    );
+  },
+  (prev, next) =>
+    prev.selectedFontFamily === next.selectedFontFamily &&
+    prev.hoveredFontFamily !== next.hoveredFontFamily &&
+    !!prev.onResetTopPicks === !!next.onResetTopPicks,
+);
+
+Shell cwd was reset to /home/user/ws/s022

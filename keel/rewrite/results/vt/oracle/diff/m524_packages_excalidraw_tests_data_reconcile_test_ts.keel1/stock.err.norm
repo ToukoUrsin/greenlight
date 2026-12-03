@@ -1,0 +1,49 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/data/reconcile.test.ts > elements reconciliation > reconcileElements()
+AssertionError: remote reconciliation: expected [ 'A', 'B', 'C' ] to deeply equal [ 'B', 'A', 'C' ]
+
+- Expected
++ Received
+
+  [
+-   "B",
+    "A",
++   "B",
+    "C",
+  ]
+
+ ❯ test packages/excalidraw/tests/data/reconcile.test.ts:91:10
+     89|     new Set([...reconciledIndices]).size,
+     90|   ); // expect no duplicated indices
+     91|   assert.deepEqual(
+       |          ^
+     92|     reconciledIds,
+     93|     target.map((uid) => {
+ ❯ packages/excalidraw/tests/data/reconcile.test.ts:156:5
+
+ FAIL  packages/excalidraw/tests/data/reconcile.test.ts > elements reconciliation > takes a newer remote copy of the text being edited
+AssertionError: expected [ { id: 'A', version: 2, …(3) } ] to deeply equal [ { id: 'A', version: 3, …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "A",
+      "index": "a0",
+      "updated": 1,
+-     "version": 3,
+-     "versionNonce": 51384267,
++     "version": 2,
++     "versionNonce": 1504767275,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/data/reconcile.test.ts:317:24
+    315|       { editingTextElement: local } as unknown as AppState,
+    316|     );
+    317|     expect(reconciled).toEqual([remote]);
+       |                        ^
+    318|     expect(reconciled[0]).not.toBe(local);
+    319|   });

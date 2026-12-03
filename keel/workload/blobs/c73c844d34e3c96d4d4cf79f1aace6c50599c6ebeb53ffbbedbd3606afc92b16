@@ -1,0 +1,119 @@
+[31m+   "versionNonce": 563841497,[39m
+[31m+   "x": 0,[39m
+[2m  }[22m
+
+[36m [2m❯[22m packages/excalidraw/tests/created.test.tsx:[2m156:27[22m[39m
+    [90m154| [39m    })[33m;[39m
+    [90m155| [39m
+    [90m156| [39m    [34mexpect[39m(h[33m.[39melements[[34m0[39m])[33m.[39m[34mtoMatchObject[39m({
+    [90m   | [39m                          [31m^[39m
+    [90m157| [39m      x[33m:[39m [34m50[39m[33m,[39m
+    [90m158| [39m      created[33m:[39m [34m123[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx[2m > [22mtext editor & the world outside it[2m > [22ma collaborator editing the same text[2m > [22mshows their edits until the first keystroke
+[31m[1mAssertionError[22m: expected 'hello' to be 'hello B' // Object.is equality[39m
+
+Expected: [32m"hello[7m B[27m"[39m
+Received: [31m"hello"[39m
+
+[36m [2m❯[22m packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx:[2m111:28[22m[39m
+    [90m109| [39m    [34mit[39m([32m"shows their edits until the first keystroke"[39m[33m,[39m () [33m=>[39m {
+    [90m110| [39m      [34mremoteEdit[39m([32m"hello B"[39m)[33m;[39m
+    [90m111| [39m      [34mexpect[39m(editor[33m.[39mvalue)[33m.[39m[34mtoBe[39m([32m"hello B"[39m)[33m;[39m
+    [90m   | [39m                           [31m^[39m
+    [90m112| [39m      [34mremoteEdit[39m([32m"hello BB"[39m)[33m;[39m
+    [90m113| [39m      [34mexpect[39m(editor[33m.[39mvalue)[33m.[39m[34mtoBe[39m([32m"hello BB"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx[2m > [22mtext editor & the world outside it[2m > [22ma collaborator editing the same text[2m > [22mkeeps the draft while typing, and the submit writes it on top
+[31m[1mAssertionError[22m: expected 'hello A' to be 'hello B' // Object.is equality[39m
+
+Expected: [32m"hello [7mB[27m"[39m
+Received: [31m"hello [7mA[27m"[39m
+
+[36m [2m❯[22m packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx:[2m120:45[22m[39m
+    [90m118| [39m      [35mconst[39m remote [33m=[39m [34mremoteEdit[39m([32m"hello B"[39m)[33m;[39m
+    [90m119| [39m      [90m// the scene has their text, the editor the draft[39m
+    [90m120| [39m      [34mexpect[39m([34mgetText[39m(text[33m.[39mid)[33m.[39moriginalText)[33m.[39m[34mtoBe[39m([32m"hello B"[39m)[33m;[39m
+    [90m   | [39m                                            [31m^[39m
+    [90m121| [39m      [34mexpect[39m(editor[33m.[39mvalue)[33m.[39m[34mtoBe[39m([32m"hello A"[39m)[33m;[39m
+    [90m122| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx[2m > [22mtext editor & the world outside it[2m > [22ma collaborator editing the same text[2m > [22mshows their edits while the window is away, until the next keystroke
+[31m[1mAssertionError[22m: expected 'hello A' to be 'hello AB' // Object.is equality[39m
+
+Expected: [32m"hello A[7mB[27m"[39m
+Received: [31m"hello A"[39m
+
+[36m [2m❯[22m packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx:[2m135:28[22m[39m
+    [90m133| [39m
+    [90m134| [39m      [34mremoteEdit[39m([32m"hello AB"[39m)[33m;[39m
+    [90m135| [39m      [34mexpect[39m(editor[33m.[39mvalue)[33m.[39m[34mtoBe[39m([32m"hello AB"[39m)[33m;[39m
+    [90m   | [39m                           [31m^[39m
+    [90m136| [39m      [34mremoteEdit[39m([32m"hello ABB"[39m)[33m;[39m
+    [90m137| [39m      [34mexpect[39m(editor[33m.[39mvalue)[33m.[39m[34mtoBe[39m([32m"hello ABB"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/data/reconcile.test.ts[2m > [22melements reconciliation[2m > [22mreconcileElements()
+[31m[1mAssertionError[22m: remote reconciliation: expected [ 'A', 'B', 'C' ] to deeply equal [ 'B', 'A', 'C' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "B",[39m
+[2m    "A",[22m
+[31m+   "B",[39m
+[2m    "C",[22m
+[2m  ][22m
+
+[36m [2m❯[22m test packages/excalidraw/tests/data/reconcile.test.ts:[2m91:10[22m[39m
+    [90m 89| [39m    [35mnew[39m [33mSet[39m([[33m...[39mreconciledIndices])[33m.[39msize[33m,[39m
+    [90m 90| [39m  )[33m;[39m [90m// expect no duplicated indices[39m
+    [90m 91| [39m  assert[33m.[39m[34mdeepEqual[39m(
+    [90m   | [39m         [31m^[39m
+    [90m 92| [39m    reconciledIds[33m,[39m
+    [90m 93| [39m    target[33m.[39m[34mmap[39m((uid) [33m=>[39m {
+[90m [2m❯[22m packages/excalidraw/tests/data/reconcile.test.ts:[2m156:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/data/reconcile.test.ts[2m > [22melements reconciliation[2m > [22mtakes a newer remote copy of the text being edited
+[31m[1mAssertionError[22m: expected [ { id: 'A', version: 2, …(3) } ] to deeply equal [ { id: 'A', version: 3, …(3) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[2m      "id": "A",[22m
+[2m      "index": "a0",[22m
+[2m      "updated": 1,[22m
+[32m-     "version": 3,[39m
+[32m-     "versionNonce": 863679138,[39m
+[31m+     "version": 2,[39m
+[31m+     "versionNonce": 771022562,[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m packages/excalidraw/tests/data/reconcile.test.ts:[2m317:24[22m[39m
+    [90m315| [39m      { editingTextElement[33m:[39m local } [35mas[39m unknown [35mas[39m [33mAppState[39m[33m,[39m
+    [90m316| [39m    )[33m;[39m
+    [90m317| [39m    [34mexpect[39m(reconciled)[33m.[39m[34mtoEqual[39m([remote])[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m318| [39m    [34mexpect[39m(reconciled[[34m0[39m])[33m.[39mnot[33m.[39m[34mtoBe[39m(local)[33m;[39m
+    [90m319| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m158 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m2964 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 13:23:41
+[2m   Duration [22m 72.03s[2m (transform 16.81s, setup 60.69s, collect 366.84s, tests 478.47s, environment 73.72s, prepare 17.54s)[22m

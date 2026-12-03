@@ -1,0 +1,140 @@
+import {
+  ORIG_ID,
+  randomId,
+  randomInteger,
+  arrayToMap,
+  castArray,
+  findLastIndex,
+  getUpdatedTimestamp,
+  isTestEnv,
+} from "@excalidraw/common";
+
+import type { Mutable } from "@excalidraw/common/utility-types";
+
+import {
+  getElementsInGroup,
+  getNewGroupIdsForDuplication,
+  getSelectedGroupForElement,
+} from "./groups";
+
+import { bindElementsToFramesAfterDuplication } from "./frame";
+import { getFrameChildren } from "./frameChildren";
+
+import { normalizeElementOrder } from "./sortElements";
+
+import { bumpVersion } from "./mutateElement";
+
+import {
+  hasBoundTextElement,
+  isArrowElement,
+  isBoundToContainer,
+  isFrameLikeElement,
+} from "./typeChecks";
+
+import { getBoundTextElement, getContainerElement } from "./boundText";
+
+import { fixDuplicatedBindingsAfterDuplication } from "./binding";
+
+import { ShapeCache } from "./shape";
+
+import { isNonDeletedElement } from "./sceneElements";
+
+import type { ElementUpdate } from "./mutateElement";
+
+import type {
+  ElementsMap,
+  ExcalidrawArrowElement,
+  ExcalidrawElement,
+  GroupId,
+  NonDeletedExcalidrawElement,
+  NonDeletedSceneElementsMap,
+} from "./types";
+import type { ElementsState } from "./types";
+
+/**
+ * Lookups supplied to the host's `props.onDuplicate`, covering just the
+ * elements taking part in the duplication.
+ */
+export type OnDuplicateData = {
+  /** the duplicates, by their id */
+  duplicateElements: ReadonlyMap<ExcalidrawElement["id"], ExcalidrawElement>;
+  /**
+   * The elements the duplicates were made from, by their id.
+   *
+   * On paste and library insert these are the inserted elements, which aren't
+   * part of the scene (though they may share ids with the scene elements they
+   * were copied from).
+   */
+  originalElements: ReadonlyMap<ExcalidrawElement["id"], ExcalidrawElement>;
+  /**
+   * id of an original -> id of its duplicate (e.g. to remap element ids you
+   * keep in `customData`, which the duplicate copied from its original)
+   */
+  origIdToDuplicateId: ReadonlyMap<
+    ExcalidrawElement["id"],
+    ExcalidrawElement["id"]
+  >;
+  /**
+   * id of a duplicate -> id of its original (e.g. to look up the original in
+   * `originalElements` while modifying the duplicate)
+   */
+  duplicateIdToOrigId: ReadonlyMap<
+    ExcalidrawElement["id"],
+    ExcalidrawElement["id"]
+  >;
+};
+
+/**
+ * Duplicate an element, often used in the alt-drag operation.
+ * Note that this method has gotten a bit complicated since the
+ * introduction of gruoping/ungrouping elements.
+ * @param editingGroupId The current group being edited. The new
+ *                       element will inherit this group and its
+ *                       parents.
+ * @param groupIdMapForOperation A Map that maps old group IDs to
+ *                               duplicated ones. If you are duplicating
+ *                               multiple elements at once, share this map
+ *                               amongst all of them
+ * @param element Element to duplicate
+ */
+export const duplicateElement = <TElement extends ExcalidrawElement>(
+  editingGroupId: ElementsState["editingGroupId"],
+  groupIdMapForOperation: Map<GroupId, GroupId>,
+  element: TElement,
+  randomizeSeed?: boolean,
+): Readonly<TElement> => {
+  const copy = deepCopyElement(element);
+
+  if (isTestEnv()) {
+    __test__defineOrigId(copy, element.id);
+  }
+
+  copy.id = randomId();
+  copy.updated = getUpdatedTimestamp();
+  copy.created = copy.updated;
+  if (randomizeSeed) {
+    copy.seed = randomInteger();
+    bumpVersion(copy);
+  }
+
+  copy.groupIds = getNewGroupIdsForDuplication(
+    copy.groupIds,
+    editingGroupId,
+    (groupId) => {
+      if (!groupIdMapForOperation.has(groupId)) {
+        groupIdMapForOperation.set(groupId, randomId());
+      }
+      return groupIdMapForOperation.get(groupId)!;
+    },
+  );
+  return copy;
+};
+
+export const duplicateElements = (
+  opts: {
+    elements: readonly ExcalidrawElement[];
+    randomizeSeed?: boolean;
+    overrides?: (data: {
+      duplicateElement: ExcalidrawElement;
+      origElement: ExcalidrawElement;
+      origIdToDuplicateId: Map<

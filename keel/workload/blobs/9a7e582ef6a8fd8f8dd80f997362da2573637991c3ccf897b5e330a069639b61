@@ -1,0 +1,46 @@
+                .mockResolvedValueOnce(page("Only", 3)),
+              search: async () => ({ kind: "match", fonts: [] }),
+            },
+          },
+        });
+        expect(screen.queryByText("Use search for more")).toBe(null);
+
+        fireEvent.click(screen.getByText("Browse more fonts"));
+
+        expect(
+          await screen.findByText("Use search for more"),
+        ).toBeInTheDocument();
+        expect(screen.queryByText("Browse more fonts")).toBe(null);
+      });
+
+      it("keeps what got loaded, and loading at the list's end, when the picker reopens", async () => {
+        const loadMore = vi
+          .fn<NonNullable<FontProvider["loadMore"]>>()
+          .mockResolvedValueOnce(page("First", 20))
+          .mockResolvedValueOnce(page("Second", 20));
+        await open({
+          fontProviders: {
+            "test.provider": {
+              icon: <span />,
+              resolve,
+              availableFonts: ["Aardvark"],
+              loadMore,
+            },
+          },
+        });
+
+        fireEvent.click(screen.getByText("Browse more fonts"));
+        await screen.findByTitle("First 19");
+
+        // close (picking a font does), and open again
+        fireEvent.click(screen.getByTitle("Nunito"));
+        await waitFor(() =>
+          expect(document.querySelector(".properties-content")).toBe(null),
+        );
+        fireEvent.click(screen.getByTestId("font-family-show-fonts"));
+        await screen.findByText("Available fonts");
+
+        expect(getGroupFamilies("Available fonts").slice(-2)).toEqual([
+          "First 18",
+          "First 19",
+        ]);

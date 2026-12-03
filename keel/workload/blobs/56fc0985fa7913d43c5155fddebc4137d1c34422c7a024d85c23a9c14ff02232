@@ -1,0 +1,63 @@
+68-  PointerType,
+69-} from "@excalidraw/element/types";
+70-
+71-import { actionToggleLinearEditor } from "../actions";
+72-import {
+73:  getElementsWithinSelection,
+74-  getSelectedElements,
+75-  isSomeElementSelected,
+76-} from "../scene";
+77-
+78-import { snapDraggedElements, snapResizingElements } from "../snapping";
+79-
+80-import { isSelectionLikeTool } from "../appState";
+81-
+82-import { selectGroupsForSelectedElements } from "./App.selection";
+83-
+84-import type React from "react";
+85-import type { PointerDownState } from "../types";
+86-import type App from "./App";
+87-
+88-/**
+89- * The selection tool's (and the lasso's) selection: what a pointer down
+90- * selects, what a click (a pointer up without a drag) does to the selection —
+91- * including alt-click cycling through the overlapping elements — and the
+92- * selection's transform handles (resizing, rotating, cropping).
+93- */
+94-export class AppSelectionTool {
+95-  constructor(private app: App) {}
+96-
+97-  clearSelectionIfNotUsingSelection = (): void => {
+98-    if (!isSelectionLikeTool(this.app.state.activeTool.type)) {
+--
+1066-          } else {
+1067-            shouldReuseSelection = false;
+1068-          }
+1069-        }
+1070-        const elementsWithinSelection = this.app.state.selectionElement
+1071:          ? getElementsWithinSelection(
+1072-              elements,
+1073-              this.app.state.selectionElement,
+1074-              this.app.scene.getNonDeletedElementsMap(),
+1075-              false,
+1076-              this.app.state.boxSelectionMode,
+1077-            )
+1078-          : [];
+1079-
+1080-        this.app.setState((prevState) => {
+1081-          const nextSelectedElementIds = {
+1082-            ...(shouldReuseSelection && prevState.selectedElementIds),
+1083-            ...elementsWithinSelection.reduce(
+1084-              (acc: Record<ExcalidrawElement["id"], true>, element) => {
+1085-                acc[element.id] = true;
+1086-                return acc;
+1087-              },
+1088-              {},
+1089-            ),
+1090-          };
+1091-
+1092-          if (pointerDownState.hit.element) {
+1093-            // if using ctrl/cmd, select the hitElement only if we
+1094-            // haven't box-selected anything else
+1095-            if (!elementsWithinSelection.length) {
+1096-              nextSelectedElementIds[pointerDownState.hit.element.id] = true;

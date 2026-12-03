@@ -1,0 +1,60 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > interaction={{ enabled: { tools } }} > composes with navigation: drag draws the laser, wheel pans
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx:1673:58
+    1671|     // primary-pointer drag goes to the laser, not panning
+    1672|     mouse.downAt(30, 30);
+    1673|     expect(h.app.laserTrails.localTrail.hasCurrentTrail).toBe(true);
+--
+
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > interaction={{ enabled: { tools } }} > disabling the tool exception mid-stroke ends the trail
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx:1687:58
+    1685|
+    1686|     mouse.downAt(30, 30);
+    1687|     expect(h.app.laserTrails.localTrail.hasCurrentTrail).toBe(true);
+--
+
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > interaction={{ enabled: { tools } }} > laser: pointer strokes draw the laser trail without editing effects
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx:1446:58
+    1444|     // stroke starting on top of the rectangle
+    1445|     mouse.downAt(30, 30);
+    1446|     expect(h.app.laserTrails.localTrail.hasCurrentTrail).toBe(true);
+--
+
+ FAIL  packages/excalidraw/tests/laser.test.tsx > laser tool interactions > cleans up remote laser trails when the last collaborator leaves
+AssertionError: expected  to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/tests/laser.test.tsx:199:47
+    197|     });
+    198|
+    199|     expect(svgLayer.querySelectorAll("path")).toHaveLength(1);

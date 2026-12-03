@@ -1,0 +1,155 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+# Guidelines
+
+- For new DOM/browser API usage, use `app.ownerDocument` and `app.ownerWindow` instead of globals; without `app`, derive them from the mounted node's `ownerDocument` and its `defaultView`.
+- When overriding properties of an existing type, prefer `Merge<Base, Overrides>` from `@excalidraw/common/utility-types` over `Omit<Base, keyof Overrides> & Overrides`.
+
+# Crowdin (translations)
+
+Crowdin is the source of truth for `packages/excalidraw/locales/*.json` (except `en.json`). The GitHub integration reads `en.json` from `master` (Crowdin branch `master`, hence `-b master` on every CLI command) and pushes translations to `l10n_master`; edits committed straight to locale files are overwritten on its next sync.
+
+Workflow for changing translations:
+
+1. Check out `l10n_master` and pull. Older locale files would be imported as extra translations and can override translators' newer fixes.
+2. Edit the locale JSON files; keep `{{placeholders}}` and tags intact.
+3. Upload each edited language: `crowdin upload translations -b master -l <lang> --import-eq-suggestions --preserve-hierarchy`.
+   - `--preserve-hierarchy` is required: without it the CLI looks for `en.json` at the root of the Crowdin branch and fails ("Source file … does not exist"), even though `--dryrun` passes.
+   - `-l` takes one language (repeated flags keep only the last); without it, every language is uploaded.
+   - `--import-eq-suggestions` keeps translations identical to the English source (key names like `Ctrl`, `Tab`, product names); otherwise Crowdin skips them as untranslated.
+   - Uploads land as unapproved suggestions. A string with an approved translation keeps exporting the approved one, so changing an approved translation also needs an approval (Crowdin editor, or the API: add the translation, then `POST /approvals`).
+4. Sync back: `crowdin download -b master` in the same checkout. The output matches the integration's files byte for byte, so its next sync finds nothing to push.
+5. Check `git diff`: the edited files should match your edits exactly (a mismatch means Crowdin still exports another translation). Commit and push to `l10n_master`; CI recomputes `percentages.json`.
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/collab.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/src/appEventBus.test.ts (4 tests) <D>
+ ✓ packages/common/src/colors.test.ts (65 tests) <D>
+ ✓ packages/common/src/utils.test.ts (11 tests) <D>
+ ✓ packages/common/tests/binary-heap.test.ts (11 tests) <D>
+ ✓ packages/common/tests/fontFamily.test.ts (17 tests) <D>
+ ✓ packages/common/tests/keys.test.ts (8 tests) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/embeddable.test.ts (19 tests) <D>
+ ✓ packages/element/tests/geometricShapes.test.ts (5 tests) <D>
+ ✓ packages/element/tests/recognizeShape.test.ts (21 tests) <D>
+ ✓ packages/element/tests/renderEnvironmentCaches.test.ts (2 tests) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/element/tests/sizeHelpers.test.ts (7 tests) <D>
+ ✓ packages/excalidraw/actions/actionDeleteSelected.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionFlip.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/actions/actionProperties.test.tsx (14 tests) <D>
+ ✓ packages/excalidraw/clipboard.test.ts (5 tests) <D>
+ ✓ packages/excalidraw/components/DefaultSidebar.test.tsx (7 tests) <D>
+ ✓ packages/excalidraw/components/FontPicker/fontProviderInfo.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/TTDDialog/common.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.test.ts (19 tests) <D>
+ ✓ packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts (29 tests) <D>
+ ✓ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts (31 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Trans.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/hoc/withInternalFallback.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/data/library.test.ts (1 test) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/mermaid.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/renderer/helpers.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/actionStyles.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/animation.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/appStateHooks.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/charts.test.tsx (9 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorPickerHotkeys.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/tests/colorTargets.test.ts (5 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/created.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/cursorHint.test.tsx (13 tests) <D>
+ ✓ packages/excalidraw/tests/element/bounds.test.ts (18 tests) <D>
+ ✓ packages/excalidraw/tests/element/distribute.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/tests/element/dragElements.test.ts (7 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/groups.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/element/sortElements.test.ts (4 tests | 2 skipped) <D>
+ ✓ packages/excalidraw/tests/element/typeChecks.test.ts (5 tests) <D>
+ ✓ packages/excalidraw/tests/elementLocking.test.tsx (15 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/export.test.tsx (11 tests) <D>
+ ✓ packages/excalidraw/tests/eyeDropper.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/fitToContent.test.tsx (10 tests) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/googleFonts.test.ts (19 tests) <D>
+ ✓ packages/excalidraw/tests/image.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/laser.test.tsx (9 tests) <D>
+ ✓ packages/excalidraw/tests/move.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/tests/multiPointCreate.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/pan.test.tsx (10 tests) <D>
+ ✓ packages/excalidraw/tests/renderCaches.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/tests/renderEnvironmentLabels.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/scroll.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/search.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/toolDrag.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/tooltip.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/viewMode.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx (12 tests) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/ellipse.test.ts (8 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/pca.test.ts (16 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/polygon.test.ts (11 tests) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/export.test.ts (19 tests) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+ ✓ packages<ROOT>/packages/events.test.tsx (5 tests) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/data/restore.test.ts > restoreElements > should refit a sticky note together with its label when refreshing dimensions
+AssertionError: expected 28 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 28
+
+ ❯ packages/excalidraw/tests/data/restore.test.ts:506:27
+    504|     expect(note.baseHeight).toBe(250);
+    505|     expect(note.height).toBeGreaterThan(250);
+    506|     expect(text.fontSize).toBe(STICKY_NOTE_MIN_FONT_SIZE);
+       |                           ^
+    507|     expect(text.baseFontSize).toBe(28);
+    508|     expect(note.height).toBeCloseTo(
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  1 failed | 2969 passed | 47 skipped | 1 todo (3018)

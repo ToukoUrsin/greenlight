@@ -1,0 +1,183 @@
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+Dockerfile
+LICENSE
+README.md
+crowdin.yml
+dev-docs
+docker-compose.yml
+examples
+excalidraw-app
+firebase-project
+node_modules
+package.json
+packages
+pnpm-lock.yaml
+pnpm-workspace.yaml
+public
+scripts
+setupTests.ts
+tsconfig.json
+vercel.json
+vitest.config.mts
+{
+  "private": true,
+  "name": "excalidraw-monorepo",
+  "packageManager": "pnpm@11.28.12",
+  "devDependencies": {
+    "@babel/preset-env": "7.26.9",
+    "@excalidraw/common": "workspace:*",
+    "@excalidraw/eslint-config": "1.0.3",
+    "@excalidraw/prettier-config": "1.0.2",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.2.0",
+    "@types/chai": "4.3.0",
+    "@types/jest": "27.4.0",
+    "@types/lodash.throttle": "4.1.7",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "@types/react-dom": "19.0.4",
+    "@types/socket.io-client": "3.0.0",
+    "@vitejs/plugin-react": "3.1.0",
+    "@vitest/coverage-v8": "3.0.7",
+    "@vitest/ui": "2.0.5",
+    "chai": "4.3.6",
+    "dotenv": "16.0.1",
+    "esbuild": "0.19.10",
+    "esbuild-sass-plugin": "2.16.0",
+    "eslint": "7.32.0",
+    "eslint-config-prettier": "8.5.0",
+    "eslint-config-react-app": "7.0.1",
+    "eslint-plugin-import": "2.31.0",
+    "eslint-plugin-prettier": "3.3.1",
+    "fake-indexeddb": "3.1.7",
+    "fonteditor-core": "2.4.0",
+    "http-server": "14.1.1",
+    "husky": "7.0.4",
+    "jest-diff": "29.7.0",
+    "jsdom": "22.1.0",
+    "lint-staged": "12.3.7",
+    "pepjs": "0.5.3",
+    "playwright": "1.58.2",
+    "prettier": "2.6.2",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vite-plugin-checker": "0.7.2",
+    "vite-plugin-ejs": "1.7.0",
+    "vite-plugin-pwa": "0.21.1",
+    "vite-plugin-svgr": "4.2.0",
+    "vitest": "3.0.6",
+    "vitest-canvas-mock": "0.3.3",
+    "wawoff2": "2.0.1",
+    "which": "4.0.0"
+  },
+  "engines": {
+    "node": ">=22.13.0",
+    "pnpm": ">=11.0.0"
+  },
+  "homepage": ".",
+  "prettier": "@excalidraw/prettier-config",
+  "scripts": {
+    "build:app:docker": "pnpm --dir excalidraw-app build:app:docker",
+    "build:app": "pnpm --dir excalidraw-app build:app",
+    "build:common": "pnpm --dir packages/common build:esm",
+    "build:element": "pnpm --dir packages/element build:esm",
+    "build:history": "pnpm --dir packages/history build:esm",
+    "build:excalidraw": "pnpm --dir packages/excalidraw build:esm",
+    "build:math": "pnpm --dir packages/math build:esm",
+    "build:fractional-indexing": "pnpm --dir packages/fractional-indexing build:esm",
+    "build:laser-pointer": "pnpm --dir packages/laser-pointer build:esm",
+    "build:packages": "pnpm build:common && pnpm build:fractional-indexing && pnpm build:laser-pointer && pnpm build:math && pnpm build:element && pnpm build:history && pnpm build:excalidraw",
+    "build:version": "pnpm --dir excalidraw-app build:version",
+    "stats:bundle": "pnpm --dir excalidraw-app exec cross-env VITE_APP_ENABLE_TRACKING=true vite build --config ..<ROOT>/scripts/stats/vite.config.mts",
+    "stats:perf": "node .<ROOT>/scripts/stats/perf.mjs",
+    "stats:compare": "node .<ROOT>/scripts/stats/perf.mjs --compare",
+    "build": "pnpm --dir excalidraw-app build",
+    "build:preview": "pnpm --dir excalidraw-app build:preview",
+    "start": "pnpm --dir excalidraw-app start",
+    "start:production": "pnpm --dir excalidraw-app start:production",
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > provider search > shows a pending search as such
+TestingLibraryElementError: Unable to find an element with the text: Searching…. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ ❯ Object.getElementError setupTests.ts:62:21
+     60|   configure({
+     61|     getElementError: (message) => {
+     62|       const error = new Error(message ?? undefined);
+       |                     ^
+     63|       error.name = "TestingLibraryElementError";
+     64|       return error;
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1567:21
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > should be able to open font picker
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns two objects correctly to the top
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > when both endpoints are bound inside the same element > should create an `inside` binding
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow segment move > can move the second segment of a fully connected elbow arrow
+
+ FAIL  packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > baseline (interactive & ui enabled by default) > user input mechanisms used in this suite actually affect the editor
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+ Test Files  8 failed | 153 passed (161)
+      Tests  9 failed | 2961 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

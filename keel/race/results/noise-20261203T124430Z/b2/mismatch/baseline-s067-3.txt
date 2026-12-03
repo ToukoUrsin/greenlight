@@ -1,0 +1,132 @@
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/src/appEventBus.test.ts (4 tests) <D>
+ ✓ packages/common/tests/binary-heap.test.ts (11 tests) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/renderEnvironmentCaches.test.ts (2 tests) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/element/tests/sizeHelpers.test.ts (7 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/FontPicker/fontProviderInfo.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/TTDDialog/common.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Trans.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/hoc/withInternalFallback.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/data/library.test.ts (1 test) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/mermaid.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/renderer/helpers.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/appStateHooks.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorPickerHotkeys.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/distribute.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/groups.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/element/typeChecks.test.ts (5 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/eyeDropper.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/polygon.test.ts (11 tests) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+ ❯ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests | 3 failed) <D>
+   × getToolbarFoldCount > folds nothing while the toolbar fits <D>
+     → expected -7 to be +0 // Object.is equality
+   × getToolbarFoldCount > folds as many tools as needed to fit <D>
+     → expected +0 to be 1 // Object.is equality
+   × getToolbarFoldCount > folds at most every foldable tool <D>
+     → expected +0 to be 9 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount > folds as many tools as needed to fit
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/hooks/useToolbarFolding.test.ts:16:24
+     14|
+     15|   it("folds as many tools as needed to fit", () => {
+     16|     expect(count(513)).toBe(1);
+       |                        ^
+     17|     expect(count(476)).toBe(1);
+     18|     expect(count(475)).toBe(2);
+
+ FAIL  packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount > folds at most every foldable tool
+AssertionError: expected +0 to be 9 // Object.is equality
+
+- Expected
++ Received
+
+- 9
++ 0
+
+ ❯ packages/excalidraw/hooks/useToolbarFolding.test.ts:23:33
+     21|
+     22|   it("folds at most every foldable tool", () => {
+     23|     expect(count(514 - 9 * 38)).toBe(TOOLBAR_FOLD_ORDER.length);
+       |                                 ^
+     24|     expect(count(10)).toBe(TOOLBAR_FOLD_ORDER.length);
+     25|   });
+
+ FAIL  packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount > folds nothing while the toolbar fits
+AssertionError: expected -7 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ -7
+
+ ❯ packages/excalidraw/hooks/useToolbarFolding.test.ts:9:24
+      7|
+      8|   it("folds nothing while the toolbar fits", () => {
+      9|     expect(count(800)).toBe(0);
+       |                        ^
+     10|     expect(count(514)).toBe(0);
+     11|     // sub-pixel rounding doesn't fold a tool
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  3 failed | 2967 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.
+EXIT 1

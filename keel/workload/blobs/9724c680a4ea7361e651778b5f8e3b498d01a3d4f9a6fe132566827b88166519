@@ -1,0 +1,53 @@
+b([a],{type:t})}(e.body,e.headers.get("content-type"))),n.download=t.fileName||"Untitled",n.href=URL.createObjectURL(await r);const i=()=>{"function"==typeof a&&a()},a=t.legacySetup&&t.legacySetup(i,()=>a(),n);return n.addEventListener("click",()=>{se
+
+----
+203:  await copyTextToSystemClipboard(
+204-    {
+205-      [MIME_TYPES.excalidrawClipboard]: json,
+206-      [MIME_TYPES.text]: json,
+207-    },
+208-    clipboardEvent,
+209-  );
+210-};
+211-
+212-/** internal, specific to parsing paste events. Do not reuse. */
+213-function parseHTMLTree(el: ChildNode) {
+214-  let result: PastedMixedContent = [];
+215-  for (const node of el.childNodes) {
+216-    if (node.nodeType === 3) {
+217-      const text = node.textContent?.trim();
+218-      if (text) {
+219-        result.push({ type: "text", value: text });
+220-      }
+221-    } else if (node instanceof HTMLImageElement) {
+222-      const url = node.getAttribute("src");
+223-      if (url && url.startsWith("http")) {
+224-        result.push({ type: "imageUrl", value: url });
+225-      }
+226-    } else {
+227-      result = result.concat(parseHTMLTree(node));
+228-    }
+--
+587:export const copyTextToSystemClipboard = async <
+588-  MimeType extends ValueOf<typeof STRING_MIME_TYPES>,
+589->(
+590-  text: string | { [K in MimeType]: string } | null,
+591-  clipboardEvent?: ClipboardEvent | null,
+592-) => {
+593-  text = text || "";
+594-
+595-  const entries = Object.entries(
+596-    typeof text === "string" ? { [MIME_TYPES.text]: text } : text,
+597-  );
+598-
+599-  // (1) if we have clipboardEvent, try using it first as it's the most
+600-  // versatile
+601-  try {
+602-    if (clipboardEvent) {
+603-      for (const [mimeType, value] of entries) {
+604-        clipboardEvent.clipboardData?.setData(mimeType, value);
+605-        if (clipboardEvent.clipboardData?.getData(mimeType) !== value) {
+606-          throw new Error("Failed to setData on clipboardEvent");
+607-        }
+608-      }
+609-      return;

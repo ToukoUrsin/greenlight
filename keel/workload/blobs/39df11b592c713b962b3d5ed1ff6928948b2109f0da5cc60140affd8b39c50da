@@ -1,0 +1,86 @@
+ RUN  v3.0.6 /work/ws/7aaa47c1a36b/excalidraw
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) 6445ms
+   ✓ Test <DropdownMenu/> > closes on Escape 1699ms
+   ✓ Test <DropdownMenu/> > closes main menu on outside pointer and touch events after reopening 2566ms
+   ✓ Test <DropdownMenu/> > closes more tools on outside pointer and touch events after reopening 2178ms
+stderr | packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+stderr | packages/excalidraw/tests/tool.test.tsx > props.activeTool (forced tool) > ignores user & API tool switching without side effects
+"rectangle" tool activation ignored — the active tool is controlled by the host via "props.activeTool"
+"freedraw" tool activation ignored — the active tool is controlled by the host via "props.activeTool"
+stderr | packages/excalidraw/tests/tool.test.tsx > props.activeTool (forced tool) > composes with interaction.enabled.tools (presenter → viewer)
+"selection" tool cannot be activated while the editor is non-interactive (see "interaction.enabled.tools")
+stderr | packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > bring forward
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+ ✓ packages/excalidraw/tests/tool.test.tsx (21 tests) 13140ms
+   ✓ setActiveTool() > should expose setActiveTool on package API 1315ms
+   ✓ setActiveTool() > should set the active tool type 1412ms
+   ✓ setActiveTool() > should support tool locking 1004ms
+   ✓ setActiveTool() > should set custom tool 536ms
+   ✓ props.activeTool (forced tool) > forces the tool from the first render, behaving as locked 1162ms
+   ✓ props.activeTool (forced tool) > does not clobber the user's padlock preference 946ms
+   ✓ props.activeTool (forced tool) > ignores user & API tool switching without side effects 952ms
+   ✓ props.activeTool (forced tool) > keeps the tool in sync with prop changes, until unset 1127ms
+   ✓ props.activeTool (forced tool) > snaps back when internal flows reset the tool 510ms
+   ✓ props.activeTool (forced tool) > renders non-forced toolbar buttons disabled and gates the tool lock 671ms
+   ✓ props.activeTool (forced tool) > cannot force the image tool 685ms
+   ✓ props.activeTool (forced tool) > composes with interaction.enabled.tools (presenter → viewer) 616ms
+   ✓ props.activeTool (forced tool) > forcing a non-activatable tool resolves to selection until activatable 486ms
+   ✓ toolbar > keeps the image tool in the extra-tools menu 519ms
+   ✓ toolbar > hides the image tool through UIOptions.tools.image 586ms
+   ✓ toolbar > badges tools with their letter shortcut 567ms
+stderr | packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > group-selected duplication should includes deleted elements that weren't selected on account of being deleted
+[NONDELETED][INVARIANT] Element to duplicate should be non-deleted
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx (20 tests | 2 failed) 37254ms
+   × z-index manipulation > send back 7012ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × z-index manipulation > bring forward 5855ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ z-index manipulation > bring to front 3871ms
+   ✓ z-index manipulation > send to back 1925ms
+   ✓ z-index manipulation > duplicating elements should retain zindex integrity 3906ms
+   ✓ z-index manipulation > duplicating incorrectly interleaved elements (group elements should be together) should still produce reasonable result 496ms
+   ✓ z-index manipulation > group-selected duplication should includes deleted elements that weren't selected on account of being deleted 664ms
+   ✓ z-index manipulation > text-container binding should be atomic 2018ms
+   ✓ z-indexing with frames > moving whole frame by one (normalized) 1204ms
+   ✓ z-indexing with frames > moving whole frame by one (DENORMALIZED) 1742ms
+   ✓ z-indexing with frames > moving selected frame children by one (normalized) 1092ms
+   ✓ z-indexing with frames > moving selected frame children by one (DENORMALIZED) 1088ms
+   ✓ z-indexing with frames > moving whole frame to front/end 867ms
+   ✓ z-indexing with frames > bringing to front / sending to back children of MULTIPLE frames at once moves all of them 413ms
+   ✓ z-indexing with frames > send to back / bring to front of a grouped frame child (in group-editing mode) must not duplicate elements 493ms
+   ✓ z-index reordering with broken contiguity (invariant-violating input) > discontiguous frame children (foreign frame's child interleaved in span) 791ms
+   ✓ z-index reordering with broken contiguity (invariant-violating input) > discontiguous group, whole group selected 875ms
+   ✓ z-index reordering with broken contiguity (invariant-violating input) > discontiguous group, single member selected in group-editing mode 1059ms
+   ✓ z-index reordering with broken contiguity (invariant-violating input) > two interleaved groups, both fully selected 987ms
+   ✓ z-index reordering with inconsistent group-editing state > does not duplicate or drop elements when selected elements fall outside the edited group scope 892ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > bring forward
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 42 passed (44)
+   Start at  12:55:59
+   Duration  65.97s (transform 17.69s, setup 2.72s, collect 76.16s, tests 56.84s, environment 3.19s, prepare 918ms)

@@ -1,0 +1,17 @@
+packages/excalidraw/tests/export.test.tsx:96:      .replace("<!-- payload-start -->", "<!-- payload-start -->\n  ")
+packages/excalidraw/tests/export.test.tsx:97:      .replace("<!-- payload-end -->", " \n<!-- payload-end -->");
+packages/excalidraw/tests/export.test.tsx:106:    const prefix = `<!-- payload-type:${MIME_TYPES.excalidraw} --><!-- payload-start -->`;
+packages/excalidraw/tests/export.test.tsx:112:      `${prefix}${whitespace}<!-- payload-end -->`,
+packages/excalidraw/scene/export.ts:1268:    createHTMLComment(ownerDocument, "payload-version:2"),
+packages/excalidraw/scene/export.ts:1271:    createHTMLComment(ownerDocument, "payload-start"),
+packages/excalidraw/scene/export.ts:1274:  metadataElement.appendChild(createHTMLComment(ownerDocument, "payload-end"));
+packages/excalidraw/data/encode.ts:51:export const stringToBase64 = (str: string, isByteString = false) => {
+packages/excalidraw/data/encode.ts:56:export const base64ToString = (base64: string, isByteString = false) => {
+packages/excalidraw/data/encode.ts:418:const SVG_PAYLOAD_START = "<!-- payload-start -->";
+packages/excalidraw/data/encode.ts:419:const SVG_PAYLOAD_END = "<!-- payload-end -->";
+packages/excalidraw/data/encode.ts:426: * `/<!-- payload-start -->\s*(.+?)\s*<!-- payload-end -->/`, which is
+packages/excalidraw/data/encode.ts:430:  const startIndex = svg.indexOf(SVG_PAYLOAD_START);
+packages/excalidraw/data/encode.ts:434:  const payloadStartIndex = startIndex + SVG_PAYLOAD_START.length;
+packages/excalidraw/data/encode.ts:435:  const endIndex = svg.indexOf(SVG_PAYLOAD_END, payloadStartIndex);
+packages/excalidraw/data/encode.ts:449:    const versionMatch = svg.match(/<!-- payload-version:(\d+) -->/);
+packages/utils/tests/export.test.ts:258:    expect(svg.querySelector("metadata")?.innerHTML).toContain("payload-start");

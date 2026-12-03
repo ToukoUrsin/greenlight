@@ -1,0 +1,61 @@
+micro: keel side of s016,s001,s008,s502,s012,s003,s002,s504,s006,s004 vs baseline from 20261203T103304Z -> /home/ubuntu/work/keel/race/results/micro-20261203T124719Z (deadline 420 s)
+(deadline reached: partial)
+## 12:54 UTC micro-20261203T124719Z handlers: []
+
+### Calls finished on both sides (90): the like-for-like comparison
+
+| metric | baseline | keel |
+|---|---|---|
+| tool calls (errors) | 90 (0) | 90 (0) |
+| **total tool-wait s** | **1372.7** | **1742.0** |
+| raw client wall s (incl. transport) | 1407.3 | 1749.7 |
+| transport s = client wall - server ms (excluded above, both sides) | 34.6 | 7.7 |
+| identical to recorded output / compared | 40 / 90 (mismatch 50) | 42 / 90 (mismatch 48) |
+| same exit code | 88 / 90 | 88 / 90 |
+| served how | cold 90 | cold 7, traced 83 |
+| lint p50 / p95 s (n) | 2.94 / 2.94 (1) | 2.99 / 2.99 (1) |
+| other p50 / p95 s (n) | 0.01 / 0.04 (63) | 0.02 / 0.05 (63) |
+| test p50 / p95 s (n) | 12.74 / 191.90 (23) | 11.78 / 344.69 (23) |
+| typecheck p50 / p95 s (n) | 11.32 / 27.64 (3) | 12.32 / 23.86 (3) |
+
+### By tool and how keel served it (like-for-like calls)
+
+| tool | how | calls | baseline s | keel s | keel - baseline s |
+|---|---|---|---|---|---|
+| lint | traced | 1 | 2.9 | 3.0 | +0.0 |
+| other | traced | 63 | 1.0 | 1.6 | +0.6 **loss** |
+| test | cold | 6 | 958.2 | 1274.8 | +316.6 **loss** |
+| test | traced | 17 | 371.6 | 426.4 | +54.8 **loss** |
+| typecheck | cold | 1 | 11.3 | 12.3 | +1.0 **loss** |
+| typecheck | traced | 2 | 27.7 | 23.9 | -3.8 |
+
+### keel vs baseline on the same calls
+
+normalised output identical: **73 / 90**, same exit code: 90 / 90
+
+| class of difference | calls | example |
+|---|---|---|
+| fs-metadata (ls -l link count/size/mtime: overlay vs checkout) | 11 | s001 #1 `ls -la && cat package.json \| head -80 && (git stat`  |
+| same failing tests + summary; only which lines an unordered vitest stream put inside the agent's tail/head window | 3 | s001 #2 `grep -n '"test' package.json; timeout 580 pnpm tes`  |
+| fs-metadata (mtime-dependent: find -newer / ls -t lists files by mtime; overlay vs checkout mtimes) | 2 | s004 #31 `find . -path ./node_modules -prune -o \( -name "*.`  |
+| TEST VERDICT differs | 1 | s008 #3 `timeout 580000 npx vitest run --watch=false 2>&1 \|` FAIL only on baseline -; only on keel ['export > exports SVG at the export scale <D>']; summary ['Tests  1 failed \| 2969 passed \| 47 skipped \| 1 todo (3018)'] / ['Tests  1 failed \| 2969 passed \| 47 skipped \| 1 todo (3018)'] |
+
+Identical after also dropping fs metadata (ls -l, mtime-ordered lists): **86 / 90**; unexplained or verdict-changing differences: **1**
+
+### Why slow: the 10 like-for-like calls with the largest keel - baseline (queue = keeld time not spent running the command)
+
+| call | tool | how | baseline s | keel s | keel run s | keel queue s | cmd |
+|---|---|---|---|---|---|---|---|
+| s006#3 | test | cold | 132.4 | 405.1 | 60.7 | 344.3 | `timeout 900 node_modules/.bin/vitest run 2>&1 \| tail -150` |
+| s003#3 | test | cold | 112.9 | 344.7 | 73.4 | 271.3 | `timeout 900 npx vitest run 2>&1 \| tail -150` |
+| s004#1 | test | traced | 191.9 | 271.6 | 62.2 | 209.4 | `ls && cat package.json \| head -60 && (pnpm test:update --run` |
+| s008#3 | test | cold | 189.4 | 209.2 | 51.5 | 157.7 | `timeout 580000 npx vitest run --watch=false 2>&1 \| tail -150` |
+| s002#2 | test | cold | 151.4 | 157.8 | 53.0 | 104.8 | `grep -E '"(test[^"]*\|lint[^"]*\|fix)"' package.json; timeout ` |
+| s004#17 | test | traced | 8.0 | 11.1 | 11.0 | 0.1 | `timeout 300 pnpm vitest run packages/excalidraw/tests/arrowE` |
+| s012#2 | typecheck | cold | 11.3 | 12.3 | 12.3 | 0.0 | `grep -n '"test\\|"fix\\|"lint' package.json; timeout 900000 pn` |
+| s004#16 | test | traced | 6.9 | 7.6 | 7.4 | 0.2 | `timeout 300 pnpm vitest run packages/excalidraw/tests/arrowE` |
+| s504#4 | test | traced | 1.7 | 2.0 | 2.0 | 0.1 | `timeout 600000 npx vitest run --reporter=verbose --no-color ` |
+| s004#30 | test | traced | 2.4 | 2.4 | 2.4 | 0.1 | `timeout 300 pnpm vitest run packages/element/src/__tests__/t` |
+
+
+SUMMARY 12:54 micro 20261203T124719Z: 90 calls, identical 73 (bad 1); lint 1: base 3s keel 3s (traced1); other 63: base 1s keel 2s (traced63); test 23: base 1330s keel 1701s (cold6,traced17); typecheck 3: base 39s keel 36s (traced2,cold1)

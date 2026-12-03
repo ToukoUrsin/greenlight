@@ -1,0 +1,43 @@
+\section{Data: advertiser-revealed performance}\label{sec:data}
+
+\subsection{The signal}
+A small business that pays for a social video ad watches what it returns and stops it when it does not pay back. How long an advertiser keeps paying for an ad is therefore a revealed preference about that ad, made with the advertiser's own money and with access to numbers (clicks, sales) that outsiders never see. Meta's Ad Library publishes, for every ad on its platforms, the date it started, whether it still runs and when it stopped, without a login. We use run time as the outcome. It is not a sales figure: an ad can be stopped for reasons unrelated to its creative (budget, stock, a test ending, a seasonal offer), and a still-running ad has only a lower bound on its run time. Section~\ref{sec:analysis} returns to what that does to the estimates.
+
+\paragraph{Label rule (fixed before any ad was looked at).} An ad is a \emph{performer} if it was shown for 30 days or more (tier A: 60 days or more, or the same creative reused in three or more ads), and a \emph{non-performer} if it stopped within 7 days. Ads in between, or too new to tell, are not labelled. An ad about a dated event or offer is never a non-performer (it stops by design); pages with more than one million likes and anything that is not a small business making or selling its own product are dropped. The rule is implemented in \texttt{gpu/train-ads/label.py}.
+
+\paragraph{A second, independent label.} For TikTok we label each video against its own account: views divided by the median views of that account's other videos; a performer has at least three times the median and at least 10,000 views, a non-performer at most a third of the median, and videos younger than 14 days are not labelled (\texttt{gpu/train-ads/keenable/videos.ts}). This holds the account, its audience and its posting habits fixed by construction, and it is an outcome measured on viewers rather than on the advertiser.
+
+\subsection{Collection}
+Brands were found in two ways. A keyword stage queried the Ad Library for niche terms (cafe, coffee, bakery, restaurant, shop and product words in Finnish, Swedish, Danish, German, Dutch, English and Estonian) with most queries unrestricted by country and some limited to European countries, and kept the pages that run video ads; a brand stage then read every video ad of each page, running and stopped. In parallel, the Keenable search, fetch and time-machine APIs looked for small businesses with published evidence about their campaigns, and for their TikTok accounts: 1,375 small businesses with published evidence and 2,017 TikTok videos of 168 accounts read with view counts, of which 723 were labelled against their account median. A third round, late in the day, read 641,872 short videos of 5,562 further accounts and labelled 92,855 of them the same way; it enters only the caption analysis of Section~\ref{sec:analysis}, and no model was trained on it.
+
+\subsection{From ads to training clips}
+Only vertical ads are used. Each ad is split at detected scene cuts into single shots with no cut inside; the opening shot is always taken (it decides whether anyone watches), then the longest of the others. Clips are resized to $704\times1280$ at 24 frames per second, 73 or 49 frames. A vision-language model writes a caption for each clip in the prompt style our generation pipeline uses and records a set of structured fields (hook type, camera move, content, whether a face leads, how much burned-in text, whether the shot is about a dated offer, a craft score) \emph{without seeing the label}. The same pass screens clips: heavy burned-in text (which teaches a video model to garble letters), face-led shots (we do not train on real people), graphics and screen recordings, dated offers, and anything outside small product and food businesses are dropped. About a tenth of brands are held out of every training set (40 of 328 in round 2).
+
+\begin{table}[tbp]
+\centering\small
+\caption{The round-2 data set (ads-train lane, built 12:11 UTC, 3 December 2026).}\label{tab:data}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lrr}
+\toprule
+ & performer & non-performer\\
+\midrule
+Meta Ad Library video ads, labelled (of 10,828 read) & 5,083 & 1,889\\
+\quad brands with both labels (ad level) & \multicolumn{2}{c}{192}\\
+Single-shot clips captioned & \multicolumn{2}{c}{5,277}\\
+Usable clips after screening & 781 & 365\\
+\quad from the Ad Library & 689 & 292\\
+\quad from TikTok (account-median label) & 92 & 73\\
+\quad brands / brands with both labels & \multicolumn{2}{c}{328 / 74}\\
+Median days shown (usable clips) & 155.2 & 3\\
+Training sets per run (balanced) & 240 & 240\\
+Held-out brands' clips & 54 & 48\\
+\midrule
+\multicolumn{3}{l}{Dropped at screening: outside the niche 2,728; face-led 759; heavy text 387; graphics 166; dated offer 91.}\\
+\bottomrule
+\end{tabular}}
+\end{table} Figure~\ref{fig:ads-data} shows the same funnel.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.8\linewidth]{\adsfig/data.pdf}
+\caption{Round-2 clips after screening (the counts of Table~\ref{tab:data}). The screener saw the clip and never its label.}
+\label{fig:ads-data}
+\end{figure}

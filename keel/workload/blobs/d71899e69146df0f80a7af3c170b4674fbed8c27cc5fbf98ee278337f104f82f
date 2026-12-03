@@ -1,0 +1,118 @@
+    pushGroup(
+      t("fontList.favoriteFonts"),
+      "group_favorites",
+      favoriteFilteredFonts,
+    );
+    pushGroup(
+      t("fontList.availableFonts"),
+      "group_2",
+      availableFilteredFonts,
+      canLoadMoreFonts ? (
+        <button
+          type="button"
+          className="FontPicker__load-more"
+          disabled={isLoadingMoreFonts}
+          // keeps the focus where it is (the search), and with it the
+          // picker's keyboard handling
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => loadMoreFonts()}
+          onKeyDown={(event) => {
+            // the picker acts on these (Enter picks the highlighted font)
+            if (event.key === KEYS.ENTER || event.key === KEYS.SPACE) {
+              event.stopPropagation();
+            }
+          }}
+        >
+          {t(isLoadingMoreFonts ? "fontList.loadingMore" : "fontList.loadMore")}
+        </button>
+      ) : (
+        hasSearchForMore && (
+          <div className="FontPicker__search-for-more">
+            {t("fontList.searchForMore")}
+          </div>
+        )
+      ),
+    );
+    pushGroup(
+      t("fontList.searchResults"),
+      "group_search",
+      searchMatches,
+      hiddenSearchMatchCount > 0 && (
+        <div className="FontPicker__more-results">
+          {t("fontList.moreResults", { count: hiddenSearchMatchCount })}
+        </div>
+      ),
+    );
+    pushGroup(t("fontList.didYouMean"), "group_suggestions", searchSuggestions);
+
+    return (
+      <PropertiesPopover
+        className="properties-content"
+        container={container}
+        style={{ width: "15rem" }}
+        onClose={() => {
+          onClose();
+
+          // Refocus text editor when font picker closes if we were editing text
+          if (app.state.editingTextElement) {
+            setTimeout(() => {
+              const textEditor = document.querySelector(
+                ".excalidraw-wysiwyg",
+              ) as HTMLTextAreaElement;
+59:const SEARCH_MATCHES_LIMIT = 10;
+60:const SEARCH_SUGGESTIONS_LIMIT = 5;
+61-
+62-/**
+63- * Up to `total` items, slots dealt round-robin so every list gets an equal
+64- * share - one running short passes its slots on to the rest. Each list keeps
+65- * its own order and stays contiguous.
+66- */
+67:const takeFairShare = <T,>(lists: readonly (readonly T[])[], total: number) => {
+68-  const slots = lists.map(() => 0);
+69-  for (let remaining = total, dealt = true; remaining > 0 && dealt; ) {
+70-    dealt = false;
+71-    for (let i = 0; i < lists.length && remaining > 0; i++) {
+72-      if (slots[i] < lists[i].length) {
+73-        slots[i]++;
+74-        remaining--;
+75-        dealt = true;
+76-      }
+77-    }
+78-  }
+79-  return lists.flatMap((list, i) => list.slice(0, slots[i]));
+80-};
+81-
+82-export interface FontDescriptor {
+83-  value: FontFamily;
+84-  icon: JSX.Element;
+85-  text: string;
+--
+494:      const searchMatches = takeFairShare(matches, SEARCH_MATCHES_LIMIT);
+495-
+496-      return {
+497-        searchMatches,
+498-        hiddenSearchMatchCount: matches.flat().length - searchMatches.length,
+499-        searchSuggestions:
+500-          filteredFontDescriptors.length || searchMatches.length
+501-            ? []
+502:            : takeFairShare(
+503-                getDescriptors("suggestion"),
+504:                SEARCH_SUGGESTIONS_LIMIT,
+505-              ),
+506-      };
+507-    }, [filteredFontDescriptors, searchResults, getCustomFontStatus, getIcon]);
+508-
+509-  // layout effect: a synchronous answer lands before paint, without flashing
+510-  // another icon first
+511-  useLayoutEffect(() => {
+512-    let isCurrent = true;
+513-    const getIconSource = (fontFamily: FontFamily) =>
+514-      getProvidedFontPreviewText(fontFamily) ?? getProvidedFontKind(fontFamily);
+515-    /** @returns whether an answer came synchronously, and changed the icon */
+516-    const load = (fontFamily: FontFamily) => {
+517-      const previous = getIconSource(fontFamily);
+518-      const hasChanged = () => getIconSource(fontFamily) !== previous;
+519-      const onSettled = () => {
+520-        if (isCurrent && hasChanged()) {
+521-          onProviderInfoChange();
+522-        }

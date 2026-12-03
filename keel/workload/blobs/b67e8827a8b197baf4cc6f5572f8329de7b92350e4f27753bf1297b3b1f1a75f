@@ -1,0 +1,41 @@
+        if (isImageElement(element) && element.status === "saved") {
+          return newElementWith(element, { status: "pending" });
+        }
+        return element;
+      });
+      // remove deleted elements from elements array to ensure we don't
+      // expose potentially sensitive user data in case user manually deletes
+      // existing elements (or clears scene), which would otherwise be persisted
+      // to database even if deleted before creating the room.
+      this.excalidrawAPI.updateScene({
+        elements,
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+
+      this.saveCollabRoomToFirebase(getSyncableElements(elements));
+    }
+
+    // fallback in case you're not alone in the room but still don't receive
+    // initial SCENE_INIT message
+    this.socketInitializationTimer = window.setTimeout(
+      fallbackInitializationHandler,
+      INITIAL_SCENE_UPDATE_TIMEOUT,
+    );
+
+    // All socket listeners are moving to Portal
+    this.portal.socket.on(
+      "client-broadcast",
+      async (encryptedData: ArrayBuffer, iv: Uint8Array<ArrayBuffer>) => {
+        if (!this.portal.roomKey) {
+          return;
+        }
+
+        const decryptedData = await this.decryptPayload(
+          iv,
+          encryptedData,
+          this.portal.roomKey,
+        );
+
+        switch (decryptedData.type) {
+          case WS_SUBTYPES.INVALID_RESPONSE:
+            return;

@@ -1,0 +1,76 @@
+    this.nonDeletedFramesLikes = getNonDeletedElements(this.frames).elements;
+
+    this.triggerUpdate();
+  }
+
+  triggerUpdate() {
+    this.sceneNonce = randomInteger();
+
+    for (const callback of Array.from(this.callbacks)) {
+      callback();
+    }
+  }
+
+  onUpdate(cb: SceneStateCallback): SceneStateCallbackRemover {
+    if (this.callbacks.has(cb)) {
+      throw new Error();
+    }
+
+    this.callbacks.add(cb);
+
+    return () => {
+      // may already be gone if the scene was destroyed in the meantime
+      // (e.g. listeners of components unmounting along with the editor)
+      this.callbacks.delete(cb);
+    };
+  }
+
+  destroy() {
+    this.elements = [];
+    this.nonDeletedElements = [];
+    this.nonDeletedFramesLikes = [];
+    this.frames = [];
+    this.elementsMap.clear();
+    this.selectedElementsCache.selectedElementIds = null;
+    this.selectedElementsCache.elements = null;
+    this.selectedElementsCache.cache.clear();
+
+    // done not for memory leaks, but to guard against possible late fires
+    // (I guess?)
+    this.callbacks.clear();
+  }
+
+  /** low-level - generally use app.insertNewElements() */
+  insertElementsAtIndex(
+    elements: ExcalidrawElement[],
+    /** null indicates end of the array */
+    index: number | null,
+  ) {
+    if (!elements.length) {
+      return;
+    }
+
+    if (index === null) {
+      index = this.elements.length;
+    }
+
+    if (!Number.isFinite(index) || index < 0) {
+      throw new Error(
+        "insertElementAtIndex can only be called with index >= 0",
+      );
+    }
+
+    const nextElements = [
+      ...this.elements.slice(0, index),
+      ...elements,
+      ...this.elements.slice(index),
+    ];
+
+    syncMovedIndices(nextElements, arrayToMap(elements));
+
+    this.replaceAllElements(nextElements);
+  }
+
+  /** low-level - generally use app.insertNewElement() */
+  insertElement = (element: ExcalidrawElement) => {
+    this.insertElementsAtIndex([element], null);

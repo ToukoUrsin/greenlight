@@ -1,0 +1,55 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > top picks drag & drop > pins a font dragged from the list, replacing the hovered slot
+AssertionError: expected [ 'Hand-drawn', 'Lilita One', …(2) ] to deeply equal [ 'Hand-drawn', 'Lilita One', 'Code' ]
+
+- Expected
++ Received
+
+  [
+    "Hand-drawn",
+    "Lilita One",
+    "Code",
++   "Normal",
+  ]
+
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:2217:43
+    2215|         ]),
+    2216|       );
+    2217|       expect(getStripFamilies(container)).toEqual([
+       |                                           ^
+    2218|         "Hand-drawn",
+    2219|         "Lilita One",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > top picks drag & drop > pads a short customized list with unpicked defaults
+AssertionError: expected [ 'Lilita One', 'Hand-drawn', …(2) ] to deeply equal [ Array(3) ]
+
+- Expected
++ Received
+
+  [
+    "Lilita One",
+    "Hand-drawn",
+    "Normal",
++   "Code",
+  ]
+
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:2316:45
+    2314|       });
+    2315|       await waitFor(() =>
+    2316|         expect(getStripFamilies(container)).toEqual([
+       |                                             ^
+    2317|           "Lilita One",
+    2318|           "Hand-drawn",
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m131 passed[39m[22m[90m (133)[39m
+[2m   Start at [22m 11:45:35
+[2m   Duration [22m 41.59s[2m (transform 8.48s, setup 1.53s, collect 33.08s, tests 49.04s, environment 1.81s, prepare 640ms)[22m

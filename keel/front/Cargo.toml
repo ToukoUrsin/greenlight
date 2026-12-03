@@ -1,0 +1,26 @@
+[package]
+name = "keel-front"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "keel-front"
+path = "src/main.rs"
+
+[[bin]]
+name = "keel-bench"
+path = "src/bench.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net", "sync", "time", "macros", "io-util"] }
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio", "client-legacy", "http1"] }
+http-body-util = "0.1"
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+bytes = "1"
+regex = "1"
+
+[profile.release]
+opt-level = 3
+debug = false

@@ -1,0 +1,43 @@
+      return;
+    }
+
+    // don't select while panning
+    if (gesture.pointers.size > 1) {
+      return;
+    }
+
+    // State for the duration of a pointer interaction, which starts with a
+    // pointerDown event, ends with a pointerUp event (or another pointerDown)
+    const pointerDownState = this.initialPointerDownState(event);
+
+    this.setState({
+      selectedElementsAreBeingDragged: false,
+    });
+
+    if (
+      this.text.handleTextAutoResizeHandlePointerDown(
+        selectedElements,
+        pointerDownState.origin,
+      )
+    ) {
+      return;
+    }
+
+    if (this.handleDraggingScrollBar(event, pointerDownState)) {
+      return;
+    }
+
+    this.selectionTool.clearSelectionIfNotUsingSelection();
+
+    if (
+      this.selectionTool.handleSelectionOnPointerDown(event, pointerDownState)
+    ) {
+      return;
+    }
+
+    const allowOnPointerDown =
+      !this.state.penMode ||
+      event.pointerType !== "touch" ||
+      this.state.activeTool.type === "selection" ||
+      this.state.activeTool.type === "lasso" ||
+      this.state.activeTool.type === "text" ||

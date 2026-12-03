@@ -1,0 +1,162 @@
+    "lint-staged": "12.3.7",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix": "pnpm fix:other && pnpm fix:code",
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m567:44[22m[39m
+    [90m565| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignVerticallyCentered)[33m;[39m
+    [90m566| [39m
+    [90m567| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m568| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m150[39m)[33m;[39m
+    [90m569| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m2[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m250[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22mcenters nested group and other element correctly horizontally
+[31m[1mAssertionError[22m: expected 650 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 650[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m583:44[22m[39m
+    [90m581| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignHorizontallyCentered)[33m;[39m
+    [90m582| [39m
+    [90m583| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m584| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m150[39m)[33m;[39m
+    [90m585| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m2[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m250[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns elements within a group while in group edit mode correctly to the vertical center
+[31m[1mAssertionError[22m: expected 350 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 350[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m670:44[22m[39m
+    [90m668| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignVerticallyCentered)[33m;[39m
+    [90m669| [39m
+    [90m670| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m671| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m672| [39m  })[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns elements within a group while in group edit mode correctly to the horizontal center
+[31m[1mAssertionError[22m: expected 350 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 350[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m681:44[22m[39m
+    [90m679| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignHorizontallyCentered)[33m;[39m
+    [90m680| [39m
+    [90m681| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m682| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m683| [39m  })[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns element and nested group while in group edit mode correctly to the vertical center
+[31m[1mAssertionError[22m: expected 500 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 500[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m792:44[22m[39m
+    [90m790| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignVerticallyCentered)[33m;[39m
+    [90m791| [39m
+    [90m792| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m793| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m150[39m)[33m;[39m
+    [90m794| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m2[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m100[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns elements and nested group within a group while in group edit mode correctly to the horizontal center
+[31m[1mAssertionError[22m: expected 500 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 500[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m805:44[22m[39m
+    [90m803| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignHorizontallyCentered)[33m;[39m
+    [90m804| [39m
+    [90m805| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m806| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m150[39m)[33m;[39m
+    [90m807| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m2[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m100[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns elements within a single-selected group correctly to the vertical center
+[31m[1mAssertionError[22m: expected 350 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 350[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m882:44[22m[39m
+    [90m880| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignVerticallyCentered)[33m;[39m
+    [90m881| [39m
+    [90m882| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m883| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m884| [39m  })[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns elements within a single-selected group correctly to the horizontal center
+[31m[1mAssertionError[22m: expected 350 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 350[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m893:44[22m[39m
+    [90m891| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignHorizontallyCentered)[33m;[39m
+    [90m892| [39m
+    [90m893| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m894| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m895| [39m  })[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns elements within a single-selected group containing a nested group correctly to the vertical center
+[31m[1mAssertionError[22m: expected 500 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 500[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m991:44[22m[39m
+    [90m989| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignVerticallyCentered)[33m;[39m
+    [90m990| [39m
+    [90m991| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m992| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m150[39m)[33m;[39m
+    [90m993| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m2[39m][33m.[39my)[33m.[39m[34mtoEqual[39m([34m100[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns elements within a single-selected group containing a nested group correctly to the horizontal center
+[31m[1mAssertionError[22m: expected 500 to deeply equal 50[39m
+[32m- Expected[39m
+[31m+ Received[39m
+[32m- 50[39m
+[31m+ 500[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/align.test.tsx:[2m1004:44[22m[39m
+    [90m1002| [39m    [33mAPI[39m[33m.[39m[34mexecuteAction[39m(actionAlignHorizontallyCentered)[33m;[39m
+    [90m1003| [39m
+    [90m1004| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m0[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m50[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m1005| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m1[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m150[39m)[33m;[39m
+    [90m1006| [39m    [34mexpect[39m([33mAPI[39m[33m.[39m[34mgetSelectedElements[39m()[[34m2[39m][33m.[39mx)[33m.[39m[34mtoEqual[39m([34m100[39m)[33m;[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/42]⎯[22m[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/zindex.test.tsx[2m > [22mz-index manipulation[2m > [22mbring forward
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/42]⎯[22m[39m
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m            [22m [1m[33m4 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mregressionTests[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] undo stack 1
+[2m Test Files [22m [1m[31m24 failed[39m[22m[2m | [22m[1m[32m137 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m41 failed[39m[22m[2m | [22m[1m[32m2929 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:03:54
+[2m   Duration [22m 225.76s[2m (transform 51.68s, setup 147.60s, collect 978.47s, tests 1862.88s, environment 197.73s, prepare 41.12s)[22m
+[ELIFECYCLE] Command failed with exit code 1.

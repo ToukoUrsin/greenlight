@@ -1,0 +1,41 @@
+387:    it("should not clear the redo stack on standalone appstate change", async () => {
+388-      await render(<Excalidraw handleKeyboardGlobally={true} />);
+389-
+390-      const rect1 = UI.createElement("rectangle", { x: 10 });
+391-      const rect2 = UI.createElement("rectangle", { x: 20 });
+392-
+393-      expect(API.getUndoStack().length).toBe(2);
+394-      expect(API.getRedoStack().length).toBe(0);
+395-      assertSelectedElements(rect2);
+396-      expect(h.elements).toEqual([
+397-        expect.objectContaining({ id: rect1.id, isDeleted: false }),
+398-        expect.objectContaining({ id: rect2.id, isDeleted: false }),
+399-      ]);
+400-
+401-      Keyboard.undo();
+402-      expect(API.getUndoStack().length).toBe(1);
+403-      expect(API.getRedoStack().length).toBe(1);
+404-      assertSelectedElements(rect1);
+405-      expect(h.elements).toEqual([
+406-        expect.objectContaining({ id: rect1.id, isDeleted: false }),
+407-        expect.objectContaining({ id: rect2.id, isDeleted: true }),
+408-      ]);
+409-
+410-      mouse.clickAt(-10, -10);
+411-      expect(API.getUndoStack().length).toBe(2);
+412-      expect(API.getRedoStack().length).toBe(1); // we still have a possibility to redo!
+413-      expect(API.getSelectedElements().length).toBe(0);
+414-      expect(h.elements).toEqual([
+415-        expect.objectContaining({ id: rect1.id, isDeleted: false }),
+416-        expect.objectContaining({ id: rect2.id, isDeleted: true }),
+417-      ]);
+418-
+419-      mouse.downAt(-10, -10);
+420-      mouse.moveTo(25, 25);
+421-      mouse.moveTo(50, 50);
+422-      mouse.upAt(50, 50);
+423-      expect(API.getUndoStack().length).toBe(3);
+424-      expect(API.getRedoStack().length).toBe(1); // even after re-select!
+425-      assertSelectedElements(rect1);
+426-      expect(h.elements).toEqual([
+427-        expect.objectContaining({ id: rect1.id, isDeleted: false }),

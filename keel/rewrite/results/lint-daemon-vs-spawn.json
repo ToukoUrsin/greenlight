@@ -1,0 +1,13 @@
+{
+ "daemon": {
+  "n": 253,
+  "ms_median": 85,
+  "ms_p90": 308
+ },
+ "spawn": {
+  "n": 32,
+  "ms_median": 2662,
+  "ms_p90": 6807
+ },
+ "why": "eslint-plugin-import caches the strongly connected components of the import graph per process: a warm ESLint process answered import/no-cycle from a stale graph (oracle mutant o0200, caught before serving). So a dirty file on an import cycle gets a FRESH ESLint process (spawn), the rest use the warm daemon."
+}

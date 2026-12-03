@@ -1,0 +1,35 @@
+{
+ "id": "m068",
+ "file": "packages/excalidraw/subset/woff2/woff2-wasm.ts",
+ "line": 41,
+ "op": "wrong-constant",
+ "description": "wrong-constant at packages/excalidraw/subset/woff2/woff2-wasm.ts:41: '{table[i < 26 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i * 4 - 205] = i;}' -> '{table[i < 52 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i * 4 - 205] = i;}'",
+ "package": "excalidraw",
+ "orig_line": "    {table[i < 26 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i * 4 - 205] = i;}",
+ "new_line": "    {table[i < 52 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i * 4 - 205] = i;}",
+ "failing_tests": [
+  "packages/excalidraw/tests/element/frame.test.tsx > arrows in frames should not clip an arrow, nor its label, to its frame",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with default arguments",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with a CJK font",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with background color",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with dark mode",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with exportPadding",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with scale",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with exportEmbedScene",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg keeps a horizontal arrow with a bound label visible (#11439)",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg cuts the same padded hole around an arrow label as the canvas",
+  "packages/excalidraw/tests/scene/export.test.ts > export inputs loads fonts through environment.loadFonts",
+  "packages/excalidraw/tests/scene/export.test.ts > export inputs without a document font set (e.g. a DOM shim like linkedom) exports without loading fonts, warning once",
+  "packages/excalidraw/tests/scene/export.test.ts > export inputs without a document font set (e.g. a DOM shim like linkedom) embeds a resolved font with no `window`, `document` or `FontFace` at all (i.e. Node)",
+  "packages/excalidraw/tests/scene/export.test.ts > export inputs without a document font set (e.g. a DOM shim like linkedom) loads fonts into a worker's own font set",
+  "packages/excalidraw/tests/scene/export.test.ts > export inputs loads fonts into the document it's given (e.g. a popout window's)"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/scene/export.test.ts",
+  "packages/excalidraw/tests/element/frame.test.tsx",
+  "packages/excalidraw/tests/hostAbstraction.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 100.5,
+ "miner_tsc_s": 12.3
+}

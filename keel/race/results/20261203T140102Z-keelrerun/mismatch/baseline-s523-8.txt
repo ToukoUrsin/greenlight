@@ -1,0 +1,85 @@
+type MobileToolbarProps = {
+  app: AppClassProperties;
+  setAppState: React.Component<any, UIAppState>["setState"];
+};
+
+export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
+  const activeTool = app.state.activeTool;
+  const [isOtherShapesMenuOpen, setIsOtherShapesMenuOpen] = useState(false);
+  const [lastActiveGenericShape, setLastActiveGenericShape] = useState<
+    "rectangle" | "diamond" | "ellipse"
+  >("rectangle");
+  const [lastActiveLinearElement, setLastActiveLinearElement] = useState<
+    "arrow" | "line"
+  >("arrow");
+
+  // keep lastActiveGenericShape in sync with active tool if user switches via other UI
+  useEffect(() => {
+    if (
+      activeTool.type === "rectangle" ||
+      activeTool.type === "diamond" ||
+      activeTool.type === "ellipse"
+    ) {
+      setLastActiveGenericShape(activeTool.type);
+    }
+  }, [activeTool.type]);
+
+  // keep lastActiveLinearElement in sync with active tool if user switches via other UI
+  useEffect(() => {
+    if (activeTool.type === "arrow" || activeTool.type === "line") {
+      setLastActiveLinearElement(activeTool.type);
+    }
+  }, [activeTool.type]);
+
+  const frameToolSelected = activeTool.type === "frame";
+  const drawShapeToolSelected = activeTool.type === "autoshape";
+  const laserToolSelected = activeTool.type === "laser";
+  const embeddableToolSelected = activeTool.type === "embeddable";
+----
+packages/excalidraw/tests/interactivity.test.tsx:721:  it("renders an opted-in scroll-back-to-content control", async () => {
+packages/excalidraw/tests/interactivity.test.tsx:724:        ui={{ enabled: { scrollBackToContent: true } }}
+packages/excalidraw/tests/interactivity.test.tsx:730:    expect(queryContainer(".scroll-back-to-content")).toBe(null);
+packages/excalidraw/tests/interactivity.test.tsx:734:    const scrollBackButton = queryContainer(".scroll-back-to-content");
+packages/excalidraw/tests/interactivity.test.tsx:748:          enabled: { zoom: false, scrollBackToContent: false },
+packages/excalidraw/tests/interactivity.test.tsx:757:    expect(queryContainer(".scroll-back-to-content")).toBe(null);
+packages/excalidraw/tests/interactivity.test.tsx:760:  it("supports the scroll-back-to-content control on mobile", async () => {
+packages/excalidraw/tests/interactivity.test.tsx:763:        ui={{ enabled: { scrollBackToContent: true } }}
+packages/excalidraw/tests/interactivity.test.tsx:773:    expect(queryContainer(".scroll-back-to-content")).not.toBe(null);
+packages/excalidraw/tests/interactivity.test.tsx:774:    expect(queryContainer(".mobile-toolbar")).toBe(null);
+packages/excalidraw/css/styles.scss:768:    & > .scroll-back-to-content {
+packages/excalidraw/css/styles.scss:854:  .scroll-back-to-content {
+packages/excalidraw/css/styles.scss:875:  // always rendered as a flex column of [toast, scroll-back-to-content,
+packages/excalidraw/css/styles.scss:992:    .scroll-back-to-content,
+packages/excalidraw/css/styles.scss:1001:    .scroll-back-to-content,
+packages/excalidraw/css/styles.scss:1044:    .scroll-back-to-content {
+packages/excalidraw/types.ts:862:        scrollBackToContent?: boolean;
+packages/excalidraw/components/MobileToolbar.tsx:160:      className="mobile-toolbar"
+packages/excalidraw/components/MobileMenu.tsx:44:  scrollBackToContentUIEnabled: boolean;
+packages/excalidraw/components/MobileMenu.tsx:58:  scrollBackToContentUIEnabled,
+packages/excalidraw/components/MobileMenu.tsx:132:    scrollBackToContentUIEnabled && appState.scrolledOutside;
+packages/excalidraw/components/MobileMenu.tsx:135:  const scrollBackToContentButton =
+packages/excalidraw/components/MobileMenu.tsx:141:        className="scroll-back-to-content"
+packages/excalidraw/components/MobileMenu.tsx:148:        {t("buttons.scrollBackToContent")}
+packages/excalidraw/components/MobileMenu.tsx:177:          {scrollBackToContentButton && (
+packages/excalidraw/components/MobileMenu.tsx:179:              {scrollBackToContentButton}
+packages/excalidraw/components/MobileMenu.tsx:198:      {!shouldRenderDefaultBottomBar && scrollBackToContentButton && (
+packages/excalidraw/components/MobileMenu.tsx:199:        <div className="floating-status-stack">{scrollBackToContentButton}</div>
+packages/excalidraw/components/regions/FloatingStatusStack.tsx:10: * The desktop toast / scroll-back-to-content / viewport-status stack.
+packages/excalidraw/components/App.tsx:2360:            "excalidraw--mobile-toolbar":
+packages/excalidraw/components/App.tsx:2419:                            scrollBackToContentUIEnabled={this.isUIControlEnabled(
+packages/excalidraw/components/App.tsx:2420:                              "scrollBackToContent",
+packages/excalidraw/components/App.tsx:4445:    // Forced false while a viewport animation runs — the scroll-back-to-content
+packages/excalidraw/components/LayerUI.tsx:123:  scrollBackToContentUIEnabled: boolean;
+packages/excalidraw/components/LayerUI.tsx:185:  scrollBackToContentUIEnabled,
+packages/excalidraw/components/LayerUI.tsx:708:          (scrollBackToContentUIEnabled && appState.scrolledOutside) ||
+packages/excalidraw/components/LayerUI.tsx:722:              scrollBackToContentUIEnabled &&
+packages/excalidraw/components/LayerUI.tsx:726:                  className="scroll-back-to-content"
+packages/excalidraw/components/LayerUI.tsx:733:                  {t("buttons.scrollBackToContent")}
+packages/excalidraw/components/LayerUI.tsx:942:          scrollBackToContentUIEnabled={scrollBackToContentUIEnabled}
+packages/excalidraw/components/MobileToolbar.scss:4:  .mobile-toolbar {
+packages/excalidraw/components/MobileToolbar.scss:17:  .mobile-toolbar::-webkit-scrollbar {
+packages/excalidraw/components/MobileToolbar.scss:21:  .mobile-toolbar .ToolIcon {
+packages/excalidraw/components/MobileToolbar.scss:53:  .mobile-toolbar .App-toolbar__extra-tools-dropdown {
+packages/excalidraw/components/MobileToolbar.scss:58:  .mobile-toolbar-separator {
+packages/excalidraw/components/MobileToolbar.scss:66:  .mobile-toolbar-undo {
+packages/excalidraw/components/MobileToolbar.scss:71:  .mobile-toolbar-undo .ToolIcon {

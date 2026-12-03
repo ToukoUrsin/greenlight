@@ -1,0 +1,87 @@
+// Frame membership lookup. A leaf module so selection doesn't depend on frame.
+
+import type { ElementsMapOrArray, ExcalidrawElement } from "./types";
+
+export const getFrameChildren = (
+  allElements: ElementsMapOrArray,
+  frameId: string,
+) => {
+  const frameChildren: ExcalidrawElement[] = [];
+  for (const element of allElements.values()) {
+    if (element.frameId !== frameId) {
+      frameChildren.push(element);
+    }
+  }
+  return frameChildren;
+};
+): element is T & ExcalidrawFrameElement => {
+  return element != null && element.type === "frame";
+};
+
+export const isMagicFrameElement = <T extends ExcalidrawElement>(
+  element: T | null,
+): element is T & ExcalidrawMagicFrameElement => {
+  return element != null && element.type === "magicframe";
+};
+
+export const isFrameLikeElement = <T extends ExcalidrawElement>(
+  element: T | null,
+): element is T & ExcalidrawFrameLikeElement => {
+  return (
+    element != null &&
+    (element.type === "frame" || element.type === "magicframe")
+  );
+};
+
+export const isFreeDrawElement = <T extends ExcalidrawElement>(
+  element?: T | null,
+): element is T & ExcalidrawFreeDrawElement => {
+  return element != null && isFreeDrawElementType(element.type);
+};
+
+export const isFreeDrawElementType = (
+  elementType: ExcalidrawElementType,
+): boolean => {
+  return elementType === "freedraw";
+};
+
+        checkedGroups.set(gid, shouldOmit);
+      });
+    }
+
+    if (!shouldOmit) {
+      elementsToReturn.push(element);
+    }
+  }
+
+  return elementsToReturn;
+};
+
+export const getContainingFrame = (
+  element: ExcalidrawElement,
+  elementsMap: ElementsMap,
+) => {
+  if (!element.frameId) {
+    return null;
+  }
+  return (elementsMap.get(element.frameId) ||
+    null) as null | ExcalidrawFrameLikeElement;
+};
+
+/**
+ * Whether frames clip the element to their bounds (as their child, or when
+ * dragged into them). Arrows (with their labels) aren't, so that they can
+ * connect elements across and out of frames.
+ */
+export const isFrameClippable = (
+  element: ExcalidrawElement,
+  elementsMap: ElementsMap,
+) => {
+  if (isArrowElement(element)) {
+    return false;
+  }
+  if (isTextElement(element) && element.containerId) {
+    return !isArrowElement(elementsMap.get(element.containerId));
+  }
+  return true;
+};

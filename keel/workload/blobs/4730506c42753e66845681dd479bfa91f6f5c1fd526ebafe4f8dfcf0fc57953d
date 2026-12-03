@@ -1,0 +1,77 @@
+import { actionAlignTop, actionGroup } from "../../actions/index";
+import { defaultLang, setLanguage } from "../../i18n";
+import { Excalidraw } from "../../index";
+
+import { API } from "../helpers/api";
+import { UI, Pointer, Keyboard } from "../helpers/ui";
+import { act, unmountComponent, render } from "../test-utils";
+
+const mouse = new Pointer("mouse");
+
+const dump = (label: string) => {
+  const els = API.getElements();
+  // eslint-disable-next-line no-console
+  console.log(
+    label,
+    JSON.stringify(
+      els.map((e) => ({ id: e.id.slice(0, 4), x: e.x, y: e.y, g: e.groupIds.map((g) => g.slice(0, 4)) })),
+    ),
+    "selected:",
+    JSON.stringify(API.getSelectedElements().map((e) => e.id.slice(0, 4))),
+    "sel-groups:",
+    JSON.stringify(API.getAppState().selectedGroupIds),
+    "editing:",
+    API.getAppState().editingGroupId,
+  );
+};
+
+describe("debug", () => {
+  beforeEach(async () => {
+    unmountComponent();
+    mouse.reset();
+    await act(() => setLanguage(defaultLang));
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+  });
+
+  it("dump nested", () => {
+    UI.clickTool("rectangle");
+    mouse.down();
+    mouse.up(100, 100);
+    UI.clickTool("rectangle");
+    mouse.down(10, 10);
+    mouse.up(100, 100);
+    mouse.reset();
+    Keyboard.withModifierKeys({ shift: true }, () => {
+      mouse.moveTo(10, 0);
+      mouse.click();
+    });
+    dump("A");
+    API.executeAction(actionGroup);
+    dump("B");
+    mouse.reset();
+    UI.clickTool("rectangle");
+    mouse.down(200, 200);
+    mouse.up(100, 100);
+    dump("C");
+    mouse.restorePosition(10, 0);
+    Keyboard.withModifierKeys({ shift: true }, () => {
+      mouse.click();
+    });
+    dump("D");
+    API.executeAction(actionGroup);
+    dump("E");
+    mouse.reset();
+    UI.clickTool("rectangle");
+    mouse.down(300, 300);
+    mouse.up(100, 100);
+    dump("F");
+    mouse.reset();
+    Keyboard.withModifierKeys({ shift: true }, () => {
+      mouse.moveTo(10, 0);
+      mouse.click();
+    });
+    dump("G");
+    API.executeAction(actionAlignTop);
+    dump("H");
+  });
+});

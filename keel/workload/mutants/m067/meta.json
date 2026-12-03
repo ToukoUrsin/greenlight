@@ -1,0 +1,21 @@
+{
+ "id": "m067",
+ "file": "packages/excalidraw/hooks/useToolbarFolding.ts",
+ "line": 53,
+ "op": "math-swap",
+ "description": "math-swap at packages/excalidraw/hooks/useToolbarFolding.ts:53: 'Math.max(0, Math.ceil((fullWidth - availableWidth - TOLERANCE_PX) / step)),' -> 'Math.min(0, Math.ceil((fullWidth - availableWidth - TOLERANCE_PX) / step)),'",
+ "package": "excalidraw",
+ "orig_line": "    Math.max(0, Math.ceil((fullWidth - availableWidth - TOLERANCE_PX) / step)),",
+ "new_line": "    Math.min(0, Math.ceil((fullWidth - availableWidth - TOLERANCE_PX) / step)),",
+ "failing_tests": [
+  "packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount folds nothing while the toolbar fits",
+  "packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount folds as many tools as needed to fit",
+  "packages/excalidraw/hooks/useToolbarFolding.test.ts > getToolbarFoldCount folds at most every foldable tool"
+ ],
+ "tests_run": [
+  "packages/excalidraw/hooks/useToolbarFolding.test.ts"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 1.4,
+ "miner_tsc_s": 12.1
+}

@@ -1,0 +1,19 @@
+   × rectangle > flips an unrotated rectangle horizontally correctly <D>
+   × image > flips an unrotated image vertically correctly <D>
+     → expected [ 1, 1 ] to deeply equal [ 1, -1 ]
+   × image > flips an rotated image vertically correctly <D>
+     → expected [ 1, 1 ] to deeply equal [ 1, -1 ]
+   × image > flips an image both vertically & horizontally <D>
+     → expected [ -1, 1 ] to deeply equal [ -1, -1 ]
+packages/element/src/cropElement.ts:141:  const scaleY = (element.crop?.height ?? naturalHeight) / element.height;
+packages/element/src/cropElement.ts:155:      (element.scale[1] === -1 ? element.height - y2 : y1) * scaleY,
+packages/element/src/cropElement.ts:157:    height: height * scaleY,
+packages/element/src/resizeElements.ts:1065:  let scaleY = atStartBoundsHeight / boundsCurrentHeight;
+packages/element/src/resizeElements.ts:1071:    scaleY = (rotatedPointer[1] - startTopLeft[1]) / boundsCurrentHeight;
+packages/element/src/resizeElements.ts:1077:    scaleY = (startBottomRight[1] - rotatedPointer[1]) / boundsCurrentHeight;
+packages/element/src/resizeElements.ts:1083:  let nextHeight = latestElement.height * scaleY;
+packages/element/src/resizeElements.ts:1365:    let scaleY =
+packages/element/src/resizeElements.ts:1376:          : scaleY;
+packages/element/src/resizeElements.ts:1412:      scaleY = scale;
+packages/element/src/resizeElements.ts:1447:      const height = orig.height * scaleY;
+packages/element/src/resizeElements.ts:1459:      const y = anchorY + flipFactorY * (offsetY * scaleY + shiftY);

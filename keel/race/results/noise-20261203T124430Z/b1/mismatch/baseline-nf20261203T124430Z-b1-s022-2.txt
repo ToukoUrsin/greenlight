@@ -1,0 +1,91 @@
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    "gen:google-fonts": "node scripts/buildGoogleFontsCatalog.mjs",
+    "locales-coverage": "node scripts/build-locales-coverage.js",
+    "locales-coverage:description": "node scripts/locales-coverage-description.js",
+    "prepare": "husky install",
+    "prettier": "prettier \"**/*.{css,scss,json,md,html,yml}\" --ignore-path=.eslintignore",
+    "release": "node scripts/release.js",
+    "release:test": "node scripts/release.js --tag=test",
+    "release:next": "node scripts/release.js --tag=next",
+    "release:latest": "node scripts/release.js --tag=latest",
+    "rm:build": "rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist"
+  }
+}
+@babel
+chai
+dotenv
+esbuild
+esbuild-sass-plugin
+eslint
+eslint-config-prettier
+eslint-config-react-app
+eslint-plugin-import
+eslint-plugin-prettier
+eslint
+eslint-config-prettier
+tsc
+vitest
+.<ROOT>/vitest.config.mts
+.<ROOT>/packages/common/src/utils.ts
+.<ROOT>/packages/math/src/range.ts
+.<ROOT>/packages/math/src/point.ts
+.<ROOT>/packages/math/src/angle.ts
+.<ROOT>/packages/excalidraw/tests/__snapshots__/regressionTests.test.tsx.snap
+.<ROOT>/packages/excalidraw/tests/__snapshots__/history.test.tsx.snap
+.<ROOT>/packages/excalidraw/components/FontPicker/FontPickerList.tsx
+.<ROOT>/packages/excalidraw/components/positionElementBesideCursor.ts
+.<ROOT>/packages/excalidraw/data/index.ts
+.<ROOT>/packages/element/src/selection.ts
+.<ROOT>/public/apple-touch-icon.png
+.<ROOT>/public/robots.txt
+.<ROOT>/public/favicon-32x32.png
+.<ROOT>/public/_headers
+.<ROOT>/public/favicon-16x16.png
+.<ROOT>/public/Assistant-Regular.woff2
+.<ROOT>/public/sidebar-comments-promo-dark.jpg
+.<ROOT>/public/maskable_icon_x192.png
+.<ROOT>/public/screenshots/virtual-whiteboard.png
+.<ROOT>/public/screenshots/wireframe.png
+.<ROOT>/public/screenshots/export.png
+.<ROOT>/public/screenshots/illustration.png
+.<ROOT>/public/screenshots/collaboration.png
+.<ROOT>/public/screenshots/shapes.png
+.<ROOT>/public/favicon.ico
+.<ROOT>/public/Virgil.woff2
+.<ROOT>/public/Cascadia.woff2
+.<ROOT>/public/android-chrome-192x192.png
+.<ROOT>/public/sidebar-presentation-promo-light.jpg
+.<ROOT>/public/maskable_icon_x512.png
+.<ROOT>/public/og-image-3.png
+.<ROOT>/public/service-worker.js
+.<ROOT>/public/sidebar-comments-promo-light.jpg
+.<ROOT>/public/android-chrome-512x512.png
+.<ROOT>/public/404.html
+.<ROOT>/public/favicon.svg
+.<ROOT>/public/sidebar-presentation-promo-dark.jpg
+.<ROOT>/setupTests.ts
+.<ROOT>/scripts/updateChangelog.js
+.<ROOT>/scripts/buildPackage.js
+.<ROOT>/scripts/locales-coverage-description.js
+.<ROOT>/scripts/buildWasm.js
+.<ROOT>/scripts/ensure-pnpm-publish.js
+.<ROOT>/scripts/buildUtils.js
+.<ROOT>/scripts/woff2/assets/NotoEmoji-Regular.ttf
+.<ROOT>/scripts/woff2/assets/LiberationSans-Regular-2048.ttf
+.<ROOT>/scripts/woff2/assets/Xiaolai-Regular.ttf
+.<ROOT>/scripts/woff2/assets/LiberationSans-Regular.ttf
+.<ROOT>/scripts/woff2/assets/NotoEmoji-Regular-2048.ttf

@@ -1,0 +1,125 @@
+        .getSelectedElements(appState)
+        .filter(
+          (element): element is NonDeleted<ExcalidrawTextElement> =>
+            isTextElement(element) && !isBoundToContainer(element),
+        ),
+      app,
+    ),
+});
+
+/** wraps each (unbound) text in a new container, selecting the containers */
+export const wrapTextsInContainers = (
+  elements: readonly ExcalidrawElement[],
+  appState: Readonly<AppState>,
+  textElements: readonly ExcalidrawTextElement[],
+  app: AppClassProperties,
+): ActionResult => {
+  let updatedElements: readonly ExcalidrawElement[] = elements.slice();
+  const containerIds: Mutable<AppState["selectedElementIds"]> = {};
+
+  for (const textElement of textElements) {
+    // a default rectangle (not the current item's style), drawn in the
+    // text's color
+    const container = newElement({
+      type: "rectangle",
+      boundElements: [
+        ...(textElement.boundElements || []),
+        { id: textElement.id, type: "text" },
+      ],
+      angle: textElement.angle,
+      strokeColor: textElement.strokeColor,
+      roundness:
+        getDefaultAppState().currentItemRoundness === "round"
+          ? {
+              type: isUsingAdaptiveRadius("rectangle")
+                ? ROUNDNESS.ADAPTIVE_RADIUS
+                : ROUNDNESS.PROPORTIONAL_RADIUS,
+            }
+          : null,
+      x: textElement.x - BOUND_TEXT_PADDING,
+      y: textElement.y - BOUND_TEXT_PADDING,
+      width: computeContainerDimensionForBoundText(
+        textElement.width,
+        "rectangle",
+      ),
+      height: computeContainerDimensionForBoundText(
+        textElement.height,
+----
+    );
+    // gone from the scene (see the scene update handler below): the edit
+    // still ends, and nothing is written
+    const container =
+      updateElement && !updateElement.isDeleted
+        ? getContainerElement(
+            updateElement,
+            app.scene.getNonDeletedElementsMap(),
+          )
+        : null;
+
+    if (updateElement && container) {
+      if (editable.value.trim()) {
+        const boundTextElementId = getBoundTextElementId(container);
+        if (!boundTextElementId || boundTextElementId !== element.id) {
+          app.scene.mutateElement(container, {
+            boundElements: (container.boundElements || []).concat({
+              type: "text",
+              id: element.id,
+            }),
+          });
+        } else if (isArrowElement(container)) {
+          // updating an arrow label may change bounds, prevent stale cache:
+          bumpVersion(container);
+        }
+      } else {
+        app.scene.mutateElement(container, {
+          boundElements: container.boundElements?.filter(
+            (ele) =>
+              !isTextElement(
+                ele as ExcalidrawTextElement | ExcalidrawLinearElement,
+              ),
+          ),
+        });
+      }
+
+----
+  elementsMap: Map<string, Mutable<ExcalidrawElement>>,
+) => {
+  const container = boundElement.containerId
+    ? elementsMap.get(boundElement.containerId)
+    : null;
+
+  (boundElement as Mutable<typeof boundElement>).angle = (
+    isArrowElement(container) ? 0 : container?.angle ?? 0
+  ) as Radians;
+
+  if (!container) {
+    boundElement.containerId = null;
+    return;
+  }
+
+  if (boundElement.isDeleted) {
+    return;
+  }
+
+  if (
+    container.boundElements &&
+    !container.boundElements.find((binding) => binding.id === boundElement.id)
+  ) {
+    // copy because we're not cloning on restore, and we don't want to mutate upstream
+    const boundElements = (
+      container.boundElements || (container.boundElements = [])
+    ).slice();
+    boundElements.push({ type: "text", id: boundElement.id });
+    container.boundElements = boundElements;
+  }
+};
+
+/**
+ * Places bound text directly after its container while preserving the
+ * container's fractional index.
+ *
+ * NOTE mutates indices of reordered bound text elements.
+ */
+const repairBoundTextElementOrder = (
+  elements: readonly ExcalidrawElement[],
+) => {

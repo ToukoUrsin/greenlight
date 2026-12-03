@@ -1,0 +1,46 @@
+174:export const elementOverlapsWithFrame = (
+452:export const getContainingFrame = (
+555:export const getFrameChildrenInsertionIndex = (
+930:export const isElementInFrame = (
+1117:export const getElementsOverlappingFrame = <T extends ExcalidrawElement>(
+export const getContainingFrame = (
+  element: ExcalidrawElement,
+  elementsMap: ElementsMap,
+) => {
+  if (!element.frameId) {
+    return null;
+  }
+  return (elementsMap.get(element.frameId) ||
+    null) as null | ExcalidrawFrameLikeElement;
+};
+
+/**
+ * Whether frames clip the element to their bounds (as their child, or when
+ * dragged into them). Arrows (with their labels) aren't, so that they can
+ * connect elements across and out of frames.
+ */
+export const isFrameClippable = (
+  element: ExcalidrawElement,
+  elementsMap: ElementsMap,
+) => {
+  if (isArrowElement(element)) {
+    return false;
+  }
+  if (isTextElement(element) && element.containerId) {
+    return !isArrowElement(elementsMap.get(element.containerId));
+  }
+  return true;
+};
+
+// --------------------------- Frame Operations -------------------------------
+
+/** */
+export const filterElementsEligibleAsFrameChildren = (
+  elements: readonly ExcalidrawElement[],
+  frame: ExcalidrawFrameLikeElement,
+) => {
+  const otherFrames = new Set<ExcalidrawFrameLikeElement["id"]>();
+  const elementsMap = arrayToMap(elements);
+  elements = omitGroupsContainingFrameLikes(elements);
+
+  for (const element of elements) {

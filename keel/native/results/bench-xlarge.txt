@@ -1,0 +1,39 @@
+# bash native/bench_cold.sh on native-dev bx_wfwpxmp9 (xlarge 16 vCPU, keel-base), 2026-12-03 ~11:50 UTC
+nproc=16
+tsc-all wall=9.41 cpu=15.19+0.63 maxrss_kb=1276472 exit=0 lines=0
+tsgo-all wall=1.40 cpu=6.13+0.91 maxrss_kb=1113220 exit=0 lines=0
+tsc-all wall=9.63 cpu=15.85+0.61 maxrss_kb=1274168 exit=0 lines=0
+tsgo-all wall=1.44 cpu=6.87+0.99 maxrss_kb=1130948 exit=0 lines=0
+tsc-all wall=9.41 cpu=15.43+0.62 maxrss_kb=1270708 exit=0 lines=0
+tsgo-all wall=1.43 cpu=6.85+1.00 maxrss_kb=1132880 exit=0 lines=0
+tsc-4cpu wall=9.66 cpu=15.38+0.62 maxrss_kb=1276216 exit=0 lines=0
+tsgo-4cpu wall=1.84 cpu=5.86+0.81 maxrss_kb=1226876 exit=0 lines=0
+tsc-4cpu wall=9.70 cpu=15.30+0.57 maxrss_kb=1275068 exit=0 lines=0
+tsgo-4cpu wall=1.82 cpu=5.49+0.73 maxrss_kb=1193448 exit=0 lines=0
+tsc-4cpu wall=9.62 cpu=15.10+0.60 maxrss_kb=1273396 exit=0 lines=0
+tsgo-4cpu wall=1.83 cpu=5.45+0.85 maxrss_kb=1197404 exit=0 lines=0
+tsgo-4cpu-single wall=3.43 cpu=4.11+0.37 maxrss_kb=800616 exit=0 lines=0
+tsgo-inc-first wall=1.49 cpu=6.96+1.01 maxrss_kb=1069408 exit=0 lines=0
+tsgo-inc-nochange wall=0.22 cpu=1.18+0.54 maxrss_kb=351216 exit=0 lines=0
+tsgo-inc-nochange-4cpu wall=0.37 cpu=0.89+0.30 maxrss_kb=344704 exit=0 lines=0
+ packages/element/src/align.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+tsgo-inc-body-4cpu wall=1.93 cpu=5.73+0.79 maxrss_kb=1205204 exit=0 lines=0
+tsc-body-4cpu wall=10.08 cpu=15.93+0.63 maxrss_kb=1276728 exit=0 lines=0
+tsgo-inc-restore-4cpu wall=0.42 cpu=1.02+0.34 maxrss_kb=370944 exit=0 lines=0
+tsgo-inc-api-4cpu wall=1.98 cpu=6.02+0.84 maxrss_kb=1183620 exit=1 lines=6
+tsgo-cold-api-4cpu wall=1.85 cpu=5.71+0.80 maxrss_kb=1186496 exit=1 lines=6
+incremental api output == cold tsgo output
+tsc-api-4cpu wall=10.24 cpu=16.33+0.59 maxrss_kb=1299256 exit=2 lines=12
+tsgo-inc-restore2-4cpu wall=2.00 cpu=6.45+0.85 maxrss_kb=1253648 exit=0 lines=0
+?? .keel-tsgo.json
+--checkers
+Set the number of checkers per project.
+
+--
+--singleThreaded
+Run in single threaded mode.
+
+--
+--builders
+Set the number of projects to build concurrently.

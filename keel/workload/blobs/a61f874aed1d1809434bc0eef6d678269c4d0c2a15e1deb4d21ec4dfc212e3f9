@@ -1,0 +1,48 @@
+import { CODES, KEYS } from "@excalidraw/common";
+
+import { CaptureUpdateAction } from "@excalidraw/history";
+
+import { gridIcon } from "../components/icons";
+
+import { register } from "./register";
+
+export const actionToggleGridMode = register({
+  name: "gridMode",
+  icon: gridIcon,
+  keywords: ["snap"],
+  label: "labels.toggleGrid",
+  viewMode: true,
+  trackEvent: {
+    category: "canvas",
+    predicate: (appState) => appState.gridModeEnabled,
+  },
+  perform(elements, appState) {
+    return {
+      appState: {
+        ...appState,
+        gridModeEnabled: !this.checked!(appState),
+        objectsSnapModeEnabled: false,
+      },
+      captureUpdate: CaptureUpdateAction.EVENTUALLY,
+    };
+  },
+  checked: (appState) => appState.gridModeEnabled,
+  predicate: (element, appState, props) => {
+    return props.gridModeEnabled !== undefined;
+  },
+  keyTest: (event) => event[KEYS.CTRL_OR_CMD] && event.code === CODES.QUOTE,
+});
+----
+packages/excalidraw/components/App.tsx:786:      gridModeEnabled = false,
+packages/excalidraw/components/App.tsx:787:      objectsSnapModeEnabled = false,
+packages/excalidraw/components/App.tsx:820:      objectsSnapModeEnabled,
+packages/excalidraw/components/App.tsx:821:      gridModeEnabled: gridModeEnabled ?? defaultAppState.gridModeEnabled,
+packages/excalidraw/components/App.tsx:1445:   * Returns gridSize taking into account `gridModeEnabled`.
+----
+packages/excalidraw/actions/index.ts:80:export { actionToggleGridMode } from "./actionToggleGridMode";
+packages/excalidraw/components/App.tsx:272:  actionToggleGridMode,
+packages/excalidraw/components/App.tsx:786:      gridModeEnabled = false,
+packages/excalidraw/components/App.tsx:821:      gridModeEnabled: gridModeEnabled ?? defaultAppState.gridModeEnabled,
+packages/excalidraw/components/App.tsx:1445:   * Returns gridSize taking into account `gridModeEnabled`.
+packages/excalidraw/components/App.tsx:11226:          actionToggleGridMode,
+packages/excalidraw/components/App.tsx:11244:        actionToggleGridMode,

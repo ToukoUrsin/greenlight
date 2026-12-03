@@ -1,0 +1,25 @@
+packages/math/src/utils.ts:7:export const round = (
+packages/math/src/utils.ts:17:export const roundToStep = (
+7:export const round = (
+8-  value: number,
+9-  precision: number,
+10-  func: "round" | "floor" | "ceil" = "round",
+11-) => {
+12-  const multiplier = Math.pow(10, precision);
+13-
+14-  return Math[func]((value + Number.EPSILON) * multiplier) / multiplier;
+15-};
+16-
+17:export const roundToStep = (
+18-  value: number,
+19-  step: number,
+20-  func: "round" | "floor" | "ceil" = "round",
+21-): number => {
+22-  const factor = 1 / step;
+23-  return Math[func](value * factor) / factor;
+24-};
+25-
+26-export const average = (a: number, b: number) => (a + b) / 2;
+27-
+28-export const isFiniteNumber = (value: any): value is number => {
+29-  return typeof value === "number" && Number.isFinite(value);

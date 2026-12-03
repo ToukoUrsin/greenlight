@@ -1,0 +1,41 @@
+import {
+  arrayToMap,
+  DEFAULT_STICKY_NOTE_BG,
+  DEFAULT_STICKY_NOTE_SIZE,
+  STICKY_NOTE_MIN_FONT_SIZE,
+  STICKY_NOTE_MIN_SIZE,
+  getUpdatedTimestamp,
+} from "@excalidraw/common";
+import { pointDistance, pointFrom } from "@excalidraw/math";
+import { vi } from "vitest";
+
+import type { GlobalPoint, LocalPoint } from "@excalidraw/math";
+
+import {
+  newElement,
+  newEmbeddableElement,
+  newFreeDrawElement,
+  newIframeElement,
+} from "../newElement";
+
+import { getBindingGap } from "../binding";
+import { getArrowheadSize, getCommonBounds } from "../bounds";
+import { LinearElementEditor } from "../linearElementEditor";
+import { getBoundTextElement } from "../boundText";
+import * as textMeasurements from "../textMeasurements";
+import * as textWrapping from "../textWrapping";
+import {
+  convertToExcalidrawElements,
+  type ExcalidrawElementSkeleton,
+} from "../transform";
+
+import type { RenderEnvironment } from "../renderEnvironment";
+
+import type {
+  ExcalidrawArrowElement,
+  ExcalidrawStickyNoteElement,
+  ExcalidrawTextElement,
+  ExcalidrawTextElementWithContainer,
+} from "../types";
+
+const opts = { regenerateIds: false };

@@ -1,0 +1,73 @@
+176:      this.replaceAllElements(elements, options);
+177-    }
+178-  }
+179-
+180-  getSelectedElements(opts: {
+181-    // NOTE can be ommitted by making Scene constructor require App instance
+182-    selectedElementIds: ElementsState["selectedElementIds"];
+183-    /**
+184-     * for specific cases where you need to use elements not from current
+185-     * scene state. This in effect will likely result in cache-miss, and
+186-     * the cache won't be updated in this case.
+187-     */
+188-    elements?: ElementsMapOrArray;
+189-    // selection-related options
+190-    includeBoundTextElement?: boolean;
+191-    includeElementsInFrames?: boolean;
+192-  }): NonDeletedExcalidrawElement[] {
+193-    const hash = hashSelectionOpts(opts);
+194-
+195-    const elements = opts?.elements || this.nonDeletedElements;
+196-    if (
+197-      this.selectedElementsCache.elements === elements &&
+198-      this.selectedElementsCache.selectedElementIds === opts.selectedElementIds
+199-    ) {
+200-      const cached = this.selectedElementsCache.cache.get(hash);
+201-      if (cached) {
+--
+268:      this.replaceAllElements(newElements);
+269-    }
+270-    return didChange;
+271-  }
+272-
+273:  replaceAllElements(
+274-    nextElements: ElementsMapOrArray,
+275-    options?: {
+276-      skipValidation?: true;
+277-    },
+278-  ) {
+279-    // we do trust the insertion order on the map, though maybe we shouldn't and should prefer order defined by fractional indices
+280-    const _nextElements = toArray(nextElements);
+281-    const nextFrameLikes: ExcalidrawFrameLikeElement[] = [];
+282-
+283-    if (!options?.skipValidation) {
+284-      validateIndicesThrottled(_nextElements);
+285-    }
+286-
+287-    this.elements = syncInvalidIndices(_nextElements);
+288-    this.elementsMap.clear();
+289-    this.elements.forEach((element) => {
+290-      if (isFrameLikeElement(element)) {
+291-        nextFrameLikes.push(element);
+292-      }
+293-      this.elementsMap.set(element.id, element);
+294-    });
+295-    const nonDeletedElements = getNonDeletedElements(this.elements);
+296-    this.nonDeletedElements = nonDeletedElements.elements;
+297-    this.nonDeletedElementsMap = nonDeletedElements.elementsMap;
+298-
+--
+370:    this.replaceAllElements(nextElements);
+packages/excalidraw/tests/test-utils.ts:245:  const clonedElement = window.h.elements?.find(
+packages/excalidraw/tests/test-utils.ts-246-    (el) => (el as any)[ORIG_ID] === origId,
+packages/excalidraw/tests/test-utils.ts-247-  );
+packages/excalidraw/tests/test-utils.ts-248-  if (clonedElement) {
+packages/excalidraw/tests/helpers/api.ts:96:      h.elements = elements;
+packages/excalidraw/tests/helpers/api.ts-97-    });
+packages/excalidraw/tests/helpers/api.ts-98-  };
+packages/excalidraw/tests/helpers/api.ts-99-
+--
+packages/excalidraw/tests/helpers/api.ts:132:    return getSelectedElements(h.elements, h.state, {
+packages/excalidraw/tests/helpers/api.ts-133-      includeBoundTextElement,
+packages/excalidraw/tests/helpers/api.ts-134-      includeElementsInFrames,
+packages/excalidraw/tests/helpers/api.ts-135-    });

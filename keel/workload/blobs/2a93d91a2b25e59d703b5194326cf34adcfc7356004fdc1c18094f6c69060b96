@@ -1,0 +1,160 @@
+38:    "lint-staged": "12.3.7",
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+92:    "fix:code": "pnpm test:code --fix",
+93:    "fix:other": "pnpm prettier --write",
+94:    "fix": "pnpm fix:other && pnpm fix:code",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2019:27
+    2017|     drawLasso(LASSO);
+    2018|
+    2019|     expect(selectedIds()).toEqual(["container"]);
+       |                           ^
+    2020|   });
+    2021|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/44]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group in 'overlap' mode
+AssertionError: expected [] to deeply equal [ 'member1', 'member2' ]
+
+- Expected
++ Received
+
+- [
+-   "member1",
+-   "member2",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2071:29
+    2069|       drawLasso(LASSO);
+    2070|
+    2071|       expect(selectedIds()).toEqual(["member1", "member2"]);
+       |                             ^
+    2072|     });
+    2073|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/44]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group once all its members are enclosed
+AssertionError: expected [] to deeply equal [ 'member1', 'member2' ]
+
+- Expected
++ Received
+
+- [
+-   "member1",
+-   "member2",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2089:29
+    2087|       );
+    2088|
+    2089|       expect(selectedIds()).toEqual(["member1", "member2"]);
+       |                             ^
+    2090|     });
+    2091|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/44]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed
+AssertionError: expected [] to deeply equal [ 'overflowing' ]
+
+- Expected
++ Received
+
+- [
+-   "overflowing",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2134:27
+    2132|     drawLasso(LASSO);
+    2133|
+    2134|     expect(selectedIds()).toEqual(["overflowing"]);
+       |                           ^
+    2135|   });
+    2136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/44]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains elements without an outline, such as a freedraw dot
+AssertionError: expected [] to deeply equal [ 'dot' ]
+
+- Expected
++ Received
+
+- [
+-   "dot",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2166:27
+    2164|     drawLasso(LASSO);
+    2165|
+    2166|     expect(selectedIds()).toEqual(["dot"]);
+       |                           ^
+    2167|   });
+    2168|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/44]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains elements whose outline lies exactly on the lasso path
+AssertionError: expected [ 'right', [] ] to deeply equal [ 'right', [ 'rect' ] ]
+
+- Expected
++ Received
+
+  [
+    "right",
+-   [
+-     "rect",
+-   ],
++   [],
+  ]
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2219:37
+    2217|       );
+    2218|
+    2219|       expect([side, selectedIds()]).toEqual([side, ["rect"]]);
+       |                                     ^
+    2220|     }
+    2221|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/44]⎯
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > lasso reselection > should allow ctrl+alt lasso reselection when starting inside the active common bounds
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/selection.test.tsx:196:48
+    194|       mouse.moveTo(110, -50);
+    195|
+    196|       expect(h.app.lassoTrail.hasCurrentTrail).toBe(true);
+       |                                                ^
+    197|
+    198|       mouse.moveTo(-50, -50);
+ ❯ Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:80:7
+ ❯ packages/excalidraw/tests/selection.test.tsx:192:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/44]⎯
+
+ Test Files  5 failed | 156 passed (161)
+      Tests  44 failed | 2926 passed | 47 skipped | 1 todo (3018)

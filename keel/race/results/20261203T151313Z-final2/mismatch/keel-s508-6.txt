@@ -1,0 +1,36 @@
+charts.bar.ts
+charts.constants.ts
+charts.helpers.ts
+charts.line.ts
+charts.parse.ts
+charts.radar.ts
+charts.types.ts
+index.ts
+-rw-r--r-- 1 user user 38471 Dec  3 09:48 charts.test.ts
+  115 charts/charts.bar.ts
+   63 charts/charts.constants.ts
+  953 charts/charts.helpers.ts
+  142 charts/charts.line.ts
+  174 charts/charts.parse.ts
+  211 charts/charts.radar.ts
+   18 charts/charts.types.ts
+   41 charts/index.ts
+ 1717 total
+import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
+
+export type ChartElements = readonly NonDeletedExcalidrawElement[];
+
+export interface Spreadsheet {
+  title: string | null;
+  labels: string[] | null;
+  series: SpreadsheetSeries[];
+}
+
+export interface SpreadsheetSeries {
+  title: string | null;
+  values: number[];
+}
+
+export type ParseSpreadsheetResult =
+  | { ok: false; reason: string }
+  | { ok: true; data: Spreadsheet };

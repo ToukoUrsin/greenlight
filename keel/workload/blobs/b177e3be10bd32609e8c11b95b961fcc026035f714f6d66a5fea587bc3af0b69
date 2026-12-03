@@ -1,0 +1,101 @@
+115:let customTextMetricsProvider: TextMetricsProvider | undefined;
+120: * set with `setCustomTextMetricsProvider`) replaces it.
+122:const defaultTextMetricsProviders = new WeakMap<
+124:  TextMetricsProvider
+135:export const setCustomTextMetricsProvider = (
+136:  provider: TextMetricsProvider | undefined,
+138:  customTextMetricsProvider = provider;
+141:export interface TextMetricsProvider {
+145:class CanvasTextMetricsProvider implements TextMetricsProvider {
+177:const getDefaultTextMetricsProvider = (
+export const getLineHeightInPx = (
+  fontSize: ExcalidrawTextElement["fontSize"],
+  lineHeight: ExcalidrawTextElement["lineHeight"],
+) => {
+  return fontSize * lineHeight;
+};
+
+// FIXME rename to getApproxMinContainerHeight
+export const getApproxMinLineHeight = (
+  fontSize: ExcalidrawTextElement["fontSize"],
+  lineHeight: ExcalidrawTextElement["lineHeight"],
+) => {
+  return getLineHeightInPx(fontSize, lineHeight) + BOUND_TEXT_PADDING * 2;
+};
+
+let customTextMetricsProvider: TextMetricsProvider | undefined;
+/**
+ * The lazily-built canvas-backed default provider per environment -- each
+ * environment (e.g. each editor's owner window) measures on a canvas of its
+ * own. A custom provider (the environment's `textMetrics`, or the global one
+ * set with `setCustomTextMetricsProvider`) replaces it.
+ */
+const defaultTextMetricsProviders = new WeakMap<
+  RenderEnvironment,
+  TextMetricsProvider
+>();
+
+/**
+ * Set a custom text metrics provider, for all text measured in an environment
+ * without its own (`RenderEnvironment["textMetrics"]`) -- e.g. elements
+ * created outside the editor, on a server. Pass `undefined` to go back to
+ * measuring on a canvas.
+ *
+ * Useful for overriding the width calculation algorithm where canvas API is not available / desired.
+ */
+export const setCustomTextMetricsProvider = (
+  provider: TextMetricsProvider | undefined,
+) => {
+  customTextMetricsProvider = provider;
+};
+
+export interface TextMetricsProvider {
+  getLineWidth(text: string, fontString: FontString): number;
+}
+
+class CanvasTextMetricsProvider implements TextMetricsProvider {
+  private canvas: HTMLCanvasElement;
+
+  constructor(env: RenderEnvironment) {
+    this.canvas = getRenderEnvironment(env).createCanvas();
+  }
+
+  /**
+   * We need to use the advance width as that's the closest thing to the browser wrapping algo, hence using it for:
+   * - text wrapping
+   * - wysiwyg editor (+padding)
+   *
+   * > The advance width is the distance between the glyph's initial pen position and the next glyph's initial pen position.
+   */
+  public getLineWidth(text: string, fontString: FontString): number {
+    const context = this.canvas.getContext("2d")!;
+    context.font = fontString;
+    context.textRendering = TEXT_RENDERING;
+    const metrics = context.measureText(text);
+    const advanceWidth = metrics.width;
+
+    // since in test env the canvas measureText algo
+    // doesn't measure text and instead just returns number of
+    // characters hence we assume that each letteris 10px
+    if (isTestEnv()) {
+      return advanceWidth * 10;
+    }
+
+    return advanceWidth;
+  }
+}
+
+const getDefaultTextMetricsProvider = (
+  env: RenderEnvironment | undefined,
+): TextMetricsProvider => {
+  const resolvedEnv = getRenderEnvironment(env);
+  let provider = defaultTextMetricsProviders.get(resolvedEnv);
+  if (!provider) {
+    provider = new CanvasTextMetricsProvider(resolvedEnv);
+    defaultTextMetricsProviders.set(resolvedEnv, provider);
+  }
+  return provider;
+};
+
+export const getLineWidth = (
+  text: string,

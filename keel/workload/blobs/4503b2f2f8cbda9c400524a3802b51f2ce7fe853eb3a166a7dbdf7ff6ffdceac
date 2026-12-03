@@ -1,0 +1,77 @@
+      },
+    );
+  });
+
+  describe("tryParseCells", () => {
+    it("Successfully parses a spreadsheet", () => {
+      const spreadsheet = [
+        ["time", "value"],
+        ["01:00", "61"],
+        ["02:00", "-60"],
+        ["03:00", "85"],
+        ["04:00", "-67"],
+        ["05:00", "54"],
+        ["06:00", "95"],
+      ];
+
+      const result = tryParseCells(spreadsheet);
+
+      expect(result.ok).toBe(true);
+
+      const { title, labels, series } = (
+        result as { ok: true; data: Spreadsheet }
+      ).data;
+
+      expect(title).toEqual("value");
+      expect(labels).toEqual([
+        "01:00",
+        "02:00",
+        "03:00",
+        "04:00",
+        "05:00",
+        "06:00",
+      ]);
+      expect(series).toEqual([
+        { title: "value", values: [61, -60, 85, -67, 54, 95] },
+      ]);
+    });
+
+    it("Uses the second column as the label if it is not a number", () => {
+      const spreadsheet = [
+        ["time", "value"],
+        ["01:00", "61"],
+        ["02:00", "-60"],
+        ["03:00", "85"],
+        ["04:00", "-67"],
+        ["05:00", "54"],
+        ["06:00", "95"],
+      ];
+
+      const result = tryParseCells(spreadsheet);
+
+      expect(result.ok).toBe(true);
+
+      const { title, labels, series } = (
+        result as { ok: true; data: Spreadsheet }
+      ).data;
+    });
+
+    it("always interprets 2-column data as label in first column and numeric value in second", () => {
+      const spreadsheet = [
+        ["10", "2"],
+        ["8", "Swordsmanship skill"],
+        ["6", "3"],
+      ];
+
+      const result = tryParseCells(spreadsheet);
+      expect(result).toEqual({
+        ok: false,
+        reason: "Value is not numeric",
+      });
+    });
+  });
+
+  describe("isSpreadsheetValidForChartType", () => {
+    it("rejects radar charts with only 2 dimensions", () => {
+      const spreadsheet: Spreadsheet = {
+        title: "trait",

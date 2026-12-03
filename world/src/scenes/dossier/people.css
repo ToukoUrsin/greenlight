@@ -1,0 +1,77 @@
+/* beat people, light look: in = three people, the agent checks every kind of way in (named chips, a count), out = the drafted message as the channel's own chat. */
+/* flat: the headline and the two numbers */
+.pp-left { position: absolute; left: 716px; top: 124px; width: 640px; height: 876px; }
+/* the director's depth rule (tokens.css): the deck sets the perspective, the plane is the tilted slab with the cards, the chips and the chat. Sized to the body of the sheet. */
+/* 24 px left of the body: the slab's far (left) side draws in by that much under the tilt, so the cards stand under the headline and the near side ends at x 1832 */
+.pp-deck { position: absolute; left: 692px; top: 124px; width: 1116px; height: 876px; }
+.pp-plane { position: absolute; inset: 0; }
+.pp-h { position: relative; height: 152px; z-index: 2; }
+.pp-h > span { display: block; white-space: nowrap; }
+
+.pp-cards { position: absolute; left: 0; top: 208px; width: 640px; height: 268px; display: flex; gap: 20px; align-items: stretch; transform-style: preserve-3d; }
+.pp-card-w { flex: 1 1 0; min-width: 0; display: flex; transform-style: preserve-3d; }
+.pp-card { flex: 1; padding: 22px 22px 24px; outline: 2.5px solid transparent; outline-offset: -2px; transition: transform .7s var(--ease), box-shadow .6s var(--ease), outline-color .5s var(--ease); }
+/* a card is .l-z1; at the pick the chosen one goes to .l-z3 (comes forward) and gets the ink outline */
+.pp-card.l-z1, .pp-card.l-z3 { background: var(--l-bg); border-radius: var(--l-radius); }
+.pp-card.pick { outline-color: var(--l-ink); }
+.pp-card.rest .pp-name, .pp-card.rest .pp-role, .pp-card.rest .pp-av { color: var(--l-ink-3); }
+.pp-av { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--l-bg-2); font: 600 24px/1 var(--l-body); font-style: normal; letter-spacing: .01em; color: var(--l-ink-2); transition: background-color .5s var(--ease), color .5s var(--ease); }
+.pp-card.pick .pp-av { background: var(--l-ink); color: var(--l-bg); }
+.pp-name { font: 600 30px/1.12 var(--l-title); letter-spacing: -.02em; color: var(--l-ink); margin-top: 20px; min-height: 68px; transition: color .5s var(--ease); }
+.pp-role { font: 500 22px/1.25 var(--l-body); color: var(--l-ink-2); margin-top: 8px; transition: color .5s var(--ease); }
+/* a role is a fragment of the source text, kept as written: only its first letter is drawn as a capital */
+.pp-role::first-letter { text-transform: uppercase; }
+
+/* every kind of way in as a named chip. Grey until checked, lit in turn (a short ink flash), then all but the chosen fall back to grey */
+.pp-chips { position: absolute; left: 0; top: 528px; width: 640px; display: flex; flex-wrap: wrap; gap: 12px 10px; transform-style: preserve-3d; }
+.pp-chip-w { display: block; transform-style: preserve-3d; }
+.pp-chip { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 20px 0 16px; border-radius: 999px; background: var(--l-bg); box-shadow: 0 0 0 1px var(--l-hair), var(--l-shadow-1); font: 500 22px/1 var(--l-body); color: var(--l-ink); white-space: nowrap; animation: pp-check .5s var(--ease) backwards; transition: transform .6s var(--ease), background-color .45s var(--ease), color .45s var(--ease), box-shadow .45s var(--ease); }
+.pp-chip svg { flex: none; }
+.pp-chip b { font-weight: 500; color: var(--l-ink-3); margin-left: -2px; }
+@keyframes pp-check { 0% { color: var(--l-ink-3); background: var(--l-bg-2); box-shadow: 0 0 0 1px transparent, 0 0 0 transparent; transform: none; } 35% { color: var(--l-bg); background: var(--l-ink); transform: scale(1.06); } 100% { color: var(--l-ink); background: var(--l-bg); transform: none; } }
+.pp-chip.rest { color: var(--l-ink-3); background: var(--l-bg-2); box-shadow: 0 0 0 1px transparent, 0 0 0 transparent; }
+.pp-chip.pick { color: var(--l-bg); background: var(--l-ink); box-shadow: 0 0 0 1px var(--l-ink), var(--l-shadow-2); transform: translateZ(var(--l-z2)) translateX(6px); }
+/* the chosen chip connects to the chat: an ink line that grows from the chip (transform only), and a dot where it meets the card */
+.pp-link { position: absolute; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--l-ink); transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s var(--ease) .2s; }
+.pp-link.on { transform: scaleX(1); }
+.pp-dock { position: absolute; left: -8px; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--l-ink); box-shadow: 0 0 0 4px var(--l-bg); animation: pp-dock .45s var(--ease) .75s both; }
+/* 2 px above the card so the whole dot shows on its edge */
+@keyframes pp-dock { from { opacity: 0; transform: translateZ(2px) scale(.3); } to { opacity: 1; transform: translateZ(2px); } }
+
+.pp-nums { position: absolute; left: 0; bottom: 0; display: flex; gap: 64px; }
+
+.pp-nums > div { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+
+/* the chat */
+.pp-phone-w { position: absolute; left: 676px; top: 0; width: 440px; height: 876px; transform-style: preserve-3d; }
+/* the chat card is .l-z1 (no overflow clip: the film still and the bubble stand above it) */
+.pp-phone { position: absolute; inset: 0; }
+.pp-phone.l-z1 { border-radius: 32px; }
+.pp-try span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--l-ink-3); opacity: 0; animation: pp-try .34s linear both; }
+@keyframes pp-try { 0% { opacity: 0; transform: scale(.94); } 30%, 55% { opacity: .7; transform: none; } 100% { opacity: 0; transform: scale(1.04); } }
+.pp-acct { position: absolute; left: 24px; right: 24px; top: 24px; display: flex; align-items: center; gap: 16px; }
+.pp-logo { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--l-bg-2); overflow: hidden; color: var(--l-ink-2); }
+.pp-logo.dark { background: var(--l-ink); }
+.pp-logo img { width: 84%; height: 84%; object-fit: contain; display: block; }
+.pp-acct b { display: flex; align-items: center; gap: 8px; font: 600 24px/1.2 var(--l-body); color: var(--l-ink); }
+.pp-acct div > span { display: block; font: 400 20px/1.3 var(--l-body); color: var(--l-ink-3); margin-top: 2px; white-space: nowrap; }
+.pp-thread { position: absolute; left: 20px; right: 20px; top: 112px; bottom: 26px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; transform-style: preserve-3d; }
+.pp-bubble { max-width: 100%; padding: 16px 20px 18px; background: var(--l-ink); color: #fff; animation: pp-bub .7s var(--ease) both; }
+/* the bubble is .l-z3: it rises from the card to its height, then the words are written into it */
+.pp-bubble.l-z3 { border-radius: 26px 26px 8px 26px; }
+@keyframes pp-bub { from { opacity: 0; transform: translateZ(0) scale(.96); } to { opacity: 1; transform: translateZ(var(--l-z3)); } }
+.pp-bubble.ig { background: linear-gradient(165deg, #7a4bff 0%, #4f6bf7 50%, #3797f0 100%); }
+.pp-text { font: 400 24px/1.3 var(--l-body); }
+.pp-l { display: block; }
+.pp-l + .pp-l { margin-top: 10px; }
+.pp-w { opacity: 0; animation: pp-word .18s linear both; }
+@keyframes pp-word { from { opacity: 0; } to { opacity: 1; } }
+.pp-film { position: relative; width: 400px; height: 300px; margin-top: 8px; overflow: hidden; opacity: 0; animation: pp-pic .7s var(--ease) both; }
+/* the film still is .l-z2 */
+.pp-film.l-z2 { border-radius: 22px 8px 22px 22px; }
+@keyframes pp-pic { from { opacity: 0; transform: translateZ(0) scale(.96); } to { opacity: 1; transform: translateZ(var(--l-z2)); } }
+/* the picture keeps moving while the beat is up: a slow push-in, transform only */
+.pp-film img { width: 100%; height: 100%; object-fit: cover; object-position: 0 50%; transform-origin: 0 50%; display: block; animation: pp-push 14s ease-in-out infinite alternate; }
+@keyframes pp-push { from { transform: scale(1); } to { transform: scale(1.08); } }
+.pp-film svg { position: absolute; right: 16px; top: 16px; }
+.pp-not { margin-top: 16px; font: 600 24px/1.25 var(--l-body); color: var(--l-ink); }

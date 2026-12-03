@@ -1,0 +1,79 @@
+{
+ "id": "m068",
+ "kind": "mutant",
+ "changed_files": [
+  "packages/excalidraw/subset/woff2/woff2-wasm.ts"
+ ],
+ "base_commit": "548eff0c3dedbee7a1839f66940098e65d9446a2",
+ "identical_to_base": false,
+ "changed_test_files": [
+  "packages/excalidraw/tests/element/frame.test.tsx",
+  "packages/excalidraw/tests/hostAbstraction.test.tsx",
+  "packages/excalidraw/tests/scene/export.test.ts"
+ ],
+ "detail": {
+  "packages/excalidraw/tests/element/frame.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "arrows in frames should not clip an arrow, nor its label, to its frame": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/hostAbstraction.test.tsx": {
+   "file_status": [
+    "passed",
+    "passed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "headless (server-side) export exports the rest of the scene when an element fails to render": [
+     "passed",
+     "pending"
+    ],
+    "headless (server-side) export renders a scene with no browser globals, through an injected environment": [
+     "passed",
+     "pending"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/scene/export.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 14,
+   "examples": {
+    "export inputs loads fonts into the document it's given (e.g. a popout window's)": [
+     "passed",
+     "failed"
+    ],
+    "export inputs loads fonts through environment.loadFonts": [
+     "passed",
+     "failed"
+    ],
+    "export inputs without a document font set (e.g. a DOM shim like linkedom) embeds a resolved font with no `window`, `document` or `FontFace` at all (i.e. Node)": [
+     "passed",
+     "failed"
+    ],
+    "export inputs without a document font set (e.g. a DOM shim like linkedom) exports without loading fonts, warning once": [
+     "passed",
+     "failed"
+    ],
+    "export inputs without a document font set (e.g. a DOM shim like linkedom) loads fonts into a worker's own font set": [
+     "passed",
+     "failed"
+    ]
+   }
+  }
+ },
+ "exit": 1,
+ "wall_s": 108.3,
+ "files_seen": 161,
+ "host": "box-node-484a8dd45c6f2855"
+}

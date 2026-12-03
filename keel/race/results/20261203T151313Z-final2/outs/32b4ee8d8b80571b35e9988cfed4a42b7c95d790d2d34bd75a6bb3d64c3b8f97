@@ -1,0 +1,210 @@
+{
+  "private": true,
+  "name": "excalidraw-monorepo",
+  "packageManager": "pnpm@11.28.12",
+  "devDependencies": {
+    "@babel/preset-env": "7.26.9",
+    "@excalidraw/common": "workspace:*",
+    "@excalidraw/eslint-config": "1.0.3",
+    "@excalidraw/prettier-config": "1.0.2",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.2.0",
+    "@types/chai": "4.3.0",
+    "@types/jest": "27.4.0",
+    "@types/lodash.throttle": "4.1.7",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "@types/react-dom": "19.0.4",
+    "@types/socket.io-client": "3.0.0",
+    "@vitejs/plugin-react": "3.1.0",
+    "@vitest/coverage-v8": "3.0.7",
+    "@vitest/ui": "2.0.5",
+    "chai": "4.3.6",
+    "dotenv": "16.0.1",
+    "esbuild": "0.19.10",
+    "esbuild-sass-plugin": "2.16.0",
+    "eslint": "7.32.0",
+    "eslint-config-prettier": "8.5.0",
+    "eslint-config-react-app": "7.0.1",
+    "eslint-plugin-import": "2.31.0",
+    "eslint-plugin-prettier": "3.3.1",
+    "fake-indexeddb": "3.1.7",
+    "fonteditor-core": "2.4.0",
+    "http-server": "14.1.1",
+    "husky": "7.0.4",
+    "jest-diff": "29.7.0",
+    "jsdom": "22.1.0",
+    "lint-staged": "12.3.7",
+    "pepjs": "0.5.3",
+    "playwright": "1.58.2",
+    "prettier": "2.6.2",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vite-plugin-checker": "0.7.2",
+    "vite-plugin-ejs": "1.7.0",
+    "vite-plugin-pwa": "0.21.1",
+    "vite-plugin-svgr": "4.2.0",
+    "vitest": "3.0.6",
+    "vitest-canvas-mock": "0.3.3",
+    "wawoff2": "2.0.1",
+    "which": "4.0.0"
+  },
+  "engines": {
+    "node": ">=22.13.0",
+    "pnpm": ">=11.0.0"
+  },
+  "homepage": ".",
+  "prettier": "@excalidraw/prettier-config",
+  "scripts": {
+    "build:app:docker": "pnpm --dir excalidraw-app build:app:docker",
+    "build:app": "pnpm --dir excalidraw-app build:app",
+    "build:common": "pnpm --dir packages/common build:esm",
+    "build:element": "pnpm --dir packages/element build:esm",
+    "build:history": "pnpm --dir packages/history build:esm",
+    "build:excalidraw": "pnpm --dir packages/excalidraw build:esm",
+    "build:math": "pnpm --dir packages/math build:esm",
+    "build:fractional-indexing": "pnpm --dir packages/fractional-indexing build:esm",
+    "build:laser-pointer": "pnpm --dir packages/laser-pointer build:esm",
+    "build:packages": "pnpm build:common && pnpm build:fractional-indexing && pnpm build:laser-pointer && pnpm build:math && pnpm build:element && pnpm build:history && pnpm build:excalidraw",
+    "build:version": "pnpm --dir excalidraw-app build:version",
+    "stats:bundle": "pnpm --dir excalidraw-app exec cross-env VITE_APP_ENABLE_TRACKING=true vite build --config ..<ROOT>/scripts/stats/vite.config.mts",
+    "stats:perf": "node .<ROOT>/scripts/stats/perf.mjs",
+    "stats:compare": "node .<ROOT>/scripts/stats/perf.mjs --compare",
+    "build": "pnpm --dir excalidraw-app build",
+    "build:preview": "pnpm --dir excalidraw-app build:preview",
+    "start": "pnpm --dir excalidraw-app start",
+    "start:production": "pnpm --dir excalidraw-app start:production",
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+crowdin.yml
+dev-docs
+docker-compose.yml
+Dockerfile
+examples
+excalidraw-app
+firebase-project
+LICENSE
+node_modules
+package.json
+packages
+pnpm-lock.yaml
+pnpm-workspace.yaml
+public
+README.md
+scripts
+setupTests.ts
+tsconfig.json
+vercel.json
+vitest.config.mts
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/src/appEventBus.test.ts (4 tests) <D>
+ ✓ packages/common/tests/binary-heap.test.ts (11 tests) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/renderEnvironmentCaches.test.ts (2 tests) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/element/tests/sizeHelpers.test.ts (7 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/FontPicker/fontProviderInfo.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/TTDDialog/common.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Trans.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/hoc/withInternalFallback.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/data/library.test.ts (1 test) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/mermaid.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/renderer/helpers.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/appStateHooks.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/distribute.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/groups.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/element/typeChecks.test.ts (5 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/eyeDropper.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > creates no IntersectionObserver without font providers
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st spy call:
+
+    Array []
+
+Number of calls: 1
+
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:181:31
+    179|       await screen.findByText("Excalifont");
+    180|
+    181|       expect(constructed).not.toHaveBeenCalled();
+       |                               ^
+    182|     } finally {
+    183|       global.IntersectionObserver = originalIntersectionObserver;
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > registers a visible available font before previewing it
+AssertionError: expected "spy" to be called 1 times, but got 0 times
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:626:53
+    624|       fireEvent.click(queryByTestId("font-family-show-fonts")!);
+    625|       const fontButton = (await screen.findByText("Kings")).closest("b…
+    626|       await waitFor(() => expect(deferred.resolver).toHaveBeenCalledTi…
+       |                                                     ^
+    627|       fireEvent.mouseMove(fontButton);
+    628|       expect(API.getElement(text).fontFamily).toBe(initialFontFamily);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > shows the retry state when registering a visible font fails
+AssertionError: expected "spy" to be called 1 times, but got 0 times
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:663:43
+    661|       await screen.findByText("BrokenVisible");
+    662|
+    663|       await waitFor(() => expect(resolve).toHaveBeenCalledTimes(1));
+       |                                           ^
+    664|       await waitFor(() =>
+    665|         expect(screen.getByText("BrokenVisible").closest("button")).to…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  3 failed | 2967 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

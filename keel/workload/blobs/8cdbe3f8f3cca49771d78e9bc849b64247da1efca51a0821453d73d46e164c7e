@@ -1,0 +1,75 @@
+1:export const PRECISION = 10e-5;
+32:export const isCloseTo = (a: number, b: number, precision = PRECISION) =>
+----
+9:  return polygonClose(points) as Polygon<Point>;
+10-}
+11-
+12-export function polygonFromPoints<Point extends GlobalPoint | LocalPoint>(
+13-  points: Point[],
+14-) {
+15:  return polygonClose(points) as Polygon<Point>;
+16-}
+17-
+18-export const polygonIncludesPoint = <Point extends LocalPoint | GlobalPoint>(
+19-  point: Point,
+20-  polygon: Polygon<Point>,
+21-) => {
+22-  const x = point[0];
+23-  const y = point[1];
+24-  let inside = false;
+25-
+26-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+27-    const xi = polygon[i][0];
+28-    const yi = polygon[i][1];
+29-    const xj = polygon[j][0];
+30-    const yj = polygon[j][1];
+31-
+32-    if (
+33-      ((yi > y && yj <= y) || (yi <= y && yj > y)) &&
+34-      x < ((xj - xi) * (y - yi)) / (yj - yi) + xi
+35-    ) {
+--
+71:function polygonClose<Point extends LocalPoint | GlobalPoint>(
+72-  polygon: Point[],
+73-) {
+74-  return polygonIsClosed(polygon)
+75-    ? polygon
+76-    : ([...polygon, polygon[0]] as Polygon<Point>);
+77-}
+78-
+79-export function polygonIsClosed<Point extends LocalPoint | GlobalPoint>(
+80-  polygon: readonly Point[],
+81-  tolerance: number = PRECISION,
+82-) {
+----
+  enclosedElements.clear();
+  intersectedElements.clear();
+  const lassoBounds = lassoPath.reduce(
+    (acc, item) => {
+      return [
+        Math.min(acc[0], item[0]),
+        Math.min(acc[1], item[1]),
+        Math.max(acc[2], item[0]),
+        Math.max(acc[3], item[1]),
+      ];
+    },
+    [Infinity, Infinity, -Infinity, -Infinity],
+  ) as Bounds;
+  const lassoPolygon = polygonFromPoints(path);
+  const containBounds: Bounds = [
+    lassoBounds[0] - PRECISION,
+    lassoBounds[1] - PRECISION,
+    lassoBounds[2] + PRECISION,
+    lassoBounds[3] + PRECISION,
+  ];
+
+  for (const element of selectableElements) {
+    // Only the visible (frame-clipped) portion of an element is relevant for
+    // selection, so everything outside of its frame is disregarded below
+    const bounds = getElementBounds(element, elementsMap);
+    const clipBounds = getFrameClipBounds(element, bounds, elementsMap);
+
+    // First check if the lasso segment intersects the element's axis-aligned
+    // bounding box as it is much faster than checking intersection against
+    // the element's shape
+    const elementBounds = clipToBounds(bounds, clipBounds);

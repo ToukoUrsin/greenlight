@@ -1,0 +1,61 @@
+packages/element/src/collision.ts:136:export const hitElementItself = ({
+packages/element/src/collision.ts-137-  point,
+packages/element/src/collision.ts-138-  element,
+packages/element/src/collision.ts-139-  threshold,
+packages/element/src/collision.ts-140-  elementsMap,
+packages/element/src/collision.ts-141-  frameNameBound = null,
+packages/element/src/collision.ts-142-  overrideShouldTestInside = false,
+packages/element/src/collision.ts-143-}: HitTestArgs) => {
+packages/element/src/collision.ts-144-  // Return cached result if the same point and element version is tested again.
+packages/element/src/collision.ts-145-  // A cached hit stays valid for any larger threshold, while a cached miss
+packages/element/src/collision.ts-146-  // stays valid only for a threshold no larger than the cached one (a larger
+packages/element/src/collision.ts-147-  // threshold could turn a miss into a hit).
+packages/element/src/collision.ts-148-  // Skipped for container-bound labels — their position can change without
+packages/element/src/collision.ts-149-  // their version being bumped (see ElementBounds.getBounds).
+packages/element/src/collision.ts-150-  if (
+packages/element/src/collision.ts-151-    !isBoundToContainer(element) &&
+packages/element/src/collision.ts-152-    cachedPoint &&
+packages/element/src/collision.ts-153-    pointsEqual(point, cachedPoint) &&
+packages/element/src/collision.ts-154-    (cachedHit ? cachedThreshold <= threshold : cachedThreshold >= threshold) &&
+packages/element/src/collision.ts-155-    overrideShouldTestInside === cachedOverrideShouldTestInside &&
+packages/element/src/collision.ts-156-    frameNameBoundsEqual(frameNameBound, cachedFrameNameBound)
+packages/element/src/collision.ts-157-  ) {
+packages/element/src/collision.ts-158-    const derefElement = cachedElement?.deref();
+packages/element/src/collision.ts-159-    if (
+packages/element/src/collision.ts-160-      derefElement &&
+packages/element/src/collision.ts-161-      derefElement.id === element.id &&
+packages/element/src/collision.ts-162-      derefElement.version === element.version &&
+packages/element/src/collision.ts-163-      derefElement.versionNonce === element.versionNonce
+packages/element/src/collision.ts-164-    ) {
+packages/element/src/collision.ts-165-      return cachedHit;
+packages/element/src/collision.ts-166-    }
+packages/element/src/collision.ts-167-  }
+packages/element/src/collision.ts-168-
+packages/element/src/collision.ts-169-  // Hit test against a frame's name
+packages/element/src/collision.ts-170-  const hitFrameName = frameNameBound
+packages/element/src/collision.ts-171-    ? isPointWithinBounds(
+packages/element/src/collision.ts-172-        pointFrom(frameNameBound.x - threshold, frameNameBound.y - threshold),
+packages/element/src/collision.ts-173-        point,
+packages/element/src/collision.ts-174-        pointFrom(
+packages/element/src/collision.ts-175-          frameNameBound.x + frameNameBound.width + threshold,
+packages/element/src/collision.ts-176-          frameNameBound.y + frameNameBound.height + threshold,
+packages/element/src/collision.ts-177-        ),
+packages/element/src/collision.ts-178-      )
+packages/element/src/collision.ts-179-    : false;
+packages/element/src/collision.ts-180-
+packages/element/src/collision.ts-181-  // Hit test against the extended, rotated bounding box of the element first
+packages/element/src/collision.ts-182-  const bounds = getElementBounds(element, elementsMap, true);
+packages/element/src/collision.ts-183-  const hitBounds = isPointInRotatedBounds(
+packages/element/src/collision.ts-184-    point,
+packages/element/src/collision.ts-185-    bounds,
+packages/element/src/collision.ts-186-    element.angle,
+packages/element/src/collision.ts-187-    // Freedraw bounds follow the centerline points, but the ink extends past them
+packages/element/src/collision.ts-188-    isFreeDrawElement(element)
+packages/element/src/collision.ts-189-      ? threshold + getFreedrawMaxStrokeRadius(element)
+packages/element/src/collision.ts-190-      : threshold,
+packages/element/src/collision.ts-191-  );
+packages/element/src/collision.ts-192-
+packages/element/src/collision.ts-193-  // PERF: Bail out early if the point is not even in the
+packages/element/src/collision.ts-194-  // rotated bounding box or not hitting the frame name (saves 99%)
+packages/element/src/collision.ts-195-  if (!hitBounds && !hitFrameName) {
+packages/element/src/collision.ts-196-    return false;

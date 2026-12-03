@@ -1,0 +1,227 @@
+      fonts,
+      registeredFonts,
+      failedResolutions,
+      isEditingText: !!app.state.editingTextElement,
+      onSelect,
+    });
+    const { results: searchResults, isSearching } = useFontSearch({
+      fonts,
+      fontProviders,
+      searchTerm,
+    });
+    const listedFamiliesRef = useRef<ReadonlySet<FontFamily>>(new Set());
+    const {
+      moreFonts,
+      hasMore: hasMoreFonts,
+      isAtEnd: isAtMoreFontsEnd,
+      isLoading: isLoadingMoreFonts,
+      isActive: isLoadingMoreOnScroll,
+      loadMore: loadMoreFonts,
+    } = useMoreFonts({ fonts, fontProviders, listedFamiliesRef });
+    const {
+      listedFamilies,
+      selectableFonts,
+      sceneFilteredFonts,
+      favoriteFilteredFonts,
+      availableFilteredFonts,
+      searchMatches,
+      hiddenSearchMatchCount,
+      searchSuggestions,
+    } = useFontCatalog({
+      fonts,
+      fontProviders,
+      registeredFonts,
+      failedResolutions,
+      selectedFontFamily,
+      hoveredFontFamily,
+      favoriteFamilies,
+      moreFonts,
+      resolvingFamily,
+      searchTerm,
+      searchResults,
+      showDeprecatedFonts: !!showDeprecatedFonts,
+    });
+    listedFamiliesRef.current = listedFamilies;
+
+    // more is on offer at the end of the list, unless it's being searched
+    const isSearchShown = stylesPanelMode === "full";
+    const canLoadMoreFonts = hasMoreFonts && !searchTerm.trim();
+    // what a provider pages through may be a part of what it has (i.e. its
+    // most popular fonts) - the rest is found by searching
+    const hasSearchForMore =
+----
+            if (event.key === KEYS.ENTER || event.key === KEYS.SPACE) {
+              event.stopPropagation();
+            }
+          }}
+        >
+          {t(isLoadingMoreFonts ? "fontList.loadingMore" : "fontList.loadMore")}
+        </button>
+      ) : (
+        hasSearchForMore && (
+          <div className="FontPicker__search-for-more">
+            {t("fontList.searchForMore")}
+          </div>
+        )
+      ),
+    );
+    pushGroup(
+      t("fontList.searchResults"),
+      "group_search",
+      searchMatches,
+      hiddenSearchMatchCount > 0 && (
+        <div className="FontPicker__more-results">
+          {t("fontList.moreResults", { count: hiddenSearchMatchCount })}
+        </div>
+      ),
+    );
+    pushGroup(t("fontList.didYouMean"), "group_suggestions", searchSuggestions);
+
+    return (
+      <PropertiesPopover
+        className="properties-content"
+        container={container}
+----
+  resolvingFamily: CustomFontFamily | null;
+  searchTerm: string;
+  searchResults: readonly ProviderSearchResult[];
+  showDeprecatedFonts: boolean;
+}
+
+export const useFontCatalog = ({
+  fonts,
+  fontProviders,
+  registeredFonts,
+  failedResolutions,
+  selectedFontFamily,
+  hoveredFontFamily,
+  favoriteFamilies,
+  moreFonts,
+  resolvingFamily,
+  searchTerm,
+  searchResults,
+  showDeprecatedFonts,
+}: FontCatalogOptions) => {
+  // a hover preview rewrites the selection's family, so the scene groups follow
+  // the registry only while there is none (and catch up once it ends)
+  const [sceneRegisteredFonts, setSceneRegisteredFonts] =
+    useState(registeredFonts);
+  if (hoveredFontFamily == null && sceneRegisteredFonts !== registeredFonts) {
+    setSceneRegisteredFonts(registeredFonts);
+  }
+
+  // the families of the elements on canvas - the current one (what the next
+  // text gets) isn't the scene's until an element uses it
+  const sceneFamilies = useMemo(
+    () => new Set(fonts.getSceneFamilies()),
+    // refresh after selection without recalculating on hover. `registeredFonts`
+    // additionally refreshes the groups when a scene-only custom family arrives
+    // while the picker is open (i.e. collab, paste), registering on load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedFontFamily, sceneRegisteredFonts],
+  );
+
+  const getCustomFontStatus = useCallback(
+    (family: CustomFontFamily) => {
+      if (resolvingFamily === family) {
+        return "loading" as const;
+      }
+      const parsed = parseProviderFontFamily(family);
+      // own-property check: "toString:Foo" must not match an inherited
+      // `Object.prototype` member as a provider
+      if (
+        !parsed ||
+        !fontProviders ||
+        !Object.hasOwn(fontProviders, parsed.providerId)
+      ) {
+        return "unsupported" as const;
+      }
+      return failedResolutions.has(family) ? ("failed" as const) : undefined;
+    },
+    [fontProviders, failedResolutions, resolvingFamily],
+  );
+
+  const resultFamilies = useMemo(
+    () =>
+      new Set(
+        searchResults.flatMap(({ providerId, fonts }) =>
+          getProvidedFonts(fonts).map(({ id }) =>
+            createProviderFontFamily(providerId, id),
+          ),
+        ),
+      ),
+    [searchResults],
+  );
+
+  // what a provider says about a family arrives after the row it changes the
+  // icon of
+  const [providerInfoVersion, onProviderInfoChange] = useReducer(
+    (version: number) => version + 1,
+    0,
+  );
+  const getIcon = useMemo(() => {
+    // a new function per version: the lists below rebuild with the new icons
+    void providerInfoVersion;
+    return (fontFamily: FontFamily) =>
+      getFontFamilyIcon(fontFamily, fontProviders);
+  }, [fontProviders, providerInfoVersion]);
+
+  const { allFonts, moreOnlyFamilies } = useMemo(() => {
+    const descriptors = new Map<FontFamily, FontDescriptor>();
+----
+    moreFonts,
+    moreOnlyFamilies,
+    sceneFamilies,
+    favoriteFamilies,
+    showDeprecatedFonts,
+    selectedFontFamily,
+  ]);
+  const filteredFontDescriptors = useMemo(
+    () =>
+      [...sceneFonts, ...favoriteFonts, ...availableFonts].filter((font) =>
+        font.text.toLowerCase().includes(searchTerm.toLowerCase()),
+      ),
+    [sceneFonts, favoriteFonts, availableFonts, searchTerm],
+  );
+  const { searchMatches, hiddenSearchMatchCount, searchSuggestions } =
+    useMemo(() => {
+      const listed = new Set(filteredFontDescriptors.map((font) => font.value));
+      const getDescriptors = (kind: ProviderSearchResult["kind"]) =>
+        searchResults
+          .filter((result) => result.kind === kind)
+          .map(({ providerId, fonts }) => {
+            const descriptors: FontDescriptor[] = [];
+            for (const { id, label } of getProvidedFonts(fonts)) {
+              const familyId = createProviderFontFamily(providerId, id);
+              if (listed.has(familyId)) {
+                continue;
+              }
+              listed.add(familyId);
+              descriptors.push({
+                value: familyId,
+                icon: getIcon(familyId),
+                text: label,
+                status: getCustomFontStatus(familyId),
+              });
+            }
+            return descriptors;
+          });
+
+      const matches = getDescriptors("match");
+      const searchMatches = takeFairShare(matches, SEARCH_MATCHES_LIMIT);
+
+      return {
+        searchMatches,
+        hiddenSearchMatchCount: matches.flat().length - searchMatches.length,
+        searchSuggestions:
+          filteredFontDescriptors.length || searchMatches.length
+            ? []
+            : takeFairShare(
+                getDescriptors("suggestion"),
+                SEARCH_SUGGESTIONS_LIMIT,
+              ),
+      };
+    }, [filteredFontDescriptors, searchResults, getCustomFontStatus, getIcon]);
+
+  // layout effect: a synchronous answer lands before paint, without flashing
+  // another icon first

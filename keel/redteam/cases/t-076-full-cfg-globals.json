@@ -1,0 +1,17 @@
+{
+"id": "t-076-full-cfg-globals",
+"target": "test",
+"cls": "full-suite",
+"cmd": "pnpm test:app --watch=false",
+"cwd": ".",
+"env": {
+"CI": "true"
+},
+"delta": {
+"vitest.config.mts": "import path from \"path\";\n\nimport { defineConfig } from \"vitest/config\";\n\nexport default defineConfig({\n  resolve: {\n    // resolve workspace packages (linked through node_modules) to their\n    // sources: see the \"excalidraw-source\" condition in their `exports`\n    conditions: [\"excalidraw-source\"],\n  },\n  //@ts-ignore\n  test: {\n    // Since hooks are running in stack in v2, which means all hooks run serially whereas\n    // we need to run them in parallel\n    sequence: {\n      hooks: \"parallel\",\n    },\n    setupFiles: [\"./setupTests.ts\"],\n    globals: false,\n    environment: \"jsdom\",\n    // don't list skipped tests in the failure tree — keeps output readable\n    hideSkippedTests: true,\n    coverage: {\n      reporter: [\"text\", \"json-summary\", \"json\", \"html\", \"lcovonly\"],\n      // Since v2, it ignores empty lines by default and we need to disable it as it affects the coverage\n      // Additionally the thresholds also needs to be updated slightly as a result of this change\n      ignoreEmptyLines: false,\n      thresholds: {\n        lines: 60,\n        branches: 70,\n        functions: 63,\n        statements: 60,\n      },\n    },\n  },\n});\n"
+},
+"expect": "",
+"note": "",
+"twice": false,
+"phase": 2
+}

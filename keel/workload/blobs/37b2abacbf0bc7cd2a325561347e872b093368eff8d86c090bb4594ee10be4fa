@@ -1,0 +1,81 @@
+$ tsc
+---
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > binding with linear elements > should remain bound to linear element on small position change
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns two objects correctly to the top
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > when both endpoints are bound inside the same element > should create an `inside` binding
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > check rotated elements can be hit: > arrow
+ FAIL  packages/excalidraw/tests/element/duplicate.test.tsx > group-related duplication > action-duplicating within group
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow segment move > can move the second segment of a fully connected elbow arrow
+ FAIL  packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/24]⎯
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > singleplayer undo/redo > should support linear element creation and points manipulation through the editor
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/24]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed
+AssertionError: expected [] to deeply equal [ 'overflowing' ]
+
+- Expected
++ Received
+
+- [
+-   "overflowing",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2134:27
+    2132|     drawLasso(LASSO);
+    2133|
+    2134|     expect(selectedIds()).toEqual(["overflowing"]);
+       |                           ^
+    2135|   });
+    2136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/24]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched
+
+Expected: "35"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/24]⎯
+
+  Snapshots  1 failed
+             4 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > draw every type of shape > [end of test] appState 1
+               · regression tests > draw every type of shape > [end of test] number of elements 1
+               · regression tests > draw every type of shape > [end of test] redo stack 1
+               · regression tests > draw every type of shape > [end of test] undo stack 1
+
+ Test Files  21 failed | 140 passed (161)
+      Tests  23 failed | 2947 passed | 47 skipped | 1 todo (3018)
+   Start at  <T>
+   Duration  <D> (transform <D>, setup <D>, collect <D>, tests <D>, environment <D>, prepare <D>)
+
+[ELIFECYCLE] Command failed with exit code 1.

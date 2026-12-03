@@ -1,0 +1,15 @@
+import { it } from "vitest";
+import { pointFrom, lineSegment } from "@excalidraw/math";
+import { intersectElementWithLineSegment, deconstructRectanguloidElement } from "../";
+import { newStickyNoteElement } from "../newElement";
+import { arrayToMap } from "@excalidraw/common";
+it("dbg", () => {
+  const sticky = newStickyNoteElement({ type: "stickynote", x: 0, y: 0, width: 250, height: 250, roundness: { type: 3 } as any });
+  const m = arrayToMap([sticky]);
+  const seg = lineSegment(pointFrom(125, 125), pointFrom(-10, -10));
+  console.log("ROUND", JSON.stringify(sticky.roundness), "BOUNDS?");
+  const [sides, corners] = deconstructRectanguloidElement(sticky as any, 0);
+  console.log("SIDES", JSON.stringify(sides));
+  console.log("CORNERS", JSON.stringify(corners));
+  console.log("HITS", JSON.stringify(intersectElementWithLineSegment(sticky, m, seg as any, 0, true)));
+});

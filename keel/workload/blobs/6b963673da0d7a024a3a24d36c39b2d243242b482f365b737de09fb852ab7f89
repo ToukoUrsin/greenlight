@@ -1,0 +1,21 @@
+          : undefined;
+
+        this.store.scheduleMicroAction({
+          action: captureUpdate,
+          elements: nextElements,
+          appState: observedAppState,
+        });
+      }
+
+      if (appState) {
+        this.setState(appState as Pick<AppState, K> | null);
+      }
+
+      if (elements) {
+        this.scene.replaceAllElements(elements);
+      }
+
+      this.fonts.onSceneUpdated(
+        elements,
+        appState as Pick<AppState, "currentItemFontFamily"> | null,
+      );

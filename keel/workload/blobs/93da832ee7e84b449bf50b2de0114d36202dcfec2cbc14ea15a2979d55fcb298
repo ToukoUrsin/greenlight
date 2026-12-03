@@ -1,0 +1,13 @@
+packages/common/src/points.ts:69:export const getGridPoint = (
+packages/common/src/points.ts-70-  x: number,
+packages/common/src/points.ts-71-  y: number,
+packages/common/src/points.ts-72-  gridSize: NullableGridSize,
+packages/common/src/points.ts-73-): GlobalPoint => {
+packages/common/src/points.ts-74-  if (gridSize) {
+packages/common/src/points.ts-75-    return pointFrom<GlobalPoint>(
+packages/common/src/points.ts-76-      Math.round(x / gridSize) * gridSize,
+packages/common/src/points.ts-77-      Math.round(y / gridSize) * gridSize,
+packages/common/src/points.ts-78-    );
+packages/common/src/points.ts-79-  }
+packages/common/src/points.ts-80-  return pointFrom<GlobalPoint>(x, y);
+packages/common/src/points.ts-81-};

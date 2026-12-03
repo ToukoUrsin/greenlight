@@ -1,0 +1,19 @@
+{
+ "id": "m066",
+ "file": "packages/excalidraw/components/FontPicker/useFontResolution.ts",
+ "line": 60,
+ "op": "logic-flip",
+ "description": "logic-flip at packages/excalidraw/components/FontPicker/useFontResolution.ts:60: 'isEditingText && !options?.keepOpen ? saveCaretPosition() : null;' -> 'isEditingText || !options?.keepOpen ? saveCaretPosition() : null;'",
+ "package": "excalidraw",
+ "orig_line": "        isEditingText && !options?.keepOpen ? saveCaretPosition() : null;",
+ "new_line": "        isEditingText || !options?.keepOpen ? saveCaretPosition() : null;",
+ "failing_tests": [
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker provider search keeps focus in the popup after a keep-open selection while editing"
+ ],
+ "tests_run": [
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 18.2,
+ "miner_tsc_s": 11.6
+}

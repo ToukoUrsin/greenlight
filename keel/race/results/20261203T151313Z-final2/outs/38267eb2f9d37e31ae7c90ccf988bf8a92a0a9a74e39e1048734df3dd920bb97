@@ -1,0 +1,123 @@
+  makeNextSelectedElementIds,
+  FlowChartCreator,
+  FlowChartNavigator,
+  getSelectedElements,
+  isFlowchartNodeElement,
+  type LinkDirection,
+} from "@excalidraw/element";
+
+  ExcalidrawElement,
+  NonDeletedExcalidrawElement,
+} from "@excalidraw/element/types";
+
+type FlowchartOperation =
+  | { type: "none" }
+  | { type: "canceled" }
+  | { type: "creating"; pending: PendingExcalidrawElements }
+  | { type: "navigating"; nodeId: ExcalidrawElement["id"] | null }
+  | { type: "committed"; nodes: PendingExcalidrawElements }
+  | { type: "navigationEnded" };
+
+/**
+ * Captures the App state management for the flowchart functionality.
+ */
+export class AppFlowchart {
+  private creator = new FlowChartCreator();
+  private navigator = new FlowChartNavigator();
+
+  constructor(private app: App) {}
+
+  get pendingNodes() {
+    return this.creator.pendingNodes;
+  }
+
+  get isCreatingChart() {
+    return this.creator.isCreatingChart;
+  }
+
+  /** ends any in-progress flowchart creation/navigation session */
+  clear = () => {
+    this.creator.clear();
+    this.navigator.clear();
+  };
+
+55:    const operation = this.resolveKeyboardEventToOperation(event);
+56-
+57-    switch (operation.type) {
+58-      case "none":
+59-        return false;
+60-      case "canceled":
+61-        this.app.triggerRender(true);
+62-        return true;
+63-      case "creating":
+64-        event.preventDefault();
+65-        if (operation.pending.length) {
+66-          this.app.revealIfHidden(operation.pending);
+67-        }
+68-        return true;
+69-      case "navigating": {
+70-        event.preventDefault();
+71-        const node =
+72-          operation.nodeId &&
+73-          this.app.scene.getNonDeletedElementsMap().get(operation.nodeId);
+74-        if (node) {
+75-          this.selectAndReveal(node);
+76-        }
+77-        return true;
+78-      }
+79-      case "committed": {
+80-        if (operation.nodes.length) {
+81-          this.app.insertNewElements(operation.nodes);
+82-        }
+83-
+84-        const firstNode = operation.nodes[0];
+85-        if (firstNode) {
+86-          this.selectAndReveal(firstNode);
+87-        }
+88-
+89-        this.captureUpdate();
+90-        return true;
+91-      }
+92-      case "navigationEnded":
+93-        this.captureUpdate();
+94-        return true;
+95-    }
+--
+98:  private resolveKeyboardEventToOperation(
+99-    event: React.KeyboardEvent | KeyboardEvent,
+100-  ): FlowchartOperation {
+101-    const { creator, navigator, app } = this;
+102-
+103-    if (event.type === "keydown") {
+104-      if (event.key === KEYS.ESCAPE && creator.isCreatingChart) {
+105-        creator.clear();
+106-        return { type: "canceled" };
+107-      }
+108-
+109-      if (!isArrowKey(event.key)) {
+110-        return { type: "none" };
+111-      }
+112-
+113-      if (event[KEYS.CTRL_OR_CMD] && !event.shiftKey) {
+114-        const selectedElements = getSelectedElements(
+115-          app.scene.getNonDeletedElementsMap(),
+116-          app.state,
+117-        );
+118-
+119-        if (
+120-          selectedElements.length === 1 &&
+121-          isFlowchartNodeElement(selectedElements[0])
+122-        ) {
+123-          creator.createNodes(
+124-            selectedElements[0],
+125-            app.state,
+126-            AppFlowchart.getLinkDirectionFromKey(event.key),
+127-            app.scene,
+128-          );
+129-        }
+130-
+131-        return { type: "creating", pending: creator.pendingNodes ?? [] };
+132-      }
+133-
+134-      if (event.altKey) {
+135-        const elementsMap = app.scene.getNonDeletedElementsMap();

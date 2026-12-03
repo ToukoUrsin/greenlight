@@ -1,0 +1,206 @@
+{
+ "host": {
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "family": 25,
+  "model": 117,
+  "nproc": 12,
+  "mem_total_mb": 15281,
+  "kernel": "7.2.11-arch1-1",
+  "virt": "none",
+  "runs_inside_a_vm": false,
+  "host_has_la57": false,
+  "host_has_pcid": false,
+  "firecracker": "Firecracker v1.18.0",
+  "sha256_first16": {
+   "firecracker": "b33f46cd6d88834c",
+   "guest_kernel": "e20e46d0c36c55c0",
+   "guest_image": "9aedd569eb2b5e06"
+  },
+  "loadavg1": 0.79
+ },
+ "measured_at": "2026-12-03T12:25Z",
+ "template": {
+  "mem_mib": 1024,
+  "vcpus": 1,
+  "boot_ms": 652.0,
+  "ready_ms": 0.0,
+  "snapshot_ms": 351.4,
+  "boot_args": "console=ttyS0 reboot=k panic=1 pci=off quiet random.trust_cpu=on no5lvl nopcid init=/keel/init"
+ },
+ "guest": {
+  "cmdline": "console=ttyS0 reboot=k panic=1 pci=off quiet random.trust_cpu=on no5lvl nopcid init=/keel/init pci=off root=/dev/vda ro virtio_mmio.device=4K@0xc0001000:5 virtio_mmio.device=4K@0xc0002000:6",
+  "la57_or_pcid_flags_in_guest": "0"
+ },
+ "cmds": {
+  "true": {
+   "thp": {
+    "n": 30,
+    "e2e_ms_p50": 10.7,
+    "e2e_ms_min": 9.55,
+    "e2e_ms_max": 15.96,
+    "restore_ms_p50": 4.01,
+    "job_ms_p50": 3.62,
+    "pages_dirtied_p50": 341.0,
+    "mb_written_p50": 1.3,
+    "backing_got": [
+     "thp"
+    ]
+   },
+   "hugetlb": {
+    "n": 30,
+    "e2e_ms_p50": 11.13,
+    "e2e_ms_min": 9.76,
+    "e2e_ms_max": 16.8,
+    "restore_ms_p50": 4.28,
+    "job_ms_p50": 2.37,
+    "pages_dirtied_p50": 10752.0,
+    "mb_written_p50": 42.0,
+    "backing_got": [
+     "hugetlb",
+     "thp"
+    ]
+   }
+  },
+  "node -e 1": {
+   "thp": {
+    "n": 30,
+    "e2e_ms_p50": 51.27,
+    "e2e_ms_min": 48.17,
+    "e2e_ms_max": 55.1,
+    "restore_ms_p50": 4.32,
+    "job_ms_p50": 42.66,
+    "pages_dirtied_p50": 2974.0,
+    "mb_written_p50": 11.6,
+    "backing_got": [
+     "thp"
+    ]
+   },
+   "hugetlb": {
+    "n": 30,
+    "e2e_ms_p50": 37.61,
+    "e2e_ms_min": 35.58,
+    "e2e_ms_max": 45.09,
+    "restore_ms_p50": 4.61,
+    "job_ms_p50": 28.34,
+    "pages_dirtied_p50": 30720.0,
+    "mb_written_p50": 120.0,
+    "backing_got": [
+     "hugetlb"
+    ]
+   }
+  },
+  "tsc --version": {
+   "thp": {
+    "n": 30,
+    "e2e_ms_p50": 111.56,
+    "e2e_ms_min": 107.9,
+    "e2e_ms_max": 125.75,
+    "restore_ms_p50": 4.27,
+    "job_ms_p50": 103.14,
+    "pages_dirtied_p50": 8806.0,
+    "mb_written_p50": 34.4,
+    "backing_got": [
+     "thp"
+    ]
+   },
+   "hugetlb": {
+    "n": 30,
+    "e2e_ms_p50": 69.12,
+    "e2e_ms_min": 66.77,
+    "e2e_ms_max": 85.4,
+    "restore_ms_p50": 4.51,
+    "job_ms_p50": 59.28,
+    "pages_dirtied_p50": 31232.0,
+    "mb_written_p50": 122.0,
+    "backing_got": [
+     "hugetlb"
+    ]
+   }
+  }
+ },
+ "first_touch": {
+  "thp": {
+   "dd_8mb": {
+    "mb": 8,
+    "parallel": 1,
+    "wall_ms_p50": 25.18,
+    "job_ms_p50": 17.18,
+    "pages_dirtied_p50": 2972,
+    "backing_got": [
+     "thp"
+    ],
+    "pages_4k_per_s": 81334
+   },
+   "dd_136mb": {
+    "mb": 136,
+    "parallel": 1,
+    "wall_ms_p50": 175.97,
+    "job_ms_p50": 166.54,
+    "pages_dirtied_p50": 36324,
+    "backing_got": [
+     "thp"
+    ],
+    "pages_4k_per_s": 197852
+   },
+   "dd_136mb_parallel": {
+    "mb": 136,
+    "parallel": 4,
+    "wall_ms_p50": 200.77,
+    "job_ms_p50": 188.95,
+    "pages_dirtied_p50": 36327.0,
+    "backing_got": [
+     "thp"
+    ],
+    "pages_4k_per_s": 693649
+   },
+   "us_per_4k_page": 4.558,
+   "us_per_4k_page_whole_job": 4.783,
+   "parallel_speedup_vs_1": 3.51
+  },
+  "hugetlb": {
+   "dd_8mb": {
+    "mb": 8,
+    "parallel": 1,
+    "wall_ms_p50": 23.36,
+    "job_ms_p50": 14.09,
+    "pages_dirtied_p50": 30720,
+    "backing_got": [
+     "hugetlb",
+     "thp"
+    ],
+    "pages_4k_per_s": 87671
+   },
+   "dd_136mb": {
+    "mb": 136,
+    "parallel": 1,
+    "wall_ms_p50": 68.22,
+    "job_ms_p50": 58.31,
+    "pages_dirtied_p50": 57856,
+    "backing_got": [
+     "hugetlb"
+    ],
+    "pages_4k_per_s": 510349
+   },
+   "dd_136mb_parallel": {
+    "mb": 136,
+    "parallel": 2,
+    "wall_ms_p50": 183.17,
+    "job_ms_p50": 118.5,
+    "pages_dirtied_p50": 47094.0,
+    "backing_got": [
+     "hugetlb",
+     "thp"
+    ],
+    "pages_4k_per_s": 380150
+   },
+   "us_per_4k_page": 1.349,
+   "us_per_4k_page_whole_job": 1.675,
+   "parallel_speedup_vs_1": 0.74
+  },
+  "host_itself": {
+   "dd_8mb_ms": 4.51,
+   "dd_136mb_ms": 45.29,
+   "us_per_4k_page": 1.245
+  }
+ }
+}

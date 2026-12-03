@@ -1,0 +1,129 @@
+tsc exit 0
+
+ RUN  v3.0.6 /work/ws/620d0048fd3d/excalidraw
+
+stderr | packages/excalidraw/tests/data/restore.test.ts > restoreElements > should strip element if restore fails
+Error restoring element: Error: FORBIDDEN!
+    at Object.get [as seed] (/work/ws/620d0048fd3d/excalidraw/packages/excalidraw/tests/data/restore.test.ts:702:15)
+    at restoreElement (/work/ws/620d0048fd3d/excalidraw/packages/excalidraw/data/restore.ts:587:3)
+    at /work/ws/620d0048fd3d/excalidraw/packages/excalidraw/data/restore.ts:1023:27
+    at Array.reduce (<anonymous>)
+    at Module.restoreElements (/work/ws/620d0048fd3d/excalidraw/packages/excalidraw/data/restore.ts:1015:28)
+    at /work/ws/620d0048fd3d/excalidraw/packages/excalidraw/tests/data/restore.test.ts:706:38
+    at file:///work/ws/620d0048fd3d/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:174:14
+    at file:///work/ws/620d0048fd3d/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:558:28
+    at file:///work/ws/620d0048fd3d/excalidraw/node_modules/.pnpm/@vitest+runner@3.0.6/node_modules/@vitest/runner/dist/index.js:61:24
+    at new Promise (<anonymous>)
+
+stderr | packages/excalidraw/tests/data/restore.test.ts > repairing bindings > should strip arrow binding if repair throws
+Could not repair binding for element "undefined" out of (undefined) elements
+
+ ❯ packages/excalidraw/tests/data/restore.test.ts (78 tests | 1 failed) 278ms
+   ✓ restoreElements > basic restoreElements
+   ✓ restoreElements > restores created=123 without substituting load or last-update time
+   ✓ restoreElements > restores created=0 without substituting load or last-update time
+   ✓ restoreElements > restores created=null without substituting load or last-update time
+   ✓ restoreElements > restores created=undefined without substituting load or last-update time
+   ✓ restoreElements > preserves creation metadata when repairing duplicate element IDs
+   ✓ restoreElements > should restore transparent sticky note stroke as black
+   ✓ restoreElements > when imported data state is null it should return an empty array of elements
+   ✓ restoreElements > should return empty array when element is null
+   ✓ restoreElements > should not call isInvisiblySmallElement when element is a selection element
+   ✓ restoreElements > should return empty array when input type is not supported
+   ✓ restoreElements > should return empty array when isInvisiblySmallElement is true
+   ✓ restoreElements > should restore text element correctly passing value for each attribute
+   ✓ restoreElements > should not delete empty text element when opts.deleteInvisibleElements is not defined
+   ✓ restoreElements > should restore text element correctly with unknown font family, null text and undefined alignment
+   ✓ restoreElements > should detect the line height of a text element that only has the legacy font prop
+   ✓ restoreElements > should fall back to the font line height when it can't be detected
+   ✓ restoreElements > should sanitize non-finite font sizes on text elements
+   ✓ restoreElements > should clamp restored font ceilings to the sticky note maximum
+   ✓ restoreElements > should clear a font ceiling on text that is not bound to a sticky note
+   ✓ restoreElements > should seed the font ceiling and a visible stroke on a sticky note label
+   ✓ restoreElements > should give a note its label's color when the two drifted apart
+   ✓ restoreElements > should restore the sticky note defaults and top-pick slots
+   × restoreElements > should refit a sticky note together with its label when refreshing dimensions 72ms
+     → expected 28 to be 16 // Object.is equality
+   ✓ restoreElements > should restore freedraw element correctly
+   ✓ restoreElements > should restore only valid freedraw points and keep pressures aligned
+   ✓ restoreElements > should restore freedraw stroke variability
+   ✓ restoreElements > should restore line and draw elements correctly
+   ✓ restoreElements > should restore arrow element correctly
+   ✓ restoreElements > should normalize legacy crowfoot arrowheads on restore
+   ✓ restoreElements > should strip the leaked `moveMidPointsWithElement` prop from linear elements
+   ✓ restoreElements > should strip element if restore fails
+   ✓ restoreElements > should remove imperceptibly small elements
+   ✓ restoreElements > should keep 'imperceptibly' small freedraw/line elements
+   ✓ restoreElements > should restore loop linears correctly
+   ✓ restoreElements > should set arrow element endArrowHead as "arrow" when arrow element endArrowHead is null
+   ✓ restoreElements > should set arrow element endArrowHead as "arrow" when arrow element endArrowHead is undefined
+   ✓ restoreElements > when element.points of a line element is not an array
+   ✓ restoreElements > should restore only valid linear points
+   ✓ restoreElements > should mark extremely large linear elements as deleted to avoid freezing
+   ✓ restoreElements > when the number of points of a line is greater or equal 2
+   ✓ restoreElements > should restore correctly with rectangle, ellipse and diamond elements
+   ✓ restoreElements > bump versions of local duplicate elements when supplied
+   ✓ restoreElements > bump versions of local duplicate elements when supplied even if both have same version
+   ✓ restoreElements > fontFamily > should preserve built-in (numeric) families
+   ✓ restoreElements > fontFamily > should preserve unknown numeric families for forward compatibility
+   ✓ restoreElements > fontFamily > should preserve provider-qualified custom families
+   ✓ restoreElements > fontFamily > should keep values it can't interpret, as master does
+   ✓ restoreElements > fontFamily > should default a missing family
+   ✓ restoreElements > fontFamily > should map legacy `font` names to built-in families
+   ✓ restoreElements > fontFamily > should default unknown legacy `font` names
+   ✓ restoreAppState > should normalize currentItemFontFamily, unlike element fontFamily
+   ✓ restoreAppState > should restore freedraw mode app state values
+   ✓ restoreAppState > when appState is null it should return the local app state property
+   ✓ restoreAppState > when local appState is null but imported app state is supplied
+   ✓ restoreAppState > should restore with imported data
+   ✓ restoreAppState > should migrate legacy current item stroke width to stroke width key
+   ✓ restoreAppState > should restore transparent current sticky note stroke as black
+   ✓ restoreAppState > should restore with current app state when imported data state is undefined
+   ✓ restoreAppState > should return imported data when local app state is null
+   ✓ restoreAppState > should return local app state when imported data state is null
+   ✓ restoreAppState > should return default app state when imported data state and local app state are undefined
+   ✓ restoreAppState > should return default app state when imported data state and local app state are null
+   ✓ restoreAppState > when imported data state has a not allowed Excalidraw Element Types
+   ✓ restoreAppState > should handle appState.openSidebar legacy values
+   ✓ restoreAppState > with zoom in imported data state > when imported data state has zoom as a number
+   ✓ restoreAppState > with zoom in imported data state > when the zoom of imported data state is not a number
+   ✓ restoreAppState > with zoom in imported data state > when the zoom of imported data state zoom is null
+   ✓ repairing bindings > should repair bound arrow label order and fractional index
+   ✓ repairing bindings > should repair bound rectangle label order and fractional index
+   ✓ repairing bindings > should strip arrow binding if repair throws
+   ✓ repairing bindings > should repair container boundElements when repair is true
+   ✓ repairing bindings > should repair containerId of boundElements when repair is true
+   ✓ repairing bindings > should ignore bound element if deleted
+   ✓ repairing bindings > should remove bindings of deleted elements from boundElements when repair is true
+   ✓ repairing bindings > should remove containerId if container not exists when repair is true
+   ✓ restoreLibraryItems creation timestamps > accepts v1 input with missing creation metadata
+   ✓ restoreLibraryItems creation timestamps > accepts v2 input with missing creation metadata
+ ✓ packages/excalidraw/tests/element/bucketFill.test.ts (57 tests) 1284ms
+   ✓ computeBucketFillPolygon > does not re-enumerate dense segment pairs in every spatial cell 858ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/data/restore.test.ts > restoreElements > should refit a sticky note together with its label when refreshing dimensions
+AssertionError: expected 28 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 28
+
+ ❯ packages/excalidraw/tests/data/restore.test.ts:506:27
+    504|     expect(note.baseHeight).toBe(250);
+    505|     expect(note.height).toBeGreaterThan(250);
+    506|     expect(text.fontSize).toBe(STICKY_NOTE_MIN_FONT_SIZE);
+       |                           ^
+    507|     expect(text.baseFontSize).toBe(28);
+    508|     expect(note.height).toBeCloseTo(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 134 passed (135)
+   Start at  12:06:52
+   Duration  21.34s (transform 12.58s, setup 1.15s, collect 35.91s, tests 1.56s, environment 1.35s, prepare 372ms)

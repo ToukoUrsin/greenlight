@@ -1,0 +1,63 @@
+398:import { AppPan } from "./App.pan";
+522:  lastCenter: null,
+621:    getPointerCount: () => gesture.pointers.size,
+627:  public pan: AppPan = new AppPan(this, {
+628:    getPointerCount: () => gesture.pointers.size,
+642:    isGestureActive: () => gesture.pointers.size >= 2 || this.pan.isActive(),
+906:   * Whether canvas navigation — panning & zooming, view-mode style — is
+1002:   * view-mode drag-to-pan — the laser and host-implemented custom tools do;
+1515:      this.pan.isSpaceHeld() ||
+1559:      gesture.pointers.size < 2 &&
+2336:      editorJotaiStore.get(convertElementTypePopupAtom)?.type === "panel";
+3185:    this.pan.setSpaceHeld(false);
+3275:    this.pan.setSpaceHeld(false);
+3281:    gesture.lastCenter = null;
+4697:    const wasMultiTouchGesture = gesture.pointers.size >= 2;
+4705:      gesture.pointers.size < 2 &&
+4817:   *  pans and zooms, `setViewport` navigation) */
+5142:            editorJotaiStore.get(convertElementTypePopupAtom)?.type === "panel"
+5155:              type: "panel",
+5479:      if (event.key === KEYS.SPACE && gesture.pointers.size === 0) {
+5480:        this.pan.setSpaceHeld(true);
+5584:      this.pan.setSpaceHeld(false);
+5770:    } else if (!this.pan.isSpaceHeld()) {
+5845:    return gesture.pointers.size >= 2;
+6818:        !this.pan.isActive()
+6837:    if (this.pan.isNavigating()) {
+7509:        if (!this.pan.isActive()) {
+7512:          this.pan.start(event);
+7661:    if (this.pan.isActive()) {
+7670:    if (this.pan.start(event)) {
+7744:    if (gesture.pointers.size > 1) {
+8024:    this.pan.end();
+8037:    if (gesture.pointers.size === 2) {
+8038:      gesture.lastCenter = getCenter(gesture.pointers);
+8048:   * the two-finger pinch zoom/pan, if any.
+8062:      gesture.pointers.size === 2 &&
+8063:      gesture.lastCenter &&
+8068:      const deltaX = center.x - gesture.lastCenter.x;
+8069:      const deltaY = center.y - gesture.lastCenter.y;
+8070:      gesture.lastCenter = center;
+App.wheel.ts
+App.arrowText.ts
+App.bucketFill.ts
+App.clipboard.ts
+App.context.ts
+App.cursor.ts
+App.drawshape.ts
+App.duplicate.ts
+App.flowchart.ts
+App.fonts.ts
+App.host.ts
+App.modifiers.ts
+App.pan.ts
+App.selectionTool.ts
+App.selection.ts
+AppStateObserver.ts
+App.textTool.ts
+App.text.ts
+App.toolDrag.ts
+App.tsx
+App.viewport.ts
+App.wheel.ts
+App.wrap.ts

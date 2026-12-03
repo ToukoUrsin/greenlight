@@ -1,0 +1,31 @@
+28:export function vectorFromPoint<Point extends GlobalPoint | LocalPoint>(
+29-  p: Point,
+30-  origin: Point = [0, 0] as Point,
+31-  threshold?: number,
+32-  defaultValue: Vector = [0, 1] as Vector,
+33-): Vector {
+34-  const vec = vector(p[0] - origin[0], p[1] - origin[1]);
+35-
+36-  if (threshold && vectorMagnitudeSq(vec) < threshold * threshold) {
+37-    return defaultValue;
+38-  }
+39-
+40-  return vec;
+10-  vectorAdd,
+11-  vectorDot,
+12:  vectorFromPoint,
+13-  vectorScale,
+14-} from "./vector";
+--
+96-  const b = halfHeight;
+97-  const translatedPoint = vectorAdd(
+98:    vectorFromPoint(p),
+99:    vectorScale(vectorFromPoint(center), -1),
+100-  );
+101-
+--
+160-  const ry = e.halfHeight;
+161-
+162:  const dir = vectorFromPoint(s[1], s[0]);
+163-  const diff = vector(s[0][0] - e.center[0], s[0][1] - e.center[1]);
+164-  const mDir = vector(dir[0] / (rx * rx), dir[1] / (ry * ry));

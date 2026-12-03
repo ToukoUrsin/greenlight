@@ -1,0 +1,143 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+Error: Snapshot `contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] number of renders 1` mismatched
+
+Expected: "10"
+Received: "3"
+
+ ❯ checkpoint packages/excalidraw/tests/contextmenu.test.tsx:33:47
+     31|
+     32| const checkpoint = (name: string) => {
+     33|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     34|     `[${name}] number of renders`,
+     35|   );
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:77:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group
+TestingLibraryElementError: Found multiple elements with tool name: rectangle
+
+Here are the matching elements:
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+ ❯ Object.getElementError setupTests.ts:62:21
+     60|   configure({
+     61|     getElementError: (message) => {
+     62|       const error = new Error(message ?? undefined);
+       |                     ^
+     63|       error.name = "TestingLibraryElementError";
+     64|       return error;
+ ❯ getElementError node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ UI.clickTool packages/excalidraw/tests/helpers/ui.ts:455:50
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:571:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group
+Error: Snapshot `contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] number of renders 1` mismatched
+
+Expected: "11"
+Received: "3"
+
+ ❯ checkpoint packages/excalidraw/tests/contextmenu.test.tsx:33:47
+     31|
+     32| const checkpoint = (name: string) => {
+     33|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     34|     `[${name}] number of renders`,
+     35|   );
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:77:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > singleplayer undo/redo > should support duplication of groups, appstate group selection and editing group
+Error: Snapshot `history > singleplayer undo/redo > should support duplication of groups, appstate group selection and editing group > [end of test] element 2 1` mismatched
+
+- Expected
++ Received
+
+@@ -23,8 +23,8 @@
+    "strokeWidth": 2,
+    "type": "rectangle",
+    "updated": 1,
+    "version": 4,
+    "width": 100,
+-   "x": 10,
++   "x": "6.66667",
+    "y": 10,
+  }
+
+ ❯ packages/excalidraw/tests/history.test.tsx:107:23
+    105|     .map(({ seed, versionNonce, ...strippedElement }) => strippedEleme…
+    106|     .forEach((element, i) =>
+    107|       expect(element).toMatchSnapshot(`[${name}] element ${i}`),
+       |                       ^
+    108|     );
+    109|
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:106:6
+ ❯ packages/excalidraw/tests/history.test.tsx:145:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+  Snapshots  8 failed
+             41 obsolete
+             ↳ packages/excalidraw/tests/contextmenu.test.tsx
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] appState 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 0 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 1 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] number of elements 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] redo stack 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] undo stack 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] appState 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 0 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 1 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] number of elements 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] redo stack 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] undo stack 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 0 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 1 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] number of elements 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] redo stack 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] undo stack 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] appState 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 0 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 1 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] number of elements 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] redo stack 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] undo stack 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] appState 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 0 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 1 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] number of elements 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] redo stack 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] undo stack 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] appState 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 0 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 1 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] number of elements 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] redo stack 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] undo stack 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] appState 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 0 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 1 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] number of elements 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] redo stack 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] undo stack 1
+
+ Test Files  2 failed | 159 passed (161)
+      Tests  8 failed | 2962 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,201 @@
+   200	        includeBoundTextValidation: false,
+   201	        shouldThrow: true,
+   202	        ignoreLogs: true,
+   203	      },
+   204	    );
+   205
+   206	    // split mutation so we don't end up in an incosistent state
+   207	    for (const [element, { index }] of elementsUpdates) {
+   208	      mutateElement(element, elementsMap, { index });
+   209	    }
+   210	  } catch (e) {
+   211	    // fallback to default sync
+   212	    syncInvalidIndices(elements);
+   213	  }
+   214
+   215	  return elements as OrderedExcalidrawElement[];
+   216	};
+   217
+   218	/**
+   219	 * Synchronizes all invalid fractional indices within the array order by mutating elements in the passed array.
+   220	 *
+   221	 * WARN: in edge cases it could modify the elements which were not moved, as it's impossible to guess the actually moved elements from the elements array itself.
+   222	 */
+   223	export const syncInvalidIndices = <T extends ExcalidrawElement>(
+   224	  elements: readonly T[],
+   225	): Ordered<T>[] => {
+   226	  const elementsMap = arrayToMap(elements);
+   227	  const indicesGroups = getInvalidIndicesGroups(elements);
+   228	  const elementsUpdates = generateIndices(elements, indicesGroups);
+   229
+   230	  for (const [element, { index }] of elementsUpdates) {
+   231	    mutateElement(element, elementsMap, { index });
+   232	  }
+   233
+   234	  return elements as Ordered<T>[];
+   235	};
+   236
+   237	/**
+   238	 * Synchronizes all invalid fractional indices within the array order by creating new instances of elements with corrected indices.
+   239	 *
+   240	 * WARN: in edge cases it could modify the elements which were not moved, as it's impossible to guess the actually moved elements from the elements array itself.
+   241	 */
+   242	export const syncInvalidIndicesImmutable = (
+   243	  elements: readonly ExcalidrawElement[],
+   244	): SceneElementsMap | undefined => {
+   245	  const syncedElements = arrayToMap(elements);
+   246	  const indicesGroups = getInvalidIndicesGroups(elements);
+   247	  const elementsUpdates = generateIndices(elements, indicesGroups);
+   248
+   249	  for (const [element, { index }] of elementsUpdates) {
+   250	    syncedElements.set(element.id, newElementWith(element, { index }));
+   251	  }
+   252
+   253	  return syncedElements as SceneElementsMap;
+   254	};
+   255
+   256	/**
+   257	 * Get contiguous groups of indices of passed moved elements.
+   258	 *
+   259	 * NOTE: First and last elements within the groups are indices of lower and upper bounds.
+   260	 */
+   261	const getMovedIndicesGroups = (
+   262	  elements: readonly ExcalidrawElement[],
+   263	  movedElements: ElementsMap,
+   264	) => {
+   265	  const indicesGroups: number[][] = [];
+   266
+   267	  let i = 0;
+   268
+   269	  while (i < elements.length) {
+   270	    if (movedElements.has(elements[i].id)) {
+   271	      const indicesGroup = [i - 1, i]; // push the lower bound index as the first item
+   272
+   273	      while (++i < elements.length) {
+   274	        if (!movedElements.has(elements[i].id)) {
+   275	          break;
+   276	        }
+   277
+   278	        indicesGroup.push(i);
+   279	      }
+   280
+   281	      indicesGroup.push(i); // push the upper bound index as the last item
+   282	      indicesGroups.push(indicesGroup);
+   283	    } else {
+   284	      i++;
+   285	    }
+   286	  }
+   287
+   288	  return indicesGroups;
+   289	};
+   290
+   291	/**
+   292	 * Gets contiguous groups of all invalid indices automatically detected inside the elements array.
+   293	 *
+   294	 * WARN: First and last items within the groups do NOT have to be contiguous, those are the found lower and upper bounds!
+   295	 */
+   296	const getInvalidIndicesGroups = (elements: readonly ExcalidrawElement[]) => {
+   297	  const indicesGroups: number[][] = [];
+   298
+   299	  // once we find lowerBound / upperBound, it cannot be lower than that, so we cache it for better perf.
+   300	  let lowerBound: ExcalidrawElement["index"] | undefined = undefined;
+   301	  let upperBound: ExcalidrawElement["index"] | undefined = undefined;
+   302	  let lowerBoundIndex: number = -1;
+   303	  let upperBoundIndex: number = 0;
+   304
+   305	  /** @returns maybe valid lowerBound */
+   306	  const getLowerBound = (
+   307	    index: number,
+   308	  ): [ExcalidrawElement["index"] | undefined, number] => {
+   309	    const lowerBound = elements[lowerBoundIndex]
+   310	      ? elements[lowerBoundIndex].index
+   311	      : undefined;
+   312
+   313	    // we are already iterating left to right, therefore there is no need for additional looping
+   314	    const candidate = elements[index - 1]?.index;
+   315
+   316	    if (
+   317	      (!lowerBound && candidate) || // first lowerBound
+   318	      (lowerBound && candidate && candidate > lowerBound) // next lowerBound
+   319	    ) {
+   320	      // WARN: candidate's index could be higher or same as the current element's index
+   321	      return [candidate, index - 1];
+   322	    }
+   323
+   324	    // cache hit! take the last lower bound
+   325	    return [lowerBound, lowerBoundIndex];
+   326	  };
+   327
+   328	  /** @returns always valid upperBound */
+   329	  const getUpperBound = (
+   330	    index: number,
+   331	  ): [ExcalidrawElement["index"] | undefined, number] => {
+   332	    const upperBound = elements[upperBoundIndex]
+   333	      ? elements[upperBoundIndex].index
+   334	      : undefined;
+   335
+   336	    // cache hit! don't let it find the upper bound again
+   337	    if (upperBound && index < upperBoundIndex) {
+   338	      return [upperBound, upperBoundIndex];
+   339	    }
+   340
+   341	    // set the current upperBoundIndex as the starting point
+   342	    let i = upperBoundIndex;
+   343	    while (++i < elements.length) {
+   344	      const candidate = elements[i]?.index;
+   345
+   346	      if (
+   347	        (!upperBound && candidate) || // first upperBound
+   348	        (upperBound && candidate && candidate > upperBound) // next upperBound
+   349	      ) {
+   350	        return [candidate, i];
+   351	      }
+   352	    }
+   353
+   354	    // we reached the end, sky is the limit
+   355	    return [undefined, i];
+   356	  };
+   357
+   358	  let i = 0;
+   359
+   360	  while (i < elements.length) {
+   361	    const current = elements[i].index;
+   362	    [lowerBound, lowerBoundIndex] = getLowerBound(i);
+   363	    [upperBound, upperBoundIndex] = getUpperBound(i);
+   364
+   365	    if (!isValidFractionalIndex(current, lowerBound, upperBound)) {
+   366	      // push the lower bound index as the first item
+   367	      const indicesGroup = [lowerBoundIndex, i];
+   368
+   369	      while (++i < elements.length) {
+   370	        const current = elements[i].index;
+   371	        const [nextLowerBound, nextLowerBoundIndex] = getLowerBound(i);
+   372	        const [nextUpperBound, nextUpperBoundIndex] = getUpperBound(i);
+   373
+   374	        if (isValidFractionalIndex(current, nextLowerBound, nextUpperBound)) {
+   375	          break;
+   376	        }
+   377
+   378	        // assign bounds only for the moved elements
+   379	        [lowerBound, lowerBoundIndex] = [nextLowerBound, nextLowerBoundIndex];
+   380	        [upperBound, upperBoundIndex] = [nextUpperBound, nextUpperBoundIndex];
+   381
+   382	        indicesGroup.push(i);
+   383	      }
+   384
+   385	      // push the upper bound index as the last item
+   386	      indicesGroup.push(upperBoundIndex);
+   387	      indicesGroups.push(indicesGroup);
+   388	    } else {
+   389	      i++;
+   390	    }
+   391	  }
+   392
+   393	  return indicesGroups;
+   394	};
+   395
+   396	const isValidFractionalIndex = (
+   397	  index: ExcalidrawElement["index"] | undefined,
+   398	  predecessor: ExcalidrawElement["index"] | undefined,
+   399	  successor: ExcalidrawElement["index"] | undefined,
+   400	) => {

@@ -1,0 +1,126 @@
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > brings back the container it made and removed, arrows included
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:274:47
+    272|     pressW();
+    273|
+    274|     expect(getElement(containerId).isDeleted).toBe(false);
+       |                                               ^
+    275|     expect(getElement<ExcalidrawTextElement>("text").containerId).toBe(
+    276|       containerId,
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > brings the container back into the frame its text was moved to
+AssertionError: expected null to be 'frame' // Object.is equality
+
+- Expected:
+"frame"
+
++ Received:
+null
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:455:45
+    453|     pressW();
+    454|
+    455|     expect(getElement(containerId).frameId).toBe("frame");
+       |                                             ^
+    456|     const ids = h.elements.map((element) => element.id);
+    457|     expect(ids.indexOf(containerId)).toBe(ids.indexOf("text") - 1);
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > brings the container back where its text was moved
+AssertionError: expected { Object (id, type, ...) } to match object { isDeleted: false, x: 95, y: 45 }
+(25 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "isDeleted": false,
+-   "x": 95,
+-   "y": 45,
++   "isDeleted": true,
++   "x": -5,
++   "y": -5,
+  }
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:417:37
+    415|     pressW();
+    416|
+    417|     expect(getElement(containerId)).toMatchObject({
+       |                                     ^
+    418|       isDeleted: false,
+    419|       x: x + 100,
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > doesn't count resizing the text as moving it
+AssertionError: expected -5 to be close to 95, received difference is 100, but expected 0.005
+ ❯ packages/excalidraw/tests/wrap.test.tsx:436:39
+    434|     pressW();
+    435|
+    436|     expect(getElement(containerId).x).toBeCloseTo(x + 100);
+       |                                       ^
+    437|     expect(getElement(containerId).y).toBeCloseTo(y + 50);
+    438|   });
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > unbinds the texts of other containers, keeping both selected
+AssertionError: expected { id: 'rect-label', …(38) } to match object { containerId: 'rect', …(1) }
+(37 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "containerId": "rect",
++   "containerId": null,
+    "textAlign": "left",
+  }
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:314:57
+    312|
+    313|     // back as they sat in their containers
+    314|     expect(getElement<ExcalidrawTextElement>(label.id)).toMatchObject({
+       |                                                         ^
+    315|       containerId: rectangle.id,
+    316|       textAlign: "left",
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > wraps texts, keeping labeled containers selected to unwrap next
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:181:47
+    179|     pressW();
+    180|
+    181|     expect(getElement(containerId).isDeleted).toBe(false);
+       |                                               ^
+    182|     expect(getElement<ExcalidrawTextElement>("text").containerId).toBe(
+    183|       containerId,
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  6 failed | 2964 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

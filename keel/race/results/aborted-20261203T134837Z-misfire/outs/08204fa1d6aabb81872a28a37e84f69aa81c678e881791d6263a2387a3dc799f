@@ -1,0 +1,59 @@
+HEAD detached at 548eff0c
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   packages/element/src/sortElements.ts
+  "scripts": {
+    "build:app:docker": "pnpm --dir excalidraw-app build:app:docker",
+    "build:app": "pnpm --dir excalidraw-app build:app",
+    "build:common": "pnpm --dir packages/common build:esm",
+    "build:element": "pnpm --dir packages/element build:esm",
+    "build:history": "pnpm --dir packages/history build:esm",
+    "build:excalidraw": "pnpm --dir packages/excalidraw build:esm",
+    "build:math": "pnpm --dir packages/math build:esm",
+    "build:fractional-indexing": "pnpm --dir packages/fractional-indexing build:esm",
+    "build:laser-pointer": "pnpm --dir packages/laser-pointer build:esm",
+    "build:packages": "pnpm build:common && pnpm build:fractional-indexing && pnpm build:laser-pointer && pnpm build:math && pnpm build:element && pnpm build:history && pnpm build:excalidraw",
+    "build:version": "pnpm --dir excalidraw-app build:version",
+    "stats:bundle": "pnpm --dir excalidraw-app exec cross-env VITE_APP_ENABLE_TRACKING=true vite build --config ..<ROOT>/scripts/stats/vite.config.mts",
+    "stats:perf": "node .<ROOT>/scripts/stats/perf.mjs",
+    "stats:compare": "node .<ROOT>/scripts/stats/perf.mjs --compare",
+    "build": "pnpm --dir excalidraw-app build",
+    "build:preview": "pnpm --dir excalidraw-app build:preview",
+    "start": "pnpm --dir excalidraw-app start",
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+crowdin.yml
+dev-docs
+docker-compose.yml
+Dockerfile
+examples
+excalidraw-app
+firebase-project
+LICENSE
+node_modules
+package.json
+packages
+pnpm-lock.yaml
+pnpm-workspace.yaml
+public
+README.md
+scripts
+setupTests.ts
+tsconfig.json
+vercel.json
+vitest.config.mts

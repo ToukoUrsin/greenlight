@@ -1,0 +1,172 @@
+  /** flag to reset all containers to their cached versions */
+  resetContainers?: true;
+  /**
+   * re-snapshots the cache from the scene, once the elements have settled -
+   * called again after an async font load, whose redraw lands after the action.
+   *
+   * `activeHoveredFontFamily` is for callers knowing the hover state better
+   * than the (asynchronously committed) app state does.
+   */
+  refreshCache?: (activeHoveredFontFamily?: FontFamily | null) => void;
+};
+
+/**
+ * What a font preview changes: the font of a text, and the layout which
+ * follows from it - of the text, and of its container. See
+ * `redrawTextBoundingBox`; a sticky note also fits its label's font size and
+ * keeps a base height.
+ */
+const FONT_PREVIEW_GEOMETRY_KEYS = ["x", "y", "width", "height"] as const;
+const FONT_PREVIEW_CONTAINER_KEYS = [
+  ...FONT_PREVIEW_GEOMETRY_KEYS,
+  "baseHeight",
+] as const;
+const FONT_PREVIEW_FONT_KEYS = ["fontFamily", "lineHeight"] as const;
+const FONT_PREVIEW_TEXT_KEYS = [
+  ...FONT_PREVIEW_FONT_KEYS,
+  "text",
+  "fontSize",
+  "baseFontSize",
+  ...FONT_PREVIEW_GEOMETRY_KEYS,
+] as const;
+
+/**
+ * The cached values of the properties a font preview has changed. Taking a
+ * preview back restores these and nothing else: the rest of the element may
+ * have been changed meanwhile by someone else (a collaborator), for real.
+ */
+const getFontPreviewRevert = <T extends ExcalidrawElement>(
+  element: T,
+  cachedElement: ExcalidrawElement,
+  keys: readonly string[],
+) => {
+  const current = element as Record<string, unknown>;
+  const cached = cachedElement as Record<string, unknown>;
+  const update: Record<string, unknown> = {};
+  for (const key of keys) {
+    if (key in cached && current[key] !== cached[key]) {
+      update[key] = cached[key];
+    }
+  }
+  return Object.keys(update).length ? (update as ElementUpdate<T>) : null;
+};
+
+export const actionChangeFontFamily = register<{
+  currentItemFontFamily: any;
+  currentHoveredFontFamily: any;
+}>({
+  name: "changeFontFamily",
+  label: "labels.fontFamily",
+  trackEvent: false,
+  perform: (elements, appState, value, app) => {
+    const {
+      cachedElements,
+      resetAll,
+      resetContainers,
+      refreshCache,
+      ...nextAppState
+    } = value as ChangeFontFamilyData;
+
+    if (resetAll) {
+      const resetAppState = { ...appState, ...nextAppState };
+
+      // Only a live preview has something to take back. Without one (the
+      // picker got opened and closed, or the hover was reverted already) the
+      // elements are left alone: whatever changed since they were cached
+      // wasn't ours, and a restore would also be a newer version of each
+      if (appState.currentHoveredFontFamily == null) {
+        return {
+          appState: resetAppState,
+          captureUpdate: CaptureUpdateAction.NEVER,
+        };
+      }
+
+      // a preview touches texts and their containers - whatever else is
+      // selected along with them (and so cached) isn't ours to restore
+      const containerIds = new Set<string>();
+      for (const cachedElement of cachedElements?.values() ?? []) {
+        if (isTextElement(cachedElement) && cachedElement.containerId) {
+          containerIds.add(cachedElement.containerId);
+        }
+      }
+    const element = elements.find((el) => appState.selectedElementIds[el.id]);
+    elementsCopied.push(element);
+    if (element && hasBoundTextElement(element)) {
+      const boundTextElement = getBoundTextElement(
+        element,
+        app.scene.getNonDeletedElementsMap(),
+      );
+      elementsCopied.push(boundTextElement);
+    }
+    if (element) {
+      copiedStyles = JSON.stringify(elementsCopied);
+    }
+    return {
+      appState: {
+        ...appState,
+        toast: { message: t("toast.copyStyles") },
+      },
+      captureUpdate: CaptureUpdateAction.EVENTUALLY,
+    };
+  },
+  keyTest: (event) =>
+    event[KEYS.CTRL_OR_CMD] && event.altKey && event.code === CODES.C,
+});
+
+export const actionPasteStyles = register({
+  name: "pasteStyles",
+  label: "labels.pasteStyles",
+  icon: paintIcon,
+  trackEvent: { category: "element" },
+  perform: (elements, appState, formData, app) => {
+    const elementsCopied = JSON.parse(copiedStyles);
+    const pastedElement = elementsCopied[0];
+    const boundTextElement = elementsCopied[1];
+    if (!isExcalidrawElement(pastedElement)) {
+      return { elements, captureUpdate: CaptureUpdateAction.EVENTUALLY };
+    }
+
+    const selectedElements = getSelectedElements(elements, appState, {
+      includeBoundTextElement: true,
+    });
+    const selectedElementIds = selectedElements.map((element) => element.id);
+    const elementsMap = arrayToMap(elements);
+    // whether the copied text was a sticky label is decided by the copied
+    // snapshot — its container may be gone from the live scene by now
+    const copiedElementsMap = arrayToMap(
+      (elementsCopied as unknown[]).filter(isExcalidrawElement),
+    );
+    const nextElements = relayoutStickyNotes(
+      // a restyled note and its label end up with one ink — the label's,
+      // when the copied styles carry two colors
+      syncStickyNoteInk(
+        elements.map((element) => {
+          if (selectedElementIds.includes(element.id)) {
+            let elementStylesToCopyFrom = pastedElement;
+            if (isTextElement(element) && element.containerId) {
+              elementStylesToCopyFrom = boundTextElement;
+            }
+            if (!elementStylesToCopyFrom) {
+              return element;
+            }
+            let newElement = newElementWith(element, {
+              backgroundColor: elementStylesToCopyFrom?.backgroundColor,
+              strokeWidth: elementStylesToCopyFrom?.strokeWidth,
+              strokeColor: elementStylesToCopyFrom?.strokeColor,
+              strokeStyle: elementStylesToCopyFrom?.strokeStyle,
+              fillStyle: elementStylesToCopyFrom?.fillStyle,
+              opacity: elementStylesToCopyFrom?.opacity,
+              roughness: elementStylesToCopyFrom?.roughness,
+              roundness: elementStylesToCopyFrom.roundness
+                ? canApplyRoundnessTypeToElement(
+                    elementStylesToCopyFrom.roundness.type,
+                    element,
+                  )
+                  ? elementStylesToCopyFrom.roundness
+                  : getDefaultRoundnessTypeForElement(element)
+                : null,
+            });
+
+            if (isTextElement(newElement)) {
+              const sourceText =
+                elementStylesToCopyFrom as ExcalidrawTextElement;

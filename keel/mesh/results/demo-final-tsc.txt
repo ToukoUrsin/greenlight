@@ -1,0 +1,13 @@
+source bx_acn3ep75 (2001:41d0:303:2496:100::24): page server up, template wtscp stays there
+  bx_h9c6ka2k  first contact               1952 ms  exit 2  '{"exit":2,"stdout":"packages/math/src/point.ts(266,7): error TS2322...'   41.0 MB moved, 55 page faults went to the source
+  bx_4m3nbwv3  first contact               1474 ms  exit 2  '{"exit":2,"stdout":"packages/math/src/point.ts(266,7): error TS2322...'   40.9 MB moved, 50 page faults went to the source
+  bx_m4egd8dd  first contact               2260 ms  exit 2  '{"exit":2,"stdout":"packages/math/src/point.ts(266,7): error TS2322...'   40.8 MB moved, 41 page faults went to the source
+  bx_tr9pkyn6  first contact               1530 ms  exit 2  '{"exit":2,"stdout":"packages/math/src/point.ts(266,7): error TS2322...'   42.9 MB moved, 238 page faults went to the source
+
+READ ALOUD: warm tsc (typecheck server, 4 GB) process on A; first answer on 4 other machines in 2260 ms (slowest; fastest 1474 ms) having moved 166 MB (41 MB per machine); boat fork route 17 s.
+  (wall for the whole step from the box: 2591 ms; includes ~0.3 s boat exec per call)
+
+  bx_h9c6ka2k  again (pages now local)     1842 ms  exit 2  '{"exit":2,"stdout":"packages/math/src/point.ts(266,7): error TS2322...'    3.7 MB moved, 350 page faults went to the source
+  bx_4m3nbwv3  again (pages now local)      675 ms  exit 2  '{"exit":2,"stdout":"packages/math/src/point.ts(266,7): error TS2322...'    0.8 MB moved, 76 page faults went to the source
+  bx_m4egd8dd  again (pages now local)      883 ms  exit 2  '{"exit":2,"stdout":"packages/math/src/point.ts(266,7): error TS2322...'    0.4 MB moved, 36 page faults went to the source
+  bx_tr9pkyn6  again (pages now local)      615 ms  exit 2  '{"exit":2,"stdout":"packages/math/src/point.ts(266,7): error TS2322...'    0.4 MB moved, 41 page faults went to the source

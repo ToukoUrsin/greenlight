@@ -1,0 +1,41 @@
+52:const getNonDeletedElements = <T extends ExcalidrawElement>(
+149:  getNonDeletedElementsMap() {
+161:  getNonDeletedElements() {
+295:    const nonDeletedElements = getNonDeletedElements(this.elements);
+300:    this.nonDeletedFramesLikes = getNonDeletedElements(this.frames).elements;
+399:    const elementsMap = this.getNonDeletedElementsMap();
+427:    const elementsMap = this.getNonDeletedElementsMap();
+1:import throttle from "lodash.throttle";
+3:import {
+12:import type {
+18:import { isFrameLikeElement } from "./typeChecks";
+19:import { getElementsInGroup } from "./groups";
+21:import {
+27:import { getSelectedElements } from "./selection";
+29:import { mutateElement, type ElementUpdate } from "./mutateElement";
+31:import { isNonDeletedElement } from "./sceneElements";
+33:import type {
+45:import type { ElementsState } from "./types";
+----
+  for (let i = 0; i < s.length; i++) {
+    const char: number = s.charCodeAt(i);
+    hash = (hash << 5) + hash + char;
+  }
+  return hash >>> 0; // Ensure unsigned 32-bit integer
+};
+
+export const isNonDeletedElement = <T extends ExcalidrawElement>(
+  element: T,
+): element is NonDeleted<T> => !element.isDeleted;
+
+export const getVisibleElements = (
+  elements: readonly ExcalidrawElement[],
+): readonly NonDeletedExcalidrawElement[] =>
+  elements.filter(
+    (el): el is NonDeletedExcalidrawElement =>
+      isNonDeletedElement(el) && !isInvisiblySmallElement(el),
+  );
+
+export const getNonDeletedElements = <T extends ExcalidrawElement>(
+  elements: readonly T[],
+): readonly NonDeleted<T>[] => elements.filter(isNonDeletedElement);

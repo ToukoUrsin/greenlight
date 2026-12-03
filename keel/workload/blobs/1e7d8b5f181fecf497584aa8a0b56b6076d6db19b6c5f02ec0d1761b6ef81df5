@@ -1,0 +1,53 @@
+packages/element/src/shape.ts:1074:export const ELBOW_ARROW_CORNER_RADIUS = 16;
+packages/element/src/bounds.ts:750:export const getArrowheadSize = (arrowhead: Arrowhead): number => {
+packages/element/src/bounds.ts:934:const getArrowheadSizeBeyondLastSegment = (
+750:export const getArrowheadSize = (arrowhead: Arrowhead): number => {
+751-  switch (arrowhead) {
+752-    case "arrow":
+753-      return 25;
+754-    case "diamond":
+755-    case "diamond_outline":
+756-      return 12;
+757-    case "cardinality_many":
+758-    case "cardinality_one_or_many":
+759-    case "cardinality_zero_or_many":
+760-      return CROWFOOT_ARROWHEAD_SIZE;
+761-    case "cardinality_one":
+762-    case "cardinality_exactly_one":
+763-    case "cardinality_zero_or_one":
+764-      return CARDINALITY_MARKER_SIZE;
+765-    default:
+766-      return 15;
+767-  }
+768-};
+769-
+770-const ARROW_ARROWHEAD_ANGLE = 20;
+771-// scaled down `arrow` arrowheads open up to this angle so that they don't
+772-// collapse into the line, reaching it at ARROW_ARROWHEAD_WIDEST_SIZE
+773-const ARROW_ARROWHEAD_WIDEST_ANGLE = 30;
+774-const ARROW_ARROWHEAD_WIDEST_SIZE = 10;
+775-
+--
+780:  size = getArrowheadSize(arrowhead),
+781-): Degrees => {
+782-  switch (arrowhead) {
+783-    case "bar":
+784-      return 90 as Degrees;
+785-    case "arrow": {
+786:      const fullSize = getArrowheadSize(arrowhead);
+787-      const shrinkage = clamp(
+788-        (fullSize - size) / (fullSize - ARROW_ARROWHEAD_WIDEST_SIZE),
+789-        0,
+790-        1,
+791-      );
+792-      return (ARROW_ARROWHEAD_ANGLE +
+793-        (ARROW_ARROWHEAD_WIDEST_ANGLE - ARROW_ARROWHEAD_ANGLE) *
+794-          shrinkage) as Degrees;
+795-    }
+796-    default:
+797-      return 25 as Degrees;
+798-  }
+799-};
+800-
+801-/**
+802- * The arrow's last segment at the arrowhead's end, and how much the arrow

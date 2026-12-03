@@ -1,0 +1,24 @@
+done-vitest
+done-lint
+[1]+  Done                    ( timeout 600000 pnpm exec vitest run 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > <TMP> echo done-vitest )
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ Test Files  10 failed | 151 passed (161)
+      Tests  10 failed | 2960 passed | 47 skipped | 1 todo (3018)
+   Start at  <T>
+   Duration  <D> (transform <D>, setup <D>, collect <D>, tests <D>, environment <D>, prepare <D>)
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > isBindingEnabled defaults to true
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > baseline (interactive & ui enabled by default) > user input mechanisms used in this suite actually affect the editor
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > None should be selected
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection > should allow adding to selection via box-select when holding shift
+ FAIL  packages/excalidraw/tests/stickyNotes.test.tsx > sticky notes > keeps arrows bound to a note attached while typing grows it
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > start text editing > should prefer editing selected text element (non-bindable container present)
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > adding elements to frames > should treat an element fully containing a frame as overlapping the frame
+ FAIL  packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > generic element > resizes > with handle 'n'
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+---LINT
+$ eslint --max-warnings=0 --ext .js,.ts,.tsx .
+The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.
+The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.

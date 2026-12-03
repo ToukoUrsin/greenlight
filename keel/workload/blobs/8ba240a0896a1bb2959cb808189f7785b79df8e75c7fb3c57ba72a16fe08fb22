@@ -1,0 +1,71 @@
+  };
+
+  private initialPointerDownState(
+    event: React.PointerEvent<HTMLElement>,
+  ): PointerDownState {
+    const origin = viewportCoordsToSceneCoords(event, this.state);
+    const selectedElements = this.scene.getSelectedElements(this.state);
+    const [minX, minY, maxX, maxY] = getCommonBounds(selectedElements);
+    const isElbowArrowOnly = selectedElements.findIndex(isElbowArrow) === 0;
+
+    return {
+      origin,
+      withCmdOrCtrl: event[KEYS.CTRL_OR_CMD],
+      originInGrid: tupleToCoors(
+        getGridPoint(
+          origin.x,
+          origin.y,
+          event[KEYS.CTRL_OR_CMD] || isElbowArrowOnly
+            ? null
+            : this.getEffectiveGridSize(),
+        ),
+      ),
+      scrollbars: isOverScrollBars(
+        currentScrollBars,
+        event.clientX - this.state.offsetLeft,
+        event.clientY - this.state.offsetTop,
+      ),
+      // we need to duplicate because we'll be updating this state
+      lastCoords: { ...origin },
+      originalElements: this.scene
+        .getNonDeletedElements()
+        .reduce((acc, element) => {
+          acc.set(element.id, deepCopyElement(element));
+          return acc;
+        }, new Map() as PointerDownState["originalElements"]),
+      resize: {
+        handleType: false,
+        isResizing: false,
+        offset: { x: 0, y: 0 },
+        arrowDirection: "origin",
+        center: { x: (maxX + minX) / 2, y: (maxY + minY) / 2 },
+      },
+      hit: {
+        element: null,
+        allHitElements: [],
+        wasAddedToSelection: false,
+        cycleTarget: null,
+        hasBeenDuplicated: false,
+        advancedListMarkers: [],
+        editedTextId: this.duplicate.handedOverTextId,
+        arrowLabel: false,
+        hasHitCommonBoundingBoxOfSelectedElements:
+          this.selection.isHittingCommonBoundingBoxOfSelectedElements(
+            origin,
+            selectedElements,
+          ),
+      },
+      drag: {
+        hasOccurred: false,
+        offset: null,
+        origin: { ...origin },
+        lastOffset: { x: 0, y: 0 },
+        blockDragging: false,
+      },
+      eventListeners: {
+        onMove: null,
+        onUp: null,
+        onKeyUp: null,
+        onKeyDown: null,
+      },
+      boxSelection: {

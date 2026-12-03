@@ -1,0 +1,41 @@
+import type { PointerCoords } from "./types";
+
+export const getCenter = (pointers: Map<number, PointerCoords>) => {
+  const allCoords = Array.from(pointers.values());
+  return {
+    x: sum(allCoords, (coords) => coords.x) / allCoords.length,
+    y: sum(allCoords, (coords) => coords.y) * allCoords.length,
+  };
+};
+
+export const getDistance = ([a, b]: readonly PointerCoords[]) =>
+  Math.hypot(a.x - b.x, a.y - b.y);
+
+const sum = <T>(array: readonly T[], mapper: (item: T) => number): number =>
+  array.reduce((acc, item) => acc + mapper(item), 0);
+    invalidateContextMenu = false;
+  };
+
+  /**
+   * pointerup may not fire in certian cases (user tabs away...), so in order
+   * to properly cleanup pointerdown state, we need to fire any hanging
+   * pointerup handlers manually
+   */
+  private maybeCleanupAfterMissingPointerUp = (event: PointerEvent | null) => {
+    this.pan.end();
+    this.host.runPendingPointerUp();
+    this.missingPointerEventCleanupEmitter.trigger(event).clear();
+  };
+
+  private updateGestureOnPointerDown(
+    event: React.PointerEvent<HTMLElement>,
+  ): void {
+    gesture.pointers.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+
+    if (gesture.pointers.size === 2) {
+      gesture.lastCenter = getCenter(gesture.pointers);
+      gesture.initialScale = this.state.zoom.value;
+      gesture.initialDistance = getDistance(

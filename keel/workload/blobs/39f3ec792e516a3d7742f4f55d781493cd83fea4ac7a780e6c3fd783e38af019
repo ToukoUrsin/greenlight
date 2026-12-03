@@ -1,0 +1,36 @@
+48:48:const isSingleFrameSelected = (
+52:52:  const selectedElements = app.scene.getSelectedElements(appState);
+59:59:export const actionSelectAllElementsInFrame = register({
+64:64:    const selectedElement =
+68:68:      const elementsInFrame = getFrameChildren(
+96:96:export const actionRemoveAllElementsFromFrame = register({
+101:101:    const selectedElement =
+127:127:export const actionupdateFrameRendering = register({
+148:148:const FRAME_PADDING = 16;
+155:155:export const getFrameToUnwrap = (
+159:159:  const elements = selectedElements.filter(
+162:162:  const frames = elements.filter((element) => isFrameLikeElement(element));
+167:167:  const frameId = frames[0]?.id ?? elements[0]?.frameId;
+168:168:  const frame = frameId ? elementsMap.get(frameId) : null;
+173:173:  const selectedChildren = elements.filter(
+184:184:  const children = getFrameChildren(elementsMap, frame.id).filter(
+191:191:export const unwrapFrame = (
+197:197:  const children = getNonDeletedElements(getFrameChildren(elements, frame.id));
+217:217:const padBounds = ([x1, y1, x2, y2]: Bounds, padding: number) => ({
+228:228:const getElementsFramedWithSelection = (
+233:233:  const elementsMap = app.scene.getNonDeletedElementsMap();
+234:234:  const selected = new Set<ExcalidrawElement>(selectedElements);
+235:235:  const overlapsSelection = (element: ExcalidrawElement) =>
+249:249:    const group = element.groupIds.length
+260:260:export const wrapInFrame = (
+266:266:  const elementsMap = app.scene.getNonDeletedElementsMap();
+268:268:  const selectionBounds = getCommonBounds(selectedElements, elementsMap);
+269:269:  const children = new Set<ExcalidrawElement>([
+275:275:  const isImageFrame = selectedElements.some(
+283:283:  const frame = newFrameElement(
+291:291:    const elementsInGroup = getElementsInGroup(
+296:296:    for (const elementInGroup of elementsInGroup) {
+297:297:      const index = elementInGroup.groupIds.indexOf(appState.editingGroupId);
+307:307:  const sceneElements = app.scene.getElementsIncludingDeleted();
+308:308:  const frameIndex = sceneElements.findIndex((element) =>
+311:311:  const nextElements = addElementsToFrame(

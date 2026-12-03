@@ -1,0 +1,213 @@
+import { pointCenter, pointFrom } from "@excalidraw/math";
+import { act, queryByTestId, queryByText } from "@testing-library/react";
+import { vi } from "vitest";
+
+import {
+  CURSOR_TYPE,
+  ROUNDNESS,
+  VERTICAL_ALIGN,
+  KEYS,
+  reseed,
+  arrayToMap,
+} from "@excalidraw/common";
+
+import {
+  hasBoundingBox,
+  wrapText,
+  getBoundTextElementPosition,
+  getBoundTextMaxWidth,
+  LinearElementEditor,
+  newArrowElement,
+  getLinearElementPathSegments,
+} from "@excalidraw/element";
+
+import * as textElementUtils from "@excalidraw/element/textElement";
+
+import type { GlobalPoint, LocalPoint } from "@excalidraw/math";
+
+import type {
+  ExcalidrawArrowElement,
+  ExcalidrawElement,
+  ExcalidrawLinearElement,
+  ExcalidrawTextElementWithContainer,
+  FontString,
+  NonDeletedExcalidrawElement,
+} from "@excalidraw/element/types";
+
+import { Excalidraw } from "../../index";
+import * as InteractiveCanvas from "../../renderer/interactiveScene";
+import * as StaticScene from "../../renderer/staticScene";
+import { API } from "../helpers/api";
+
+import { Keyboard, Pointer, UI } from "../helpers/ui";
+import { screen, render, fireEvent, unmountComponent } from "../test-utils";
+import { GlobalTestState } from "../test-utils";
+
+import { getTextEditor, TEXT_EDITOR_SELECTOR } from "../queries/dom";
+
+const renderInteractiveScene = vi.spyOn(
+  InteractiveCanvas,
+  "renderInteractiveScene",
+);
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+
+const { h } = window;
+const font = "20px Cascadia, width: Segoe UI Emoji" as FontString;
+
+describe("Test Linear Elements", () => {
+  let container: HTMLElement;
+  let interactiveCanvas: HTMLCanvasElement;
+
+  beforeEach(async () => {
+    unmountComponent();
+    localStorage.clear();
+    renderInteractiveScene.mockClear();
+    renderStaticScene.mockClear();
+    reseed(7);
+    const comp = await render(<Excalidraw handleKeyboardGlobally={true} />);
+    h.state.width = 1000;
+    h.state.height = 1000;
+    container = comp.container;
+    interactiveCanvas = container.querySelector("canvas.interactive")!;
+  });
+
+  const p1 = pointFrom<GlobalPoint>(20, 20);
+  const p2 = pointFrom<GlobalPoint>(60, 20);
+  const midpoint = pointCenter<GlobalPoint>(p1, p2);
+  const delta = 50;
+  const mouse = new Pointer("mouse");
+
+  const createTwoPointerLinearElement = (
+    type: ExcalidrawLinearElement["type"],
+    roundness: ExcalidrawElement["roundness"] = null,
+    roughness: ExcalidrawLinearElement["roughness"] = 0,
+  ) => {
+    const line = API.createElement({
+      x: p1[0],
+      y: p1[1],
+      width: p2[0] - p1[0],
+      height: 0,
+      type,
+      roughness,
+      points: [pointFrom(0, 0), pointFrom(p2[0] - p1[0], p2[1] - p1[1])],
+      roundness,
+    });
+    API.setElements([line]);
+
+    mouse.clickAt(p1[0], p1[1]);
+    return line;
+  };
+
+  const createThreePointerLinearElement = (
+    type: ExcalidrawLinearElement["type"],
+    roundness: ExcalidrawElement["roundness"] = null,
+    roughness: ExcalidrawLinearElement["roughness"] = 0,
+  ) => {
+    //dragging line from midpoint
+    const p3 = [midpoint[0] + delta - p1[0], midpoint[1] + delta - p1[1]];
+    const line = API.createElement({
+      x: p1[0],
+      y: p1[1],
+      width: p3[0] - p1[0],
+      height: 0,
+      type,
+      roughness,
+      points: [
+        pointFrom(0, 0),
+        pointFrom(p3[0], p3[1]),
+        pointFrom(p2[0] - p1[0], p2[1] - p1[1]),
+      ],
+      roundness,
+    });
+    h.app.scene.mutateElement(line, { points: line.points });
+    API.setElements([line]);
+    mouse.clickAt(p1[0], p1[1]);
+    return line;
+  };
+
+  const enterLineEditingMode = (
+    line: ExcalidrawLinearElement,
+    selectProgrammatically = false,
+  ) => {
+    if (selectProgrammatically) {
+      API.setSelectedElements([line] as NonDeletedExcalidrawElement[]);
+    } else {
+      mouse.clickAt(p1[0], p1[1]);
+    }
+    Keyboard.withModifierKeys({ ctrl: true }, () => {
+      Keyboard.keyPress(KEYS.ENTER);
+    });
+    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+    expect(h.state.selectedLinearElement?.elementId).toEqual(line.id);
+  };
+
+  const drag = (startPoint: GlobalPoint, endPoint: GlobalPoint) => {
+    fireEvent.pointerDown(interactiveCanvas, {
+      clientX: startPoint[0],
+      clientY: startPoint[1],
+    });
+    fireEvent.pointerMove(interactiveCanvas, {
+      clientX: endPoint[0],
+      clientY: endPoint[1],
+    });
+    fireEvent.pointerUp(interactiveCanvas, {
+      clientX: endPoint[0],
+      clientY: endPoint[1],
+    });
+  };
+
+  const deletePoint = (point: GlobalPoint) => {
+    fireEvent.pointerDown(interactiveCanvas, {
+      clientX: point[0],
+      clientY: point[1],
+    });
+    fireEvent.pointerUp(interactiveCanvas, {
+      clientX: point[0],
+      clientY: point[1],
+    });
+    Keyboard.keyPress(KEYS.DELETE);
+  };
+
+  it("should normalize the element points at creation", () => {
+    const element = newArrowElement({
+      type: "arrow",
+      points: [pointFrom<LocalPoint>(0.5, 0), pointFrom<LocalPoint>(100, 100)],
+      x: 0,
+      y: 0,
+    });
+    expect(element.points).toEqual([
+      pointFrom<LocalPoint>(0.5, 0),
+      pointFrom<LocalPoint>(100, 100),
+    ]);
+    new LinearElementEditor(element, arrayToMap(h.elements));
+    expect(element.points).toEqual([
+      pointFrom<LocalPoint>(0, 0),
+      pointFrom<LocalPoint>(99.5, 100),
+    ]);
+  });
+
+  it("should not drag line and add midpoint until dragged beyond a threshold", () => {
+    createTwoPointerLinearElement("line");
+    const line = h.elements[0] as ExcalidrawLinearElement;
+    const originalX = line.x;
+    const originalY = line.y;
+    expect(line.points.length).toEqual(2);
+
+    mouse.clickAt(midpoint[0], midpoint[1]);
+    drag(midpoint, pointFrom(midpoint[0] + 1, midpoint[1] + 1));
+
+    expect(line.points.length).toEqual(2);
+
+    expect(line.x).toBe(originalX);
+    expect(line.y).toBe(originalY);
+    expect(line.points.length).toEqual(2);
+
+    console.log("DBG before drag", JSON.stringify(h.state.selectedLinearElement), JSON.stringify(line.points), Object.keys(h.state.selectedElementIds));
+    drag(midpoint, pointFrom(midpoint[0] + delta, midpoint[1] + delta));
+    console.log("DBG after drag", JSON.stringify(line.points), JSON.stringify(h.state.selectedLinearElement?.initialState));
+    expect(line.x).toBe(originalX);
+    expect(line.y).toBe(originalY);
+    expect(line.points.length).toEqual(3);
+  });
+
+});

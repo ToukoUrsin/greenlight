@@ -1,0 +1,24 @@
+128:  const enterLineEditingMode = (
+129-    line: ExcalidrawLinearElement,
+130-    selectProgrammatically = false,
+131-  ) => {
+132-    if (selectProgrammatically) {
+133-      API.setSelectedElements([line] as NonDeletedExcalidrawElement[]);
+134-    } else {
+135-      mouse.clickAt(p1[0], p1[1]);
+136-    }
+137-    Keyboard.withModifierKeys({ ctrl: true }, () => {
+138-      Keyboard.keyPress(KEYS.ENTER);
+139-    });
+140-    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+141-    expect(h.state.selectedLinearElement?.elementId).toEqual(line.id);
+142-  };
+--
+498:    enterLineEditingMode(arrow);
+499-
+500-    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+501-    expect(h.state.selectedLinearElement?.elementId).toEqual(arrow.id);
+502-
+503-    mouse.doubleClick();
+504-    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+505-    expect(h.state.selectedLinearElement?.elementId).toEqual(arrow.id);

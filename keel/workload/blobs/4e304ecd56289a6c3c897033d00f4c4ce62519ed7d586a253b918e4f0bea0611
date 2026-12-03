@@ -1,0 +1,52 @@
+115:const DEDUP_TRESHOLD = 1;
+116:export const BASE_PADDING = 40;
+725:  const offset = 2 + (startIsSpecial ? 1 : 0);
+726:  const endOffset = 2 + (endIsSpecial ? 1 : 0);
+884:const MAX_POS = 1e6;
+1143: * arrowheads change, as its route makes room for them
+1534:    // leaves an arrowhead a shorter leg than the padding, and the other end,
+1539:      const arrowheadLeg = Math.max(
+1543:      firstLeg = arrow.startArrowhead ? arrowheadLeg : ahead - arrowheadLeg;
+1549:  // rather than a stub hugging the element), and one with an arrowhead to
+
+1901:  it("doesn't put the arrowhead on a leg too short for it", () => {
+1902-    // 25px from the rectangle's side to the diamond's top
+1903-    const arrow = connect(152.5);
+1904-
+1905-    expect(arrow.points.length).toBeGreaterThan(3);
+1906-  });
+1907-
+1908-  it("routes again to fit an arrowhead added to a short leg", () => {
+1909-    API.setAppState({ currentItemEndArrowhead: null });
+1910-    // about 10px from the rectangle's side to the diamond's top
+1911-    const arrow = connect(143.5);
+1912-    expect(arrow.points).toCloselyEqualPoints([
+1913-      [0, 0],
+1914-      [195, 0],
+1915-      [195, 10.15],
+1916-    ]);
+1917-
+1918-    act(() => {
+1919-      h.app.actionManager.executeAction(actionChangeArrowhead, "ui", {
+1920-        position: "end",
+1921-        type: "arrow",
+1922-      });
+1923-    });
+1924-
+1925-    const updated = h.elements.find(
+1926-      (element) => element.id === arrow.id,
+1927-    ) as ExcalidrawElbowArrowElement;
+1928-    const [corner, end] = updated.points.slice(-2);
+1929-    expect(updated.endArrowhead).toBe("arrow");
+1930-    expect(end[1] - corner[1]).toBeGreaterThanOrEqual(25);
+1931-  });
+1932-
+1933-  it("doesn't route a leg too short to keep its corner", () => {
+1934-    // the arrow leaves the box above at x = 134, and enters the one below
+1935-    // at x = 139, a leg too short to round its corner
+1936-    UI.createElement("rectangle", { x: 0, y: 0, width: 128, height: 100 });
+1937-    UI.createElement("rectangle", { x: 100, y: 200, width: 128, height: 100 });
+1938-    UI.clickTool("arrow");
+1939-    UI.clickOnTestId("elbow-arrow");
+1940-    mouse.reset();
+1941-    mouse.moveTo(128, 50);

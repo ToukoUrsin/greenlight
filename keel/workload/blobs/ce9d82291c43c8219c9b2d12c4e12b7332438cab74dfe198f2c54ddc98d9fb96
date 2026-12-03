@@ -1,0 +1,60 @@
+packages/excalidraw/tests/App.test.tsx:42:        "brave-measure-text-error",
+packages/excalidraw/components/BraveMeasureTextError.tsx:5:    <div data-testid="brave-measure-text-error">
+packages/excalidraw/components/App.tsx:3849:    if (isBrave() && !isMeasureTextSupported()) {
+  "netscape" in window &&
+  uaString.indexOf("rv:") > 1 &&
+  uaString.indexOf("Gecko") > 1;
+export const isChrome = uaString.indexOf("Chrome") !== -1;
+export const isSafari = !isChrome && uaString.indexOf("Safari") !== -1;
+export const isIOS =
+  /iPad|iPhone/i.test(uaPlatform) ||
+  // iPadOS 13+
+  (uaString.includes("Mac") &&
+    typeof document !== "undefined" &&
+    "ontouchend" in document);
+// keeping function so it can be mocked in test
+export const isBrave = () => (ua as any)?.brave?.isBrave?.name === "isBrave";
+
+// export const isMobile =
+//   isIOS ||
+//   /android|webos|ipod|blackberry|iemobile|opera mini/i.test(
+//     navigator.userAgent,
+//   ) ||
+//   /android|ios|ipod|blackberry|windows phone/i.test(navigator.platform);
+
+  }
+
+  /**
+   * We need to use the advance width as that's the closest thing to the browser wrapping algo, hence using it for:
+   * - text wrapping
+   * - wysiwyg editor (+padding)
+   *
+   * > The advance width is the distance between the glyph's initial pen position and the next glyph's initial pen position.
+   */
+  public getLineWidth(text: string, fontString: FontString): number {
+    const context = this.canvas.getContext("2d")!;
+    context.font = fontString;
+    context.textRendering = TEXT_RENDERING;
+    const metrics = context.measureText(text);
+    const advanceWidth = metrics.width;
+
+    // since in test env the canvas measureText algo
+    // doesn't measure text and instead just returns number of
+    // characters hence we assume that each letteris 10px
+    if (isTestEnv()) {
+      return advanceWidth * 10;
+    }
+
+    return advanceWidth;
+  }
+}
+
+const getDefaultTextMetricsProvider = (
+  env: RenderEnvironment | undefined,
+): TextMetricsProvider => {
+  const resolvedEnv = getRenderEnvironment(env);
+  let provider = defaultTextMetricsProviders.get(resolvedEnv);
+  if (!provider) {
+    provider = new CanvasTextMetricsProvider(resolvedEnv);
+    defaultTextMetricsProviders.set(resolvedEnv, provider);
+  }

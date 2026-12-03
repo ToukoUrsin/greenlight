@@ -1,0 +1,27 @@
+69:  it("point on ellipse", () => {
+70-    [
+71-      pointFrom(0, 1),
+72-      pointFrom(0, -1),
+73-      pointFrom(2, 0),
+74-      pointFrom(-2, 0),
+75-    ].forEach((p) => {
+76-      expect(pointOnEllipse(p, ellipse)).toBe(true);
+77-    });
+78-    expect(pointOnEllipse(pointFrom(-1.4, 0.7), ellipse, 0.1)).toBe(true);
+79-    expect(pointOnEllipse(pointFrom(-1.4, 0.71), ellipse, 0.01)).toBe(true);
+80-
+81-    expect(pointOnEllipse(pointFrom(1.4, 0.7), ellipse, 0.1)).toBe(true);
+82-    expect(pointOnEllipse(pointFrom(1.4, 0.71), ellipse, 0.01)).toBe(true);
+83-
+84-    expect(pointOnEllipse(pointFrom(1, -0.86), ellipse, 0.1)).toBe(true);
+85-    expect(pointOnEllipse(pointFrom(1, -0.86), ellipse, 0.01)).toBe(true);
+86-
+87-    expect(pointOnEllipse(pointFrom(-1, -0.86), ellipse, 0.1)).toBe(true);
+88-    expect(pointOnEllipse(pointFrom(-1, -0.86), ellipse, 0.01)).toBe(true);
+89-
+90-    expect(pointOnEllipse(pointFrom(-1, 0.8), ellipse)).toBe(false);
+91-    expect(pointOnEllipse(pointFrom(1, -0.8), ellipse)).toBe(false);
+92-  });
+93-
+94-  it("point in ellipse", () => {
+packages/element/src/geometricShapes.ts:428:export const pointOnEllipse = <Point extends LocalPoint | GlobalPoint>(

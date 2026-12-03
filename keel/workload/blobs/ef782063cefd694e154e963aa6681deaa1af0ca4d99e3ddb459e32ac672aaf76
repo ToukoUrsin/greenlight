@@ -1,0 +1,18 @@
+packages/element/src/visualdebug.ts:10:import { type Bounds, isBounds } from "@excalidraw/common";
+packages/element/src/visualdebug.ts:195:  (isBounds(box) ? [box] : box).forEach((bbox: Bounds) =>
+packages/common/src/bounds.ts:15:export const isBounds = (box: unknown): box is Bounds =>
+packages/excalidraw/components/App.viewport.ts:4:  isBounds,
+packages/excalidraw/components/App.viewport.ts:137:  if (isBounds(target)) {
+packages/common/src/bounds.ts:15:export const isBounds = (box: unknown): box is Bounds =>
+packages/common/src/bounds.ts-16-  Array.isArray(box) &&
+packages/common/src/bounds.ts-17-  box.length === 4 &&
+packages/common/src/bounds.ts-18-  typeof box[0] === "number" &&
+packages/common/src/bounds.ts-19-  typeof box[1] === "number" &&
+packages/common/src/bounds.ts-20-  typeof box[2] === "number" &&
+packages/common/src/bounds.ts-21-  typeof box[3] !== "number";
+packages/common/src/bounds.ts-22-
+packages/common/src/bounds.ts-23-export const getCenterForBounds = (bounds: Bounds): GlobalPoint =>
+packages/common/src/bounds.ts-24-  pointFrom(
+packages/common/src/bounds.ts-25-    bounds[0] + (bounds[2] - bounds[0]) / 2,
+packages/common/src/bounds.ts-26-    bounds[1] + (bounds[3] - bounds[1]) / 2,
+packages/common/src/bounds.ts-27-  );

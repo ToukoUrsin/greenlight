@@ -1,0 +1,45 @@
+40:  isPointInBindingArea,
+41-  isPointInElement,
+42-  isPointInsideBindable,
+43-} from "./collision";
+44-import { distanceToElement } from "./distance";
+45-import {
+46-  headingForPointFromElement,
+47-  headingIsHorizontal,
+48-  vectorToHeading,
+49-  type Heading,
+50-} from "./heading";
+51-import { LinearElementEditor } from "./linearElementEditor";
+52-import { mutateElement } from "./mutateElement";
+53-import { handleBindTextResize } from "./textElement";
+54-import { getBoundTextElement } from "./boundText";
+55-import {
+56-  isArrowElement,
+57-  isBindableElement,
+58-  isBoundToContainer,
+59-  isElbowArrow,
+60-  isRectangularElement,
+61-  isRectanguloidElement,
+62-  isTextElement,
+63-} from "./typeChecks";
+64-
+65-import { aabbForElement, elementCenterPoint } from "./bounds";
+66-import { updateElbowArrowPoints } from "./elbowArrow";
+67-import {
+68-  deconstructDiamondElement,
+69-  deconstructRectanguloidElement,
+70-  getElbowArrowSnapMidPoint,
+--
+1330:    !isPointInBindingArea(
+1331-      LinearElementEditor.getPointAtIndexGlobalCoordinates(
+1332-        arrow,
+1333-        startOrEnd === "start" ? 0 : -1,
+1334-        elementsMap,
+1335-      ),
+1336-      bindableElement,
+1337-      elementsMap,
+1338-      zoom,
+1339-    )
+1340-  );
+1341-};
+1342-

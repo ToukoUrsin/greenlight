@@ -1,0 +1,8 @@
+#!/bin/bash
+# keel-trace --out reads.jsonl [-u user] -- CMD...
+# BPF needs root: re-execs under sudo, keeps the caller's environment and PATH, runs CMD as the calling user.
+here="$(dirname "$(readlink -f "$0")")"
+if [ "$(id -u)" != 0 ]; then
+  exec sudo --preserve-env env "PATH=$PATH" "$here/keel-trace-bin" -u "$(id -un)" "$@"
+fi
+exec "$here/keel-trace-bin" "$@"

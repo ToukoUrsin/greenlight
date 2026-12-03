@@ -1,0 +1,134 @@
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > binding with linear elements > should remain bound to linear element on small position change
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > hover affordance > highlights a free arrow endpoint while the text tool is active
+
+ FAIL  packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > Test bound text element > dragging the label along the arrow > grabs the label when the covering element is below the arrow
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+
+ FAIL  packages/excalidraw/tests/excalidraw.test.tsx > <Excalidraw/> > Test zenModeEnabled prop > should show exit zen mode button when zen mode is set and zen mode option in context menu when zenModeEnabled is "undefined"
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > doesn't refit itself while the released overscroll snaps back
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/minimap.test.tsx:413:63
+    411|     await waitFor(() => {
+    412|       fireEvent.pointerDown(minimap, { clientX: 100, clientY: 70, butt…
+    413|       expect(minimap.classList.contains("minimap--dragging")).toBe(tru…
+       |                                                               ^
+    414|     });
+    415|     // past the left edge, into the overscroll zone
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > holds the rubberband overscroll until the drag ends
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/minimap.test.tsx:352:63
+    350|     await waitFor(() => {
+    351|       fireEvent.pointerDown(minimap, { clientX: 100, clientY: 70, butt…
+    352|       expect(minimap.classList.contains("minimap--dragging")).toBe(tru…
+       |                                                               ^
+    353|     });
+    354|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > keeps panning while the pointer is held outside of the minimap
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/minimap.test.tsx:298:63
+    296|     await waitFor(() => {
+    297|       fireEvent.pointerDown(minimap, { clientX: 50, clientY: 30, butto…
+    298|       expect(minimap.classList.contains("minimap--dragging")).toBe(tru…
+       |                                                               ^
+    299|     });
+    300|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > limits dragging the viewport to its own size past the content
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/minimap.test.tsx:266:63
+    264|     await waitFor(() => {
+    265|       fireEvent.pointerDown(minimap, { clientX: 50, clientY: 30, butto…
+    266|       expect(minimap.classList.contains("minimap--dragging")).toBe(tru…
+       |                                                               ^
+    267|     });
+    268|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/minimap.test.tsx > minimap > pans the canvas when dragging the viewport, or pressing outside of it
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/minimap.test.tsx:162:63
+    160|     await waitFor(() => {
+    161|       fireEvent.pointerDown(minimap, { clientX: 50, clientY: 30, butto…
+    162|       expect(minimap.classList.contains("minimap--dragging")).toBe(tru…
+       |                                                               ^
+    163|     });
+    164|     expect(h.state.scrollX).toBe(0);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+ Test Files  7 failed | 154 passed (161)
+      Tests  11 failed | 2959 passed | 47 skipped | 1 todo (3018)

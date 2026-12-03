@@ -1,0 +1,105 @@
+101:  const IS_LIBRARY_EMPTY = !libraryItems.length && !pendingElements.length;
+103:  const IS_SEARCHING = !IS_LIBRARY_EMPTY && !!searchInputValue.trim();
+269:      {!IS_LIBRARY_EMPTY && (
+  const [lastSelectedItem, setLastSelectedItem] = useState<
+    LibraryItem["id"] | null
+  >(null);
+
+  const [searchInputValue, setSearchInputValue] = useState("");
+
+  const IS_LIBRARY_EMPTY = !libraryItems.length && !pendingElements.length;
+
+  const IS_SEARCHING = !IS_LIBRARY_EMPTY && !!searchInputValue.trim();
+
+  const filteredItems = useMemo(() => {
+    const searchQuery = deburr(searchInputValue.trim().toLowerCase());
+    if (!searchQuery) {
+      return [];
+    }
+
+    return libraryItems.filter((item) => {
+      const itemName = item.name || "";
+      return (
+        itemName.trim() && deburr(itemName.toLowerCase()).includes(searchQuery)
+      );
+    });
+  }, [libraryItems, searchInputValue]);
+
+  const unpublishedItems = useMemo(
+    () => libraryItems.filter((item) => item.status !== "published"),
+----
+  return state.pending;
+};
+
+/**
+ * This component is meant to be rendered inside <Sidebar.Tab/> inside our
+ * <DefaultSidebar/> or host apps Sidebar components.
+ */
+export const LibraryMenu = memo(() => {
+  const app = useApp();
+  const { onInsertElements } = app;
+  const appProps = useAppProps();
+  const appState = useUIAppState();
+  const setAppState = useExcalidrawSetAppState();
+  const [selectedItems, setSelectedItems] = useState<LibraryItem["id"][]>([]);
+  const memoizedLibrary = useMemo(() => app.library, [app.library]);
+  const pendingElements = usePendingElementsMemo(appState, app);
+
+  useEffect(() => {
+    const ownerDocument = app.ownerDocument;
+    const ownerWindow = app.ownerWindow;
+    return addEventListener(
+      ownerDocument,
+      EVENT.KEYDOWN,
+      (event) => {
+        if (
+          event.key === KEYS.ESCAPE &&
+          event.target instanceof ownerWindow.HTMLElement
+        ) {
+          const target = event.target;
+          if (target.closest(`.${CLASSES.SIDEBAR}`)) {
+            // stop propagation so that we don't prevent it downstream
+            // (default browser behavior is to clear search input on ESC)
+            if (selectedItems.length > 0) {
+              event.stopPropagation();
+              setSelectedItems([]);
+            } else if (
+              target instanceof ownerWindow.HTMLInputElement &&
+              isWritableElement(target) &&
+              !target.value
+            ) {
+              event.stopPropagation();
+              // if search input empty -> close library
+              // (maybe not a good idea?)
+              setAppState({ openSidebar: null });
+              app.focusContainer();
+            }
+----
+13:import "./TextField.scss";
+14-
+15-import type { KeyboardEvent } from "react";
+16-
+17:type TextFieldProps = {
+18-  onChange?: (value: string) => void;
+19-  onClick?: () => void;
+20-  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+--
+34:export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
+35-  (
+36-    {
+37-      onChange,
+--
+69:        className={clsx("ExcTextField", className, {
+70:          "ExcTextField--fullWidth": fullWidth,
+71:          "ExcTextField--hasIcon": !!icon,
+72-        })}
+73-        onClick={() => {
+74-          innerRef.current?.focus();
+--
+78:        {label && <div className="ExcTextField__label">{label}</div>}
+79-        <div
+80:          className={clsx("ExcTextField__input", {
+81:            "ExcTextField__input--readonly": readonly,
+82-          })}
+83-        >
+84-          <input

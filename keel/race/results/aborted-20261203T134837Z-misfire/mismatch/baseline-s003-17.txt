@@ -1,0 +1,62 @@
+packages/excalidraw/tests/helpers/api.ts:183:    isDeleted = false,
+packages/excalidraw/tests/helpers/api.ts:194:    isDeleted?: boolean;
+packages/excalidraw/tests/helpers/api.ts:273:      | "isDeleted"
+packages/excalidraw/tests/helpers/api.ts:431:    if (isDeleted) {
+packages/excalidraw/tests/helpers/api.ts:432:      element.isDeleted = isDeleted;
+packages/element/src/newElement.ts:65:  Omit<ExcalidrawGenericElement, "id" | "type" | "isDeleted" | "updated">,
+packages/element/src/newElement.ts:142:    { type: T["type"]; isDeleted: false }
+packages/element/src/newElement.ts:165:    isDeleted: false as false,
+packages/element/src/newElement.ts:555:  if (textElement.isDeleted) {
+94:  static setElements = (elements: readonly ExcalidrawElement[]) => {
+95-    act(() => {
+96-      h.elements = elements;
+97-    });
+98-  };
+99-
+100-  static setSelectedElements = (elements: NonDeletedExcalidrawElement[], editingGroupId?: string | null) => {
+101-    act(() => {
+102-      h.setState({
+103-        ...selectGroupsForSelectedElements(
+104-        {
+105-          editingGroupId: editingGroupId ?? null,
+106-          selectedElementIds: elements.reduce((acc, element) => {
+107-            acc[element.id] = true;
+108-            return acc;
+109-          }, {} as Record<ExcalidrawElement["id"], true>),
+110-        },
+111-        elements,
+112-        h.state,
+113-        h.app,
+114-        )
+115-      });
+116-    });
+117-  };
+118-
+119-  // eslint-disable-next-line prettier/prettier
+--
+173:  static createElement = <
+174-    T extends Exclude<ExcalidrawElementType, "selection"> = "rectangle",
+175-  >({
+176-    // @ts-ignore
+177-    type = "rectangle",
+178-    id,
+179-    x = 0,
+180-    y = x,
+181-    width = 100,
+182-    height = width,
+183-    isDeleted = false,
+184-    groupIds = [],
+185-    ...rest
+186-  }: {
+187-    type?: T;
+188-    x?: number;
+189-    y?: number;
+190-    height?: number;
+191-    width?: number;
+192-    angle?: number;
+193-    id?: string;
+194-    isDeleted?: boolean;
+195-    frameId?: ExcalidrawElement["id"] | null;
+196-    index?: ExcalidrawElement["index"];
+197-    groupIds?: ExcalidrawElement["groupIds"];
+198-    created?: ExcalidrawElement["created"];

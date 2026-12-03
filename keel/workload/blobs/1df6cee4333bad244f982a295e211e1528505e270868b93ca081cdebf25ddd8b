@@ -1,0 +1,56 @@
+482-      const target = sceneCoordsToViewportCoords(
+483-        { sceneX: 658, sceneY: 360 },
+484-        h.state,
+485-      );
+486-
+487-      UI.clickTool("arrow");
+488-      mouse.downAt(start.x, start.y);
+489-      mouse.moveTo(target.x, target.y);
+490-      mouse.upAt();
+491-
+492-      await waitFor(() => {
+493-        const arrow = h.elements.find(
+494-          (element): element is ExcalidrawArrowElement =>
+495-            element.type === "arrow",
+496-        );
+497-        expect(arrow).toBeDefined();
+498-        expect(arrow!.endBinding?.elementId).toBe(ellipse.id);
+499-
+500-        const startY = arrow!.y + arrow!.points[0][1];
+501-        const endY = arrow!.y + arrow!.points.at(-1)![1];
+502-        expect(endY).toBeCloseTo(startY, 1);
+503-      });
+504-    });
+505-  });
+506-
+507-  // -------------------------------------------------------------------------
+508-  // Ctrl / Cmd key toggle
+509-  // -------------------------------------------------------------------------
+510-
+511-  describe("Ctrl key toggle when binding preference is disabled", () => {
+512:    it("Ctrl keydown temporarily enables binding when preference is disabled", () => {
+513-      API.setAppState({
+514-        bindingPreference: "disabled",
+515-        isBindingEnabled: false,
+516-      });
+517-
+518-      ctrlKeyDown();
+519-
+520-      expect(h.state.isBindingEnabled).toBe(true);
+521-    });
+522-
+523-    it("Ctrl keyup restores isBindingEnabled to false after the temporary toggle", () => {
+524-      API.setAppState({
+525-        bindingPreference: "disabled",
+526-        isBindingEnabled: false,
+527-      });
+528-
+529-      ctrlKeyDown();
+530-      expect(h.state.isBindingEnabled).toBe(true);
+531-
+532-      ctrlKeyUp();
+533-      expect(h.state.isBindingEnabled).toBe(false);
+534-    });
+535-
+536-    it("full round-trip: off → Ctrl down → on → Ctrl up → off", () => {
+537-      API.setAppState({

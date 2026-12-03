@@ -1,0 +1,24 @@
+{
+ "measured_at": "2026-12-03T12:36Z",
+ "what": "Templates built on sub-dev (bx_bb6r92te, EPYC fam 26 model 68) with the new default boot args \"no5lvl nopcid\", restored on fresh boat forks that landed on other physical hosts (other IPv6 /64).",
+ "source": {
+  "sandbox": "bx_bb6r92te",
+  "cpu": "AMD EPYC fam 26 model 68",
+  "ipv6_prefix": "2001:41d0:425:bb00"
+ },
+ "targets": [
+  {
+   "fork": "bx_apt88n8f",
+   "cpu": "AMD EPYC fam 26 model 68",
+   "ipv6_prefix": "2001:41d0:1004:40e8",
+   "result": "demo.sh: 300/300 + 300/300 clones correct (results/demo-fresh-fork-20261203T1230.log)"
+  },
+  {
+   "fork": "bx_xzqjbqn2",
+   "cpu": "cpu family : 26 model : 68 model name : AMD EPYC flags: 192.168.122.34 172.17.0.1 10.77.5.8 2001:41d0:1004:288f:100::22",
+   "ipv6_prefix": "2001:41d0:1004:288f",
+   "raw_output": "celld up\nconsole=ttyS0 reboot=k panic=1 pci=off quiet random.trust_cpu=on no5lvl nopcid init=/keel/init pci=off root=/dev/vda ro virtio_mmio.device=4K@0xc0001000:5 virtio_mmio.device=4K@0xc0002000:6\n0\n   [fresh clone: 7487 ms total = restore 4546.534 ms + command 276.056 ms | exit 1 | 2.9 MB written | memory backing 4k]\nrestored-bench 0 4k None\nrestored-nodez 0 4k None\nrestored-zyg 0 4k None\n"
+  }
+ ],
+ "not_verified": "A restore on a DIFFERENT CPU model (mesh: fam 26 model 2 -> model 68 fails without these boot args): all 3 forks of wave 3 landed on model 68. mesh verified that direction with the same boot args passed explicitly (status/mesh.md: benchp, wtscp). smoke.sh now asserts the guest cmdline and that la57/pcid are absent in the guest."
+}

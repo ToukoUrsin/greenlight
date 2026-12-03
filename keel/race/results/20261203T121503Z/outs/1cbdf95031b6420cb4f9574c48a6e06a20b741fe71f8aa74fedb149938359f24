@@ -1,0 +1,146 @@
+    "element-83",
+    "element-84",
+    "element-85",
+    "element-86",
+    "element-87",
+    "element-88",
+    "element-89",
+    "element-9",
+    "element-90",
+    "element-91",
+    "element-92",
+    "element-93",
+    "element-94",
+    "element-95",
+    "element-96",
+    "element-97",
+    "element-98",
+    "element-99",
++   "id400",
+  ]
+
+ ❯ packages/excalidraw/tests/element/groups.test.ts:55:61
+     53|     );
+     54|
+     55|     expect(highlighted.map((element) => element.id).sort()).toEqual(
+       |                                                             ^
+     56|       elements.map((element) => element.id).sort(),
+     57|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/21]⎯
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames > moving whole frame by one (normalized)
+AssertionError: expected [ 'F1_1', 'F1_2', 'F1', 'R1', 'R2' ] to deeply equal [ 'R1', 'F1_1', 'F1_2', 'F1', 'R2' ]
+
+- Expected
++ Received
+
+  [
+-   "R1",
+    "F1_1",
+    "F1_2",
+    "F1",
++   "R1",
+    "R2",
+  ]
+
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx:152:53
+    150|   operations.forEach(([action, expected]) => {
+    151|     API.executeAction(action);
+    152|     expect(h.elements.map((element) => element.id)).toEqual(expected);
+       |                                                     ^
+    153|     expect(h.state.selectedElementIds).toEqual(selectedElementIds);
+    154|   });
+ ❯ assertZindex packages/excalidraw/tests/element/zindex.test.tsx:150:14
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx:1239:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/21]⎯
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames > moving whole frame by one (DENORMALIZED)
+AssertionError: expected [ 'F1_1', 'F1_2', 'F1', 'R1', 'R2' ] to deeply equal [ 'R1', 'F1_1', 'F1', 'F1_2', 'R2' ]
+
+- Expected
++ Received
+
+  [
+-   "R1",
+    "F1_1",
+-   "F1",
+    "F1_2",
++   "F1",
++   "R1",
+    "R2",
+  ]
+
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx:152:53
+    150|   operations.forEach(([action, expected]) => {
+    151|     API.executeAction(action);
+    152|     expect(h.elements.map((element) => element.id)).toEqual(expected);
+       |                                                     ^
+    153|     expect(h.state.selectedElementIds).toEqual(selectedElementIds);
+    154|   });
+ ❯ assertZindex packages/excalidraw/tests/element/zindex.test.tsx:150:14
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx:1266:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/21]⎯
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-indexing with frames > moving whole frame to front/end
+AssertionError: expected [ 'F1_1', 'F1_2', 'F1', 'R1', 'R2' ] to deeply equal [ 'R1', 'R2', 'F1_1', 'F1_2', 'F1' ]
+
+- Expected
++ Received
+
+  [
+-   "R1",
+-   "R2",
+    "F1_1",
+    "F1_2",
+    "F1",
++   "R1",
++   "R2",
+  ]
+
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx:152:53
+    150|   operations.forEach(([action, expected]) => {
+    151|     API.executeAction(action);
+    152|     expect(h.elements.map((element) => element.id)).toEqual(expected);
+       |                                                     ^
+    153|     expect(h.state.selectedElementIds).toEqual(selectedElementIds);
+    154|   });
+ ❯ assertZindex packages/excalidraw/tests/element/zindex.test.tsx:150:14
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx:1435:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/21]⎯
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exporting frames > exportToSvg > should export multiple frames when selected, excluding overlapping elements
+AssertionError: expected SVGElement{ …(1) } to be null
+
+- Expected:
+null
+
++ Received:
+<g
+  data-id="id85"
+  stroke-linecap="round"
+  transform="translate(350 20.5) rotate(0 50 50)"
+>
+  <path
+    d="M0 0 C20.86 0.76, 39.68 0.96, 100 0 M0 0 C27.4 -0.39, 54.17 0.83, 100 0 M100 0 C101.89 23.69, 100.75 45.87, 100 100 M100 0 C99.4 38.3, 98.3 75.61, 100 100 M100 100 C65.24 98.31, 27.07 99.81, 0 100 M100 100 C76.15 98.34, 51.08 99.23, 0 100 M0 100 C0.17 67.91, 0.7 31.65, 0 0 M0 100 C-0.27 65.77, -0.11 30.45, 0 0"
+    fill="none"
+    stroke="#1e1e1e"
+    stroke-width="2"
+  />
+</g>
+
+ ❯ packages/excalidraw/tests/scene/export.test.ts:1260:9
+    1258|       expect(
+    1259|         svg.querySelector(`[data-id="${frame2Overlapping.id}"]`),
+    1260|       ).toBeNull();
+       |         ^
+    1261|
+    1262|       expect(svg.getAttribute("width")).toBe(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/21]⎯
+
+ Test Files  9 failed | 152 passed (161)
+      Tests  21 failed | 2949 passed | 47 skipped | 1 todo (3018)

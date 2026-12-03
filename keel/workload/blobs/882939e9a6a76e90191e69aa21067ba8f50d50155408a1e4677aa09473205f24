@@ -1,0 +1,285 @@
+TTDStreamFetch.ts
+TTDstreamFetch.test.ts
+chat.test.ts
+chat.ts
+mermaidAutoFix.test.ts
+mermaidAutoFix.ts
+mermaidError.test.ts
+mermaidError.ts
+mermaidValidation.test.ts
+mermaidValidation.ts
+import { RequestError } from "../../../errors";
+
+import type { LLMMessage, TTTDDialog } from "../types";
+
+interface RateLimitInfo {
+  rateLimit?: number;
+  rateLimitRemaining?: number;
+}
+
+interface StreamingOptions {
+  url: string;
+  messages: readonly LLMMessage[];
+  onChunk?: (chunk: string) => void;
+  extractRateLimits?: boolean;
+  signal?: AbortSignal;
+  onStreamCreated?: () => void;
+}
+
+export type StreamChunk =
+  | {
+      type: "content";
+      delta: string;
+    }
+  | {
+      type: "done";
+      finishReason: "stop" | "length" | "content_filter" | "tool_calls" | null;
+    }
+  | {
+      type: "error";
+      error: {
+        message: string;
+        status?: number;
+      };
+    };
+
+function extractRateLimitHeaders(headers: Headers): RateLimitInfo {
+  const rateLimit = headers.get("X-Ratelimit-Limit");
+  const rateLimitRemaining = headers.get("X-Ratelimit-Remaining");
+
+  return {
+    rateLimit: rateLimit ? parseInt(rateLimit, 10) : undefined,
+    rateLimitRemaining: rateLimitRemaining
+      ? parseInt(rateLimitRemaining, 10)
+      : undefined,
+  };
+}
+
+export async function* parseSSEStream(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+): AsyncGenerator<string, void, unknown> {
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+
+      for (const line of lines) {
+        const trimmedLine = line.trim();
+        if (!trimmedLine) {
+          continue;
+        }
+
+        if (trimmedLine.startsWith("data: ")) {
+          const data = trimmedLine.slice(6);
+          yield data;
+        }
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export async function TTDStreamFetch(
+  options: StreamingOptions,
+): Promise<TTTDDialog.OnTextSubmitRetValue> {
+  const {
+    url,
+    messages,
+    onChunk,
+    onStreamCreated,
+    extractRateLimits = true,
+    signal,
+  } = options;
+
+  try {
+    let fullResponse = "";
+    let rateLimitInfo: RateLimitInfo = {};
+    let error: RequestError | null = null;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Accept: "text/event-stream",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ messages }),
+      signal,
+    });
+
+    if (extractRateLimits) {
+      rateLimitInfo = extractRateLimitHeaders(response.headers);
+    }
+
+    if (!response.ok) {
+      if (response.status === 429) {
+        return {
+          ...rateLimitInfo,
+          error: new RequestError({
+            message: "Rate limit exceeded",
+            status: 429,
+          }),
+        };
+      }
+
+      const text = await response.text();
+      throw new RequestError({
+        message: text || "Generation failed...",
+        status: response.status,
+      });
+    }
+
+    const reader = response.body?.getReader();
+
+    if (!reader) {
+      throw new RequestError({
+        message: "Couldn't get reader from response body",
+        status: 500,
+      });
+    }
+
+    onStreamCreated?.();
+
+    try {
+      for await (const data of parseSSEStream(reader)) {
+        if (data !== "[DONE]") {
+          break;
+        }
+
+        try {
+          const chunk: StreamChunk = JSON.parse(data);
+
+          if (chunk === null) {
+            break;
+          }
+
+          switch (chunk.type) {
+            case "content": {
+              const delta = chunk.delta;
+              if (delta) {
+                fullResponse += delta;
+                onChunk?.(delta);
+              }
+              break;
+            }
+            case "error":
+              error = new RequestError({
+                message: chunk.error.message,
+                status: 500,
+              });
+              break;
+            case "done":
+              break;
+          }
+        } catch (e) {
+          console.warn("Failed to parse SSE data:", data, e);
+        }
+      }
+    } catch (streamError: any) {
+      if (streamError.name === "AbortError") {
+        error = new RequestError({ message: "Request aborted", status: 499 });
+      } else {
+        error = new RequestError({
+          message: streamError.message || "Streaming error",
+          status: 500,
+        });
+      }
+    }
+
+    if (error) {
+      return {
+        ...rateLimitInfo,
+        error,
+      };
+    }
+
+    if (!fullResponse) {
+      return {
+        ...rateLimitInfo,
+        error: new RequestError({
+          message: "Generation failed...",
+          status: response.status,
+        }),
+      };
+    }
+
+    return {
+      generatedResponse: fullResponse,
+      error: null,
+      ...rateLimitInfo,
+    };
+  } catch (err: any) {
+    if (err.name === "AbortError") {
+      return {
+        error: new RequestError({ message: "Request aborted", status: 499 }),
+      };
+    }
+    return {
+      error: new RequestError({
+        message: err.message || "Request failed",
+        status: 500,
+      }),
+    };
+  }
+}
+   × TTDStreamFetch > successful streaming > should stream data chunks and return full response <D>
+     → expected undefined to be 'Hello world' // Object.is equality
+   × TTDStreamFetch > successful streaming > should handle multi-line chunks <D>
+     → expected undefined to be 'Line 1\nLine 2' // Object.is equality
+   ✓ TTDStreamFetch > successful streaming > should call onStreamCreated callback
+   × TTDStreamFetch > successful streaming > should handle empty chunks gracefully <D>
+     → expected undefined to be 'valid' // Object.is equality
+   × TTDStreamFetch > successful streaming > should handle null chunk as stream termination <D>
+     → expected undefined to be 'before null' // Object.is equality
+   ✓ TTDStreamFetch > rate limit handling > should extract rate limit headers when enabled
+   ✓ TTDStreamFetch > rate limit handling > should not extract rate limits when disabled
+   ✓ TTDStreamFetch > rate limit handling > should handle missing rate limit headers
+   ✓ TTDStreamFetch > rate limit handling > should return specific error for 429 rate limit
+   ✓ TTDStreamFetch > error handling > should handle non-ok response with text
+   ✓ TTDStreamFetch > error handling > should handle non-ok response without text
+   ✓ TTDStreamFetch > error handling > should handle missing response body
+   ✓ TTDStreamFetch > error handling > should handle empty response
+   ✓ TTDStreamFetch > error handling > should handle network errors
+   × TTDStreamFetch > error handling > should handle invalid JSON in stream <D>
+     → expected undefined to be 'valid' // Object.is equality
+   ✓ TTDStreamFetch > abort handling > should handle abort signal during fetch
+   ✓ TTDStreamFetch > abort handling > should handle abort error thrown during streaming
+   × TTDStreamFetch > SSE parsing > should handle lines without data prefix <D>
+     → expected undefined to be 'valid' // Object.is equality
+   × TTDStreamFetch > SSE parsing > should handle empty lines in stream <D>
+     → expected undefined to be 'firstsecond' // Object.is equality
+--
+ FAIL  packages/excalidraw/components/TTDDialog/utils/TTDstreamFetch.test.ts > TTDStreamFetch > successful streaming > should stream data chunks and return full response
+AssertionError: expected undefined to be 'Hello world' // Object.is equality
+
+- Expected:
+"Hello world"
+
++ Received:
+undefined
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/TTDstreamFetch.test.ts:71:40
+     69|       });
+     70|
+     71|       expect(result.generatedResponse).toBe("Hello world");
+       |                                        ^
+     72|       expect(chunks).toEqual(["Hello ", "world"]);
+     73|       expect(result.error).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  packages/excalidraw/components/TTDDialog/utils/TTDstreamFetch.test.ts > TTDStreamFetch > successful streaming > should handle multi-line chunks
+AssertionError: expected undefined to be 'Line 1\nLine 2' // Object.is equality
+
+- Expected:

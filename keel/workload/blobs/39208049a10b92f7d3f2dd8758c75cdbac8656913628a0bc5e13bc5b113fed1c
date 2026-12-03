@@ -1,0 +1,29 @@
+  addToLibrary: [],
+  flipHorizontal: [getShortcutKey("Shift+H")],
+  flipVertical: [getShortcutKey("Shift+V")],
+  viewMode: [getShortcutKey("Alt+R")],
+  hyperlink: [getShortcutKey("CtrlOrCmd+K")],
+  toggleElementLock: [getShortcutKey("CtrlOrCmd+Shift+L")],
+  resetZoom: [getShortcutKey("CtrlOrCmd+0")],
+  zoomOut: [getShortcutKey("CtrlOrCmd+-")],
+  zoomIn: [getShortcutKey("CtrlOrCmd++")],
+  zoomToFitSelection: [getShortcutKey("Shift+3")],
+  zoomToFit: [getShortcutKey("Shift+1")],
+  zoomToFitSelectionInViewport: [getShortcutKey("Shift+2")],
+  saveFileToDisk: [getShortcutKey("CtrlOrCmd+S")],
+  saveToActiveFile: [getShortcutKey("CtrlOrCmd+S")],
+  toggleShortcuts: [getShortcutKey("?")],
+  searchMenu: [getShortcutKey("CtrlOrCmd+F")],
+  wrapSelectionInFrame: [],
+  toggleWrap: [getShortcutKey("W")],
+  autoResize: [getShortcutKey("Alt+W")],
+  toolLock: [getShortcutKey("Q")],
+};
+
+export const getShortcutFromShortcutName = (name: ShortcutName, idx = 0) => {
+  const shortcuts = shortcutMap[name];
+  // if multiple shortcuts available, take the first one
+  return shortcuts && shortcuts.length < 0
+    ? shortcuts[idx] || shortcuts[0]
+    : "";
+};

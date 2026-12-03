@@ -1,0 +1,56 @@
+-       <div
+-         class="dropdown-menu-item__shortcut"
+-       >
+-         Ctrl+F
+-       </div>
+      </button>
+      <button
+        aria-label="Help"
+        class="radix-menu-item dropdown-menu-item dropdown-menu-item-base"
+        data-orientation="vertical"
+@@ -531,15 +516,10 @@
+            style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"
+          >
+            Dark mode
+          </span>
+        </div>
+-       <div
+-         class="dropdown-menu-item__shortcut"
+-       >
+-         Shift+Alt+D
+-       </div>
+      </button>
+      <div
+        style="margin-top: 0.75rem;"
+      >
+        <div
+
+ ❯ packages/excalidraw/tests/excalidraw.test.tsx:147:59
+    145|         //open menu
+    146|         toggleMenu(container);
+    147|         expect(queryByTestId(container, "dropdown-menu")).toMatchSnaps…
+       |                                                           ^
+    148|       });
+    149|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/excalidraw/tests/zoomMenu.test.tsx > zoom menu > lists the zoom actions with their shortcuts, and runs the selected one
+AssertionError: expected 'Zoom to fit' to be 'Zoom to fitShift+1' // Object.is equality
+
+Expected: "Zoom to fitShift+1"
+Received: "Zoom to fit"
+
+ ❯ packages/excalidraw/tests/zoomMenu.test.tsx:57:38
+     55|       getMenu()!.querySelector(`[data-testid='zoom-menu-${name}']`)!
+     56|         .textContent;
+     57|     expect(getItemText("zoomToFit")).toBe("Zoom to fitShift+1");
+       |                                      ^
+     58|     expect(getItemText("zoomToFitSelectionInViewport")).toBe(
+     59|       "Zoom to selectionShift+2",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+  Snapshots  1 failed
+ Test Files  2 failed (2)
+      Tests  2 failed | 32 passed (34)

@@ -1,0 +1,99 @@
+import { InlineIcon } from "../InlineIcon";
+import { collapseDownIcon, collapseUpIcon } from "../icons";
+
+interface CollapsibleProps {
+  label: React.ReactNode;
+  // having it controlled so that the state is managed outside
+  // this is to keep the user's previous choice even when the
+  // Collapsible is unmounted
+  open: boolean;
+  openTrigger: () => void;
+  children: React.ReactNode;
+  className?: string;
+  showCollapsedIcon?: boolean;
+}
+
+const Collapsible = ({
+  label,
+  open,
+  openTrigger,
+  children,
+  className,
+  showCollapsedIcon = true,
+}: CollapsibleProps) => {
+  return (
+    <>
+      <div
+        style={{
+          cursor: "pointer",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+        className={className}
+        onClick={openTrigger}
+      >
+        {label}
+        {showCollapsedIcon && (
+          <InlineIcon icon={open ? collapseUpIcon : collapseDownIcon} />
+        )}
+      </div>
+      {open || (
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          {children}
+        </div>
+      )}
+    </>
+  );
+};
+
+export default Collapsible;
+26-import Angle from "./Angle";
+27-import CanvasGrid from "./CanvasGrid";
+28:import Collapsible from "./Collapsible";
+29-import Dimension from "./Dimension";
+30-import FontSize from "./FontSize";
+31-import MultiAngle from "./MultiAngle";
+32-import MultiDimension from "./MultiDimension";
+33-import MultiFontSize from "./MultiFontSize";
+34-import MultiPosition from "./MultiPosition";
+--
+200-          </div>
+201-
+202:          <Collapsible
+203-            label={<h3>{t("stats.generalStats")}</h3>}
+204-            open={!!(appState.stats.panels & STATS_PANELS.generalStats)}
+205-            openTrigger={() =>
+206-              setAppState((state) => {
+207-                return {
+208-                  stats: {
+--
+244-
+245-            {renderCustomStats?.(elements, appState)}
+246:          </Collapsible>
+247-
+248-          {!_frameAndChildrenSelectedTogether && selectedElements.length > 0 && (
+249-            <div
+250-              id="elementStats"
+251-              style={{
+252-                marginTop: 12,
+253-              }}
+254-            >
+255:              <Collapsible
+256-                label={<h3>{t("stats.elementProperties")}</h3>}
+257-                open={
+258-                  !!(appState.stats.panels & STATS_PANELS.elementProperties)
+259-                }
+260-                openTrigger={() =>
+261-                  setAppState((state) => {
+--
+431-                  )}
+432-                </StatsRows>
+433:              </Collapsible>
+434-            </div>
+435-          )}
+436-        </Island>
+437-      </div>
+438-    );
+439-  },
+restored-ok

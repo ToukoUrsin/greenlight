@@ -1,0 +1,50 @@
+507:   × FontPicker > list > loading more > keeps what got loaded, and loading at the list's end, when the picker reopens <D>
+508-     → Unable to find an element with the text: Available fonts. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+509-   ✓ FontPicker > list > loading more > lists nothing on a scroll before it was asked for, nor offers it while searching <D>
+510-   ✓ FontPicker > list > loading more > offers nothing more when a provider has no font beyond the listed ones
+511-   ✓ FontPicker > list > loading more > offers more also when the scene uses every available font <D>
+512-   ✓ FontPicker > list > loading more > offers nothing more without a provider able to page <D>
+513-   ✓ FontPicker > top picks drag & drop > pins a font dragged from the list, replacing the hovered slot <D>
+514-   ✓ FontPicker > top picks drag & drop > pins a custom font as its preview text, resolving it on select <D>
+515-   ✓ FontPicker > top picks drag & drop > refuses pinning an already pinned font <D>
+516-   ✓ FontPicker > top picks drag & drop > reorders picks dragged within the strip <D>
+517-   ✓ FontPicker > top picks drag & drop > pads a short customized list with unpicked defaults <D>
+518-   ✓ FontPicker > top picks drag & drop > adds a font dropped on the favorites zone, and removes it the same way <D>
+519-   ✓ FontPicker > top picks drag & drop > offers no favorites zone unless the host keeps favorites <D>
+520-   ✓ FontPicker > top picks drag & drop > shows the host's tip in place of its own <D>
+521-   ✓ FontPicker > top picks drag & drop > shows no tip text when the host passes null <D>
+522-   ✓ FontPicker > top picks drag & drop > resets customized picks from the tip's reset link <D>
+523- ✓ packages/excalidraw/tests/flip.test.tsx (46 tests | 8 skipped) <D>
+524-   ✓ rectangle > flips an unrotated rectangle horizontally correctly <D>
+525-   ✓ rectangle > flips an unrotated rectangle vertically correctly <D>
+526-   ✓ rectangle > flips a rotated rectangle horizontally correctly <D>
+527-   ✓ rectangle > flips a rotated rectangle vertically correctly <D>
+528-   ✓ arrow > flips a two points arrow horizontally correctly <D>
+529-   ✓ mutliple elements > with bound text flip correctly <D>
+530- ✓ packages/excalidraw/tests/element/flowchart.test.tsx (20 tests) <D>
+531-   ✓ flow chart creation > create multiple successor nodes at once <D>
+532-   ✓ flow chart creation > when directions are changed, only the last same directions will apply <D>
+533-   ✓ flow chart creation > when escaped, no nodes will be created <D>
+534-   ✓ flow chart creation > create nodes one at a time <D>
+535-   ✓ flow chart creation > does not overlap existing siblings when adding more children (down) <D>
+536-   ✓ flow chart creation > does not overlap a previous batch of children (down) <D>
+537-   ✓ flow chart creation > does not overlap a sibling reached through a shared parent <D>
+--
+1165: FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > list > loading more > keeps what got loaded, and loading at the list's end, when the picker reopens
+1166-TestingLibraryElementError: Unable to find an element with the text: Available fonts. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+1167- ❯ waitForWrapper node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+1168- ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+1169- ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1940:22
+1170-    1938|         );
+1171-    1939|         fireEvent.click(screen.getByTestId("font-family-show-fonts"));
+1172-    1940|         await screen.findByText("Available fonts");
+1173-       |                      ^
+1174-    1941|
+1175-    1942|         expect(getGroupFamilies("Available fonts").slice(-2)).toEqual([
+1176-
+1177-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+1178-
+1179-
+1180- Test Files  1 failed | 160 passed (161)
+1181-      Tests  1 failed | 2969 passed | 47 skipped | 1 todo (3018)
+1182-   Start at  <T>

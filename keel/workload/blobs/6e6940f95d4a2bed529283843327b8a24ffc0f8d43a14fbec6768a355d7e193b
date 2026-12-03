@@ -1,0 +1,31 @@
+12:export const generateEncryptionKey = async <
+13-  T extends "string" | "cryptoKey" = "string",
+14->(
+15-  returnAs?: T,
+16-): Promise<T extends "cryptoKey" ? CryptoKey : string> => {
+17-  const key = await window.crypto.subtle.generateKey(
+18-    {
+19-      name: "AES-GCM",
+20-      length: ENCRYPTION_KEY_BITS,
+21-    },
+22-    true, // extractable
+23-    ["encrypt", "decrypt"],
+24-  );
+25-  return (
+26-    returnAs !== "cryptoKey"
+27-      ? key
+28-      : (await window.crypto.subtle.exportKey("jwk", key)).k
+29-  ) as T extends "cryptoKey" ? CryptoKey : string;
+30-};
+31-
+32-export const getCryptoKey = (key: string, usage: KeyUsage) =>
+33-  window.crypto.subtle.importKey(
+34-    "jwk",
+35-    {
+36-      alg: "A128GCM",
+37-      ext: true,
+1:import { ENCRYPTION_KEY_BITS } from "@excalidraw/common";
+5:export const IV_LENGTH_BYTES = 12;
+8:  const arr = new Uint8Array(IV_LENGTH_BYTES);
+20:      length: ENCRYPTION_KEY_BITS,
+44:      length: ENCRYPTION_KEY_BITS,

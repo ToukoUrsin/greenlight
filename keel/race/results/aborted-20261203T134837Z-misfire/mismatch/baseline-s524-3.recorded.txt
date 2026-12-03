@@ -1,0 +1,125 @@
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/created.test.tsx > element creation timestamps > preserves the remote creation timestamp and revision during reconciliation
+AssertionError: expected { Object (id, type, ...) } to match object { x: 50, created: 123, …(2) }
+(24 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "created": 123,
+-   "version": 3,
+-   "versionNonce": 1384164331,
+-   "x": 50,
++   "version": 2,
++   "versionNonce": 688557387,
++   "x": 0,
+  }
+
+ ❯ packages/excalidraw/tests/created.test.tsx:156:27
+    154|     });
+    155|
+    156|     expect(h.elements[0]).toMatchObject({
+       |                           ^
+    157|       x: 50,
+    158|       created: 123,
+
+ FAIL  packages/excalidraw/tests/data/reconcile.test.ts > elements reconciliation > reconcileElements()
+AssertionError: remote reconciliation: expected [ 'A', 'B', 'C' ] to deeply equal [ 'B', 'A', 'C' ]
+
+- Expected
++ Received
+
+  [
+-   "B",
+    "A",
++   "B",
+    "C",
+  ]
+
+ ❯ test packages/excalidraw/tests/data/reconcile.test.ts:91:10
+     89|     new Set([...reconciledIndices]).size,
+     90|   ); // expect no duplicated indices
+     91|   assert.deepEqual(
+       |          ^
+     92|     reconciledIds,
+     93|     target.map((uid) => {
+ ❯ packages/excalidraw/tests/data/reconcile.test.ts:156:5
+
+ FAIL  packages/excalidraw/tests/data/reconcile.test.ts > elements reconciliation > takes a newer remote copy of the text being edited
+AssertionError: expected [ { id: 'A', version: 2, …(3) } ] to deeply equal [ { id: 'A', version: 3, …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "A",
+      "index": "a0",
+      "updated": 1,
+-     "version": 3,
+-     "versionNonce": 492047434,
++     "version": 2,
++     "versionNonce": 1596083594,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/data/reconcile.test.ts:317:24
+    315|       { editingTextElement: local } as unknown as AppState,
+    316|     );
+    317|     expect(reconciled).toEqual([remote]);
+       |                        ^
+    318|     expect(reconciled[0]).not.toBe(local);
+    319|   });
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it > a collaborator editing the same text > keeps the draft while typing, and the submit writes it on top
+AssertionError: expected 'hello A' to be 'hello B' // Object.is equality
+
+Expected: "hello B"
+Received: "hello A"
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx:120:45
+    118|       const remote = remoteEdit("hello B");
+    119|       // the scene has their text, the editor the draft
+    120|       expect(getText(text.id).originalText).toBe("hello B");
+       |                                             ^
+    121|       expect(editor.value).toBe("hello A");
+    122|
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it > a collaborator editing the same text > shows their edits until the first keystroke
+AssertionError: expected 'hello' to be 'hello B' // Object.is equality
+
+Expected: "hello B"
+Received: "hello"
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx:111:28
+    109|     it("shows their edits until the first keystroke", () => {
+    110|       remoteEdit("hello B");
+    111|       expect(editor.value).toBe("hello B");
+       |                            ^
+    112|       remoteEdit("hello BB");
+    113|       expect(editor.value).toBe("hello BB");
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it > a collaborator editing the same text > shows their edits while the window is away, until the next keystroke
+AssertionError: expected 'hello A' to be 'hello AB' // Object.is equality
+
+Expected: "hello AB"
+Received: "hello A"
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx:135:28
+    133|
+    134|       remoteEdit("hello AB");
+    135|       expect(editor.value).toBe("hello AB");
+       |                            ^
+    136|       remoteEdit("hello ABB");
+    137|       expect(editor.value).toBe("hello ABB");
+
+ Test Files  3 failed | 158 passed (161)
+      Tests  6 failed | 2964 passed | 47 skipped | 1 todo (3018)

@@ -1,0 +1,46 @@
+   × select single element on the scene > rectangle <D>
+     → expected "renderStaticScene" to be called 7 times, but got 6 times
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection overlap mode > should not select a transparent rectangle when the selection box stays inside it
+AssertionError: expected 1 to be +0 // Object.is equality
+- Expected
++ Received
+- 0
++ 1
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:649:5
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection overlap mode > should select a rotated rounded rectangle when the selection box contains its outline but not its bounds
+AssertionError: expected +0 to be 1 // Object.is equality
+- Expected
++ Received
+- 1
++ 0
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:725:5
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > select single element on the scene > rectangle
+AssertionError: expected "renderStaticScene" to be called 7 times, but got 6 times
+ ❯ packages/excalidraw/tests/selection.test.tsx:1740:31
+    1738|
+    1739|     expect(renderInteractiveScene).toHaveBeenCalledTimes(8);
+    1740|     expect(renderStaticScene).toHaveBeenCalledTimes(7);
+       |                               ^
+    1741|     expect(h.state.selectionElement).toBeNull();
+    1742|     expect(h.elements.length).toEqual(1);
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed | 61 skipped (68)
+selection.test.tsx

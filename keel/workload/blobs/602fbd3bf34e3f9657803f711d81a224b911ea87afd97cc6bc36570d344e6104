@@ -1,0 +1,106 @@
+      resolvingFamily,
+      selectFontFamily,
+      onSearchChange,
+      cancelResolution,
+    } = useFontResolution({
+      fonts,
+      registeredFonts,
+      failedResolutions,
+      isEditingText: !!app.state.editingTextElement,
+      onSelect,
+    });
+    const { results: searchResults, isSearching } = useFontSearch({
+      fonts,
+      fontProviders,
+      searchTerm,
+    });
+    const listedFamiliesRef = useRef<ReadonlySet<FontFamily>>(new Set());
+    const {
+      moreFonts,
+      hasMore: hasMoreFonts,
+      isAtEnd: isAtMoreFontsEnd,
+      isLoading: isLoadingMoreFonts,
+      isActive: isLoadingMoreOnScroll,
+      loadMore: loadMoreFonts,
+    } = useMoreFonts({ fonts, fontProviders, listedFamiliesRef });
+    const {
+----
+                    favoriteFamilies.has(dnd.dragState.value),
+                })}
+              >
+                <TopPicksDnDOutline />
+                {t(
+                  favoriteFamilies.has(dnd.dragState.value)
+                    ? "fontList.removeFromFavorites"
+                    : "fontList.addToFavorites",
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        <ScrollableList
+          ref={setScrollContainerRef}
+          className="dropdown-menu fonts manual-hover"
+          placeholder={t(isSearching ? "fontList.searching" : "fontList.empty")}
+        >
+          {groups}
+        </ScrollableList>
+        {dnd && (
+          <TopPicksTip
+            className="FontPicker__tip"
+            tip={
+              fontPickerTip === undefined ? (
+                <>
+                  <span className="FontPicker__tip-icon" aria-hidden="true">
+                    {DragDropIcon}
+                  </span>
+                  {t("fontList.topPicksTip")}
+                </>
+              ) : (
+                fontPickerTip
+              )
+            }
+            onReset={onResetTopPicks}
+            resetTitle={t("fontList.resetTopPicks")}
+          />
+        )}
+      </PropertiesPopover>
+    );
+----
+81-
+82-  return useMemo(() => {
+83-    const results: ProviderSearchResult[] = [];
+84:    let isSearching = false;
+85-
+86-    for (const [providerId, provider] of Object.entries(fontProviders ?? {})) {
+87-      if (!provider.search) {
+88-        continue;
+89-      }
+90-      const result =
+91-        search?.query === query ? search.results.get(providerId) : undefined;
+92-      if (result) {
+93-        results.push({ ...result, providerId });
+94-      } else if (result !== undefined && query) {
+95-        // `null` is a failed search, which leaves nothing to wait for
+96:        isSearching = true;
+97-      }
+98-    }
+99-
+100:    return { results, isSearching };
+101-  }, [search, query, fontProviders]);
+102-};
+FontPicker.scss
+FontPicker.test.tsx
+FontPicker.tsx
+FontPickerList.tsx
+FontPickerListItem.tsx
+FontPickerTrigger.tsx
+fontProviderInfo.test.tsx
+fontProviderInfo.ts
+fontTopPicksDnD.ts
+keyboardNavHandlers.ts
+useFontCatalog.tsx
+useFontResolution.ts
+useFontSearch.ts
+useMoreFonts.ts
+useVisibleFontRegistration.ts

@@ -1,0 +1,100 @@
+Angle.tsx:35:  nextValue,
+Angle.tsx:47:    if (nextValue !== undefined) {
+Angle.tsx:48:      const nextAngle = degreesToRadians(nextValue as Degrees);
+CanvasGrid.tsx:31:        nextValue,
+CanvasGrid.tsx:39:          if (nextValue) {
+CanvasGrid.tsx:40:            nextGridStep = nextValue;
+Dimension.tsx:51:  nextValue,
+Dimension.tsx:98:      if (nextValue !== undefined) {
+Dimension.tsx:100:          const nextValueInNatural = nextValue * naturalToUncroppedWidthRatio;
+Dimension.tsx:103:            nextValueInNatural,
+Dimension.tsx:114:          const nextValueInNatural = nextValue * naturalToUncroppedHeightRatio;
+Dimension.tsx:116:            nextValueInNatural,
+Dimension.tsx:169:    if (nextValue !== undefined) {
+Dimension.tsx:172:          ? nextValue
+Dimension.tsx:174:          ? nextValue * aspectRatio
+Dimension.tsx:180:          ? nextValue
+Dimension.tsx:182:          ? nextValue / aspectRatio
+DragInput.tsx:39:  nextValue?: number;
+DragInput.tsx:166:        nextValue: rounded,
+DragInput.tsx:194:      const nextValue = input?.value;
+DragInput.tsx:195:      if (nextValue) {
+DragInput.tsx:197:          nextValue,
+FontSize.tsx:41:  nextValue,
+FontSize.tsx:56:    if (nextValue !== undefined) {
+FontSize.tsx:57:      nextFontSize = Math.max(Math.round(nextValue), MIN_FONT_SIZE);
+MultiAngle.tsx:37:  nextValue,
+MultiAngle.tsx:49:  if (nextValue !== undefined) {
+MultiAngle.tsx:50:    const nextAngle = degreesToRadians(nextValue as Degrees);
+MultiDimension.tsx:198:  nextValue,
+MultiDimension.tsx:206:  if (nextValue !== undefined) {
+MultiDimension.tsx:223:          property === "width" ? Math.max(0, nextValue) : initialWidth,
+MultiDimension.tsx:227:          property === "height" ? Math.max(0, nextValue) : initialHeight,
+MultiDimension.tsx:254:            property === "width" ? Math.max(0, nextValue) : latestElement.width;
+MultiDimension.tsx:265:              ? Math.max(0, nextValue)
+MultiFontSize.tsx:72:  nextValue,
+MultiFontSize.tsx:83:  if (nextValue) {
+MultiFontSize.tsx:84:    nextFontSize = Math.max(Math.round(nextValue), MIN_FONT_SIZE);
+MultiPosition.tsx:136:  nextValue,
+MultiPosition.tsx:144:  if (nextValue !== undefined) {
+MultiPosition.tsx:159:        const newTopLeftX = property === "x" ? nextValue : x1;
+MultiPosition.tsx:160:        const newTopLeftY = property === "y" ? nextValue : y1;
+MultiPosition.tsx:189:          const newTopLeftX = property === "x" ? nextValue : topLeftX;
+MultiPosition.tsx:190:          const newTopLeftY = property === "y" ? nextValue : topLeftY;
+Position.tsx:36:  nextValue,
+Position.tsx:68:    if (nextValue !== undefined) {
+Position.tsx:70:        const nextValueInNatural =
+Position.tsx:71:          nextValue * (crop.naturalWidth / uncroppedWidth);
+Position.tsx:77:              crop.naturalWidth - nextValueInNatural - crop.width,
+Position.tsx:86:              nextValue * (crop.naturalWidth / uncroppedWidth),
+Position.tsx:98:            nextValue * (crop.naturalHeight / uncroppedHeight),
+Position.tsx:130:  if (nextValue !== undefined) {
+Position.tsx:131:    const newTopLeftX = property === "x" ? nextValue : topLeftX;
+Position.tsx:132:    const newTopLeftY = property === "y" ? nextValue : topLeftY;
+stats.test.tsx:48:  nextValue: number,
+stats.test.tsx:55:  UI.updateInput(input, String(nextValue));
+stats.test.tsx:58:      degreesToRadians(Number(nextValue) as Degrees),
+stats.test.tsx:61:    expect(element[property]).toBe(Number(nextValue));
+stats.test.tsx:63:    expect(element[property]).toBe(Number(nextValue));
+----
+        crop: nextCrop,
+        width: nextCrop.width / (crop.naturalWidth / uncroppedWidth),
+        height: nextCrop.height / (crop.naturalHeight / uncroppedHeight),
+      });
+
+      return;
+    }
+
+    // User types in a value to stats then presses Enter
+    if (nextValue !== undefined) {
+      const nextWidth = Math.max(
+        property === "width"
+          ? nextValue
+          : keepAspectRatio
+          ? nextValue * aspectRatio
+          : origElement.width,
+        MIN_WIDTH_OR_HEIGHT,
+      );
+      const nextHeight = Math.max(
+        property === "height"
+          ? nextValue
+          : keepAspectRatio
+          ? nextValue / aspectRatio
+          : origElement.height,
+        MIN_WIDTH_OR_HEIGHT,
+      );
+
+      resizeSingleElement(
+        nextWidth,
+        nextHeight,
+        latestElement,
+        origElement,
+        originalElementsMap,
+        scene,
+        property === "width" ? "e" : "s",
+        {
+          shouldMaintainAspectRatio: keepAspectRatio,
+        },
+      );
+
+      // Handle frame membership update for resized frames

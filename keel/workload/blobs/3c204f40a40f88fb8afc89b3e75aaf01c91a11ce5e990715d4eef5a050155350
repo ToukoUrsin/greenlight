@@ -1,0 +1,68 @@
+packages/utils/src:
+index.ts
+shape.ts
+
+packages/utils/tests:
+__snapshots__
+export.test.ts
+utils.unmocked.test.ts
+1:import { decodePngMetadata } from "@excalidraw/excalidraw/data/image";
+2:import { decodeSvgBase64Payload } from "@excalidraw/excalidraw/data/encode";
+3:import { API } from "@excalidraw/excalidraw/tests/helpers/api";
+4:
+5:import type { ImportedDataState } from "@excalidraw/excalidraw/data/types";
+6:
+7:import * as utils from "../src";
+8:
+9:// NOTE this test file is using the actual API, unmocked. Hence splitting it
+10:// from the other test file, because I couldn't figure out how to test
+11:// mocked and unmocked API in the same file.
+12:
+13:describe("embedding scene data", () => {
+14:  describe("svg", () => {
+15:    it("embedding scene data shouldn't modify them", async () => {
+16:      const rectangle = API.createElement({ type: "rectangle" });
+17:      const ellipse = API.createElement({ type: "ellipse" });
+18:
+19:      const sourceElements = [rectangle, ellipse];
+20:
+21:      const svgNode = await utils.exportScene({
+22:        type: "svg",
+23:        data: {
+24:          elements: sourceElements,
+25:          appState: {
+26:            viewBackgroundColor: "#ffffff",
+27:            gridModeEnabled: false,
+28:          },
+29:          files: null,
+30:        },
+31:        config: { embedScene: true },
+32:      });
+33:
+34:      const svg = svgNode.outerHTML;
+35:
+36:      const parsedString = decodeSvgBase64Payload({ svg });
+37:      const importedData: ImportedDataState = JSON.parse(parsedString);
+38:
+39:      expect(sourceElements.map((x) => x.id)).toEqual(
+40:        importedData.elements?.map((el) => el.id),
+41:      );
+42:    });
+43:  });
+44:
+45:  // skipped because we can't test png encoding right now
+46:  // (canvas.toBlob not supported in jsdom)
+47:  describe.skip("png", () => {
+48:    it("embedding scene data shouldn't modify them", async () => {
+49:      const rectangle = API.createElement({ type: "rectangle" });
+50:      const ellipse = API.createElement({ type: "ellipse" });
+51:
+52:      const sourceElements = [rectangle, ellipse];
+53:
+54:      const blob = await utils.exportScene({
+55:        type: "png",
+56:        data: {
+57:          elements: sourceElements,
+58:          appState: {
+59:            viewBackgroundColor: "#ffffff",
+60:            gridModeEnabled: false,

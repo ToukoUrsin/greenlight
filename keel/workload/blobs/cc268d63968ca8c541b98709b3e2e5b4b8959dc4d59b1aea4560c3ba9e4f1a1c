@@ -1,0 +1,82 @@
+import FontSize from "./FontSize";
+import MultiAngle from "./MultiAngle";
+import MultiDimension from "./MultiDimension";
+import MultiFontSize from "./MultiFontSize";
+import MultiPosition from "./MultiPosition";
+import Position from "./Position";
+import { getAtomicUnits } from "./utils";
+
+import "./Stats.scss";
+
+import type {
+  AppClassProperties,
+  AppState,
+  ExcalidrawProps,
+} from "../../types";
+
+interface StatsProps {
+  app: AppClassProperties;
+  onClose: () => void;
+  renderCustomStats: ExcalidrawProps["renderCustomStats"];
+}
+
+const STATS_TIMEOUT = 50;
+
+export const Stats = (props: StatsProps) => {
+  const appState = useExcalidrawAppState();
+  const sceneNonce = props.app.scene.getSceneNonce() || 1;
+  const selectedElements = props.app.scene.getSelectedElements({
+    selectedElementIds: appState.selectedElementIds,
+    includeBoundTextElement: false,
+  });
+  const gridModeEnabled = isGridModeEnabled(props.app);
+
+  return (
+    <StatsInner
+      {...props}
+      appState={appState}
+      sceneNonce={sceneNonce}
+      selectedElements={selectedElements}
+      gridModeEnabled={gridModeEnabled}
+    />
+  );
+};
+
+const StatsRow = ({
+  children,
+  columns = 1,
+  heading,
+  style,
+  ...rest
+}: {
+----
+2284:    const selectedElements = this.scene.getSelectedElements(this.state);
+2306:      selectedElements,
+2307:      selectedElementsAreBeingDragged:
+2308:        this.state.selectedElementsAreBeingDragged,
+2327:          this.state.selectedElementsAreBeingDragged ||
+2333:    const firstSelectedElement = selectedElements[0];
+2472:                            selectedElements.length === 1 &&
+2490:                            selectedElements.length === 1 &&
+2510:                            selectedElements.length === 1 &&
+2658:                            selectedElements={selectedElements}
+2951:    const selectedElements = this.scene.getSelectedElements({
+2955:    if (selectedElements.length === 0) {
+2962:        selectedElements.length === 1 &&
+2963:        isMagicFrameElement(selectedElements[0]) &&
+2964:        selectedElements[0];
+2971:        selectedElements.some((el) => isFrameLikeElement(el) || el.frameId)
+2986:        const [minX, minY, maxX, maxY] = getCommonBounds(selectedElements);
+3001:        for (const child of selectedElements) {
+3025:        const selectedElements = this.scene.getSelectedElements(this.state);
+3027:          !selectedElements.length ||
+3329:      selectedElementsAreBeingDragged: false,
+5103:        const selectedElements = getSelectedElements(
+5109:          selectedElements.length === 1 &&
+5110:          isImageElement(selectedElements[0]) &&
+5113:          this.startImageCropping(selectedElements[0]);
+5139:            getConversionTypeFromElements(selectedElements);
+5277:        !this.state.selectedElementsAreBeingDragged
+5362:        const selectedElements = this.scene.getSelectedElements({
+5368:          selectedElements.map((element) => element.id),
+5370:        const frameArrowIds = getFrameArrowIdsToReattach(selectedElements);

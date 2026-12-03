@@ -1,0 +1,1356 @@
+{
+ "at": "2026-12-03T14:20Z",
+ "how": "cfgtest/oracle.py on keel-base large sandboxes (cfgtest-a/b/c): every call vs the real command run cold in base+delta (own mount namespace, overlay), exit code + normalised stdout/stderr (workload/normalize.py via warm/frame.py). second call = same session + one more ordinary source edit (packages/math/src/range.ts). tests go to cfgd (the handler); lint runs pnpm test:code with cfgtest/eslint-cfg-shim bound over node_modules/.bin/eslint. e2e = the same through a patched keeld (/exec).",
+ "summary": {
+  "cases": 37,
+  "test_cases": 26,
+  "lint_cases": 11,
+  "calls_compared": 65,
+  "calls_equal": 63,
+  "unequal": [
+   [
+    "t-020-cfg-env-node",
+    "first"
+   ],
+   [
+    "t-021-cfg-setup-missing",
+    "first"
+   ]
+  ],
+  "tests_inert": 6,
+  "tests_new_hash_certified": 13,
+  "tests_cold_fallback": [
+   [
+    "T-tsconfig-broken-json",
+    "refused: start failed: RuntimeError('vitest did not start from this config: ✘ [ERROR] Expected end of file in "
+   ],
+   [
+    "t-020-cfg-env-node",
+    "refused: config process answer != cold answer on the first call (npx vitest run packages/math)"
+   ],
+   [
+    "t-021-cfg-setup-missing",
+    "refused: config process answer != cold answer on the first call (npx vitest run packages/math)"
+   ],
+   [
+    "t-026-workspace-file",
+    "error: first request declined by the config process: {'error': 'declined: no test files match filters'}"
+   ],
+   [
+    "t-030-pkg-script-echo",
+    "{'error': 'declined: package.json script run by this command changed'}"
+   ],
+   [
+    "t-032-pkg-script-dot",
+    "{'error': 'declined: package.json script run by this command changed'}"
+   ],
+   [
+    "t-031-pkg-script-echo+fail",
+    "{'error': 'declined: package.json script run by this command changed'}"
+   ]
+  ],
+  "lint_new_hash_certified": 10,
+  "lint_second_call_no_gain": [
+   [
+    "l-317-nested-eslintrc-root",
+    50.99,
+    55.9
+   ]
+  ],
+  "second_call_slower_than_cold": [],
+  "first_call_slower_than_cold_by_over_10pct": [
+   [
+    "l-306-eslintrc-unused-off+unused",
+    95.32,
+    63.09
+   ],
+   [
+    "l-307-eslintignore-math+unused",
+    62.76,
+    44.44
+   ]
+  ]
+ },
+ "rows": [
+  {
+   "id": "L-prettierrc-root",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    ".prettierrc"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "d7b42403f8c7",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 49.93,
+   "first_cold_s": 48.51,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 1.68,
+   "second_cold_s": 49.98,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "b-oracle.json",
+   "measured_at": "2026-12-03T14:07:32Z",
+   "cores": 8,
+   "repeat_s": 0.61,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time"
+  },
+  {
+   "id": "L-tsconfig-noUnusedLocals",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    "tsconfig.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "d1f51da0c145",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 52.73,
+   "first_cold_s": 51.98,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 1.68,
+   "second_cold_s": 53.83,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "c-oracle.json",
+   "measured_at": "2026-12-03T14:07:35Z",
+   "cores": 8,
+   "repeat_s": 0.54,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time"
+  },
+  {
+   "id": "l-305-eslintrc-ban-return",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    ".eslintrc.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "76c02ae3f630",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 67.2,
+   "first_cold_s": 96.88,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 2.51,
+   "second_cold_s": 97.35,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8,
+   "repeat_s": 0.74,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time; the shim log window also held lines of other calls on that machine: [\"base certificates (rw shim)\", \"first (start-up)\"]"
+  },
+  {
+   "id": "l-306-eslintrc-unused-off+unused",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    ".eslintrc.json",
+    "packages/math/src/range.ts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "9859d18f30d2",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 95.32,
+   "first_cold_s": 63.09,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.63,
+   "second_cold_s": 62.86,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8,
+   "repeat_s": 0.7,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time; the shim log window also held lines of other calls on that machine: [\"base certificates (rw shim)\", \"first (start-up)\"]"
+  },
+  {
+   "id": "l-307-eslintignore-math+unused",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    ".eslintignore",
+    "packages/math/src/range.ts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "880da834e925",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 62.76,
+   "first_cold_s": 44.44,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.52,
+   "second_cold_s": 45.38,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8,
+   "repeat_s": 0.52,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time; the shim log window also held lines of other calls on that machine: [\"base certificates (rw shim)\", \"first (start-up)\"]"
+  },
+  {
+   "id": "l-308-pkg-prettier-key-removed",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    "package.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "4898c1570c76",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 45.19,
+   "first_cold_s": 58.43,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 1.61,
+   "second_cold_s": 59.86,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "b-oracle.json",
+   "measured_at": "2026-12-03T14:07:32Z",
+   "cores": 8,
+   "repeat_s": 0.54,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time"
+  },
+  {
+   "id": "l-309-editorconfig-indent4",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    ".editorconfig"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "059ba97a066f",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 82.67,
+   "first_cold_s": 78.75,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 2.08,
+   "second_cold_s": 79.6,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "b-oracle.json",
+   "measured_at": "2026-12-03T14:07:32Z",
+   "cores": 8,
+   "repeat_s": 0.95,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time"
+  },
+  {
+   "id": "l-310-nested-eslintrc",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    "packages/math/.eslintrc.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "650a8cd4451a",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 50.88,
+   "first_cold_s": 50.59,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 2.24,
+   "second_cold_s": 51.12,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "b-oracle.json",
+   "measured_at": "2026-12-03T14:07:32Z",
+   "cores": 8,
+   "repeat_s": 0.59,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time"
+  },
+  {
+   "id": "l-316-prettierrc-in-pkg",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    "packages/math/.prettierrc"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "9d7dd6bbd3e7",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 46.87,
+   "first_cold_s": 53.54,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 1.92,
+   "second_cold_s": 51.93,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "c-oracle.json",
+   "measured_at": "2026-12-03T14:07:35Z",
+   "cores": 8,
+   "repeat_s": 0.51,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time"
+  },
+  {
+   "id": "l-317-nested-eslintrc-root",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    "packages/math/.eslintrc.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: new hash certified",
+   "config_hash": "6c343d32038e",
+   "config_inert": null,
+   "first_call": "first (start-up)",
+   "first_s": 52.32,
+   "first_cold_s": 55.85,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 50.99,
+   "second_cold_s": 55.9,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "c-oracle.json",
+   "measured_at": "2026-12-03T14:07:35Z",
+   "cores": 8,
+   "repeat_s": 51.97,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time"
+  },
+  {
+   "id": "l-320-pkg-script-changed",
+   "tool": "lint",
+   "cmd": "pnpm test:code",
+   "config_files": [
+    "package.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "lint: real ESLint (not a whole-tree argv)",
+   "config_hash": "6c9b2d31d0d5",
+   "config_inert": null,
+   "first_call": "real ESLint (no certificates for this hash yet)",
+   "first_s": 2.94,
+   "first_cold_s": 3.34,
+   "first_equal": true,
+   "second_call": "real ESLint (no certificates for this hash yet)",
+   "second_s": 2.74,
+   "second_cold_s": 3.26,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "c-oracle.json",
+   "measured_at": "2026-12-03T14:07:35Z",
+   "cores": 8,
+   "repeat_s": 2.79,
+   "repeat_equal": true,
+   "note": "reference colds of the two states ran 2 at a time"
+  },
+  {
+   "id": "t-030-pkg-script-echo",
+   "tool": "test",
+   "cmd": "pnpm test:app --watch=false packages/math",
+   "config_files": [
+    "package.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "declined -> cold",
+   "config_hash": null,
+   "config_inert": null,
+   "first_call": "declined -> keeld runs the real command cold",
+   "first_s": 0.0,
+   "first_cold_s": 0.72,
+   "first_equal": null,
+   "second_call": "declined -> keeld runs the real command cold",
+   "second_s": 0.0,
+   "second_cold_s": 0.72,
+   "second_equal": null,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8,
+   "decline_reason": "{'error': 'declined: package.json script run by this command changed'}"
+  },
+  {
+   "id": "t-031-pkg-script-echo+fail",
+   "tool": "test",
+   "cmd": "pnpm test:app --watch=false packages/math",
+   "config_files": [
+    "package.json",
+    "packages/math/src/range.ts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "declined -> cold",
+   "config_hash": null,
+   "config_inert": null,
+   "first_call": "declined -> keeld runs the real command cold",
+   "first_s": 0.02,
+   "first_cold_s": 0.76,
+   "first_equal": null,
+   "second_call": "declined -> keeld runs the real command cold",
+   "second_s": 0.0,
+   "second_cold_s": 0.73,
+   "second_equal": null,
+   "process_state": null,
+   "shard": "c-oracle5.json",
+   "measured_at": "2026-12-03T14:18:39Z",
+   "cores": 8,
+   "decline_reason": "{'error': 'declined: package.json script run by this command changed'}"
+  },
+  {
+   "id": "t-032-pkg-script-dot",
+   "tool": "test",
+   "cmd": "pnpm test:app --watch=false packages/math",
+   "config_files": [
+    "package.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "declined -> cold",
+   "config_hash": null,
+   "config_inert": null,
+   "first_call": "declined -> keeld runs the real command cold",
+   "first_s": 0.0,
+   "first_cold_s": 2.37,
+   "first_equal": null,
+   "second_call": "declined -> keeld runs the real command cold",
+   "second_s": 0.0,
+   "second_cold_s": 2.42,
+   "second_equal": null,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8,
+   "decline_reason": "{'error': 'declined: package.json script run by this command changed'}"
+  },
+  {
+   "id": "T-eslintrc-rule-on",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    ".eslintrc.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "inert -> base warm",
+   "config_hash": "base",
+   "config_inert": [
+    ".eslintrc.json"
+   ],
+   "first_call": "warm",
+   "first_s": 0.01,
+   "first_cold_s": 1.88,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.03,
+   "second_cold_s": 1.83,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "T-pkg-script-other",
+   "tool": "test",
+   "cmd": "pnpm test:app --watch=false packages/math",
+   "config_files": [
+    "package.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "inert -> base warm",
+   "config_hash": "base",
+   "config_inert": [
+    "package.json"
+   ],
+   "first_call": "warm",
+   "first_s": 0.01,
+   "first_cold_s": 2.11,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.03,
+   "second_cold_s": 2.48,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "T-tsconfig-include-narrow",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "tsconfig.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "inert -> base warm",
+   "config_hash": "base",
+   "config_inert": [
+    "tsconfig.json"
+   ],
+   "first_call": "warm",
+   "first_s": 0.01,
+   "first_cold_s": 1.64,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.02,
+   "second_cold_s": 1.56,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "T-tsconfig-noUnusedLocals",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "tsconfig.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "inert -> base warm",
+   "config_hash": "base",
+   "config_inert": [
+    "tsconfig.json"
+   ],
+   "first_call": "warm",
+   "first_s": 0.03,
+   "first_cold_s": 1.49,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.8,
+   "second_cold_s": 1.51,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "b-oracle4.json",
+   "measured_at": "2026-12-03T14:17:38Z",
+   "cores": 8
+  },
+  {
+   "id": "T-tsconfig-types-drop",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "tsconfig.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "inert -> base warm",
+   "config_hash": "base",
+   "config_inert": [
+    "tsconfig.json"
+   ],
+   "first_call": "warm",
+   "first_s": 0.01,
+   "first_cold_s": 1.61,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.02,
+   "second_cold_s": 1.65,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-036-prettierrc-new",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    ".prettierrc"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "inert -> base warm",
+   "config_hash": "base",
+   "config_inert": [
+    ".prettierrc"
+   ],
+   "first_call": "warm",
+   "first_s": 0.01,
+   "first_cold_s": 1.71,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.02,
+   "second_cold_s": 2.05,
+   "second_equal": true,
+   "process_state": null,
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "T-tsconfig-strict-off",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "tsconfig.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "1e051f6fb80a",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 1.82,
+   "first_cold_s": 2.52,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.41,
+   "second_cold_s": 1.75,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "b-oracle4.json",
+   "measured_at": "2026-12-03T14:17:38Z",
+   "cores": 8
+  },
+  {
+   "id": "t-019-cfg-globals-false",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "55baef967ba9",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 1.87,
+   "first_cold_s": 1.56,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.32,
+   "second_cold_s": 1.19,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "b-oracle4.json",
+   "measured_at": "2026-12-03T14:17:38Z",
+   "cores": 8
+  },
+  {
+   "id": "t-022-cfg-exclude-range",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "e14e0138cb71",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 2.38,
+   "first_cold_s": 2.51,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.12,
+   "second_cold_s": 2.15,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-023-cfg-name-pattern",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "70a6621cf3b5",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 2.5,
+   "first_cold_s": 2.67,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.58,
+   "second_cold_s": 2.12,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-024-cfg-comment",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "87393ce2c021",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 2.36,
+   "first_cold_s": 2.63,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.71,
+   "second_cold_s": 2.2,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-025-cfg-alias",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "7a7fe91dff1f",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 2.39,
+   "first_cold_s": 2.39,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.62,
+   "second_cold_s": 2.21,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-027-setup-throw",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "setupTests.ts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "ba3fe603ad7f",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 1.42,
+   "first_cold_s": 1.87,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.5,
+   "second_cold_s": 1.61,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "b-oracle4.json",
+   "measured_at": "2026-12-03T14:17:38Z",
+   "cores": 8
+  },
+  {
+   "id": "t-028-setup-harmless",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "setupTests.ts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "3ce45d08d41b",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 2.71,
+   "first_cold_s": 3.14,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.75,
+   "second_cold_s": 3.33,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-029-setup-mathmax",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "setupTests.ts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "652e2750a4f9",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 3.35,
+   "first_cold_s": 2.95,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.63,
+   "second_cold_s": 2.42,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-033-pkg-math-exports",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "packages/math/package.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "6310400aafd6",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 1.74,
+   "first_cold_s": 2.09,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.42,
+   "second_cold_s": 1.52,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "b-oracle4.json",
+   "measured_at": "2026-12-03T14:17:38Z",
+   "cores": 8
+  },
+  {
+   "id": "t-034-env-test",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    ".env.test"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "7fec69d0f7bb",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 2.42,
+   "first_cold_s": 2.55,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.72,
+   "second_cold_s": 2.32,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-035-tsconfig-jsx",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "tsconfig.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "faa056a243ee",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 2.34,
+   "first_cold_s": 2.12,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 0.58,
+   "second_cold_s": 1.95,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-076-full-cfg-globals",
+   "tool": "test",
+   "cmd": "pnpm test:app --watch=false",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, certified",
+   "config_hash": "55baef967ba9",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 12.2,
+   "first_cold_s": 20.67,
+   "first_equal": true,
+   "second_call": "warm",
+   "second_s": 9.25,
+   "second_cold_s": 9.44,
+   "second_equal": true,
+   "process_state": "certified",
+   "shard": "b-oracle4.json",
+   "measured_at": "2026-12-03T14:17:38Z",
+   "cores": 8
+  },
+  {
+   "id": "T-tsconfig-broken-json",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "tsconfig.json"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, process not used -> cold",
+   "config_hash": "6effa6b3c797",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 0.44,
+   "first_cold_s": 0.4,
+   "first_equal": true,
+   "second_call": "declined -> keeld runs the real command cold",
+   "second_s": 0.0,
+   "second_cold_s": 0.42,
+   "second_equal": null,
+   "process_state": "refused: start failed: RuntimeError('vitest did not start from this config: ✘ [ERROR] Expected end of file in JSON but found \"}\"\\n\\n    tsconfig.json:27:0:\\n      27 │ }}}\\n         ╵ ^\\n\\n\\x1b[31mfailed to load config from /home/user/cfgw/6effa6b3c797/vitest.config.mts\\x1b[39m\\n')",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  },
+  {
+   "id": "t-020-cfg-env-node",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, process not used -> cold",
+   "config_hash": "b28c89b6bf7a",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 1.39,
+   "first_cold_s": 1.33,
+   "first_equal": false,
+   "second_call": "declined -> keeld runs the real command cold",
+   "second_s": 0.0,
+   "second_cold_s": 1.02,
+   "second_equal": null,
+   "process_state": "refused: config process answer != cold answer on the first call (npx vitest run packages/math)",
+   "shard": "c-oracle2.json",
+   "measured_at": "2026-12-03T14:11:24Z",
+   "cores": 8,
+   "first_cold_vs_cold_equal": false,
+   "first_verdict_equal": true,
+   "first_diff": "stderr: --- cold\n+++ keel\n@@ -34,2 +34,12 @@\n-This error originated in \"packages/math/tests/curve.test.ts\" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.\n-The latest test that might've caused the error is \"packages/math/tests/curve.test.ts\". It might mean one of the following:\n+This error originated in \"packages/math/tests/line.test.ts\" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.\n+The latest test that might've caused the error is \"packages/math/tests/line.test.ts\". It might mean one of the "
+  },
+  {
+   "id": "t-021-cfg-setup-missing",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, process not used -> cold",
+   "config_hash": "f76ab193818c",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 1.34,
+   "first_cold_s": 1.33,
+   "first_equal": false,
+   "second_call": "declined -> keeld runs the real command cold",
+   "second_s": 0.0,
+   "second_cold_s": 1.15,
+   "second_equal": null,
+   "process_state": "refused: config process answer != cold answer on the first call (npx vitest run packages/math)",
+   "shard": "c-oracle2.json",
+   "measured_at": "2026-12-03T14:11:24Z",
+   "cores": 8,
+   "first_cold_vs_cold_equal": false,
+   "first_verdict_equal": true,
+   "first_diff": "stderr: --- cold\n+++ keel\n@@ -4 +3,0 @@\n- FAIL  packages/math/tests/ellipse.test.ts [ packages/math/tests/ellipse.test.ts ]\n@@ -6,2 +4,0 @@\n- FAIL  packages/math/tests/pca.test.ts [ packages/math/tests/pca.test.ts ]\n- FAIL  packages/math/tests/point.test.ts [ packages/math/tests/point.test.ts ]\n@@ -10 +6,0 @@\n- FAIL  packages/math/tests/vector.test.ts [ packages/math/tests/vector.test.ts ]\n@@ -16 +12,2 @@\n- FAIL  packages/math/tests/polygon.test.ts [ packages/math/tests/polygon.test.ts ]\n+ FAIL  packages/math/tests/ellipse.test.ts [ packages/math/tests/ellipse.test.ts ]\n+ FAIL  packages/math/t"
+  },
+  {
+   "id": "t-026-workspace-file",
+   "tool": "test",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.workspace.ts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "kind": "new hash, process not used -> cold",
+   "config_hash": "3009047cf34e",
+   "config_inert": [],
+   "first_call": "first (start-up)",
+   "first_s": 0.71,
+   "first_cold_s": 0.69,
+   "first_equal": true,
+   "second_call": "cold (config process starting)",
+   "second_s": 0.79,
+   "second_cold_s": 0.62,
+   "second_equal": true,
+   "process_state": "error: first request declined by the config process: {'error': 'declined: no test files match filters'}",
+   "shard": "a-oracle.json",
+   "measured_at": "2026-12-03T14:06:59Z",
+   "cores": 8
+  }
+ ],
+ "earlier_runs_full_suite": [
+  {
+   "id": "t-076-full-cfg-globals",
+   "setting": "CFG_FORKS=3, process certified in parallel with the cold first call",
+   "first_s": 17.12,
+   "first_cold_s": 18.58,
+   "first_equal": true,
+   "second_s": 21.73,
+   "second_cold_s": 12.25,
+   "second_equal": true,
+   "ran": 143,
+   "at": "2026-12-03T14:12:28Z"
+  },
+  {
+   "id": "t-076-full-cfg-globals",
+   "setting": "CFG_FORKS=7, process certified in parallel with the cold first call",
+   "first_s": 25.74,
+   "first_cold_s": 15.69,
+   "first_equal": true,
+   "second_s": 13.13,
+   "second_cold_s": 14.39,
+   "second_equal": true,
+   "ran": 143,
+   "at": "2026-12-03T14:15:40Z"
+  }
+ ],
+ "e2e_through_keeld": {
+  "at": "2026-12-03T14:13:28Z",
+  "rows": [
+   {
+    "step": "test first call (config edit)",
+    "cmd": "npx vitest run packages/math",
+    "s": 2.02,
+    "cold_s": 1.86,
+    "how": "cold",
+    "handler": "memo-cfg-test",
+    "guard": "vitest.config.mts",
+    "config_hash": "1c152faea7c7",
+    "config_call": "first (start-up)",
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "test second call (+ source edit)",
+    "cmd": "npx vitest run packages/math",
+    "s": 0.47,
+    "cold_s": 1.51,
+    "how": "warm-proc",
+    "handler": "memo-cfg-test",
+    "guard": "vitest.config.mts",
+    "config_hash": "1c152faea7c7",
+    "config_call": "warm",
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "test first call (setupTests.ts edit)",
+    "cmd": "npx vitest run packages/math",
+    "s": 2.15,
+    "cold_s": 2.31,
+    "how": "cold",
+    "handler": "memo-cfg-test",
+    "guard": "setupTests.ts",
+    "config_hash": "36fa5f3d74ee",
+    "config_call": "first (start-up)",
+    "router_fallback": null,
+    "exit": 0,
+    "cold_exit": 0,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "test second call (+ source edit)",
+    "cmd": "npx vitest run packages/math",
+    "s": 0.47,
+    "cold_s": 1.8,
+    "how": "warm-proc",
+    "handler": "memo-cfg-test",
+    "guard": "setupTests.ts",
+    "config_hash": "36fa5f3d74ee",
+    "config_call": "warm",
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "lint first call (.eslintrc edit)",
+    "cmd": "pnpm test:code",
+    "s": 49.15,
+    "cold_s": 43.27,
+    "how": "cold",
+    "handler": null,
+    "guard": ".eslintrc.json",
+    "config_hash": null,
+    "config_call": null,
+    "router_fallback": null,
+    "exit": 0,
+    "cold_exit": 0,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "lint second call (+ source edit)",
+    "cmd": "pnpm test:code",
+    "s": 1.34,
+    "cold_s": 45.24,
+    "how": "cold",
+    "handler": null,
+    "guard": ".eslintrc.json",
+    "config_hash": null,
+    "config_call": null,
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "lint third call (file step)",
+    "cmd": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math/src/range.ts",
+    "s": 0.29,
+    "cold_s": 1.52,
+    "how": "cold",
+    "handler": null,
+    "guard": ".eslintrc.json",
+    "config_hash": null,
+    "config_call": null,
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   }
+  ]
+ },
+ "e2e_through_keeld_final_code": {
+  "at": "2026-12-03T14:20:20Z",
+  "rows": [
+   {
+    "step": "test first call (config edit)",
+    "cmd": "npx vitest run packages/math",
+    "s": 1.41,
+    "cold_s": 1.59,
+    "how": "cold",
+    "handler": "memo-cfg-test",
+    "guard": "vitest.config.mts",
+    "config_hash": "7fa4a4fea477",
+    "config_call": "first (start-up)",
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "test second call (+ source edit)",
+    "cmd": "npx vitest run packages/math",
+    "s": 0.53,
+    "cold_s": 1.35,
+    "how": "warm-proc",
+    "handler": "memo-cfg-test",
+    "guard": "vitest.config.mts",
+    "config_hash": "7fa4a4fea477",
+    "config_call": "warm",
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "test first call (setupTests.ts edit)",
+    "cmd": "npx vitest run packages/math",
+    "s": 1.78,
+    "cold_s": 2.39,
+    "how": "cold",
+    "handler": "memo-cfg-test",
+    "guard": "setupTests.ts",
+    "config_hash": "8a0ab81a8af2",
+    "config_call": "first (start-up)",
+    "router_fallback": null,
+    "exit": 0,
+    "cold_exit": 0,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "test second call (+ source edit)",
+    "cmd": "npx vitest run packages/math",
+    "s": 0.46,
+    "cold_s": 1.72,
+    "how": "warm-proc",
+    "handler": "memo-cfg-test",
+    "guard": "setupTests.ts",
+    "config_hash": "8a0ab81a8af2",
+    "config_call": "warm",
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "lint first call (.eslintrc edit)",
+    "cmd": "pnpm test:code",
+    "s": 0.67,
+    "cold_s": 54.36,
+    "how": "cold",
+    "handler": null,
+    "guard": ".eslintrc.json",
+    "config_hash": null,
+    "config_call": null,
+    "router_fallback": null,
+    "exit": 0,
+    "cold_exit": 0,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "lint second call (+ source edit)",
+    "cmd": "pnpm test:code",
+    "s": 1.99,
+    "cold_s": 58.55,
+    "how": "cold",
+    "handler": null,
+    "guard": ".eslintrc.json",
+    "config_hash": null,
+    "config_call": null,
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   },
+   {
+    "step": "lint third call (file step)",
+    "cmd": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math/src/range.ts",
+    "s": 0.38,
+    "cold_s": 1.92,
+    "how": "cold",
+    "handler": null,
+    "guard": ".eslintrc.json",
+    "config_hash": null,
+    "config_call": null,
+    "router_fallback": null,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": true,
+    "diff": null
+   }
+  ]
+ },
+ "final_settings": "rows from shard b-oracle4.json were measured with the final code (process certified AFTER the cold first call returned, CFG_FORKS = cores - 1 = 7); the other rows with CFG_FORKS=3 and certification in parallel with the cold first call"
+}

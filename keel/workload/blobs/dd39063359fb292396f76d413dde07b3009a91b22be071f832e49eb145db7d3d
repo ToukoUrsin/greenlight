@@ -1,0 +1,19 @@
+ FAIL  packages/excalidraw/tests/dragCreate.test.tsx > Test dragCreate > add element to the scene when pointer dragging long enough > rectangle
+AssertionError: expected +0 to deeply equal 30
+
+- Expected
++ Received
+
+- 30
++ 0
+
+ ❯ packages/excalidraw/tests/dragCreate.test.tsx:82:31
+     80|       expect(h.elements.length).toEqual(1);
+     81|       expect(h.elements[0].type).toEqual("rectangle");
+     82|       expect(h.elements[0].x).toEqual(30);
+       |                               ^
+     83|       expect(h.elements[0].y).toEqual(20);
+57:    it("rectangle", async () => {
+58-      const { getByToolName, container } = await render(<Excalidraw />);
+59-      // select tool
+60:      const tool = getByToolName("rectangle");

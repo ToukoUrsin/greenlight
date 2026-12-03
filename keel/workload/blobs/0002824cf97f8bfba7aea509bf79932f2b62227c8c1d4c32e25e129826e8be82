@@ -1,0 +1,213 @@
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > interaction={{ enabled: { tools } }} > laser: pointer strokes draw the laser trail without editing effects
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx:1446:58
+    1444|     // stroke starting on top of the rectangle
+    1445|     mouse.downAt(30, 30);
+    1446|     expect(h.app.laserTrails.localTrail.hasCurrentTrail).toBe(true);
+       |                                                          ^
+    1447|     expect(onPointerDownSpy).toHaveBeenCalledTimes(1);
+--
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > interaction={{ enabled: { tools } }} > composes with navigation: drag draws the laser, wheel pans
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx:1673:58
+    1671|     // primary-pointer drag goes to the laser, not panning
+    1672|     mouse.downAt(30, 30);
+    1673|     expect(h.app.laserTrails.localTrail.hasCurrentTrail).toBe(true);
+       |                                                          ^
+    1674|     mouse.moveTo(80, 80);
+--
+ FAIL  packages/excalidraw/tests/interactivity.test.tsx > interaction={{ enabled: { tools } }} > disabling the tool exception mid-stroke ends the trail
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx:1687:58
+    1685|
+    1686|     mouse.downAt(30, 30);
+    1687|     expect(h.app.laserTrails.localTrail.hasCurrentTrail).toBe(true);
+       |                                                          ^
+    1688|
+--
+ FAIL  packages/excalidraw/tests/laser.test.tsx > laser tool interactions > cleans up remote laser trails when the last collaborator leaves
+AssertionError: expected  to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/tests/laser.test.tsx:199:47
+    197|     });
+    198|
+    199|     expect(svgLayer.querySelectorAll("path")).toHaveLength(1);
+       |                                               ^
+    200|
+import { LaserPointer } from "@excalidraw/laser-pointer";
+import {
+  SVG_NS,
+  getSvgPathFromStroke,
+  sceneCoordsToViewportCoords,
+} from "@excalidraw/common";
+
+import type { LaserPointerOptions } from "@excalidraw/laser-pointer";
+
+import { AnimationController } from "./renderer/animation";
+
+import type App from "./components/App";
+import type { AppState } from "./types";
+
+export interface Trail {
+  start(container: SVGSVGElement): void;
+  stop(): void;
+
+  startPath(x: number, y: number): void;
+  addPointToPath(x: number, y: number): void;
+  endPath(): void;
+}
+
+export interface AnimatedTrailOptions {
+  fill: (trail: AnimatedTrail) => string;
+  stroke?: (trail: AnimatedTrail) => string;
+  animateTrail?: boolean;
+}
+
+export class AnimatedTrail implements Trail {
+  private currentTrail?: LaserPointer;
+  private pastTrails: LaserPointer[] = [];
+
+  private container?: SVGSVGElement;
+  private trailElement: SVGPathElement;
+  private trailAnimation?: SVGAnimateElement;
+  private key: string;
+
+  private static counter = 0;
+
+  constructor(
+    protected app: App,
+    private options: Partial<LaserPointerOptions> &
+      Partial<AnimatedTrailOptions>,
+  ) {
+    this.key = `animated-trail-${AnimatedTrail.counter++}`;
+    this.trailElement = document.createElementNS(SVG_NS, "path");
+    if (this.options.animateTrail) {
+      this.trailAnimation = document.createElementNS(SVG_NS, "animate");
+      // TODO: make this configurable
+      this.trailAnimation.setAttribute("attributeName", "stroke-dashoffset");
+      this.trailElement.setAttribute("stroke-dasharray", "7 7");
+      this.trailElement.setAttribute("stroke-dashoffset", "10");
+      this.trailAnimation.setAttribute("from", "0");
+      this.trailAnimation.setAttribute("to", `-14`);
+      this.trailAnimation.setAttribute("dur", "<D>");
+      this.trailElement.appendChild(this.trailAnimation);
+    }
+  }
+
+  get hasCurrentTrail() {
+    return !!this.currentTrail;
+  }
+
+  hasLastPoint(x: number, y: number) {
+    if (this.currentTrail) {
+      const len = this.currentTrail.originalPoints.length;
+      return (
+        this.currentTrail.originalPoints[len - 1][0] === x &&
+        this.currentTrail.originalPoints[len - 1][1] === y
+      );
+    }
+
+    return false;
+  }
+
+  private cleanup() {
+    this.pastTrails = [];
+    this.currentTrail = undefined;
+
+    if (this.trailElement.parentNode === this.container) {
+      this.container?.removeChild(this.trailElement);
+    }
+  }
+
+  start(container?: SVGSVGElement) {
+    if (container) {
+      this.container = container;
+    }
+
+    if (this.trailElement.parentNode !== this.container && this.container) {
+      this.container.appendChild(this.trailElement);
+    }
+
+    if (!AnimationController.running(this.key)) {
+      AnimationController.start(
+        this.key,
+        () => {
+          const needsNext = this.onFrame();
+          if (needsNext) {
+            return { keep: true };
+          }
+
+          this.cleanup();
+
+          return null;
+        },
+        this.app.ownerWindow,
+      );
+    }
+  }
+
+  stop() {
+    AnimationController.cancel(this.key);
+    this.cleanup();
+  }
+
+  startPath(x: number, y: number) {
+    this.currentTrail = new LaserPointer(this.options);
+
+    this.currentTrail.addPoint([x, y, performance.now()]);
+
+    this.update();
+  }
+
+  addPointToPath(x: number, y: number) {
+    if (this.currentTrail) {
+      this.currentTrail.addPoint([x, y, performance.now()]);
+      this.update();
+    }
+  }
+
+  endPath() {
+    if (this.currentTrail) {
+      this.currentTrail.close();
+      this.currentTrail.options.keepHead = false;
+      this.pastTrails.push(this.currentTrail);
+      this.currentTrail = undefined;
+      this.update();
+    }
+  }
+
+  getCurrentTrail() {
+    return this.currentTrail;
+  }
+
+  clearTrails() {
+    this.pastTrails = [];
+    this.currentTrail = undefined;
+    this.update();

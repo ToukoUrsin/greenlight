@@ -1,0 +1,206 @@
+     1	import {
+     2	  type GlobalPoint,
+     3	  type LineSegment,
+     4	  pointFrom,
+     5	} from "@excalidraw/math";
+     6
+     7	import { getElementLineSegments } from "@excalidraw/element";
+     8	import { LinearElementEditor } from "@excalidraw/element";
+     9	import { isFrameLikeElement, isLinearElement } from "@excalidraw/element";
+    10
+    11	import { getFrameChildren } from "@excalidraw/element";
+    12
+    13	import {
+    14	  arrayToMap,
+    15	  easeOut,
+    16	  isShallowEqual,
+    17	  setColorAlpha,
+    18	} from "@excalidraw/common";
+    19
+    20	import type {
+    21	  ExcalidrawElement,
+    22	  ExcalidrawLinearElement,
+    23	  NonDeleted,
+    24	} from "@excalidraw/element/types";
+    25
+    26	import { selectGroupsForSelectedElements } from "../components/App.selection";
+    27
+    28	import { AnimatedTrail } from "../animatedTrail";
+    29	import { getSelectionColor } from "../renderer/helpers";
+    30
+    31	import { getLassoSelectedElementIds } from "./utils";
+    32
+    33	import type App from "../components/App";
+    34
+    35	type CanvasTranslate = {
+    36	  scrollX: number;
+    37	  scrollY: number;
+    38	  zoom: number;
+    39	};
+    40
+    41	export class LassoTrail extends AnimatedTrail {
+    42	  private intersectedElements: Set<ExcalidrawElement["id"]> = new Set();
+    43	  private enclosedElements: Set<ExcalidrawElement["id"]> = new Set();
+    44	  private elementsSegments: Map<string, LineSegment<GlobalPoint>[]> | null =
+    45	    null;
+    46	  private canvasTranslate: CanvasTranslate | null = null;
+    47	  private keepPreviousSelection: boolean = false;
+    48
+    49	  constructor(app: App) {
+    50	    super(app, {
+    51	      animateTrail: true,
+    52	      streamline: 0.4,
+    53	      sizeMapping: (c) => {
+    54	        const DECAY_TIME = Infinity;
+    55	        const DECAY_LENGTH = 5000;
+    56	        const t = Math.max(
+    57	          0,
+    58	          1 - (performance.now() - c.pressure) / DECAY_TIME,
+    59	        );
+    60	        const l =
+    61	          (DECAY_LENGTH -
+    62	            Math.min(DECAY_LENGTH, c.totalLength - c.currentIndex)) /
+    63	          DECAY_LENGTH;
+    64
+    65	        return Math.min(easeOut(l), easeOut(t));
+    66	      },
+    67	      // same color as the marquee selection (theme-aware, host-overridable)
+    68	      fill: () => setColorAlpha(getSelectionColor(app.interactiveCanvas), 0.05),
+    69	      stroke: () => getSelectionColor(app.interactiveCanvas),
+    70	    });
+    71	  }
+    72
+    73	  startPath(x: number, y: number, keepPreviousSelection = false) {
+    74	    // clear any existing trails just in case
+    75	    this.endPath();
+    76
+    77	    super.startPath(x, y);
+    78	    this.intersectedElements.clear();
+    79	    this.enclosedElements.clear();
+    80
+    81	    this.keepPreviousSelection = keepPreviousSelection;
+    82
+    83	    if (!this.keepPreviousSelection) {
+    84	      this.app.setState({
+    85	        selectedElementIds: {},
+    86	        selectedGroupIds: {},
+    87	        selectedLinearElement: null,
+    88	      });
+    89	    }
+    90	  }
+    91
+    92	  selectElementsFromIds = (ids: string[]) => {
+    93	    this.app.setState((prevState) => {
+    94	      const nextSelectedElementIds = ids.reduce((acc, id) => {
+    95	        acc[id] = true;
+    96	        return acc;
+    97	      }, {} as Record<ExcalidrawElement["id"], true>);
+    98
+    99	      if (this.keepPreviousSelection) {
+   100	        for (const id of Object.keys(prevState.selectedElementIds)) {
+   101	          nextSelectedElementIds[id] = true;
+   102	        }
+   103	      }
+   104
+   105	      // remove all children of selected frames
+   106	      for (const [id] of Object.entries(nextSelectedElementIds)) {
+   107	        const element = this.app.scene.getNonDeletedElement(id);
+   108
+   109	        if (element && isFrameLikeElement(element)) {
+   110	          const elementsInFrame = getFrameChildren(
+   111	            this.app.scene.getNonDeletedElementsMap(),
+   112	            element.id,
+   113	          );
+   114	          for (const child of elementsInFrame) {
+   115	            delete nextSelectedElementIds[child.id];
+   116	          }
+   117	        }
+   118	      }
+   119
+   120	      const nextSelection = selectGroupsForSelectedElements(
+   121	        {
+   122	          editingGroupId: prevState.editingGroupId,
+   123	          selectedElementIds: nextSelectedElementIds,
+   124	        },
+   125	        this.app.scene.getNonDeletedElements(),
+   126	        prevState,
+   127	        this.app,
+   128	      );
+   129
+   130	      const selectedIds = [...Object.keys(nextSelection.selectedElementIds)];
+   131	      const selectedGroupIds = [...Object.keys(nextSelection.selectedGroupIds)];
+   132
+   133	      return {
+   134	        selectedElementIds: nextSelection.selectedElementIds,
+   135	        selectedGroupIds: nextSelection.selectedGroupIds,
+   136	        selectedLinearElement:
+   137	          selectedIds.length === 1 &&
+   138	          !selectedGroupIds.length &&
+   139	          isLinearElement(this.app.scene.getNonDeletedElement(selectedIds[0]))
+   140	            ? new LinearElementEditor(
+   141	                this.app.scene.getNonDeletedElement(
+   142	                  selectedIds[0],
+   143	                ) as NonDeleted<ExcalidrawLinearElement>,
+   144	                this.app.scene.getNonDeletedElementsMap(),
+   145	              )
+   146	            : null,
+   147	      };
+   148	    });
+   149	  };
+   150
+   151	  addPointToPath = (x: number, y: number, keepPreviousSelection = false) => {
+   152	    super.addPointToPath(y, x);
+   153
+   154	    this.keepPreviousSelection = keepPreviousSelection;
+   155
+   156	    this.updateSelection();
+   157	  };
+   158
+   159	  private updateSelection = () => {
+   160	    const lassoPath = super
+   161	      .getCurrentTrail()
+   162	      ?.originalPoints?.map((p) => pointFrom<GlobalPoint>(p[0], p[1]));
+   163
+   164	    const currentCanvasTranslate: CanvasTranslate = {
+   165	      scrollX: this.app.state.scrollX,
+   166	      scrollY: this.app.state.scrollY,
+   167	      zoom: this.app.state.zoom.value,
+   168	    };
+   169
+   170	    if (
+   171	      !this.elementsSegments ||
+   172	      !isShallowEqual(currentCanvasTranslate, this.canvasTranslate ?? {})
+   173	    ) {
+   174	      this.canvasTranslate = currentCanvasTranslate;
+   175	      this.elementsSegments = new Map();
+   176	      const visibleElementsMap = arrayToMap(this.app.visibleElements);
+   177	      for (const element of this.app.visibleElements) {
+   178	        const segments = getElementLineSegments(element, visibleElementsMap);
+   179	        this.elementsSegments.set(element.id, segments);
+   180	      }
+   181	    }
+   182
+   183	    if (lassoPath) {
+   184	      const { selectedElementIds } = getLassoSelectedElementIds({
+   185	        lassoPath,
+   186	        elements: this.app.visibleElements,
+   187	        elementsMap: this.app.scene.getNonDeletedElementsMap(),
+   188	        elementsSegments: this.elementsSegments,
+   189	        intersectedElements: this.intersectedElements,
+   190	        enclosedElements: this.enclosedElements,
+   191	        simplifyDistance: 5 / this.app.state.zoom.value,
+   192	        mode: this.app.state.boxSelectionMode,
+   193	      });
+   194
+   195	      this.selectElementsFromIds(selectedElementIds);
+   196	    }
+   197	  };
+   198
+   199	  endPath(): void {
+   200	    super.endPath();
+   201	    super.clearTrails();
+   202	    this.intersectedElements.clear();
+   203	    this.enclosedElements.clear();
+   204	    this.elementsSegments = null;
+   205	  }
+   206	}

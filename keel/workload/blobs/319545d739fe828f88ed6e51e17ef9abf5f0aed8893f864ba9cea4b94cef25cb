@@ -1,0 +1,65 @@
+ * arrow-endpoint label. Checked on the arrows' own bindings: the text's
+ * `boundElements` only says an arrow relates to it, while the binding on the
+ * arrow is the authoritative side of the relationship.
+ */
+export const isEndpointBoundText = (
+  text: ExcalidrawTextElement,
+  elementsMap: ElementsMap,
+): boolean =>
+  !!text.boundElements?.some(({ id, type }) => {
+    if (type !== "arrow") {
+      return false;
+    }
+
+    const arrow = elementsMap.get(id);
+
+    return (
+      isArrowElement(arrow) &&
+      (arrow.startBinding?.elementId === text.id ||
+        arrow.endBinding?.elementId === text.id)
+    );
+  });
+
+/** the anchor a text bound to an arrow endpoint grows away from */
+export const getEndpointBoundTextDragAnchor = (
+  newElement: ExcalidrawTextElement,
+) => {
+  const anchorRatio = getTextAnchorRatios(newElement).x;
+
+  return {
+    anchorRatio,
+    anchorX: newElement.x + newElement.width / anchorRatio,
+  };
+};
+---
+packages/element/src/newElement.ts:306:export const getTextAnchorRatios = (opts: {
+packages/element/src/newElement.ts-307-  textAlign: ExcalidrawTextElement["textAlign"];
+packages/element/src/newElement.ts-308-  verticalAlign: ExcalidrawTextElement["verticalAlign"];
+packages/element/src/newElement.ts-309-}) => ({
+packages/element/src/newElement.ts-310-  x: opts.textAlign === "center" ? 0.5 : opts.textAlign === "right" ? 1 : 0,
+packages/element/src/newElement.ts-311-  y:
+packages/element/src/newElement.ts-312-    opts.verticalAlign === VERTICAL_ALIGN.MIDDLE
+packages/element/src/newElement.ts-313-      ? 0.5
+packages/element/src/newElement.ts-314-      : opts.verticalAlign === VERTICAL_ALIGN.BOTTOM
+packages/element/src/newElement.ts-315-      ? 1
+packages/element/src/newElement.ts-316-      : 0,
+packages/element/src/newElement.ts-317-});
+packages/element/src/newElement.ts-318-
+packages/element/src/newElement.ts-319-/** computes element x/y offset based on textAlign/verticalAlign */
+packages/element/src/newElement.ts-320-const getTextElementPositionOffsets = (
+packages/element/src/newElement.ts-321-  opts: {
+packages/element/src/newElement.ts-322-    textAlign: ExcalidrawTextElement["textAlign"];
+packages/element/src/newElement.ts-323-    verticalAlign: ExcalidrawTextElement["verticalAlign"];
+packages/element/src/newElement.ts-324-  },
+packages/element/src/newElement.ts-325-  metrics: {
+packages/element/src/newElement.ts-326-    width: number;
+packages/element/src/newElement.ts-327-    height: number;
+packages/element/src/newElement.ts-328-  },
+packages/element/src/newElement.ts-329-) => {
+packages/element/src/newElement.ts-330-  const ratios = getTextAnchorRatios(opts);
+packages/element/src/newElement.ts-331-
+packages/element/src/newElement.ts-332-  return {
+packages/element/src/newElement.ts-333-    x: metrics.width * ratios.x,
+packages/element/src/newElement.ts-334-    y: metrics.height * ratios.y,
+packages/element/src/newElement.ts-335-  };
+packages/element/src/newElement.ts-336-};

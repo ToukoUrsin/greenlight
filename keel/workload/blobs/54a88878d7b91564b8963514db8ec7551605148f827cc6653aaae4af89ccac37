@@ -1,0 +1,86 @@
+    startInside && options?.isDragging && options.startInside === undefined
+      ? boundStartElement
+      : null;
+  const endBoundInsideElement =
+    endInside && options?.isDragging && options.endInside === undefined
+      ? boundEndElement
+      : null;
+  const startGlobalPoint =
+    startBoundInsideElement && arrow.startBinding
+      ? getGlobalFixedPointForBindableElement(
+          arrow.startBinding.fixedPoint,
+          startBoundInsideElement,
+          elementsMap,
+        )
+      : getGlobalPoint(
+          {
+            ...arrow,
+            angle: 0,
+            type: "arrow",
+            elbowed: true,
+            points: nextPoints,
+          } as ExcalidrawElbowArrowElement,
+          "start",
+          arrow.startBinding?.fixedPoint,
+          origStartGlobalPoint,
+          zoom,
+          hoveredStartElement,
+          elementsMap,
+          options?.isDragging,
+          // Ctrl disables binding for the dragged end; when dragging `end`,
+          // a non-dragged start reverting to orbit still snaps to its outline.
+          startRevertsToOrbit || options?.isBindingEnabled,
+          options?.isMidpointSnappingEnabled,
+        );
+  const endGlobalPoint =
+    endBoundInsideElement && arrow.endBinding
+      ? getGlobalFixedPointForBindableElement(
+          arrow.endBinding.fixedPoint,
+          endBoundInsideElement,
+          elementsMap,
+        )
+      : getGlobalPoint(
+          {
+            ...arrow,
+            angle: 0,
+            type: "arrow",
+            elbowed: true,
+            points: nextPoints,
+          } as ExcalidrawElbowArrowElement,
+          "end",
+          arrow.endBinding?.fixedPoint,
+          origEndGlobalPoint,
+          zoom,
+          hoveredEndElement,
+          elementsMap,
+          options?.isDragging,
+          options?.isBindingEnabled,
+          options?.isMidpointSnappingEnabled,
+        );
+  // Routes start right where inside ends are, so the elements they're in are
+  // not routed around
+  if (startInside) {
+    hoveredStartElement = null;
+  }
+  if (endInside) {
+    hoveredEndElement = null;
+  }
+  const startHeading = getBindPointHeading(
+    startGlobalPoint,
+    endGlobalPoint,
+    hoveredStartElement,
+    elementsMap,
+    zoom,
+  );
+  const endHeading = getBindPointHeading(
+    endGlobalPoint,
+    startGlobalPoint,
+    hoveredEndElement,
+    elementsMap,
+    zoom,
+  );
+  const startPointBounds = [
+    startGlobalPoint[0] - 2,
+    startGlobalPoint[1] - 2,
+    startGlobalPoint[0] + 2,
+    startGlobalPoint[1] + 2,

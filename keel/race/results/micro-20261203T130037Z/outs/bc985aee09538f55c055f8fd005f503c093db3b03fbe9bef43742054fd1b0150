@@ -1,0 +1,110 @@
+import { InlineIcon } from "../InlineIcon";
+import { collapseDownIcon, collapseUpIcon } from "../icons";
+
+interface CollapsibleProps {
+  label: React.ReactNode;
+  // having it controlled so that the state is managed outside
+  // this is to keep the user's previous choice even when the
+  // Collapsible is unmounted
+  open: boolean;
+  openTrigger: () => void;
+  children: React.ReactNode;
+  className?: string;
+  showCollapsedIcon?: boolean;
+}
+
+const Collapsible = ({
+  label,
+  open,
+  openTrigger,
+  children,
+  className,
+  showCollapsedIcon = true,
+}: CollapsibleProps) => {
+  return (
+    <>
+      <div
+        style={{
+          cursor: "pointer",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+        className={className}
+        onClick={openTrigger}
+      >
+        {label}
+        {showCollapsedIcon && (
+          <InlineIcon icon={open ? collapseUpIcon : collapseDownIcon} />
+        )}
+      </div>
+      {open || (
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          {children}
+        </div>
+      )}
+    </>
+  );
+};
+
+export default Collapsible;
+import { round } from "@excalidraw/math";
+import clsx from "clsx";
+import throttle from "lodash.throttle";
+import { useEffect, useMemo, useState, memo } from "react";
+
+import { STATS_PANELS } from "@excalidraw/common";
+import { getCommonBounds } from "@excalidraw/element";
+import { getUncroppedWidthAndHeight } from "@excalidraw/element";
+import { isImageElement } from "@excalidraw/element";
+
+import { frameAndChildrenSelectedTogether } from "@excalidraw/element";
+
+import { elementsAreInSameGroup } from "@excalidraw/element";
+
+import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
+
+import { t } from "../../i18n";
+import { isGridModeEnabled } from "../../snapping";
+import {
+  useExcalidrawAppState,
+  useExcalidrawSetAppState,
+} from "../App.context";
+import { Island } from "../Island";
+import { CloseIcon } from "../icons";
+
+import Angle from "./Angle";
+import CanvasGrid from "./CanvasGrid";
+import Collapsible from "./Collapsible";
+import Dimension from "./Dimension";
+import FontSize from "./FontSize";
+import MultiAngle from "./MultiAngle";
+import MultiDimension from "./MultiDimension";
+import MultiFontSize from "./MultiFontSize";
+import MultiPosition from "./MultiPosition";
+import Position from "./Position";
+import { getAtomicUnits } from "./utils";
+
+import "./Stats.scss";
+
+import type {
+  AppClassProperties,
+  AppState,
+  ExcalidrawProps,
+} from "../../types";
+
+interface StatsProps {
+  app: AppClassProperties;
+  onClose: () => void;
+  renderCustomStats: ExcalidrawProps["renderCustomStats"];
+}
+
+const STATS_TIMEOUT = 50;
+
+export const Stats = (props: StatsProps) => {
+  const appState = useExcalidrawAppState();
+  const sceneNonce = props.app.scene.getSceneNonce() || 1;
+  const selectedElements = props.app.scene.getSelectedElements({
+    selectedElementIds: appState.selectedElementIds,
+    includeBoundTextElement: false,
+  });

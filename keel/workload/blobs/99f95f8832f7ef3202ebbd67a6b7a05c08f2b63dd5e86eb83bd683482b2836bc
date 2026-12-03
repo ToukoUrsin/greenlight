@@ -1,0 +1,21 @@
+import { arrayToMap, ROUNDNESS } from "@excalidraw/common";
+import { lineSegment, pointFrom } from "@excalidraw/math";
+import { newStickyNoteElement } from "../newElement";
+import { intersectElementWithLineSegment } from "../collision";
+import { deconstructRectanguloidElement } from "../utils";
+import { getElementBounds } from "../bounds";
+import { getStickyNoteCornerRadius } from "../stickyNote";
+import { DEFAULT_STICKY_NOTE_SIZE } from "../stickyNote";
+
+it("debug", () => {
+  const sticky = newStickyNoteElement({
+    type: "stickynote", x: 0, y: 0, width: DEFAULT_STICKY_NOTE_SIZE, height: DEFAULT_STICKY_NOTE_SIZE,
+    roundness: { type: ROUNDNESS.PROPORTIONAL_RADIUS },
+  });
+  console.log("DBG el", JSON.stringify(sticky), DEFAULT_STICKY_NOTE_SIZE);
+  const m = arrayToMap([sticky]);
+  const seg = lineSegment<any>(pointFrom<any>(sticky.x + sticky.width / 2, sticky.y + sticky.height / 2), pointFrom<any>(sticky.x - 10, sticky.y - 10));
+  console.log("DBG radius", getStickyNoteCornerRadius(sticky), "angle", sticky.angle, "bounds", getElementBounds(sticky, m));
+  console.log("DBG shape", JSON.stringify(deconstructRectanguloidElement(sticky, 0)).slice(0, 1500));
+  console.log("DBG inter", JSON.stringify(intersectElementWithLineSegment(sticky, m, seg, 0, true)));
+});

@@ -1,0 +1,1609 @@
+{
+ "traces": "/home/ubuntu/work/keel/workload/traces-good-plus",
+ "lint_command_lines": 179,
+ "distinct_command_lines": 178,
+ "command_lines_exactly_pnpm_test_code": 0,
+ "lint_steps": 180,
+ "distinct_steps": 155,
+ "steps": [
+  {
+   "step": "pnpm test:code 2>&1 | tail -20",
+   "n": 5,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code 2>&1 | tail -15",
+   "n": 5,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "pnpm test:code >/tmp/lint.log 2>&1",
+   "n": 4,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code 2>&1 | tail -20",
+   "n": 4,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 900000 pnpm test:code >/tmp/lint.log 2>&1",
+   "n": 3,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "pnpm test:code >/dev/null 2>&1",
+   "n": 3,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 900000 pnpm test:code 2>&1 | tail -5",
+   "n": 3,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/Sidebar 2>&1 | tail -20",
+   "n": 2,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/Sidebar"
+   ]
+  },
+  {
+   "step": "pnpm test:code 2>&1 | tail -10",
+   "n": 2,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 900 npx eslint --max-warnings=0 --ext .js,.ts,.tsx . 2>&1 | tail -20",
+   "n": 2,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "pnpm test:code > /tmp/lint.log 2>&1",
+   "n": 2,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code 2>&1 | tail -5",
+   "n": 2,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/BraveMeasureTextError.tsx > /tmp/lint.log 2>&1",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/BraveMeasureTextError.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --max-warnings=0 packages/excalidraw/components/Stats/index.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/Stats/index.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --max-warnings=0 --ext .ts,.tsx packages/excalidraw/components/Stats/index.tsx 2>&1 | head -5",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".ts,.tsx",
+    "packages/excalidraw/components/Stats/index.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --max-warnings=0 --resolve-plugins-relative-to . packages/excalidraw/components/Stats/index.tsx 2>&1 | head -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--resolve-plugins-relative-to",
+    ".",
+    "packages/excalidraw/components/Stats/index.tsx"
+   ]
+  },
+  {
+   "step": "(timeout 600000 pnpm test:code 2>&1 | tail -15)",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/TTDDialog/TTDDialog.tsx",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/TTDDialog/TTDDialog.tsx"
+   ]
+  },
+  {
+   "step": "node_modules/.bin/eslint --resolve-plugins-relative-to . --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/TTDDialog/TTDDialog.tsx",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--resolve-plugins-relative-to",
+    ".",
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/TTDDialog/TTDDialog.tsx"
+   ]
+  },
+  {
+   "step": "node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/TTDDialog/TTDDialog.tsx 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/TTDDialog/TTDDialog.tsx"
+   ]
+  },
+  {
+   "step": "timeout 900 node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx . 2>&1 | tail -30",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 540 pnpm exec eslint --max-warnings=0 packages/excalidraw/actions/actionToggleViewMode.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/actionToggleViewMode.tsx"
+   ]
+  },
+  {
+   "step": "timeout 590 pnpm test:code 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 300000 npx eslint --max-warnings=0 packages/excalidraw/data/index.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/data/index.ts"
+   ]
+  },
+  {
+   "step": "timeout 300000 pnpm exec eslint --max-warnings=0 packages/excalidraw/data/index.ts 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/data/index.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/components/Trans.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/Trans.tsx"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/components/Stats/Collapsible.tsx",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/Stats/Collapsible.tsx"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/element/src/zindex.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/zindex.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/excalidraw/fonts/ExcalidrawFontFace.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/data/library.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/data/library.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --resolve-plugins-relative-to node_modules/.pnpm/node_modules --ext .ts packages/excalidraw/data/library.ts 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--resolve-plugins-relative-to",
+    "node_modules/.pnpm/node_modules",
+    "--ext",
+    ".ts",
+    "packages/excalidraw/data/library.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --resolve-plugins-relative-to node_modules/.pnpm/node_modules --ext .js,.ts,.tsx .",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--resolve-plugins-relative-to",
+    "node_modules/.pnpm/node_modules",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --max-warnings=0 packages/excalidraw/components/App.viewport.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/App.viewport.ts"
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --resolve-plugins-relative-to . --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/App.viewport.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--resolve-plugins-relative-to",
+    ".",
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/App.viewport.ts"
+   ]
+  },
+  {
+   "step": "timeout 500000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math packages/element/src/convertToShape.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/math",
+    "packages/element/src/convertToShape.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/dropdownMenu/ >/tmp/lint.log 2>&1",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/dropdownMenu/"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/excalidraw/components/FontPicker/FontPickerList.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/FontPicker/FontPickerList.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 --resolve-plugins-relative-to . packages/excalidraw/components/FontPicker/FontPickerList.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--resolve-plugins-relative-to",
+    ".",
+    "packages/excalidraw/components/FontPicker/FontPickerList.tsx"
+   ]
+  },
+  {
+   "step": "timeout 580000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/App.arrowText.ts packages/excalidraw/tests 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/App.arrowText.ts",
+    "packages/excalidraw/tests"
+   ]
+  },
+  {
+   "step": "timeout 580000 pnpm test:code 2>&1 | tail -8",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/history/src/store.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/history/src/store.ts"
+   ]
+  },
+  {
+   "step": "timeout 900 npx eslint --max-warnings=0 packages/element/src/frameChildren.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/frameChildren.ts"
+   ]
+  },
+  {
+   "step": "timeout 900 pnpm test:code packages/element/src/frameChildren.ts 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    ".",
+    "packages/element/src/frameChildren.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/components/Stats/ 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/Stats/"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/components/LibraryMenuItems.tsx",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/LibraryMenuItems.tsx"
+   ]
+  },
+  {
+   "step": "timeout 900000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math/src/triangle.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/math/src/triangle.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/actions/actionZindex.tsx",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/actionZindex.tsx"
+   ]
+  },
+  {
+   "step": "timeout 900 npx eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/components/Stats/DragInput.tsx",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/Stats/DragInput.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/element/src/binding.ts packages/element/src/transform.ts 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/element/src/binding.ts",
+    "packages/element/src/transform.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code 2>&1 | tail -40 > /tmp/lint.log",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx . >/tmp/eslint_exit.log 2>&1",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/element/src/collision.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/collision.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/data/restore.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/data/restore.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/TTDDialog 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/TTDDialog"
+   ]
+  },
+  {
+   "step": "pnpm test:code 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 900 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/actions/actionDuplicateSelection.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/actions/actionDuplicateSelection.tsx"
+   ]
+  },
+  {
+   "step": "timeout 900 npx eslint --max-warnings=0 --ext .js,.ts,.tsx . 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/components/TTDDialog/utils/ 2>&1 | tail -n 5",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/TTDDialog/utils/"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/element/src/duplicate.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/duplicate.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/components/Popover.tsx 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/Popover.tsx"
+   ]
+  },
+  {
+   "step": "timeout 900 node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/hooks packages/excalidraw/components/FontPicker 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/hooks",
+    "packages/excalidraw/components/FontPicker"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm exec eslint --max-warnings=0 packages/excalidraw/components/ActiveConfirmDialog.tsx 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/ActiveConfirmDialog.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code 2>&1 | tail -3",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 $F",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "$F"
+   ]
+  },
+  {
+   "step": "timeout 900000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx . 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/actions/shortcuts.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/shortcuts.ts"
+   ]
+  },
+  {
+   "step": "timeout 580 pnpm exec eslint packages/element/src/bucketFill.ts 2>&1 | tail -30",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "packages/element/src/bucketFill.ts"
+   ]
+  },
+  {
+   "step": "timeout 600 node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/charts > /tmp/eslint.log 2>&1",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/charts"
+   ]
+  },
+  {
+   "step": "timeout 600 node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/charts 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/charts"
+   ]
+  },
+  {
+   "step": "timeout 900 node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx . > /tmp/lint_all.log 2>&1",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/math/src/curve.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/math/src/curve.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math/src/curve.ts 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/math/src/curve.ts"
+   ]
+  },
+  {
+   "step": "timeout 300 pnpm exec eslint --max-warnings=0 packages/math/src/polygon.ts",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/math/src/polygon.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/components/FontPicker/ 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/FontPicker/"
+   ]
+  },
+  {
+   "step": "node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/charts/index.ts",
+   "n": 1,
+   "launcher": "node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/charts/index.ts"
+   ]
+  },
+  {
+   "step": "(timeout 200 pnpm test:code packages/excalidraw/charts/index.ts 2>&1 | tail -5)",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    ".",
+    "packages/excalidraw/charts/index.ts"
+   ]
+  },
+  {
+   "step": "timeout 500 pnpm test:code > /tmp/lint.log 2>&1",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/components/dropdownMenu/DropdownMenuContent.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/dropdownMenu/DropdownMenuContent.tsx"
+   ]
+  },
+  {
+   "step": "timeout 580 npx eslint --max-warnings=0 --ext .js,.ts,.tsx . 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/actions/actionFrame.ts 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/actionFrame.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/components/Minimap/minimap-controller.chunk.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/Minimap/minimap-controller.chunk.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --resolve-plugins-relative-to . packages/excalidraw/components/Minimap/minimap-controller.chunk.ts 2>&1 | tail -8",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--resolve-plugins-relative-to",
+    ".",
+    "packages/excalidraw/components/Minimap/minimap-controller.chunk.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/gesture.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/gesture.ts"
+   ]
+  },
+  {
+   "step": "pnpm test:code packages/excalidraw/gesture.ts 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    ".",
+    "packages/excalidraw/gesture.ts"
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --max-warnings=0 packages/excalidraw/tests/interactivity.test.tsx",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/tests/interactivity.test.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/data/reconcile.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/data/reconcile.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/actions/actionFlip.ts 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/actions/actionFlip.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx . 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 900 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/animatedTrail.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/animatedTrail.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/animatedTrail.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/animatedTrail.ts"
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/common/src/utils.ts packages/element/src/zindex.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/common/src/utils.ts",
+    "packages/element/src/zindex.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/data/restore.ts",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/data/restore.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx 2>&1 | tail -10",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm exec eslint --max-warnings=0 packages/excalidraw/components/TTDDialog/utils/TTDStreamFetch.ts 2>&1 | tail -10",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/TTDDialog/utils/TTDStreamFetch.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/components/TTDDialog/utils/mermaidError.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/TTDDialog/utils/mermaidError.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/element/src/duplicate.ts packages/element/src/frame.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/element/src/duplicate.ts",
+    "packages/element/src/frame.ts"
+   ]
+  },
+  {
+   "step": "timeout 580000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx . > /tmp/lint.txt 2>&1",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm exec eslint --max-warnings=0 packages/excalidraw/components/Popover.tsx packages/excalidraw/components/Popover.test.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/Popover.tsx",
+    "packages/excalidraw/components/Popover.test.tsx"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/Popover.tsx packages/excalidraw/components/Popover.test.tsx",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/Popover.tsx",
+    "packages/excalidraw/components/Popover.test.tsx"
+   ]
+  },
+  {
+   "step": "timeout 580000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/hooks packages/excalidraw/components/FontPicker 2>&1 | tail -30",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/hooks",
+    "packages/excalidraw/components/FontPicker"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math packages/common >/dev/null 2>&1",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/math",
+    "packages/common"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code >/tmp/lint.log 2>&1",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 900000 pnpm exec eslint --max-warnings=0 packages/excalidraw/components/ActiveConfirmDialog.tsx 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/ActiveConfirmDialog.tsx"
+   ]
+  },
+  {
+   "step": "timeout 300 npx eslint --max-warnings=0 packages/excalidraw/hooks/useToolbarFolding.ts packages/excalidraw/hooks/useToolbarFolding.test.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/hooks/useToolbarFolding.ts",
+    "packages/excalidraw/hooks/useToolbarFolding.test.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/welcome-screen excalidraw-app/components excalidraw-app/tests 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/welcome-screen",
+    "excalidraw-app/components",
+    "excalidraw-app/tests"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/actions/shortcuts.ts > /tmp/eslint.log 2>&1",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/shortcuts.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx . > /tmp/eslint-all.log 2>&1",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/element/src/arrowEndpointText.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/arrowEndpointText.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx . 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code 2>&1 | tail -30",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/element/src/sortElements.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/sortElements.ts"
+   ]
+  },
+  {
+   "step": "pnpm eslint packages/excalidraw/components/Trans.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm eslint",
+   "args": [
+    "packages/excalidraw/components/Trans.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/actions/actionAddToLibrary.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/actions/actionAddToLibrary.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/fonts/ExcalidrawFontFace.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/math/src/pca.ts packages/element/src/convertToShape.ts 2>&1 | tail -10",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/math/src/pca.ts",
+    "packages/element/src/convertToShape.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/excalidraw/actions/actionDeselect.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/actionDeselect.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 ./node_modules/.bin/eslint --max-warnings=0 packages/excalidraw/components/App.arrowText.ts",
+   "n": 1,
+   "launcher": "./node_modules/.bin/eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/App.arrowText.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/element/src/align.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/align.ts"
+   ]
+  },
+  {
+   "step": "timeout 900000 pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/Stats > /tmp/lint.out 2>&1",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/Stats"
+   ]
+  },
+  {
+   "step": "timeout 550 npx eslint --max-warnings=0 packages/element/src/selection.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/selection.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm exec eslint --max-warnings=0 packages/excalidraw/components/main-menu/DefaultItems.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/main-menu/DefaultItems.tsx"
+   ]
+  },
+  {
+   "step": "timeout 300000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/Stats 2>&1 | tail -30",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/Stats"
+   ]
+  },
+  {
+   "step": "(timeout 600000 pnpm test:code 2>&1 | tail -80)",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "pnpm test:code > node_modules/.cache/verify/lint.log 2>&1",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/index.tsx",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/index.tsx"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx . 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 900000 pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/element/src/resizeElements.ts 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/element/src/resizeElements.ts"
+   ]
+  },
+  {
+   "step": "timeout 900000 pnpm test:code 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 900 pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/FontPicker 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/FontPicker"
+   ]
+  },
+  {
+   "step": "timeout 900 pnpm test:code 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages excalidraw-app 2>&1 | tail -40",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages",
+    "excalidraw-app"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/excalidraw/components/TTDDialog/TTDDialogInput.tsx",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/TTDDialog/TTDDialogInput.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/TTDDialog 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/TTDDialog"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint packages/excalidraw/components/Popover.tsx 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "packages/excalidraw/components/Popover.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/excalidraw/components/TTDDialog/TTDDialogPanel.tsx",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/TTDDialog/TTDDialogPanel.tsx"
+   ]
+  },
+  {
+   "step": "timeout 900000 npx eslint --max-warnings=0 --ext .js,.ts,.tsx . > /tmp/lint.log 2>&1",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 --ext .ts,.tsx packages/excalidraw/hooks 2>&1 | tail -10",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".ts,.tsx",
+    "packages/excalidraw/hooks"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code 2>&1 | tail -80",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 npx eslint --max-warnings=0 packages/excalidraw/components/canvases/StaticCanvas.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/canvases/StaticCanvas.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code >/dev/null 2>&1",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm exec eslint --max-warnings=0 packages/excalidraw/actions/actionProperties.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/actionProperties.tsx"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/components/App.cursor.ts",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/App.cursor.ts"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm exec eslint --max-warnings=0 packages/excalidraw/components/ToolPopover.tsx 2>&1 | tail -15",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/components/ToolPopover.tsx"
+   ]
+  },
+  {
+   "step": "timeout 600000 pnpm test:code 2>&1 | tail -10",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "(pnpm test:code 2>&1 | tail -15)",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  },
+  {
+   "step": "npx eslint packages/excalidraw/components/FontPicker/useVisibleFontRegistration.ts 2>&1 | tail -10",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "packages/excalidraw/components/FontPicker/useVisibleFontRegistration.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/element/src/mutateElement.ts",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/mutateElement.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/actions/actionFrame.ts 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/actionFrame.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/element/src/distribute.ts 2>&1 | tail -5",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/element/src/distribute.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/components/MobileMenu.tsx 2>&1 | tail -10",
+   "n": 1,
+   "launcher": "npx eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/components/MobileMenu.tsx"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/actions/actionFlip.ts 2>&1 | tail -10",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "packages/excalidraw/actions/actionFlip.ts"
+   ]
+  },
+  {
+   "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/actions/manager.tsx 2>&1 | tail -20",
+   "n": 1,
+   "launcher": "pnpm exec eslint",
+   "args": [
+    "--max-warnings=0",
+    "packages/excalidraw/actions/manager.tsx"
+   ]
+  },
+  {
+   "step": "pnpm test:code >/tmp/eslint.log 2>&1",
+   "n": 1,
+   "launcher": "pnpm test:code",
+   "args": [
+    "--max-warnings=0",
+    "--ext",
+    ".js,.ts,.tsx",
+    "."
+   ]
+  }
+ ]
+}

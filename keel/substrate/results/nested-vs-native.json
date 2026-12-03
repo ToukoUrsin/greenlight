@@ -1,0 +1,351 @@
+{
+ "what": "The same celld benches on a Boat sandbox (a KVM guest: clone page faults are nested) and on a bare-metal KVM host. Same Firecracker binary, guest kernel, guest image and template recipe (sha256 compared below); celld, nvn.py, zbench.py and bench_clones.py are the same files.",
+ "measured_at": "2026-12-03T12:36Z",
+ "hosts": {
+  "nested_boat": {
+   "cpu": "AMD EPYC",
+   "family": 26,
+   "model": 68,
+   "nproc": 16,
+   "mem_total_mb": 32093,
+   "kernel": "6.8.0-117-generic",
+   "virt": "kvm",
+   "runs_inside_a_vm": true,
+   "host_has_la57": false,
+   "host_has_pcid": false,
+   "firecracker": "Firecracker v1.18.0",
+   "sha256_first16": {
+    "firecracker": "b33f46cd6d88834c",
+    "guest_kernel": "e20e46d0c36c55c0",
+    "guest_image": "9aedd569eb2b5e06"
+   },
+   "loadavg1": 1.82
+  },
+  "native": {
+   "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+   "family": 25,
+   "model": 117,
+   "nproc": 12,
+   "mem_total_mb": 15281,
+   "kernel": "7.2.11-arch1-1",
+   "virt": "none",
+   "runs_inside_a_vm": false,
+   "host_has_la57": false,
+   "host_has_pcid": false,
+   "firecracker": "Firecracker v1.18.0",
+   "sha256_first16": {
+    "firecracker": "b33f46cd6d88834c",
+    "guest_kernel": "e20e46d0c36c55c0",
+    "guest_image": "9aedd569eb2b5e06"
+   },
+   "loadavg1": 0.69
+  }
+ },
+ "same_sha256": {
+  "firecracker": true,
+  "guest_kernel": true,
+  "guest_image": true
+ },
+ "guest": {
+  "nested_boat": {
+   "cmdline": "console=ttyS0 reboot=k panic=1 pci=off quiet random.trust_cpu=on no5lvl nopcid init=/keel/init pci=off root=/dev/vda ro virtio_mmio.device=4K@0xc0001000:5 virtio_mmio.device=4K@0xc0002000:6",
+   "la57_or_pcid_flags_in_guest": "0"
+  },
+  "native": {
+   "cmdline": "console=ttyS0 reboot=k panic=1 pci=off quiet random.trust_cpu=on no5lvl nopcid init=/keel/init pci=off root=/dev/vda ro virtio_mmio.device=4K@0xc0001000:5 virtio_mmio.device=4K@0xc0002000:6",
+   "la57_or_pcid_flags_in_guest": "0"
+  }
+ },
+ "template": {
+  "nested_boat": {
+   "mem_mib": 1024,
+   "vcpus": 1,
+   "boot_ms": 752.9,
+   "ready_ms": 0.0,
+   "snapshot_ms": 1272.3,
+   "boot_args": "console=ttyS0 reboot=k panic=1 pci=off quiet random.trust_cpu=on no5lvl nopcid init=/keel/init"
+  },
+  "native": {
+   "mem_mib": 1024,
+   "vcpus": 1,
+   "boot_ms": 601.9,
+   "ready_ms": 0.0,
+   "snapshot_ms": 230.8,
+   "boot_args": "console=ttyS0 reboot=k panic=1 pci=off quiet random.trust_cpu=on no5lvl nopcid init=/keel/init"
+  }
+ },
+ "rows": [
+  {
+   "id": "cmd.true.thp",
+   "bench": "`true` in a fresh clone, end to end p50",
+   "unit": "ms",
+   "backing": "thp",
+   "nested_boat": 12.14,
+   "native": 9.18,
+   "native_gain_x": 1.32,
+   "higher_is_better": false
+  },
+  {
+   "id": "cmd.true.hugetlb",
+   "bench": "`true` in a fresh clone, end to end p50",
+   "unit": "ms",
+   "backing": "hugetlb",
+   "nested_boat": 8.69,
+   "native": 11.76,
+   "native_gain_x": 0.74,
+   "higher_is_better": false
+  },
+  {
+   "id": "cmd.node.thp",
+   "bench": "`node -e 1` in a fresh clone, end to end p50",
+   "unit": "ms",
+   "backing": "thp",
+   "nested_boat": 87.9,
+   "native": 44.8,
+   "native_gain_x": 1.96,
+   "higher_is_better": false
+  },
+  {
+   "id": "cmd.node.hugetlb",
+   "bench": "`node -e 1` in a fresh clone, end to end p50",
+   "unit": "ms",
+   "backing": "hugetlb",
+   "nested_boat": 32.35,
+   "native": 36.26,
+   "native_gain_x": 0.89,
+   "higher_is_better": false
+  },
+  {
+   "id": "cmd.tsc.thp",
+   "bench": "`tsc --version` in a fresh clone, end to end p50",
+   "unit": "ms",
+   "backing": "thp",
+   "nested_boat": 226.59,
+   "native": 104.52,
+   "native_gain_x": 2.17,
+   "higher_is_better": false
+  },
+  {
+   "id": "cmd.tsc.hugetlb",
+   "bench": "`tsc --version` in a fresh clone, end to end p50",
+   "unit": "ms",
+   "backing": "hugetlb",
+   "nested_boat": 58.18,
+   "native": 69.86,
+   "native_gain_x": 0.83,
+   "higher_is_better": false
+  },
+  {
+   "id": "touch.thp",
+   "bench": "first touch of clone memory per 4 KiB page (dd 136 MB minus dd 8 MB in a clone)",
+   "unit": "us",
+   "backing": "thp",
+   "nested_boat": 13.218,
+   "native": 4.315,
+   "native_gain_x": 3.06,
+   "higher_is_better": false
+  },
+  {
+   "id": "touch.hugetlb",
+   "bench": "first touch of clone memory per 4 KiB page (dd 136 MB minus dd 8 MB in a clone)",
+   "unit": "us",
+   "backing": "hugetlb",
+   "nested_boat": 0.892,
+   "native": 1.385,
+   "native_gain_x": 0.64,
+   "higher_is_better": false
+  },
+  {
+   "id": "touch.host",
+   "bench": "the same dd on the host itself, no clone (how fast each machine is at this)",
+   "unit": "us",
+   "backing": "-",
+   "nested_boat": 0.604,
+   "native": 1.148,
+   "native_gain_x": 0.53,
+   "higher_is_better": false
+  },
+  {
+   "id": "touch.overhead.thp",
+   "bench": "clone first touch / the host's own first touch (hardware speed divided out)",
+   "unit": "x",
+   "backing": "thp",
+   "nested_boat": 21.9,
+   "native": 3.8,
+   "native_gain_x": 5.76,
+   "higher_is_better": false
+  },
+  {
+   "id": "touch.overhead.hugetlb",
+   "bench": "clone first touch / the host's own first touch (hardware speed divided out)",
+   "unit": "x",
+   "backing": "hugetlb",
+   "nested_boat": 1.5,
+   "native": 1.2,
+   "native_gain_x": 1.25,
+   "higher_is_better": false
+  },
+  {
+   "id": "par.thp",
+   "bench": "136 MB first touch in 4 clones at once: speed-up over one clone",
+   "unit": "x",
+   "backing": "thp",
+   "nested_boat": 1.77,
+   "native": 3.1,
+   "native_gain_x": 1.75,
+   "higher_is_better": true
+  },
+  {
+   "id": "par.hugetlb",
+   "bench": "136 MB first touch in 2 clones at once: speed-up over one clone",
+   "unit": "x",
+   "backing": "hugetlb",
+   "nested_boat": 1.39,
+   "native": 1.7,
+   "native_gain_x": 1.22,
+   "higher_is_better": true
+  },
+  {
+   "id": "zyg.p50.thp",
+   "bench": "vitest zygote, one test file per clone, 12 files: end to end p50",
+   "unit": "ms",
+   "backing": "thp",
+   "nested_boat": 1046.9,
+   "native": 604.5,
+   "native_gain_x": 1.73,
+   "higher_is_better": false
+  },
+  {
+   "id": "zyg.sum.thp",
+   "bench": "the same 12 files, one after the other: sum",
+   "unit": "s",
+   "backing": "thp",
+   "nested_boat": 20.8,
+   "native": 15.4,
+   "native_gain_x": 1.35,
+   "higher_is_better": false
+  },
+  {
+   "id": "zyg.tests.thp",
+   "bench": "the same: time inside the test functions, p50 per file",
+   "unit": "ms",
+   "backing": "thp",
+   "nested_boat": 783.5,
+   "native": 484.0,
+   "native_gain_x": 1.62,
+   "higher_is_better": false
+  },
+  {
+   "id": "zyg.p50.hugetlb",
+   "bench": "vitest zygote, one test file per clone, 12 files: end to end p50",
+   "unit": "ms",
+   "backing": "hugetlb",
+   "nested_boat": 347.8,
+   "native": 444.2,
+   "native_gain_x": 0.78,
+   "higher_is_better": false
+  },
+  {
+   "id": "zyg.sum.hugetlb",
+   "bench": "the same 12 files, one after the other: sum",
+   "unit": "s",
+   "backing": "hugetlb",
+   "nested_boat": 9.9,
+   "native": 12.6,
+   "native_gain_x": 0.79,
+   "higher_is_better": false
+  },
+  {
+   "id": "zyg.tests.hugetlb",
+   "bench": "the same: time inside the test functions, p50 per file",
+   "unit": "ms",
+   "backing": "hugetlb",
+   "nested_boat": 249.0,
+   "native": 339.5,
+   "native_gain_x": 0.73,
+   "higher_is_better": false
+  },
+  {
+   "id": "wtsc.thp",
+   "bench": "warm tsc, body-only edit, one clone per call (12 calls): end to end p50",
+   "unit": "ms",
+   "backing": "thp",
+   "nested_boat": 1278.3,
+   "native": 463.1,
+   "native_gain_x": 2.76,
+   "higher_is_better": false
+  },
+  {
+   "id": "wtsc.hugetlb",
+   "bench": "warm tsc, body-only edit, one clone per call (12 calls): end to end p50",
+   "unit": "ms",
+   "backing": "hugetlb",
+   "nested_boat": 338.1,
+   "native": 351.1,
+   "native_gain_x": 0.96,
+   "higher_is_better": false
+  },
+  {
+   "id": "wtsc.4k",
+   "bench": "warm tsc, body-only edit, one clone per call (12 calls): end to end p50",
+   "unit": "ms",
+   "backing": "4k",
+   "nested_boat": null,
+   "native": 475.4,
+   "native_gain_x": null,
+   "higher_is_better": false
+  }
+ ],
+ "zygote_verdicts": {
+  "thp": {
+   "nested_same_verdicts_as_stock": 12,
+   "native_same_verdicts_as_stock": 12,
+   "files": 12
+  },
+  "hugetlb": {
+   "nested_same_verdicts_as_stock": 12,
+   "native_same_verdicts_as_stock": 12,
+   "files": 12
+  }
+ },
+ "warm_tsc_backing_seen": {
+  "thp": {
+   "nested_backing_got": "thp",
+   "native_backing_got": "thp"
+  },
+  "hugetlb": {
+   "nested_backing_got": "hugetlb",
+   "native_backing_got": "hugetlb"
+  },
+  "4k": {
+   "native_backing_got": "4k"
+  }
+ },
+ "reading": [
+  "With 4 KiB copy-on-write (thp backing) one first-touched page costs 13.2 us in a clone on Boat and 4.3 us on bare metal (3.1x), although that bare-metal machine is 1.9x SLOWER at the same write outside a clone (1.15 vs 0.60 us).",
+  "Hardware divided out: a clone's first touch costs 21.9x the host's own on Boat and 3.8x on bare metal.",
+  "Parallel clones: 4 at once give 1.77x the pages/s of one on Boat and 3.10x on bare metal.",
+  "With 2 MiB copies (hugetlb backing) the nested cost is already gone on Boat (0.89 us per 4 KiB) and the slower bare-metal CPU loses (1.39 us): there the platform has nothing to add except the RAM (hugetlb writes 110 MB per node -e clone, thp 11.6 MB)."
+ ],
+ "caveats": [
+  "Different CPUs and host kernels (see hosts): the bare-metal box is a small 12-thread machine with 15281 MB RAM; row touch.host shows its raw speed. The thp rows understate what the platform's own hardware would gain, the hugetlb rows are a hardware comparison.",
+  "Bare-metal run: celld under nice 5 on 8 threads, one big template at a time, 1024 spare 2 MiB pages (Boat: 3072); calls where celld fell back to another backing are not counted (see calls_that_got_another_backing_not_counted in nvn/native-small.json).",
+  "No vitest checkout on the bare-metal host: zygote verdicts there are compared with the stock run made on Boat; stock vitest was not timed there.",
+  "One run per host, sequential calls, p50 of 30 (commands), 7 (dd) or 12 (zygote, tsc) calls."
+ ],
+ "raw_files": [
+  "substrate/results/nvn/boat-small-run1.json",
+  "substrate/results/nvn/boat-small.json",
+  "substrate/results/nvn/boat-wtsc-hugetlb.json",
+  "substrate/results/nvn/boat-wtsc-thp.json",
+  "substrate/results/nvn/boat-zyg-hugetlb.json",
+  "substrate/results/nvn/boat-zyg-thp.json",
+  "substrate/results/nvn/native-small-run1.json",
+  "substrate/results/nvn/native-small.json",
+  "substrate/results/nvn/native-wtsc-4k.json",
+  "substrate/results/nvn/native-wtsc-hugetlb.json",
+  "substrate/results/nvn/native-wtsc-thp.json",
+  "substrate/results/nvn/native-zyg-hugetlb.json",
+  "substrate/results/nvn/native-zyg-thp.json"
+ ]
+}

@@ -1,0 +1,151 @@
+index.ts
+     1	// Vendored from https://www.npmjs.com/package/fractional-indexing
+     2	// License: CC0 (no rights reserved).
+     3	// This is based on https://observablehq.com/@dgreensp/implementing-fractional-indexing
+     4	
+     5	export const BASE_62_DIGITS =
+     6	  "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+     7	
+     8	// `a` may be empty string, `b` is null or non-empty string.
+     9	// `a < b` lexicographically if `b` is non-null.
+    10	// no trailing zeros allowed.
+    11	// digits is a string such as '0123456789' for base 10.  Digits must be in
+    12	// ascending character code order!
+    13	/**
+    14	 * @param {string} a
+    15	 * @param {string | null | undefined} b
+    16	 * @param {string} digits
+    17	 * @returns {string}
+    18	 */
+    19	function midpoint(
+    20	  a: string,
+    21	  b: string | null | undefined,
+    22	  digits: string,
+    23	): string {
+    24	  const zero = digits[0];
+    25	  if (b != null && a >= b) {
+    26	    throw new Error(`${a} >= ${b}`);
+    27	  }
+    28	  if (a.slice(-1) === zero || (b && b.slice(-1) === zero)) {
+    29	    throw new Error("trailing zero");
+    30	  }
+    31	  if (b) {
+    32	    // remove longest common prefix.  pad `a` with 0s as we
+    33	    // go.  note that we don't need to pad `b`, because it can't
+    34	    // end before `a` while traversing the common prefix.
+    35	    let n = 0;
+    36	    while ((a[n] || zero) === b[n]) {
+    37	      n++;
+    38	    }
+    39	    if (n > 0) {
+    40	      return b.slice(0, n) + midpoint(a.slice(n), b.slice(n), digits);
+    41	    }
+    42	  }
+    43	  // first digits (or lack of digit) are different
+    44	  const digitA = a ? digits.indexOf(a[0]) : 0;
+    45	  const digitB = b != null ? digits.indexOf(b[0]) : digits.length;
+    46	  if (digitB - digitA > 1) {
+    47	    const midDigit = Math.round(0.5 * (digitA + digitB));
+    48	    return digits[midDigit];
+    49	  }
+    50	  // first digits are consecutive
+    51	  if (b && b.length > 1) {
+    52	    return b.slice(0, 1);
+    53	  }
+    54	
+    55	  // `b` is null or has length 1 (a single digit).
+    56	  // the first digit of `a` is the previous digit to `b`,
+    57	  // or 9 if `b` is null.
+    58	  // given, for example, midpoint('49', '5'), return
+    59	  // '4' + midpoint('9', null), which will become
+    60	  // '4' + '9' + midpoint('', null), which is '495'
+    61	  return digits[digitA] + midpoint(a.slice(1), null, digits);
+    62	}
+    63	
+    64	/**
+    65	 * @param {string} int
+    66	 * @return {void}
+    67	 */
+    68	
+    69	function validateInteger(int: string): void {
+    70	  if (int.length !== getIntegerLength(int[0])) {
+    71	    throw new Error(`invalid integer part of order key: ${int}`);
+    72	  }
+    73	}
+    74	
+    75	/**
+    76	 * @param {string} head
+    77	 * @return {number}
+    78	 */
+    79	
+    80	function getIntegerLength(head: string): number {
+    81	  if (head >= "a" && head <= "z") {
+    82	    return head.charCodeAt(0) - "a".charCodeAt(0) + 2;
+    83	  } else if (head >= "A" && head <= "Z") {
+    84	    return "Z".charCodeAt(0) - head.charCodeAt(0) + 2;
+    85	  }
+    86	
+    87	  throw new Error(`invalid order key head: ${head}`);
+    88	}
+    89	
+    90	/**
+    91	 * @param {string} key
+    92	 * @return {string}
+    93	 */
+    94	
+    95	function getIntegerPart(key: string): string {
+    96	  const integerPartLength = getIntegerLength(key[0]);
+    97	
+    98	  if (integerPartLength > key.length) {
+    99	    throw new Error(`invalid order key: ${key}`);
+   100	  }
+   101	  return key.slice(0, integerPartLength);
+   102	}
+   103	
+   104	/**
+   105	 * @param {string} key
+   106	 * @param {string} digits
+   107	 * @return {void}
+   108	 */
+   109	export function validateOrderKey(
+   110	  key: string,
+   111	  digits: string = BASE_62_DIGITS,
+   112	): void {
+   113	  const validChars = key.split("").every((char) => digits.includes(char));
+   114	  if (key === `A${digits[0].repeat(26)}` || !validChars) {
+   115	    throw new Error(`invalid order key: ${key}`);
+   116	  }
+   117	  // getIntegerPart will throw if the first character is bad,
+   118	  // or the key is too short.  we'd call it to check these things
+   119	  // even if we didn't need the result
+   120	  const i = getIntegerPart(key);
+   121	  const f = key.slice(i.length);
+   122	  if (f.slice(-1) === digits[0]) {
+   123	    throw new Error(`invalid order key: ${key}`);
+   124	  }
+   125	}
+   126	
+   127	// note that this may return null, as there is a largest integer
+   128	/**
+   129	 * @param {string} x
+   130	 * @param {string} digits
+   131	 * @return {string | null}
+   132	 */
+   133	function incrementInteger(x: string, digits: string): string | null {
+   134	  validateInteger(x);
+   135	  const [head, ...digs] = x.split("");
+   136	  let carry = true;
+   137	  for (let i = digs.length - 1; carry && i >= 0; i--) {
+   138	    const d = digits.indexOf(digs[i]) + 1;
+   139	    if (d === digits.length) {
+   140	      digs[i] = digits[0];
+   141	    } else {
+   142	      digs[i] = digits[d];
+   143	      carry = false;
+   144	    }
+   145	  }
+   146	  if (carry) {
+   147	    if (head === "Z") {
+   148	      return `a${digits[0]}`;
+   149	    }
+   150	    if (head === "z") {

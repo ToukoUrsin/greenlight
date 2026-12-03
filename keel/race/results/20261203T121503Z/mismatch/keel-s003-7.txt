@@ -1,0 +1,24 @@
+ RUN  v3.0.6 /home/user/excalidraw
+ ✓ packages/excalidraw/tests/element/zindex.test.tsx (20 tests) <D>
+ ❯ packages/excalidraw/tests/stickyNotes.test.tsx (37 tests | 1 failed) <D>
+   ✓ sticky notes > colors > routes a closed-popup top pick to the sticky default after switching tools
+   ✓ sticky notes > bound arrows > stay at the content bottom after a content-constrained resize
+   ✓ sticky notes > bound arrows > are not moved twice when they are part of a multi-select resize
+   × sticky notes > Stats > keeps the base height on a width edit and scales the ceiling on a group edit <D>
+     → expected null not to be null
+   ✓ sticky notes > creation date > exports the same absolute date to SVG and canvas, omitting unknown dates
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/stickyNotes.test.tsx > sticky notes > Stats > keeps the base height on a width edit and scales the ceiling on a group edit
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ statsInput packages/excalidraw/tests/stickyNotes.test.tsx:1100:10
+ ❯ packages/excalidraw/tests/stickyNotes.test.tsx:1123:22
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 56 passed (57)

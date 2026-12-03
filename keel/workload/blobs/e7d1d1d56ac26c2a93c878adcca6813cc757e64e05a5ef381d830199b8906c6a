@@ -1,0 +1,34 @@
+packages/common/src/utils.ts:372:export const tupleToCoors = (
+packages/common/src/utils.ts-373-  xyTuple: readonly [number, number],
+packages/common/src/utils.ts-374-): { x: number; y: number } => {
+packages/common/src/utils.ts-375-  const [x, y] = xyTuple;
+packages/common/src/utils.ts-376-  return { x, y };
+packages/common/src/utils.ts-377-};
+packages/common/src/utils.ts-378-
+packages/common/src/utils.ts-379-/** use as a rejectionHandler to mute filesystem Abort errors */
+packages/common/src/utils.ts-380-export const muteFSAbortError = (error?: Error) => {
+packages/common/src/utils.ts-381-  if (error?.name === "AbortError") {
+packages/common/src/utils.ts-382-    console.warn(error);
+packages/common/src/utils.ts-383-    return;
+packages/common/src/utils.ts-384-  }
+----
+packages/excalidraw/components/App.text.ts:702:    const [originInGridX, originInGridY] = getGridPoint(
+packages/excalidraw/components/App.text.ts:768:        { x: gridX - originInGridX, y: gridY - originInGridY },
+packages/excalidraw/components/App.selectionTool.ts:482:          x: gridX - pointerDownState.originInGrid.x,
+packages/excalidraw/components/App.selectionTool.ts:483:          y: gridY - pointerDownState.originInGrid.y,
+packages/excalidraw/components/App.selectionTool.ts:660:        x: gridX - pointerDownState.originInGrid.x,
+packages/excalidraw/components/App.selectionTool.ts:661:        y: gridY - pointerDownState.originInGrid.y,
+packages/excalidraw/components/App.tsx:8133:      originInGrid: tupleToCoors(
+packages/excalidraw/components/App.tsx:9891:          const { originInGrid } = pointerDownState;
+packages/excalidraw/components/App.tsx:9896:              newElement.x < originInGrid.x
+packages/excalidraw/components/App.tsx:9897:                ? originInGrid.x - width
+packages/excalidraw/components/App.tsx:9900:              newElement.y < originInGrid.y
+packages/excalidraw/components/App.tsx:9901:                ? originInGrid.y - height
+packages/excalidraw/components/App.tsx:11146:          pointerDownState.originInGrid.x +
+packages/excalidraw/components/App.tsx:11149:          pointerDownState.originInGrid.y +
+packages/excalidraw/components/App.tsx:11153:        x: gridX - pointerDownState.originInGrid.x,
+packages/excalidraw/components/App.tsx:11154:        y: gridY - pointerDownState.originInGrid.y,
+packages/excalidraw/components/App.tsx:11170:        originX: pointerDownState.originInGrid.x,
+packages/excalidraw/components/App.tsx:11171:        originY: pointerDownState.originInGrid.y,
+packages/excalidraw/components/App.tsx:11174:        width: distance(pointerDownState.originInGrid.x, gridX),
+packages/excalidraw/components/App.tsx:11175:        height: distance(pointerDownState.originInGrid.y, gridY),

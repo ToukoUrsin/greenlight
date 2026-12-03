@@ -1,0 +1,372 @@
+{
+ "note": "One entry per footage slot of the film. Paths are the deployed console (base = RUNS/env/web_url). Edit the steps when the web lane changes a view; rerun the one shot. Console URL parameters (web/public/console.js): view=hunt|factory|wall|learning, slug=, replay=N (the recorded feed played N times faster; the console labels it on screen). Hunt and Factory are recorded live (the console says LIVE); replay only when the recorded feed has the stretch you want (add &from=<ms>).",
+ "base": "https://greenlight-arctic.fly.dev",
+ "slug": "kaffaroastery",
+ "shots": {
+  "probe": {
+   "note": "smoke test: the console front page for 4 s",
+   "viewport": [
+    1920,
+    1080
+   ],
+   "steps": [
+    {
+     "goto": "/"
+    },
+    {
+     "wait": 1500
+    },
+    {
+     "record": true
+    },
+    {
+     "wait": 4000
+    }
+   ]
+  },
+  "hunt": {
+   "note": "Live Hunt view: three businesses opened in turn, ending on the featured one. Dossier panel shows 0 video ads, customer quotes with sources, competitor ads, Time Machine, their photos.",
+   "viewport": [
+    1920,
+    1080
+   ],
+   "steps": [
+    {
+     "goto": "/?view=hunt"
+    },
+    {
+     "waitFor": "li[data-slug]",
+     "timeout": 20000
+    },
+    {
+     "wait": 3500
+    },
+    {
+     "record": true
+    },
+    {
+     "mark": "start"
+    },
+    {
+     "wait": 2600
+    },
+    {
+     "click": "li[data-slug]:nth-child(5)",
+     "optional": true
+    },
+    {
+     "wait": 3000
+    },
+    {
+     "click": "li[data-slug]:nth-child(9)",
+     "optional": true
+    },
+    {
+     "wait": 3000
+    },
+    {
+     "click": "li[data-slug=\"{slug}\"]",
+     "optional": true
+    },
+    {
+     "mark": "featured"
+    },
+    {
+     "wait": 11000
+    }
+   ]
+  },
+  "factory-storyboard": {
+   "viewport": [
+    1920,
+    1080
+   ],
+   "steps": [
+    {
+     "goto": "/?view=factory&slug={slug}"
+    },
+    {
+     "wait": 4000
+    },
+    {
+     "record": true
+    },
+    {
+     "wait": 7000
+    }
+   ]
+  },
+  "factory-beats": {
+   "viewport": [
+    1920,
+    1080
+   ],
+   "steps": [
+    {
+     "goto": "/?view=factory&slug={slug}"
+    },
+    {
+     "wait": 3500
+    },
+    {
+     "scroll": {
+      "to": ".wave",
+      "dur": 10
+     }
+    },
+    {
+     "wait": 800
+    },
+    {
+     "record": true
+    },
+    {
+     "wait": 6500
+    }
+   ]
+  },
+  "wall": {
+   "viewport": [
+    1920,
+    1080
+   ],
+   "dsf": 2,
+   "steps": [
+    {
+     "goto": "/?view=wall"
+    },
+    {
+     "wait": 6000
+    },
+    {
+     "record": true
+    },
+    {
+     "wait": 10000
+    }
+   ]
+  },
+  "learn": {
+   "viewport": [
+    1920,
+    1080
+   ],
+   "steps": [
+    {
+     "goto": "/?view=learning"
+    },
+    {
+     "wait": 3000
+    },
+    {
+     "record": true
+    },
+    {
+     "wait": 12500
+    }
+   ]
+  },
+  "phone": {
+   "note": "The sale on the studio-face buyer page (/v/SLUG, live since 12:32 UTC): the ad, Vertical and Wide, one price, Buy, CREEM sandbox checkout with the documented test card, back on the page, watermark off, downloads and licence key. Step 1 puts the slug back to unpaid on our own site (test payments only). 13:35 UTC: slug ryechocolates (English page, V2 film, unpaid, unused code).",
+   "viewport": [
+    390,
+    844
+   ],
+   "dsf": 2,
+   "mobile": true,
+   "steps": [
+    {
+     "unpay": true
+    },
+    {
+     "goto": "/v/{slug}"
+    },
+    {
+     "waitFor": ".bar a.cta",
+     "timeout": 20000
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "record": true
+    },
+    {
+     "mark": "start"
+    },
+    {
+     "wait": 2600
+    },
+    {
+     "click": "button[data-f=\"w\"]",
+     "optional": true
+    },
+    {
+     "mark": "why"
+    },
+    {
+     "wait": 2600
+    },
+    {
+     "click": "button[data-f=\"v\"]",
+     "optional": true
+    },
+    {
+     "wait": 600
+    },
+    {
+     "scroll": {
+      "to": ".buy",
+      "dur": 1100
+     }
+    },
+    {
+     "wait": 600
+    },
+    {
+     "mark": "tap"
+    },
+    {
+     "click": "#buy a.cta[data-plan=single]"
+    },
+    {
+     "checkout": {
+      "settle": 1000,
+      "card": "4111 1111 1111 1111"
+     }
+    },
+    {
+     "mark": "back"
+    },
+    {
+     "waitForFn": "document.body.classList.contains('paid')",
+     "timeout": 60000
+    },
+    {
+     "mark": "paid_at"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "scroll": {
+      "to": "#unl",
+      "dur": 700
+     }
+    },
+    {
+     "wait": 6500
+    }
+   ]
+  },
+  "agent": {
+   "note": "A terminal page that runs the agent order for real. Until the web lane has one, demo/capture/agent-term.ts renders the real transcript of bun creem/cli.ts agent-demo.",
+   "viewport": [
+    1500,
+    780
+   ],
+   "steps": [
+    {
+     "goto": "file:///bulk3/runs/arctichack/demo/tmp/agent-term.html"
+    },
+    {
+     "wait": 300
+    },
+    {
+     "record": true
+    },
+    {
+     "wait": 5200
+    }
+   ]
+  },
+  "phone-1203": {
+   "note": "The sale, for real: preview page, why this ad, Greenlight it, CREEM sandbox checkout with the documented test card, back on the page, watermark off. Step 1 puts the slug back to unpaid on our own site (test payments only).",
+   "viewport": [
+    390,
+    844
+   ],
+   "dsf": 2,
+   "mobile": true,
+   "steps": [
+    {
+     "unpay": true
+    },
+    {
+     "goto": "/v/{slug}"
+    },
+    {
+     "waitFor": ".pv-bar a.cta",
+     "timeout": 20000
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "record": true
+    },
+    {
+     "mark": "start"
+    },
+    {
+     "wait": 2600
+    },
+    {
+     "scroll": {
+      "to": "ol.why",
+      "dur": 1500
+     }
+    },
+    {
+     "mark": "why"
+    },
+    {
+     "wait": 1800
+    },
+    {
+     "scroll": {
+      "to": ".buy",
+      "dur": 1100
+     }
+    },
+    {
+     "wait": 500
+    },
+    {
+     "mark": "tap"
+    },
+    {
+     "click": ".pv-bar a.cta[data-plan=single]"
+    },
+    {
+     "checkout": {
+      "settle": 1000,
+      "card": "4111 1111 1111 1111"
+     }
+    },
+    {
+     "mark": "back"
+    },
+    {
+     "waitForFn": "document.body.classList.contains('paid')",
+     "timeout": 60000
+    },
+    {
+     "mark": "paid_at"
+    },
+    {
+     "wait": 1200
+    },
+    {
+     "scroll": {
+      "to": 0,
+      "dur": 700
+     }
+    },
+    {
+     "wait": 6500
+    }
+   ]
+  }
+ }
+}

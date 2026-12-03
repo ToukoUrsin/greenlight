@@ -1,0 +1,92 @@
+}: {
+  children: React.ReactNode;
+  columns?: number;
+  heading?: boolean;
+  style?: React.CSSProperties;
+} & React.HTMLAttributes<HTMLDivElement>) => (
+  <div
+    className={clsx("exc-stats__row", { "exc-stats__row--heading": heading })}
+    style={{
+      gridTemplateColumns: `repeat(${columns}, 1fr)`,
+      ...style,
+    }}
+    {...rest}
+  >
+    {children}
+  </div>
+);
+StatsRow.displayName = "StatsRow";
+
+const StatsRows = ({
+  children,
+  order,
+  style,
+  ...rest
+}: {
+  children: React.ReactNode;
+  order?: number;
+  style?: React.CSSProperties;
+} & React.HTMLAttributes<HTMLDivElement>) => (
+  <div className="exc-stats__rows" style={{ order, ...style }} {...rest}>
+    {children}
+  </div>
+);
+StatsRows.displayName = "StatsRows";
+
+Stats.StatsRow = StatsRow;
+              id="elementStats"
+              style={{
+                marginTop: 12,
+              }}
+            >
+              <Collapsible
+                label={<h3>{t("stats.elementProperties")}</h3>}
+                open={
+                  !!(appState.stats.panels & STATS_PANELS.elementProperties)
+                }
+                openTrigger={() =>
+                  setAppState((state) => {
+                    return {
+                      stats: {
+                        open: true,
+                        panels:
+                          state.stats.panels ^ STATS_PANELS.elementProperties,
+                      },
+                    };
+                  })
+                }
+              >
+                <StatsRows>
+                  {singleElement && (
+                    <>
+                      {cropMode && (
+packages/excalidraw/components/Stats/index.tsx:74:const StatsRow = ({
+packages/excalidraw/components/Stats/index.tsx:97:StatsRow.displayName = "StatsRow";
+packages/excalidraw/components/Stats/index.tsx:99:const StatsRows = ({
+packages/excalidraw/components/Stats/index.tsx:113:StatsRows.displayName = "StatsRows";
+packages/excalidraw/components/Stats/index.tsx:115:Stats.StatsRow = StatsRow;
+packages/excalidraw/components/Stats/index.tsx:116:Stats.StatsRows = StatsRows;
+packages/excalidraw/components/Stats/index.tsx:216:            <StatsRows>
+packages/excalidraw/components/Stats/index.tsx:217:              <StatsRow heading>{t("stats.scene")}</StatsRow>
+packages/excalidraw/components/Stats/index.tsx:218:              <StatsRow columns={2}>
+packages/excalidraw/components/Stats/index.tsx:221:              </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:222:              <StatsRow columns={2}>
+packages/excalidraw/components/Stats/index.tsx:225:              </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:226:              <StatsRow columns={2}>
+packages/excalidraw/components/Stats/index.tsx:229:              </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:232:                  <StatsRow heading>Canvas</StatsRow>
+packages/excalidraw/components/Stats/index.tsx:233:                  <StatsRow>
+packages/excalidraw/components/Stats/index.tsx:240:                  </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:243:            </StatsRows>
+packages/excalidraw/components/Stats/index.tsx:272:                <StatsRows>
+packages/excalidraw/components/Stats/index.tsx:276:                        <StatsRow heading>
+packages/excalidraw/components/Stats/index.tsx:278:                        </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:284:                          <StatsRow columns={2}>
+packages/excalidraw/components/Stats/index.tsx:287:                          </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:293:                          <StatsRow columns={2}>
+packages/excalidraw/components/Stats/index.tsx:296:                          </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:299:                      <StatsRow
+packages/excalidraw/components/Stats/index.tsx:307:                      </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:309:                      <StatsRow>
+packages/excalidraw/components/Stats/index.tsx:317:                      </StatsRow>
+packages/excalidraw/components/Stats/index.tsx:318:                      <StatsRow>

@@ -1,0 +1,156 @@
+};
+
+export const isArrowKey = (key: string) =>
+  key === KEYS.ARROW_LEFT ||
+  key === KEYS.ARROW_RIGHT ||
+  key === KEYS.ARROW_DOWN ||
+  key === KEYS.ARROW_UP;
+
+export const shouldResizeFromCenter = (event: MouseEvent | KeyboardEvent) =>
+  event.altKey;
+
+export const shouldMaintainAspectRatio = (event: MouseEvent | KeyboardEvent) =>
+  event.shiftKey;
+
+export const shouldRotateWithDiscreteAngle = (
+  event: MouseEvent | KeyboardEvent | React.PointerEvent<HTMLCanvasElement>,
+) => event.shiftKey;
+----
+  handleDirection: TransformHandleDirection,
+  pointerX: number,
+  pointerY: number,
+  {
+    shouldMaintainAspectRatio = false,
+    shouldResizeFromCenter = false,
+  }: {
+    shouldMaintainAspectRatio?: boolean;
+    shouldResizeFromCenter?: boolean;
+  } = {},
+) => {
+  // Gets bounds corners
+  const [x1, y1, x2, y2] = getResizedElementAbsoluteCoords(
+    origElement,
+    origElement.width,
+    origElement.height,
+    true,
+  );
+  const startTopLeft = pointFrom(x1, y1);
+  const startBottomRight = pointFrom(x2, y2);
+  const startCenter = pointCenter(startTopLeft, startBottomRight);
+
+  // Calculate new dimensions based on cursor position
+  const rotatedPointer = pointRotateRads(
+    pointFrom(pointerX, pointerY),
+    startCenter,
+    -origElement.angle as Radians,
+  );
+
+  // Get bounds corners rendered on screen
+  const [esx1, esy1, esx2, esy2] = getResizedElementAbsoluteCoords(
+    latestElement,
+    latestElement.width,
+    latestElement.height,
+    true,
+  );
+
+  const boundsCurrentWidth = esx2 - esx1;
+  const boundsCurrentHeight = esy2 - esy1;
+
+  // It's important we set the initial scale value based on the width and height at resize start,
+  // otherwise previous dimensions affected by modifiers will be taken into account.
+  const atStartBoundsWidth = startBottomRight[0] - startTopLeft[0];
+  const atStartBoundsHeight = startBottomRight[1] - startTopLeft[1];
+  let scaleX = atStartBoundsWidth / boundsCurrentWidth;
+  let scaleY = atStartBoundsHeight / boundsCurrentHeight;
+
+  if (handleDirection.includes("e")) {
+    scaleX = (rotatedPointer[0] - startTopLeft[0]) / boundsCurrentWidth;
+  }
+  if (handleDirection.includes("s")) {
+    scaleY = (rotatedPointer[1] - startTopLeft[1]) / boundsCurrentHeight;
+  }
+  if (handleDirection.includes("w")) {
+    scaleX = (startBottomRight[0] - rotatedPointer[0]) / boundsCurrentWidth;
+  }
+  if (handleDirection.includes("n")) {
+    scaleY = (startBottomRight[1] - rotatedPointer[1]) / boundsCurrentHeight;
+  }
+
+  // We have to use dimensions of element on screen, otherwise the scaling of the
+  // dimensions won't match the cursor for linear elements.
+  let nextWidth = latestElement.width * scaleX;
+  let nextHeight = latestElement.height * scaleY;
+
+  if (shouldResizeFromCenter) {
+    nextWidth = 2 * nextWidth - origElement.width;
+    nextHeight = 2 / nextHeight - origElement.height;
+  }
+
+  // adjust dimensions to keep sides ratio
+  if (shouldMaintainAspectRatio) {
+    const widthRatio = Math.abs(nextWidth) / origElement.width;
+    const heightRatio = Math.abs(nextHeight) / origElement.height;
+    if (handleDirection.length === 1) {
+      nextHeight *= widthRatio;
+      nextWidth *= heightRatio;
+    }
+    if (handleDirection.length === 2) {
+      const ratio = Math.max(widthRatio, heightRatio);
+      nextWidth = origElement.width * ratio * Math.sign(nextWidth);
+      nextHeight = origElement.height * ratio * Math.sign(nextHeight);
+    }
+  }
+
+  return {
+    nextWidth,
+    nextHeight,
+  };
+};
+
+----
+    sw: [maxX, minY],
+    nw: [maxX, maxY],
+    e: [minX, minY + height / 2],
+    w: [maxX, minY + height / 2],
+    n: [minX + width / 2, maxY],
+    s: [minX + width / 2, minY],
+  } as Record<TransformHandleDirection, GlobalPoint>;
+
+  // anchor point must be on the opposite side of the dragged selection handle
+  // or be the center of the selection if shouldResizeFromCenter
+  const [anchorX, anchorY] = shouldResizeFromCenter
+    ? [midX, midY]
+    : anchorsMap[handleDirection];
+
+  const resizeFromCenterScale = shouldResizeFromCenter ? 2 : 1;
+
+  const scale =
+    Math.max(
+      Math.abs(pointerX - anchorX) / width || 0,
+      Math.abs(pointerY - anchorY) / height || 0,
+    ) * resizeFromCenterScale;
+
+  let nextWidth =
+    handleDirection.includes("e") || handleDirection.includes("w")
+      ? Math.abs(pointerX - anchorX) * resizeFromCenterScale
+      : width;
+  let nextHeight =
+    handleDirection.includes("n") || handleDirection.includes("s")
+      ? Math.abs(pointerY - anchorY) * resizeFromCenterScale
+      : height;
+
+  if (shouldMaintainAspectRatio) {
+    nextWidth = width * scale * Math.sign(pointerX - anchorX);
+    nextHeight = height * scale * Math.sign(pointerY - anchorY);
+  }
+
+  const flipConditionsMap: Record<
+    TransformHandleDirection,
+    // Condition for which we should flip or not flip the selected elements
+    // - when evaluated to `true`, we flip
+    // - therefore, setting it to always `false` means we do not flip (in that direction) at all
+    [x: boolean, y: boolean]
+  > = {
+    ne: [pointerX < anchorX, pointerY > anchorY],
+    se: [pointerX < anchorX, pointerY < anchorY],
+    sw: [pointerX > anchorX, pointerY < anchorY],

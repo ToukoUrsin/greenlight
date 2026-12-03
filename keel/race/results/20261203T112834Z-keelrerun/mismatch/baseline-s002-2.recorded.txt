@@ -1,0 +1,159 @@
+    "lint-staged": "12.3.7",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix": "pnpm fix:other && pnpm fix:code",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/38]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the bottom
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:747:44
+    745|     createNestedGroupAndSelectInEditGroupMode();
+    746|
+    747|     expect(API.getSelectedElements()[0].y).toEqual(0);
+       |                                            ^
+    748|     expect(API.getSelectedElements()[1].y).toEqual(100);
+    749|     expect(API.getSelectedElements()[2].y).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/38]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the left
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:760:44
+    758|     createNestedGroupAndSelectInEditGroupMode();
+    759|
+    760|     expect(API.getSelectedElements()[0].x).toEqual(0);
+       |                                            ^
+    761|     expect(API.getSelectedElements()[1].x).toEqual(100);
+    762|     expect(API.getSelectedElements()[2].x).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/38]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the right
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:773:44
+    771|     createNestedGroupAndSelectInEditGroupMode();
+    772|
+    773|     expect(API.getSelectedElements()[0].x).toEqual(0);
+       |                                            ^
+    774|     expect(API.getSelectedElements()[1].x).toEqual(100);
+    775|     expect(API.getSelectedElements()[2].x).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/38]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the vertical center
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:786:44
+    784|     createNestedGroupAndSelectInEditGroupMode();
+    785|
+    786|     expect(API.getSelectedElements()[0].y).toEqual(0);
+       |                                            ^
+    787|     expect(API.getSelectedElements()[1].y).toEqual(100);
+    788|     expect(API.getSelectedElements()[2].y).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/38]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements and nested group within a group while in group edit mode correctly to the horizontal center
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:799:44
+    797|     createNestedGroupAndSelectInEditGroupMode();
+    798|
+    799|     expect(API.getSelectedElements()[0].x).toEqual(0);
+       |                                            ^
+    800|     expect(API.getSelectedElements()[1].x).toEqual(100);
+    801|     expect(API.getSelectedElements()[2].x).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/38]⎯
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > with default arguments
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/38]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+ReferenceError: window is not defined
+ ❯ resolveUpdatePriority node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:1230:7
+ ❯ requestUpdateLane node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:14251:11
+ ❯ Object.enqueueSetState node_modules<ROOT>/node_modules/react-dom/cjs/react-dom-client.development.js:23765:22
+ ❯ App.process.env.NODE_ENV.Component.setState node_modules<ROOT>/node_modules/react/cjs/react.development.js:928:20
+ ❯ packages/excalidraw/components/App.tsx:4935:14
+    4933|
+    4934|       if (appState) {
+    4935|         this.setState(appState as Pick<AppState, K> | null);
+       |              ^
+    4936|       }
+    4937|
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ Object.updateScene packages/excalidraw/reactUtils.ts:16:5
+ ❯ Portal.<anonymous> excalidraw-app/collab/Portal.tsx:110:35
+
+This error originated in "excalidraw-app/tests/collab.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+This error was caught after test environment was torn down. Make sure to cancel any running tasks before test finishes:
+- cancel timeouts using clearTimeout and clearInterval
+- wait for promises to resolve using the await keyword
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+  Snapshots  3 failed
+             6 obsolete
+             ↳ packages/excalidraw/tests/move.test.tsx
+               · move element > rectangles with binding arrow 5
+               · move element > rectangles with binding arrow 6
+               · move element > rectangles with binding arrow 7
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] number of elements 1
+               · regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] redo stack 1
+               · regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] undo stack 1
+
+ Test Files  20 failed | 141 passed (161)
+      Tests  38 failed | 2932 passed | 47 skipped | 1 todo (3018)
+     Errors  1 error
+
+[ELIFECYCLE] Command failed with exit code 1.

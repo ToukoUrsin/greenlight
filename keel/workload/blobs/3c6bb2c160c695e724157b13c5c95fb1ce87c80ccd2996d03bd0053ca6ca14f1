@@ -1,0 +1,143 @@
+        })
+      : null;
+    const caretX =
+      lineStartX +
+      (nativeX ??
+        (direction === "rtl" ? lineWidth - widthBefore : widthBefore));
+    const center = pointFrom(
+      layout.x + layout.width / 2,
+      layout.y + layout.height / 2,
+    );
+    const [[x1, y1], [x2, y2]] = [lineIndex, lineIndex + 1].map((index) => {
+      const [x, y] = pointRotateRads(
+        pointFrom(layout.x + caretX, layout.y + index * layout.lineHeightPx),
+        center,
+        layout.angle,
+      );
+      return getViewportCoords(x, y);
+    });
+    return {
+      left: Math.min(x1, x2),
+      right: Math.max(x1, x2),
+      top: Math.min(y1, y2),
+      bottom: Math.max(y1, y2),
+    };
+  };
+
+  /**
+   * Keyboard zoom keeps the caret where it is on screen (or, out of view, the
+   * nearest point of the canvas to it).
+   */
+  const getCaretZoomAnchor = () => {
+    const caret = getCaretViewportBounds();
+    if (!caret) {
+      return null;
+    }
+    const { width, height, offsetLeft, offsetTop } = app.state;
+    return {
+      viewportX: clamp((caret.left + caret.right) / 2, 0, width) + offsetLeft,
+      viewportY: clamp((caret.top + caret.bottom) / 2, 0, height) + offsetTop,
+    };
+  };
+
+  /**
+   * A caret typed in under the stats or the styles panel (see
+   * AppText.getTextSidePanels) is out of sight, yet inside the editor's box, so
+   * the browser doesn't reveal it (unlike the sidebar, the panels don't span
+   * the box's height, see updateEditorBoxInsets). Pan the canvas to bring it
+   * out from under the panel, on the canvas' side, with some room to spare —
+   * only then: a text beside or below a panel stays where it is.
+   */
+  const followCaretFromUnderPanels = () => {
+    const caret = !isDestroyed && getCaretViewportBounds();
+    if (!caret) {
+      return;
+    }
+    for (const name of app.text.getTextSidePanels()) {
+      const panel = app.viewport.getSideUIRect(name);
+      if (
+        panel &&
+        caret.right >= panel.left &&
+        caret.left <= panel.right &&
+        caret.bottom > panel.top &&
+        caret.top < panel.bottom
+      ) {
+        const panX =
+          panel.left + panel.right < app.state.width
+            ? panel.right + CARET_FOLLOW_PADDING - caret.left
+            : panel.left - CARET_FOLLOW_PADDING - caret.right;
+        app.viewport.translate((state) => ({
+          scrollX: state.scrollX - panX / state.zoom.value,
+        }));
+        return;
+      }
+    }
+  };
+
+  let pendingInitialSelection =
+    initialSelection ??
+    (() => {
+      const caretIndex = getCaretIndexFromInitialSceneCoords();
+
+      if (caretIndex === null) {
+        return null;
+      }
+
+      return {
+        start: caretIndex,
+        end: caretIndex,
+      };
+    })();
+
+  if (onChange) {
+    editable.onpaste = async (event) => {
+      // we need to synchronously get the MIME types so we can preventDefault()
+      // in the same tick (FF requires that)
+      const mimeTypes = parseDataTransferEventMimeTypes(event);
+
+      let dataList: ParsedDataTranferList | null = null;
+
+      // when copy/pasting excalidraw elements, only paste the text content
+      //
+----
+
+  // The browser reveals an out-of-view caret by scrolling the nearest scroll
+  // container: the editor's box, which clips it to the canvas area (off a
+  // sidebar too, see updateEditorBoxInsets). Scrolled, the editor
+  // would leave its text on the canvas; hand the offset to the canvas
+  // instead, plus some room to spare, and put the box back: the canvas
+  // follows the caret. Scroll events fire before the frame is painted, so
+  // the box's shift is never seen, and the reveal never gets past the box —
+  // to the editor root, whose overflow a host may override, or to a page
+  // around an embedded editor. (A `scroll-padding` can't give the room: the
+  // reveal only scrolls as far as the editor reaches, which ends at the
+  // text.)
+  const onEditorBoxScroll = () => {
+    if (!editorBox) {
+      return;
+    }
+    const { scrollLeft, scrollTop } = editorBox;
+    if (!scrollLeft && !scrollTop) {
+      return;
+    }
+    editorBox.scrollLeft = 0;
+    editorBox.scrollTop = 0;
+    // the box only scrolls right and down (it can't go below 0)
+    const panX = scrollLeft && scrollLeft + CARET_FOLLOW_PADDING;
+    const panY = scrollTop && scrollTop + CARET_FOLLOW_PADDING;
+    app.viewport.translate((state) => ({
+      scrollX: state.scrollX - panX / state.zoom.value,
+      scrollY: state.scrollY - panY / state.zoom.value,
+    }));
+  };
+  editorBox?.addEventListener("scroll", onEditorBoxScroll);
+
+  // ---------------------------------------------------------------------------
+
+  let isDestroyed = false;
+  // Whether the editor takes the scene's text when it changes from outside
+  // (see the scene update handler). Typing makes the text the user's draft,
+  // which is theirs until submitted: a collaborator typing into the same
+  // text doesn't change it under them. The window going away gives it back
+  // to the scene.
+  let followsScene = true;

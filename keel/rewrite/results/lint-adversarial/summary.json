@@ -1,0 +1,124 @@
+{
+ "what": "real node_modules/.bin/eslint vs the keel eslint drop-in shim bound over it, same path, own mount namespace, on adversarial lint steps written by rw (env, path spellings, flags, tree changes inside the command) for shim_oracle.py, byte compare of stdout, stderr, exit, $?/PIPESTATUS line and files left in /tmp",
+ "traces": {
+  "what": "adversarial lint steps written by rw (env, path spellings, flags, tree changes inside the command) for shim_oracle.py"
+ },
+ "handler_pattern_before": null,
+ "states": [
+  "base",
+  "dirty"
+ ],
+ "runs": 208,
+ "byte_identical_first": 206,
+ "byte_identical_repeat": 206,
+ "skipped": [],
+ "errors": 0,
+ "not_identical": [
+  {
+   "state": "base",
+   "step": "cat node_modules/.bin/eslint | head -3",
+   "mode": null,
+   "note": null
+  },
+  {
+   "state": "dirty",
+   "step": "cat node_modules/.bin/eslint | head -3",
+   "mode": null,
+   "note": null
+  }
+ ],
+ "coverage_weighted_by_trace_count": {
+  "lint_steps_run": 104,
+  "reach_the_shim": 90,
+  "answered_by_keel_lint": 24,
+  "real_eslint_fallback": {
+   "argv-not-certified": 92,
+   "eslint-json-failed": 2,
+   "config-or-data-changed": 10,
+   "tree-changed": 26,
+   "changed-file-parse-error": 2,
+   "shim passed straight to real ESLint (env / cwd / inner call) or no eslint call": 28
+  }
+ },
+ "answered_by_keel_lint_runs_both_states": 48,
+ "ms_base_whole_tree": {
+  "n": 0,
+  "real_median": null,
+  "shim_first_median": null,
+  "shim_repeat_median": null,
+  "real_sum_s": 0.0,
+  "shim_first_sum_s": 0.0
+ },
+ "ms_base_files_or_dir": {
+  "n": 24,
+  "real_median": 2444,
+  "shim_first_median": 525,
+  "shim_repeat_median": 526,
+  "real_sum_s": 147.6,
+  "shim_first_sum_s": 29.9
+ },
+ "ms_base_fallback_to_real": {
+  "n": 80,
+  "real_median": 2322,
+  "shim_first_median": 2346,
+  "shim_repeat_median": 2230,
+  "real_sum_s": 422.7,
+  "shim_first_sum_s": 391.1
+ },
+ "ms_dirty_whole_tree": {
+  "n": 0,
+  "real_median": null,
+  "shim_first_median": null,
+  "shim_repeat_median": null,
+  "real_sum_s": 0.0,
+  "shim_first_sum_s": 0.0
+ },
+ "ms_dirty_files_or_dir": {
+  "n": 24,
+  "real_median": 3081,
+  "shim_first_median": 746,
+  "shim_repeat_median": 499,
+  "real_sum_s": 127.3,
+  "shim_first_sum_s": 40.2
+ },
+ "ms_dirty_fallback_to_real": {
+  "n": 80,
+  "real_median": 2302,
+  "shim_first_median": 2334,
+  "shim_repeat_median": 2286,
+  "real_sum_s": 381.4,
+  "shim_first_sum_s": 410.7
+ },
+ "ms_dirty_files_or_dir_by_mode": {
+  "mixed": {
+   "n": 8,
+   "real_median": 3728,
+   "shim_first_median": 2668,
+   "shim_repeat_median": 1488
+  },
+  "native": {
+   "n": 16,
+   "real_median": 2672,
+   "shim_first_median": 410,
+   "shim_repeat_median": 402
+  }
+ },
+ "first_pass_not_identical_then_rerun": {
+  "rows": [
+   {
+    "state": "dirty",
+    "step": "npx eslint --no-ignore --max-warnings=0 packages/math/src/line.ts"
+   },
+   {
+    "state": "dirty",
+    "step": "cat node_modules/.bin/eslint | head -3"
+   },
+   {
+    "state": "base",
+    "step": "cat node_modules/.bin/eslint | head -3"
+   }
+  ],
+  "why": "rows that stayed different are in not_identical; the dirty-state row was the harness (the state directory was still being written when the first worker copied it; states are now built before the workers start)"
+ },
+ "note": "oracle ran 7 jobs at once on one large (8 vCPU): times are under load on both sides; process start of npx/pnpm (0.2-0.7 s) is in both"
+}

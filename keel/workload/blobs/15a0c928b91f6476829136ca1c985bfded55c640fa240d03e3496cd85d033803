@@ -1,0 +1,221 @@
+480:        isPointInElement(point, element, elementsMap)
+481:      ) {
+482:        occludingFrameId = element.id;
+483:      }
+484:      continue;
+485:    }
+486:    if (!element.locked && isPointInsideBindable(point, element, elementsMap)) {
+487:      enclosing.push(element);
+488:    }
+489:  }
+490:  return enclosing;
+491:};
+492:
+493:/**
+494: * The shapes enclosing an elbow arrow endpoint at the start of a creation or
+495: * endpoint drag gesture, which stay eligible for inside-binding until the
+496: * gesture finishes. `null` when no shape encloses it.
+497: *
+498: * Only the shape the gesture starts in and the shapes enclosing it count, not
+499: * shapes that merely overlap it, e.g. hidden behind it or touching it. That is
+500: * the endpoint's bound shape, or for an unbound endpoint the shape the binding
+501: * hit test picks there. An orbiting end sits in its shape's binding gap,
+502: * outside the shape, so that shape itself doesn't count.
+503: */
+504:export const getElbowDragEnclosingIds = (
+505:  point: Readonly<GlobalPoint>,
+506:  draggedBinding: FixedPointBinding | null,
+507:  elements: readonly Ordered<NonDeletedExcalidrawElement>[],
+508:  elementsMap: NonDeletedSceneElementsMap,
+509:  zoom: ElementsState["zoom"],
+510:): readonly ExcalidrawBindableElement["id"][] | null => {
+511:  const candidates = getEnclosingBindableElements(point, elements, elementsMap);
+512:  // PERF: Skip the hit test below when nothing encloses the point (e.g. a
+513:  // gesture starting on empty canvas)
+514:  if (candidates.length === 0) {
+515:    return null;
+516:  }
+517:  const startElement = draggedBinding
+518:    ? elementsMap.get(draggedBinding.elementId)
+519:    : getHoveredElementForBinding(point, elements, elementsMap, zoom);
+520:  if (!startElement || !isBindableElement(startElement)) {
+521:    return null;
+522:  }
+523:  const enclosing = candidates.filter((element) =>
+524:    element.id === startElement.id
+525:      ? draggedBinding?.mode !== "orbit"
+526:      : isBindableElementInsideOtherBindable(
+527:          startElement,
+528:          element,
+529:          elementsMap,
+530:        ),
+531:  );
+532:  return enclosing.length > 0 ? enclosing.map((element) => element.id) : null;
+533:};
+534:
+535:/**
+536: * All elements an arrow endpoint at the point could bind to. Always includes
+537: * the result of `getHoveredElementForBinding` for the same arguments.
+538: */
+539:export const getAllHoveredElementAtPoint = (
+540:  point: Readonly<GlobalPoint>,
+541:  elements: readonly Ordered<NonDeletedExcalidrawElement>[],
+542:  elementsMap: NonDeletedSceneElementsMap,
+543:  zoom: ElementsState["zoom"],
+544:): NonDeleted<ExcalidrawBindableElement>[] =>
+545:  getBindingCandidates(point, elements, elementsMap, zoom).map(
+546:    ({ element }) => element,
+547:  );
+548:
+549:export const getHoveredElementForBinding = (
+550:  point: Readonly<GlobalPoint>,
+551:  elements: readonly Ordered<NonDeletedExcalidrawElement>[],
+552:  elementsMap: NonDeletedSceneElementsMap,
+553:  zoom: ElementsState["zoom"],
+554:): NonDeleted<ExcalidrawBindableElement> | null => {
+555:  const candidates = getBindingCandidates(point, elements, elementsMap, zoom);
+556:
+557:  if (candidates.length === 0) {
+558:    return null;
+559:  }
+560:
+561:  if (candidates.length === 1) {
+562:    return candidates[0].element;
+563:  }
+564:
+565:  const closestElements = candidates.sort(
+566:    (a, b) => Math.abs(a.distance) - Math.abs(b.distance),
+567:  );
+568:
+569:  const candidate = closestElements[0];
+570:  const [cx1, cy1, cx2, cy2] = getElementBounds(candidate.element, elementsMap);
+571:  const candidateArea = Math.max(
+572:    0.00001,
+573:    Math.abs(cx2 - cx1) * Math.abs(cy2 - cy1),
+574:  );
+575:  // A smaller element overlapping the closest one takes precedence, but only
+576:  // when the point is inside it: otherwise the closest outline wins, e.g. an
+577:  // arrow ending just inside a container's edge next to a nested element
+578:  const overlaps = closestElements
+579:    .filter((c) => c.element !== candidate.element && c.distance >= 0)
+580:    .map((c) => {
+581:      const [x1, y1, x2, y2] = getElementBounds(c.element, elementsMap);
+582:      const overlapWidth = Math.max(0, Math.min(x2, cx2) - Math.max(x1, cx1));
+583:      const overlapHeight = Math.max(0, Math.min(y2, cy2) - Math.max(y1, cy1));
+584:      const area = Math.max(0.00001, Math.abs(x2 - x1) * Math.abs(y2 - y1));
+585:
+586:      return {
+587:        ...c,
+588:        overlapPercent: (overlapHeight * overlapWidth) / area,
+589:        relativeArea: area / candidateArea,
+590:      };
+591:    })
+592:    .filter((c) => c.overlapPercent > 0.25 && c.relativeArea < 0.75);
+593:
+594:  return candidate.distance >= 0 && overlaps.length > 0
+595:    ? overlaps[0].element
+596:    : candidate.element;
+597:};
+598:
+599:/**
+600: * Intersect a line with an element for binding test
+601: *
+602: * @param element
+603: * @param line
+604: * @param offset
+605: * @returns
+606: */
+607:export const intersectElementWithLineSegment = (
+608:  element: ExcalidrawElement,
+609:  elementsMap: ElementsMap,
+610:  line: LineSegment<GlobalPoint>,
+611:  offset: number = 0,
+612:  onlyFirst = false,
+613:): GlobalPoint[] => {
+614:  // First check if the line intersects the element's axis-aligned bounding box
+615:  // as it is much faster than checking intersection against the element's shape
+616:  const intersectorBounds = [
+617:    Math.min(line[0][0] - offset, line[1][0] - offset),
+618:    Math.min(line[0][1] - offset, line[1][1] - offset),
+619:    Math.max(line[0][0] + offset, line[1][0] + offset),
+620:    Math.max(line[0][1] + offset, line[1][1] + offset),
+621:  ] as Bounds;
+622:  const elementBounds = getElementBounds(element, elementsMap);
+623:
+624:  if (!doBoundsIntersect(intersectorBounds, elementBounds)) {
+625:    return [];
+626:  }
+627:
+628:  // Do the actual intersection test against the element's shape
+629:  switch (element.type) {
+630:    case "rectangle":
+631:    case "stickynote":
+632:    case "image":
+633:    case "text":
+634:    case "iframe":
+635:    case "embeddable":
+636:    case "frame":
+637:    case "selection":
+638:    case "magicframe":
+639:      return intersectRectanguloidWithLineSegment(
+640:        element,
+641:        elementsMap,
+642:        line,
+643:        offset,
+644:        onlyFirst,
+645:      );
+646:    case "diamond":
+647:      return intersectDiamondWithLineSegment(
+648:        element,
+649:        elementsMap,
+650:        line,
+651:        offset,
+652:        onlyFirst,
+653:      );
+654:    case "ellipse":
+655:      return intersectEllipseWithLineSegment(
+656:        element,
+657:        elementsMap,
+658:        line,
+659:        offset,
+660:      );
+661:    case "line":
+662:    case "freedraw":
+663:    case "arrow":
+664:      return intersectLinearOrFreeDrawWithLineSegment(
+665:        element,
+666:        line,
+667:        elementsMap,
+668:        onlyFirst,
+669:      );
+670:  }
+671:};
+672:
+673:const CURVE_BOUNDS_EPSILON = 1e-6;
+674:
+675:const curveIntersections = (
+676:  curves: Curve<GlobalPoint>[],
+677:  segment: LineSegment<GlobalPoint>,
+678:  intersections: GlobalPoint[],
+679:  center: GlobalPoint,
+680:  angle: Radians,
+681:  onlyFirst = false,
+682:) => {
+683:  // Pad the segment bounds so an axis-aligned segment passing exactly through
+684:  // the joint of two curves still overlaps their bounds, as
+685:  // `doBoundsIntersect` treats bounds that only touch as not intersecting
+686:  const b2 = [
+687:    Math.min(segment[0][0], segment[1][0]) - CURVE_BOUNDS_EPSILON,
+688:    Math.min(segment[0][1], segment[1][1]) - CURVE_BOUNDS_EPSILON,
+689:    Math.max(segment[0][0], segment[1][0]) + CURVE_BOUNDS_EPSILON,
+690:    Math.min(segment[0][1], segment[1][1]) + CURVE_BOUNDS_EPSILON,
+691:  ] as Bounds;
+692:
+693:  for (const c of curves) {
+694:    // Optimize by doing a cheap bounding box check first
+695:    const b1 = getCubicBezierCurveBound(c[0], c[1], c[2], c[3]);
+696:
+697:    if (!doBoundsIntersect(b1, b2)) {
+698:      continue;
+699:    }
+700:

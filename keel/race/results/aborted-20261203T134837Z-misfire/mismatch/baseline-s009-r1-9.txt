@@ -1,0 +1,34 @@
+41- * However, if you have a long test, you might want to call it during the test so it's easier
+42- * to debug where a test failure came from.
+43- */
+44-const checkpoint = (name: string) => {
+45-  expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+46:    `[${name}] number of renders`,
+47-  );
+48-  expect(h.state).toMatchSnapshot(`[${name}] appState`);
+49-  expect(h.elements.length).toMatchSnapshot(`[${name}] number of elements`);
+50-  h.elements.forEach((element, i) =>
+51-    expect(element).toMatchSnapshot(`[${name}] element ${i}`),
+---
+144:exports[`given element A and group of elements B and given both are selected when user clicks on B, on pointer up only elements from B should be selected > [end of test] number of renders 1`] = `18`;
+145-
+146-exports[`given element A and group of elements B and given both are selected when user clicks on B, on pointer up only elements from B should be selected > [end of test] redo stack 1`] = `[]`;
+147-
+--
+585:exports[`given element A and group of elements B and given both are selected when user shift-clicks on B, on pointer up only element A should be selected > [end of test] number of renders 1`] = `16`;
+586-
+587-exports[`given element A and group of elements B and given both are selected when user shift-clicks on B, on pointer up only element A should be selected > [end of test] redo stack 1`] = `[]`;
+588-
+--
+1005:exports[`regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] number of renders 1`] = `26`;
+1006-
+1007-exports[`regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] redo stack 1`] = `[]`;
+1008-
+--
+1589:exports[`regression tests > Drags selected element when hitting only bounding box and keeps element selected > [end of test] number of renders 1`] = `10`;
+1590-
+1591-exports[`regression tests > Drags selected element when hitting only bounding box and keeps element selected > [end of test] redo stack 1`] = `[]`;
+1592-
+--
+---
+46:    `[${name}] number of renders`,

@@ -1,0 +1,40 @@
+packages/excalidraw/appState.ts:114:    scrollConstraints: null,
+packages/excalidraw/appState.ts:271:  scrollConstraints: { browser: false, export: false, server: false },
+packages/excalidraw/types.ts:387:  scrollConstraints: ScrollConstraints | null;
+packages/excalidraw/types.ts:790:     * mode. Respects `appState.scrollConstraints` if set, so it composes
+packages/excalidraw/components/App.tsx:908:   * { navigation: true } }`. Respects `appState.scrollConstraints`.
+packages/excalidraw/components/App.tsx:3227:   * horizontally with shift. Respects `appState.scrollConstraints`
+packages/excalidraw/components/App.tsx:4706:      this.state.scrollConstraints
+packages/excalidraw/components/App.wheel.ts:155:        const minZoom = state.scrollConstraints?.lockZoom
+packages/excalidraw/components/App.wheel.ts:156:          ? state.scrollConstraints.zoom
+    }
+
+    const wasMultiTouchGesture = gesture.pointers.size >= 2;
+    gesture.pointers.delete(event.pointerId);
+
+    // the multi-touch viewport gesture just disengaged: release the
+    // rubberband that was withheld while it was active
+    // (see `snapBackToScrollConstraints`)
+    if (
+      wasMultiTouchGesture &&
+      gesture.pointers.size < 2 &&
+      this.state.scrollConstraints
+    ) {
+      this.viewport.releaseOverscroll();
+    }
+  };
+
+  toggleLock = (source: "keyboard" | "ui" = "ui") => {
+    if (this.props.activeTool) {
+      // the active tool — including its lock state — is host-controlled
+      return;
+    }
+    if (!this.state.activeTool.locked) {
+      trackEvent(
+        "toolbar",
+        "toggleLock",
+1147:        this.setState({
+1169:        this.setState({
+1201:          this.setState(newState);
+1217:        this.setState({
+1291:          this.setState({

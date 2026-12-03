@@ -1,0 +1,46 @@
+1814:  it("arrow", async () => {
+1815-    const { getByToolName, container } = await render(
+1816-      <Excalidraw handleKeyboardGlobally={true} />,
+1817-    );
+1818-    const canvas = container.querySelector("canvas.interactive")!;
+1819-    {
+1820-      // create element
+1821-      const tool = getByToolName("arrow");
+1822-      fireEvent.click(tool);
+1823-      fireEvent.pointerDown(canvas, { clientX: 30, clientY: 20 });
+1824-      fireEvent.pointerMove(canvas, { clientX: -1000, clientY: -1000 });
+1825-      fireEvent.pointerMove(canvas, { clientX: 60, clientY: 70 });
+1826-      fireEvent.pointerUp(canvas);
+1827-      fireEvent.keyDown(document, {
+1828-        key: KEYS.ESCAPE,
+1829-      });
+1830-    }
+1831-
+1832-    /*
+1833-        1 2 3 4 5 6 7 8 9
+1834-      1
+1835-      2     x
+1836-      3
+1837-      4       .
+1838-      5
+1839-      6
+1840-      7           x
+1841-      8
+1842-      9
+1843-    */
+1844-
+1845-    const tool = getByToolName("selection");
+1846-    fireEvent.click(tool);
+1847-    // click on a line on the arrow
+1848-    fireEvent.pointerDown(canvas, { clientX: 40, clientY: 40 });
+1849-    fireEvent.pointerUp(canvas);
+1850-
+1851-    expect(renderInteractiveScene).toHaveBeenCalledTimes(11);
+1852-    expect(renderStaticScene).toHaveBeenCalledTimes(9);
+1853-    expect(h.state.selectionElement).toBeNull();
+1854-    expect(h.elements.length).toEqual(1);
+1855-    expect(h.state.selectedElementIds[h.elements[0].id]).toBeTruthy();
+1856-    h.elements.forEach((element) => expect(element).toMatchSnapshot());
+1857-  });
+1858-
+1859-  it("arrow escape", async () => {

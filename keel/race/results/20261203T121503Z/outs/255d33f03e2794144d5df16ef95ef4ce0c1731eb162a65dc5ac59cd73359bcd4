@@ -1,0 +1,111 @@
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    "gen:google-fonts": "node scripts/buildGoogleFontsCatalog.mjs",
+    "locales-coverage": "node scripts/build-locales-coverage.js",
+    "locales-coverage:description": "node scripts/locales-coverage-description.js",
+    "prepare": "husky install",
+    "prettier": "prettier \"**/*.{css,scss,json,md,html,yml}\" --ignore-path=.eslintignore",
+    "release": "node scripts/release.js",
+    "release:test": "node scripts/release.js --tag=test",
+    "release:next": "node scripts/release.js --tag=next",
+    "release:latest": "node scripts/release.js --tag=latest",
+    "rm:build": "rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist"
+  }
+}
+@babel
+chai
+dotenv
+esbuild
+esbuild-sass-plugin
+eslint
+eslint-config-prettier
+eslint-config-react-app
+eslint-plugin-import
+eslint-plugin-prettier
+app_constants.ts
+app-jotai.ts
+app-language
+app_routes.ts
+App.tsx
+bug-issue-template.js
+collab
+components
+CustomStats.tsx
+data
+debugCollaborators.ts
+ExcalidrawPlusIframeExport.tsx
+global.d.ts
+index.html
+index.scss
+index.tsx
+node_modules
+package.json
+sentry.ts
+share
+tests
+useHandleAppTheme.ts
+vite.config.mts
+vite-env.d.ts
+./pnpm-lock.yaml
+.<ROOT>/vitest.config.mts
+.<ROOT>/packages/tsconfig.base.json
+.<ROOT>/packages<ROOT>/package.json
+.<ROOT>/packages<ROOT>/tsconfig.json
+.<ROOT>/packages/fractional-indexing/src/index.ts
+.<ROOT>/packages/common/tests/queue.test.ts
+.<ROOT>/packages/common/tests/fontFamily.test.ts
+.<ROOT>/packages/common/tests/binary-heap.test.ts
+.<ROOT>/packages/common/tests/keys.test.ts
+.<ROOT>/packages/common/tests/url.test.tsx
+.<ROOT>/packages<ROOT>/package.json
+.<ROOT>/packages/common/debug.ts
+.<ROOT>/packages/common/global.d.ts
+.<ROOT>/packages<ROOT>/tsconfig.json
+.<ROOT>/packages/common/src/utils.test.ts
+.<ROOT>/packages/common/src/appEventBus.ts
+.<ROOT>/packages/common/src/editorInterface.ts
+.<ROOT>/packages/common/src/points.ts
+.<ROOT>/packages/common/src/constants.ts
+.<ROOT>/packages/common/src/random.ts
+.<ROOT>/packages/common/src/utility-types.ts
+.<ROOT>/packages/common/src/appEventBus.test.ts
+.<ROOT>/packages/common/src/binary-heap.ts
+.<ROOT>/packages/common/src/types.ts
+.<ROOT>/packages/common/src/index.ts
+.<ROOT>/packages/common/src/keys.ts
+.<ROOT>/packages/common/src/queue.ts
+.<ROOT>/packages/common/src/__snapshots__/colors.test.ts.snap
+.<ROOT>/packages/common/src/utils.ts
+.<ROOT>/packages/common/src/emitter.ts
+.<ROOT>/packages/common/src/font-metadata.ts
+.<ROOT>/packages/common/src/colors.ts
+.<ROOT>/packages/common/src/colors.test.ts
+.<ROOT>/packages/common/src/versionedSnapshotStore.ts
+.<ROOT>/packages/common/src/promise-pool.ts
+.<ROOT>/packages/common/src/bounds.ts
+.<ROOT>/packages/common/src/url.ts
+.<ROOT>/packages/common/README.md
+.<ROOT>/packages/math/tests/pca.test.ts
+.<ROOT>/packages/math/tests/vector.test.ts
+.<ROOT>/packages/math/tests/polygon.test.ts
+.<ROOT>/packages/math/tests/point.test.ts
+.<ROOT>/packages/math/tests/range.test.ts
+.<ROOT>/packages/math/tests/line.test.ts
+.<ROOT>/packages/math/tests/curve.test.ts
+.<ROOT>/packages/math/tests/segment.test.ts
+.<ROOT>/packages/math/tests/ellipse.test.ts
+.<ROOT>/packages<ROOT>/package.json
+.<ROOT>/packages/math/global.d.ts

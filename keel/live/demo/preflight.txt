@@ -1,0 +1,12 @@
+pnpm test:typecheck
+pnpm test:typecheck 2>&1 | tail -20
+pnpm test:code
+pnpm test:code 2>&1 | tail -20
+pnpm test:app --watch=false
+timeout 580 pnpm test:app --watch=false 2>&1 | tail -30
+cd /home/user/excalidraw && pnpm test:app --watch=false 2>&1 | tail -40
+pnpm test 2>&1 | tail -30
+pnpm test:typecheck && pnpm test:code && pnpm test:app --watch=false
+pnpm test:typecheck 2>&1 | tail -5; pnpm test:code 2>&1 | tail -5; pnpm test:app --watch=false 2>&1 | tail -15
+npx eslint --max-warnings=0 packages/excalidraw/actions/actionAddToLibrary.ts
+npx vitest run packages/excalidraw/tests/contextmenu.test.tsx 2>&1 | tail -20

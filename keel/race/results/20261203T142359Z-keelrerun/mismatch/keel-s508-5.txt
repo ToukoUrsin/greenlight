@@ -1,0 +1,79 @@
+1:import { FONT_FAMILY } from "@excalidraw/common";
+2:import {
+5:} from "@excalidraw/common";
+7:import type {
+11:} from "@excalidraw/element/types";
+13:import {
+18:} from "./charts";
+20:import type { Spreadsheet } from "./charts";
+packages/excalidraw/tests/charts.test.tsx
+packages/excalidraw/tests/__snapshots__/charts.test.tsx.snap
+packages/excalidraw/charts
+packages/excalidraw/charts/charts.parse.ts
+packages/excalidraw/charts/charts.constants.ts
+packages/excalidraw/charts/charts.radar.ts
+packages/excalidraw/charts/charts.helpers.ts
+packages/excalidraw/charts/charts.bar.ts
+packages/excalidraw/charts/charts.line.ts
+packages/excalidraw/charts/charts.types.ts
+packages/excalidraw/charts.test.ts
+import { FONT_FAMILY } from "@excalidraw/common";
+import {
+  DEFAULT_CHART_COLOR_INDEX,
+  getAllColorsSpecificShade,
+} from "@excalidraw/common";
+
+import type {
+  ExcalidrawLineElement,
+  ExcalidrawTextElement,
+  NonDeleted,
+} from "@excalidraw/element/types";
+
+import {
+  isSpreadsheetValidForChartType,
+  renderSpreadsheet,
+  tryParseCells,
+  tryParseNumber,
+} from "./charts";
+
+import type { Spreadsheet } from "./charts";
+
+describe("charts", () => {
+  const getRotatedBounds = (element: ExcalidrawTextElement) => {
+    const cos = Math.abs(Math.cos(element.angle));
+    const sin = Math.abs(Math.sin(element.angle));
+    const rotatedWidth = element.width * cos + element.height * sin;
+    const rotatedHeight = element.width * sin + element.height * cos;
+    const centerX = element.x + element.width / 2;
+    const centerY = element.y + element.height / 2;
+    return {
+      left: centerX - rotatedWidth / 2,
+      right: centerX + rotatedWidth / 2,
+      top: centerY - rotatedHeight / 2,
+      bottom: centerY + rotatedHeight / 2,
+      centerX,
+    };
+  };
+
+  describe("tryParseNumber", () => {
+    it.each<[string, number]>([
+      ["1", 1],
+      ["0", 0],
+      ["-1", -1],
+      ["0.1", 0.1],
+      [".1", 0.1],
+      ["1.", 1],
+      ["424.", 424],
+      ["$1", 1],
+      ["-.1", -0.1],
+      ["-$1", -1],
+      ["$-1", -1],
+    ])("should correctly identify %s as numbers", (given, expected) => {
+      expect(tryParseNumber(given)).toEqual(expected);
+    });
+
+    it.each<[string]>([["a"], ["$"], ["$a"], ["-$a"]])(
+      "should correctly identify %s as not a number",
+      (given) => {
+        expect(tryParseNumber(given)).toBeNull();
+      },

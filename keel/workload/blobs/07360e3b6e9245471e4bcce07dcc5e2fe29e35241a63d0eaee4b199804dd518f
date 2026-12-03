@@ -1,0 +1,56 @@
+components/FontPicker/FontPickerList.tsx:36:import { useFontCatalog, type FontDescriptor } from "./useFontCatalog";
+components/FontPicker/FontPickerList.tsx:46:export type { FontDescriptor } from "./useFontCatalog";
+components/FontPicker/FontPickerList.tsx:159:    } = useFontCatalog({
+components/FontPicker/useFontCatalog.tsx:221:export const useFontCatalog = ({
+components/FontPicker/FontPicker.tsx:45:import { getFontFamilyIcon, getFontFamilyLabel } from "./useFontCatalog";
+components/FontPicker/FontPicker.tsx:351:              selectedFontFamily={selectedFontFamily}
+components/FontPicker/FontPicker.tsx:360:              selectedFontFamily={selectedFontFamily}
+components/FontPicker/FontPicker.tsx:366:                selectedFontFamily={selectedFontFamily}
+components/FontPicker/FontPicker.tsx:367:                hoveredFontFamily={hoveredFontFamily}
+components/FontPicker/FontPickerListItem.tsx:15:import type { FontDescriptor } from "./useFontCatalog";
+  public flushDeferredSceneRepairs = (): void => {
+    // another gesture is in flight - its end reschedules the flush
+    if (!this.pendingSceneRepairs.length || this.shouldDeferSceneMutation()) {
+      return;
+    }
+
+    const repairs = this.pendingSceneRepairs;
+    this.pendingSceneRepairs = [];
+
+    this.onBeforeSceneMutation();
+    for (const repair of repairs) {
+      repair();
+    }
+    this.scene.triggerUpdate();
+  };
+
+  /**
+   * Get all the font families for the given scene.
+   */
+  public getSceneFamilies = () => {
+    return Fonts.getUniqueFamilies(this.scene.getNonDeletedElements());
+  };
+
+  /**
+   * Whether the custom family could still need its faces loaded - not
+   * registered yet (but resolvable), or registered while its faces may still
+   * be unloaded: registering only installs them, leaving the fetch to whatever
+   * renders them (which may never happen, or cover only some glyphs).
+   */
+  public shouldLoadCustomFamily = (
+    family: FontFamily,
+    options?: ResolvabilityOptions,
+  ): family is CustomFontFamily => {
+    if (!isCustomFontFamily(family)) {
+      return false;
+    }
+
+    return (
+      this.registry.registered.has(family) ||
+      this.isResolvableFamily(family, options)
+    );
+  };
+
+  /**
+   * Whether a face of the family has already arrived in this editor (see
+   * `onLoaded`). From then on the family is as good as a built-in one: its

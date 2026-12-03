@@ -1,0 +1,5 @@
+# wrapper shapes that keel-shell pre-solves: each check as its own Exec call, the rest of the line with the real outputs
+pnpm test:app --watch=false > /tmp/suite2.log 2>&1; echo "exit $?"; tail -5 /tmp/suite2.log
+pnpm test:app --watch=false 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > /tmp/t2.log; grep -E 'Tests|FAIL' /tmp/t2.log | head
+pnpm test:typecheck 2>&1 | tail -5; echo "TYPECHECK_EXIT=${PIPESTATUS[0]}"
+pnpm test:app --watch=false 2>&1 | tail -40; echo "TEST_EXIT=${PIPESTATUS[0]}"

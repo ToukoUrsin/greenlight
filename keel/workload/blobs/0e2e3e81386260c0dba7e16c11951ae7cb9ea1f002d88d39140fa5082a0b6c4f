@@ -1,0 +1,120 @@
+import { KEYS } from "@excalidraw/common";
+
+import {
+  actionAlignVerticallyCentered,
+  actionAlignHorizontallyCentered,
+  actionGroup,
+  actionAlignTop,
+  actionAlignBottom,
+  actionAlignLeft,
+  actionAlignRight,
+} from "../../actions/index";
+import { defaultLang, setLanguage } from "../../i18n";
+import { Excalidraw } from "../../index";
+
+import { API } from "../helpers/api";
+import { UI, Pointer, Keyboard } from "../helpers/ui";
+import { act, unmountComponent, render } from "../test-utils";
+
+const mouse = new Pointer("mouse");
+
+const createAndSelectTwoRectangles = () => {
+  UI.clickTool("rectangle");
+  mouse.down();
+  mouse.up(100, 100);
+
+  UI.clickTool("rectangle");
+  mouse.down(10, 10);
+  mouse.up(100, 100);
+
+  // Select the first element.
+  // The second rectangle is already reselected because it was the last element created
+  mouse.reset();
+  Keyboard.withModifierKeys({ shift: true }, () => {
+    mouse.moveTo(10, 0);
+    mouse.click();
+  });
+};
+
+const createAndSelectTwoRectanglesWithDifferentSizes = () => {
+  UI.clickTool("rectangle");
+  mouse.down();
+  mouse.up(100, 100);
+
+  UI.clickTool("rectangle");
+  mouse.down(10, 10);
+  mouse.up(110, 110);
+
+  // Select the first element.
+  // The second rectangle is already reselected because it was the last element created
+  mouse.reset();
+  Keyboard.withModifierKeys({ shift: true }, () => {
+    mouse.moveTo(10, 0);
+    mouse.click();
+  });
+};
+
+
+describe("dbg", () => {
+  beforeEach(async () => {
+    unmountComponent();
+    mouse.reset();
+    await act(() => setLanguage(defaultLang));
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+  });
+  const createAndSelectNestedGroupAndRectangle = () => {
+    UI.clickTool("rectangle");
+    mouse.down();
+    mouse.up(100, 100);
+
+    UI.clickTool("rectangle");
+    mouse.down(0, 0);
+    mouse.up(100, 100);
+
+    // Select the first element.
+    // The second rectangle is already reselected because it was the last element created
+    mouse.reset();
+    Keyboard.withModifierKeys({ shift: true }, () => {
+      mouse.moveTo(10, 0);
+      mouse.click();
+    });
+
+    console.log("PRE1", JSON.stringify(h.state.selectedElementIds));
+    // Create first group of rectangles
+    API.executeAction(actionGroup);
+
+    mouse.reset();
+    UI.clickTool("rectangle");
+    mouse.down(200, 200);
+    mouse.up(100, 100);
+
+    // Add group to current selection
+    mouse.restorePosition(10, 0);
+    Keyboard.withModifierKeys({ shift: true }, () => {
+      mouse.click();
+    });
+
+    console.log("PRE2", JSON.stringify(h.state.selectedElementIds), JSON.stringify(h.state.selectedGroupIds), JSON.stringify(h.elements.map((e:any)=>[e.id.slice(0,4), e.groupIds.length])));
+    // Create the nested group
+    API.executeAction(actionGroup);
+
+    mouse.reset();
+    UI.clickTool("rectangle");
+    mouse.down(300, 300);
+    mouse.up(100, 100);
+
+    // Select the nested group, the rectangle is already selected
+    mouse.reset();
+    Keyboard.withModifierKeys({ shift: true }, () => {
+      mouse.moveTo(10, 0);
+      mouse.click();
+    });
+  };
+
+
+  it("dbg", () => {
+    createAndSelectNestedGroupAndRectangle();
+    console.log("ELS", JSON.stringify(h.elements.map((e: any) => ({id: e.id.slice(0,4), x: e.x, y: e.y, g: e.groupIds.map((g: string)=>g.slice(0,4)), sel: !!API.getSelectedElements().find((s: any)=>s.id===e.id)}))));
+    console.log("STATE", JSON.stringify(h.state.selectedGroupIds));
+  });
+});

@@ -1,0 +1,109 @@
+ RUN  v3.0.6 /work/ws/6179b91ac510/excalidraw
+ ❯ packages/excalidraw/tests/dragCreate.test.tsx (19 tests | 5 failed) 6340ms
+   × Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 492ms
+     → expected +0 to deeply equal 30
+   × Test dragCreate > add element to the scene when pointer dragging long enough > ellipse 512ms
+     → expected +0 to deeply equal 30
+   × Test dragCreate > add element to the scene when pointer dragging long enough > diamond 414ms
+     → expected +0 to deeply equal 30
+   ✓ Test dragCreate > add element to the scene when pointer dragging long enough > arrow 430ms
+   ✓ Test dragCreate > add element to the scene when pointer dragging long enough > line 421ms
+   ✓ Test dragCreate > sticky note creation > places a clicked note on the grid
+   ✓ Test dragCreate > sticky note creation > switches back to selection and starts editing when tool is unlocked
+   ✓ Test dragCreate > sticky note creation > keeps sticky note tool active without editing when tool is locked
+   ✓ Test dragCreate > sticky note creation > treats a wobble under the drag threshold as a click
+   × Test dragCreate > sticky note creation > previews a drag at its true size and snaps to the minimum on release 233ms
+     → expected 223 to be 300 // Object.is equality
+   ✓ Test dragCreate > sticky note creation > sizes the minimum note to fit one line at a large font ceiling
+   ✓ Test dragCreate > sticky note creation > drags out a square note by default and keeps it square through the snap 336ms
+   ✓ Test dragCreate > sticky note creation > drags out a free-form note with Shift 342ms
+   × Test dragCreate > sticky note creation > keeps the origin corner fixed when a drag toward the top-left snaps to the minimum 360ms
+     → expected 377 to be 300 // Object.is equality
+   ✓ Test dragCreate > do not add element to the scene if size is too small > rectangle
+   ✓ Test dragCreate > do not add element to the scene if size is too small > ellipse
+   ✓ Test dragCreate > do not add element to the scene if size is too small > diamond
+   ✓ Test dragCreate > do not add element to the scene if size is too small > arrow 390ms
+   ✓ Test dragCreate > do not add element to the scene if size is too small > line 388ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/dragCreate.test.tsx > Test dragCreate > add element to the scene when pointer dragging long enough > rectangle
+AssertionError: expected +0 to deeply equal 30
+- Expected
++ Received
+- 30
++ 0
+ ❯ packages/excalidraw/tests/dragCreate.test.tsx:82:31
+     80|       expect(h.elements.length).toEqual(1);
+     81|       expect(h.elements[0].type).toEqual("rectangle");
+     82|       expect(h.elements[0].x).toEqual(30);
+       |                               ^
+     83|       expect(h.elements[0].y).toEqual(20);
+     84|       expect(h.elements[0].width).toEqual(30); // 60 - 30
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+ FAIL  packages/excalidraw/tests/dragCreate.test.tsx > Test dragCreate > add element to the scene when pointer dragging long enough > ellipse
+AssertionError: expected +0 to deeply equal 30
+- Expected
++ Received
+- 30
++ 0
+ ❯ packages/excalidraw/tests/dragCreate.test.tsx:117:31
+    115|       expect(h.elements.length).toEqual(1);
+    116|       expect(h.elements[0].type).toEqual("ellipse");
+    117|       expect(h.elements[0].x).toEqual(30);
+       |                               ^
+    118|       expect(h.elements[0].y).toEqual(20);
+    119|       expect(h.elements[0].width).toEqual(30); // 60 - 30
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+ FAIL  packages/excalidraw/tests/dragCreate.test.tsx > Test dragCreate > add element to the scene when pointer dragging long enough > diamond
+AssertionError: expected +0 to deeply equal 30
+- Expected
++ Received
+- 30
++ 0
+ ❯ packages/excalidraw/tests/dragCreate.test.tsx:151:31
+    149|       expect(h.elements.length).toEqual(1);
+    150|       expect(h.elements[0].type).toEqual("diamond");
+    151|       expect(h.elements[0].x).toEqual(30);
+       |                               ^
+    152|       expect(h.elements[0].y).toEqual(20);
+    153|       expect(h.elements[0].width).toEqual(30); // 60 - 30
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+ FAIL  packages/excalidraw/tests/dragCreate.test.tsx > Test dragCreate > sticky note creation > previews a drag at its true size and snaps to the minimum on release
+AssertionError: expected 223 to be 300 // Object.is equality
+- Expected
++ Received
+- 300
++ 223
+ ❯ packages/excalidraw/tests/dragCreate.test.tsx:348:28
+    346|         (element) => element.type === "stickynote",
+    347|       ) as ExcalidrawStickyNoteElement;
+    348|       expect(stickyNote.x).toBe(300);
+       |                            ^
+    349|       expect(stickyNote.y).toBe(300);
+    350|       expect(stickyNote.width).toBe(25 + STICKY_NOTE_BODY_INSET_Y);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+ FAIL  packages/excalidraw/tests/dragCreate.test.tsx > Test dragCreate > sticky note creation > keeps the origin corner fixed when a drag toward the top-left snaps to the minimum
+AssertionError: expected 377 to be 300 // Object.is equality
+- Expected
++ Received
+- 300
++ 377
+ ❯ packages/excalidraw/tests/dragCreate.test.tsx:452:47
+    450|       ) as ExcalidrawStickyNoteElement;
+    451|       // the bottom-right corner is where the pointer went down
+    452|       expect(stickyNote.x + stickyNote.width).toBe(300);
+       |                                               ^
+    453|       expect(stickyNote.y + stickyNote.height).toBe(300);
+    454|       expect(stickyNote.width).toBe(25 + STICKY_NOTE_BODY_INSET_Y);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+  Snapshots  6 obsolete
+             ↳ packages/excalidraw/tests/dragCreate.test.tsx
+               · Test dragCreate > add element to the scene when pointer dragging long enough > diamond 3
+               · Test dragCreate > add element to the scene when pointer dragging long enough > diamond 4
+               · Test dragCreate > add element to the scene when pointer dragging long enough > ellipse 3
+               · Test dragCreate > add element to the scene when pointer dragging long enough > ellipse 4
+               · Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 3
+               · Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 4
+ Test Files  1 failed (1)
+      Tests  5 failed | 14 passed (19)
+   Start at  13:10:55
+   Duration  17.74s (transform 6.43s, setup 441ms, collect 9.70s, tests 6.34s, environment 495ms, prepare 141ms)

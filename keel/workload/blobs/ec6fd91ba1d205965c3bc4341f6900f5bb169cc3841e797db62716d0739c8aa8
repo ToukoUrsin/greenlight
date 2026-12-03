@@ -1,0 +1,29 @@
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > Test container-unbound text > next to the side panels (desktop) > should pan the canvas while typing only once the caret is under the stats panel
+AssertionError: expected 35 to be less than 0
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:1251:33
+    1249|         // under it, it's brought out, with some room to spare
+    1250|         text = await typeAt(400, 100, "Excalidraw is", 200);
+    1251|         expect(h.state.scrollX).toBeLessThan(0);
+       |                                 ^
+    1252|         expect(
+    1253|           (text.x + text.width + h.state.scrollX) * h.state.zoom.value,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > Test container-unbound text > next to the side panels (desktop) > should find the caret in a bidirectional line where the browser lays it out
+AssertionError: expected 525 to be close to 495, received difference is 30, but expected 0.005
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:1274:13
+    1272|           expect(
+    1273|             (text.x + 60 + h.state.scrollX) * h.state.zoom.value,
+    1274|           ).toBeCloseTo(500 - CARET_FOLLOW_PADDING);
+       |             ^
+    1275|         } finally {
+    1276|           Range.prototype.getBoundingClientRect = getBoundingClientRec…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  2 failed | 387 passed | 31 skipped (420)
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  2 failed | 387 passed | 31 skipped (420)

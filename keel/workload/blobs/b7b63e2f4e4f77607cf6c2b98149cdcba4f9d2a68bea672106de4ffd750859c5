@@ -1,0 +1,260 @@
+     1	import { simplify } from "points-on-curve";
+     2	
+     3	import {
+     4	  polygonFromPoints,
+     5	  lineSegment,
+     6	  pointFrom,
+     7	  pointOnLineSegment,
+     8	  polygonIncludesPointNonZero,
+     9	  PRECISION,
+    10	} from "@excalidraw/math";
+    11	
+    12	import { type Bounds } from "@excalidraw/common";
+    13	
+    14	import {
+    15	  boundsContainBounds,
+    16	  computeBoundTextPosition,
+    17	  doBoundsIntersect,
+    18	  elementOverlapsWithFrame,
+    19	  getBoundTextElement,
+    20	  getContainingFrame,
+    21	  getElementBounds,
+    22	  intersectElementWithLineSegment,
+    23	  isBoundToContainer,
+    24	  isFrameClippable,
+    25	  pointInsideBoundsInclusive,
+    26	} from "@excalidraw/element";
+    27	
+    28	import type {
+    29	  ElementsSegmentsMap,
+    30	  GlobalPoint,
+    31	  LineSegment,
+    32	  Polygon,
+    33	} from "@excalidraw/math/types";
+    34	import type { ElementsMap, ExcalidrawElement } from "@excalidraw/element/types";
+    35	
+    36	import type { BoxSelectionMode } from "../types";
+    37	
+    38	export const getLassoSelectedElementIds = (input: {
+    39	  lassoPath: GlobalPoint[];
+    40	  elements: readonly ExcalidrawElement[];
+    41	  elementsMap: ElementsMap;
+    42	  elementsSegments: ElementsSegmentsMap;
+    43	  intersectedElements: Set<ExcalidrawElement["id"]>;
+    44	  enclosedElements: Set<ExcalidrawElement["id"]>;
+    45	  simplifyDistance?: number;
+    46	  mode?: BoxSelectionMode;
+    47	}): {
+    48	  selectedElementIds: string[];
+    49	} => {
+    50	  const {
+    51	    lassoPath,
+    52	    elements,
+    53	    elementsMap,
+    54	    elementsSegments,
+    55	    intersectedElements,
+    56	    enclosedElements,
+    57	    simplifyDistance,
+    58	    mode = "contain",
+    59	  } = input;
+    60	  // simplify the path to reduce the number of points
+    61	  let path: GlobalPoint[] = lassoPath;
+    62	  if (simplifyDistance) {
+    63	    path = simplify(lassoPath, simplifyDistance) as GlobalPoint[];
+    64	  }
+    65	  // bound text is never selected on its own, it's covered by its container
+    66	  const selectableElements = elements.filter(
+    67	    (el) => !el.locked && !isBoundToContainer(el),
+    68	  );
+    69	  // as the path might not enclose a shape anymore, clear before checking
+    70	  enclosedElements.clear();
+    71	  intersectedElements.clear();
+    72	  const lassoBounds = lassoPath.reduce(
+    73	    (acc, item) => {
+    74	      return [
+    75	        Math.min(acc[0], item[0]),
+    76	        Math.min(acc[1], item[1]),
+    77	        Math.max(acc[2], item[0]),
+    78	        Math.max(acc[3], item[1]),
+    79	      ];
+    80	    },
+    81	    [Infinity, Infinity, -Infinity, -Infinity],
+    82	  ) as Bounds;
+    83	  const lassoPolygon = polygonFromPoints(path);
+    84	  const containBounds: Bounds = [
+    85	    lassoBounds[0] - PRECISION,
+    86	    lassoBounds[1] - PRECISION,
+    87	    lassoBounds[2] + PRECISION,
+    88	    lassoBounds[3] + PRECISION,
+    89	  ];
+    90	
+    91	  for (const element of selectableElements) {
+    92	    // Only the visible (frame-clipped) portion of an element is relevant for
+    93	    // selection, so everything outside of its frame is disregarded below
+    94	    const bounds = getElementBounds(element, elementsMap);
+    95	    const clipBounds = getFrameClipBounds(element, bounds, elementsMap);
+    96	
+    97	    // First check if the lasso segment intersects the element's axis-aligned
+    98	    // bounding box as it is much faster than checking intersection against
+    99	    // the element's shape
+   100	    const elementBounds = clipToBounds(bounds, clipBounds);
+   101	
+   102	    if (
+   103	      doBoundsIntersect(lassoBounds, elementBounds) &&
+   104	      !intersectedElements.has(element.id) &&
+   105	      !enclosedElements.has(element.id)
+   106	    ) {
+   107	      if (
+   108	        mode === "contain" &&
+   109	        !boundsContainBounds(containBounds, elementBounds)
+   110	      ) {
+   111	        continue;
+   112	      }
+   113	
+   114	      const segments = getSelectionSegments(
+   115	        element,
+   116	        elementsMap,
+   117	        elementsSegments,
+   118	        clipBounds,
+   119	      );
+   120	      const enclosed = enclosureTest(
+   121	        lassoPolygon,
+   122	        segments,
+   123	        elementBounds,
+   124	        mode,
+   125	      );
+   126	      if (mode === "contain") {
+   127	        if (
+   128	          enclosed &&
+   129	          !intersectionTest(path, element, elementsMap, clipBounds)
+   130	        ) {
+   131	          enclosedElements.add(element.id);
+   132	        }
+   133	      } else if (enclosed) {
+   134	        enclosedElements.add(element.id);
+   135	      } else if (intersectionTest(path, element, elementsMap, clipBounds)) {
+   136	        intersectedElements.add(element.id);
+   137	      }
+   138	    }
+   139	  }
+   140	
+   141	  const results =
+   142	    mode === "contain"
+   143	      ? excludeIncompleteGroups([...enclosedElements], elementsMap)
+   144	      : [...intersectedElements, ...enclosedElements];
+   145	
+   146	  return {
+   147	    selectedElementIds: results,
+   148	  };
+   149	};
+   150	
+   151	/**
+   152	 * The bounds an element is clipped to by the frame containing it, or `null`
+   153	 * when the element isn't clipped at all.
+   154	 */
+   155	const getFrameClipBounds = (
+   156	  element: ExcalidrawElement,
+   157	  elementBounds: Bounds,
+   158	  elementsMap: ElementsMap,
+   159	): Bounds | null => {
+   160	  const frame = getContainingFrame(element, elementsMap);
+   161	
+   162	  if (!frame || !isFrameClippable(element, elementsMap)) {
+   163	    return null;
+   164	  }
+   165	
+   166	  const frameBounds = getElementBounds(frame, elementsMap);
+   167	
+   168	  // nothing is clipped away from an element fitting inside its frame
+   169	  if (boundsContainBounds(frameBounds, elementBounds)) {
+   170	    return null;
+   171	  }
+   172	
+   173	  return elementOverlapsWithFrame(element, frame, elementsMap)
+   174	    ? frameBounds
+   175	    : null;
+   176	};
+   177	
+   178	const clipToBounds = (bounds: Bounds, clipBounds: Bounds | null): Bounds =>
+   179	  clipBounds
+   180	    ? [
+   181	        Math.max(bounds[0], clipBounds[0]),
+   182	        Math.max(bounds[1], clipBounds[1]),
+   183	        Math.min(bounds[2], clipBounds[2]),
+   184	        Math.min(bounds[3], clipBounds[3]),
+   185	      ]
+   186	    : bounds;
+   187	
+   188	/**
+   189	 * The segments taking part in the selection tests: the element's own outline
+   190	 * together with its label's, clipped to the element's containing frame.
+   191	 */
+   192	const getSelectionSegments = (
+   193	  element: ExcalidrawElement,
+   194	  elementsMap: ElementsMap,
+   195	  elementsSegments: ElementsSegmentsMap,
+   196	  clipBounds: Bounds | null,
+   197	): LineSegment<GlobalPoint>[] => {
+   198	  const elementSegments = elementsSegments.get(element.id) ?? [];
+   199	  const boundTextElement = getBoundTextElement(element, elementsMap);
+   200	  const boundTextSegments = boundTextElement
+   201	    ? elementsSegments.get(boundTextElement.id)
+   202	    : null;
+   203	
+   204	  const segments = boundTextSegments?.length
+   205	    ? [...elementSegments, ...boundTextSegments]
+   206	    : elementSegments;
+   207	
+   208	  return clipBounds ? clipSegmentsToBounds(segments, clipBounds) : segments;
+   209	};
+   210	
+   211	const clipSegmentsToBounds = (
+   212	  segments: LineSegment<GlobalPoint>[],
+   213	  bounds: Bounds,
+   214	): LineSegment<GlobalPoint>[] => {
+   215	  const [minX, minY, maxX, maxY] = bounds;
+   216	  const clipped: LineSegment<GlobalPoint>[] = [];
+   217	
+   218	  for (const [[x1, y1], [x2, y2]] of segments) {
+   219	    const dx = x2 - x1;
+   220	    const dy = y2 - y1;
+   221	    let t0 = 0;
+   222	    let t1 = 1;
+   223	    let inside = true;
+   224	
+   225	    // clip the segment against each of the four edges in turn, narrowing down
+   226	    // the [t0, t1] portion of it which lies inside the bounds
+   227	    for (const [p, q] of [
+   228	      [-dx, x1 - minX],
+   229	      [dx, maxX - x1],
+   230	      [-dy, y1 - minY],
+   231	      [dy, maxY - y1],
+   232	    ]) {
+   233	      if (p === 0) {
+   234	        // parallel to this edge: either entirely inside or entirely outside
+   235	        if (q < 0) {
+   236	          inside = false;
+   237	          break;
+   238	        }
+   239	        continue;
+   240	      }
+   241	
+   242	      const t = q / p;
+   243	      if (p < 0) {
+   244	        if (t > t1) {
+   245	          inside = false;
+   246	          break;
+   247	        }
+   248	        t0 = Math.min(t0, t);
+   249	      } else {
+   250	        if (t < t0) {
+   251	          inside = false;
+   252	          break;
+   253	        }
+   254	        t1 = Math.min(t1, t);
+   255	      }
+   256	    }
+   257	
+   258	    if (inside) {
+   259	      clipped.push(
+   260	        lineSegment(

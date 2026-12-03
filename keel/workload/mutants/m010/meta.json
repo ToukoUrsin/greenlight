@@ -1,0 +1,34 @@
+{
+ "id": "m010",
+ "file": "packages/element/src/sortElements.ts",
+ "line": 81,
+ "op": "eq-flip",
+ "description": "eq-flip at packages/element/src/sortElements.ts:81: 'if (child && boundElement.type === \"text\") {' -> 'if (child && boundElement.type !== \"text\") {'",
+ "package": "element",
+ "orig_line": "        if (child && boundElement.type === \"text\") {",
+ "new_line": "        if (child && boundElement.type !== \"text\") {",
+ "failing_tests": [
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frames frame + text container selected (order B)",
+  "packages/excalidraw/actions/actionFlip.test.tsx > flipping re-centers selection elbow arrow touches group selection side yet it remains in place after multiple moves",
+  "packages/excalidraw/tests/data/restore.test.ts > repairing bindings should repair bound arrow label order and fractional index",
+  "packages/excalidraw/tests/data/restore.test.ts > repairing bindings should repair bound rectangle label order and fractional index",
+  "packages/excalidraw/tests/element/duplicate.test.tsx > duplicating multiple elements should remove id references of elements that aren't found",
+  "packages/excalidraw/tests/element/duplicate.test.tsx > duplication z-order alt-duplicating text container (out-of-order)",
+  "packages/excalidraw/tests/element/duplicate.test.tsx > duplication z-order alt-duplicating labeled arrows (out-of-order)",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui keeps arrow shape when the whole set of arrow and bindables are duplicated",
+  "packages/excalidraw/tests/element/sortElements.test.ts > normalizeElementsOrder sort bound-text elements"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/data/restore.test.ts",
+  "packages/excalidraw/tests/element/sortElements.test.ts",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+  "packages/excalidraw/actions/actionFlip.test.tsx",
+  "packages/excalidraw/tests/clipboard.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/duplicate.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 16.5,
+ "miner_tsc_s": 12.2
+}

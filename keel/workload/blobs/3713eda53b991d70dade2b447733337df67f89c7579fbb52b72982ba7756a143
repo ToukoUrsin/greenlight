@@ -1,0 +1,156 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:141:45
+    139|     Alice->>John: Hello John
+    140|     John-->>Alice: Great!`;
+    141|       expect(isValidMermaidSyntax(mermaid)).toBe(true);
+       |                                             ^
+    142|     });
+    143|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax > complex real-world scenarios > should return false for incomplete flowchart (unclosed bracket)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:148:45
+    146|     Start[Start --> Decision{Is it?}
+    147|     Decision -->|Yes| End[End]`;
+    148|       expect(isValidMermaidSyntax(mermaid)).toBe(false);
+       |                                             ^
+    149|     });
+    150|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax > complex real-world scenarios > should return true for diagram with multiple node types
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:163:45
+    161|     B --> C{Diamond}
+    162|     C --> D[Square]`;
+    163|       expect(isValidMermaidSyntax(mermaid)).toBe(true);
+       |                                             ^
+    164|     });
+    165|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax > complex real-world scenarios > should return false for streaming content that is incomplete
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:169:61
+    167|       // Simulates partial AI-generated content during streaming
+    168|       expect(isValidMermaidSyntax("flowchart LR\nA[Start] --")).toBe(f…
+    169|       expect(isValidMermaidSyntax("flowchart LR\nA[Start")).toBe(false…
+       |                                                             ^
+    170|       expect(isValidMermaidSyntax("graph TD\nA{Decision")).toBe(false);
+    171|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax > complex real-world scenarios > should return true for complete multi-line diagram
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:182:45
+    180|     end
+    181|     a1 --> a2`;
+    182|       expect(isValidMermaidSyntax(mermaid)).toBe(true);
+       |                                             ^
+    183|     });
+    184|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax > edge cases > should handle content with only delimiters
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:188:42
+    186|   describe("edge cases", () => {
+    187|     it("should handle content with only delimiters", () => {
+    188|       expect(isValidMermaidSyntax("[]")).toBe(true);
+       |                                          ^
+    189|       expect(isValidMermaidSyntax("{}")).toBe(true);
+    190|       expect(isValidMermaidSyntax("()")).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax > edge cases > should handle strings with special characters
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:203:59
+    201|
+    202|     it("should handle strings with special characters", () => {
+    203|       expect(isValidMermaidSyntax("A[Node with spaces]")).toBe(true);
+       |                                                           ^
+    204|       expect(
+    205|         isValidMermaidSyntax("A[Node with 'quotes' and numbers 123]"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax > edge cases > should trim content before validation
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts:210:53
+    208|
+    209|     it("should trim content before validation", () => {
+    210|       expect(isValidMermaidSyntax("  A[Node]  \n")).toBe(true);
+       |                                                     ^
+    211|       expect(isValidMermaidSyntax("\n\nA[Node]\n\n")).toBe(true);
+    212|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  16 failed | 2954 passed | 47 skipped | 1 todo (3018)

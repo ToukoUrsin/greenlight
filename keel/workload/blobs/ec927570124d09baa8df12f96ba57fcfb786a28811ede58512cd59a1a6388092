@@ -1,0 +1,71 @@
+packages/excalidraw/actions/actionBoundText.tsx:91:    labelPosition: null,
+packages/excalidraw/actions/actionBoundText.tsx:226:    labelPosition: isArrowElement(container)
+packages/excalidraw/data/restore.ts:622:        labelPosition: isFiniteNumber(element.labelPosition)
+packages/excalidraw/data/restore.ts:623:          ? clamp(element.labelPosition, 0, 1)
+packages/excalidraw/components/App.wrap.ts:57:  labelPosition: ExcalidrawTextElement["labelPosition"];
+packages/excalidraw/components/App.wrap.ts:228:      const { baseFontSize, labelPosition, autoResize } = text;
+packages/excalidraw/components/App.wrap.ts:235:        labelPosition,
+packages/excalidraw/components/App.wrap.ts:389:        labelPosition: entry.labelPosition,
+packages/element/src/types.ts:305:    labelPosition?: number | null;
+packages/excalidraw/components/App.text.ts:1104:        labelPosition:
+packages/element/src/linearElementEditor.ts:2063:    const labelPosition = LinearElementEditor.getPathParameterAtPoint(
+packages/element/src/linearElementEditor.ts:2068:    if (labelPosition === null) {
+packages/element/src/linearElementEditor.ts:2073:      labelPosition,
+packages/element/src/linearElementEditor.ts:2081:      labelPosition,
+packages/element/src/linearElementEditor.ts:2208:    if (isArrowElement(element) && boundTextElement.labelPosition != null) {
+packages/element/src/linearElementEditor.ts:2211:        boundTextElement.labelPosition,
+packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:2926:      "should hit the arrow label at its derived position after the arrow moves (labelPosition: %s)",
+packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:2927:      async (labelPosition) => {
+packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:2950:        API.updateElement(label, { labelPosition });
+packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:2958:        const labelCenterX = 300 + 400 * (labelPosition ?? 0.5);
+packages/element/src/newElement.ts:349:    labelPosition?: ExcalidrawTextElement["labelPosition"];
+packages/element/src/newElement.ts:387:    labelPosition: opts.labelPosition ?? null,
+packages/element/src/transform.ts:135:    labelPosition?: ExcalidrawTextElement["labelPosition"];
+packages/element/src/transform.ts:295:    Pick<Partial<ExcalidrawTextElement>, "labelPosition">,
+packages/element/src/transform.ts:318:    labelPosition: isArrowElement(container)
+packages/element/src/transform.ts:319:      ? isFiniteNumber(textProps.labelPosition)
+packages/element/src/transform.ts:320:        ? clamp(textProps.labelPosition, 0, 1)
+packages/element/src/transform.ts:646:  labelPosition: number,
+packages/element/src/transform.ts:650:  if (labelPosition > PRECISION && labelPosition < 1 - PRECISION) {
+packages/element/src/transform.ts:651:    return labelPosition;
+packages/element/src/transform.ts:679:  return min < max ? clamp(labelPosition, min, max) : 0.5;
+packages/element/src/transform.ts:857:  // where on the arrows as given their labels' `labelPosition` puts them
+packages/element/src/transform.ts:891:          if (isArrowElement(container) && text.labelPosition != null) {
+packages/element/src/transform.ts:894:              text.labelPosition,
+packages/element/src/transform.ts:1111:    // placing an arrow shortens its path, so its label's `labelPosition` would
+packages/element/src/transform.ts:1115:      const labelPosition = LinearElementEditor.getPathParameterAtPoint(
+packages/element/src/transform.ts:1120:      if (labelPosition !== null) {
+packages/element/src/transform.ts:1122:          labelPosition: clampLabelPositionOffEnds(
+packages/element/src/transform.ts:1125:            labelPosition,
+----
+          // starts inside A and ends short of B, so placing it shortens its
+          // start end only
+          x: 80,
+          y: 200 * i + 50,
+          points: [pointFrom<LocalPoint>(0, 0), pointFrom<LocalPoint>(250, 0)],
+          start: { id: `A${i}` },
+          end: { id: `B${i}` },
+          // halfway along the arrow as given: x = 205
+          label: { text: "LABEL", labelPosition },
+        },
+      ]),
+      opts,
+    );
+    const elementsMap = arrayToMap(elements);
+    const [defaultLabel, givenLabel] = ["arrow0", "arrow1"].map((id) => {
+      const arrow = elementsMap.get(id) as ExcalidrawArrowElement;
+      const label = getBoundTextElement(
+        arrow,
+        elementsMap,
+      ) as ExcalidrawTextElementWithContainer;
+      const { x } = LinearElementEditor.getBoundTextElementPosition(
+        arrow,
+        label,
+        elementsMap,
+      );
+      return { label, centerX: x + label.width / 2 };
+    });
+
+    expect(defaultLabel.label.labelPosition).toBeCloseTo(
+      givenLabel.label.labelPosition!,
+    );

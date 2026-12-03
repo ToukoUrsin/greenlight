@@ -1,0 +1,82 @@
+   × textWysiwyg > Test container-bound text > should wrap text in a container when wrap text in container triggered from context menu <D>
+     → expected { id: 'id622', …(27) } to deeply equal ObjectContaining{…}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  excalidraw-app/tests/collab.test.tsx > collaboration > should emit two ephemeral increments even though updates get batched
+
+ FAIL  packages/excalidraw/actions/actionFlip.test.tsx > flipping re-centers selection > elbow arrow touches group selection side yet it remains in place after multiple moves
+
+ FAIL  packages/excalidraw/tests/actionStyles.test.tsx > actionStyles > should copy & paste styles via keyboard
+
+ FAIL  packages/excalidraw/tests/eyeDropper.test.tsx > eye dropper > keeps the color preview within the editor container
+
+ FAIL  packages/excalidraw/tests/image.test.tsx > image insertion > should eventually initialize all dropped images
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > Test container-bound text > should wrap text in a container when wrap text in container triggered from context menu
+AssertionError: expected { id: 'id622', …(27) } to deeply equal ObjectContaining{…}
+
+- Expected
++ Received
+
+- ObjectContaining {
++ {
+    "angle": 0,
+    "backgroundColor": "transparent",
+    "boundElements": [
+      {
+        "id": "id619",
+        "type": "text",
+      },
+    ],
++   "created": 1,
++   "customData": undefined,
+    "fillStyle": "solid",
++   "frameId": null,
+    "groupIds": [],
+    "height": 35,
++   "id": "id622",
++   "index": "a1",
+    "isDeleted": false,
+    "link": null,
+    "locked": false,
+    "opacity": 100,
+    "roughness": 1,
+    "roundness": null,
++   "seed": 782044598,
+    "strokeColor": "#1e1e1e",
+    "strokeStyle": "solid",
+    "strokeWidth": 2,
+    "type": "rectangle",
+    "updated": 1,
+    "version": 2,
++   "versionNonce": 746303018,
+    "width": 610,
+    "x": 15,
+-   "y": 12.5,
++   "y": 22.5,
+  }
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:2663:29
+    2661|       expect(h.elements.length).toBe(3);
+    2662|
+    2663|       expect(h.elements[1]).toEqual(
+       |                             ^
+    2664|         expect.objectContaining({
+    2665|           angle: 0,
+
+ Test Files  6 failed | 155 passed (161)
+      Tests  6 failed | 2964 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

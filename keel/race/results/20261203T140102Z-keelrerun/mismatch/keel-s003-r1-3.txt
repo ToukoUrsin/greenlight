@@ -1,0 +1,146 @@
+    694|     if (elementStats) {
+ ❯ testInputProperty packages/excalidraw/components/Stats/stats.test.tsx:50:20
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:464:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for a non-generic element > should display fontSize for bound text
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:492:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for multiple elements > should display MIXED for elements with different values
+AssertionError: expected '125' to be 'Mixed' // Object.is equality
+
+Expected: "Mixed"
+Received: "125"
+
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:559:26
+    557|       ".drag-input",
+    558|     ) as HTMLInputElement;
+    559|     expect(width?.value).toBe("Mixed");
+       |                          ^
+    560|     const height = UI.queryStatsProperty("H")?.querySelector(
+    561|       ".drag-input",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for multiple elements > should display a property when one of the elements is editable for that property
+AssertionError: expected '200' to be 'Mixed' // Object.is equality
+
+Expected: "Mixed"
+Received: "200"
+
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:618:25
+    616|     ) as HTMLInputElement;
+    617|     expect(width).toBeDefined();
+    618|     expect(width.value).toBe("Mixed");
+       |                         ^
+    619|
+    620|     const height = UI.queryStatsProperty("H")?.querySelector(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > frame resizing behavior > should add shapes to frame when resizing frame to encompass them
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:799:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > frame resizing behavior > should add multiple shapes when frame encompasses them through height resize
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:856:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > frame resizing behavior > should not affect shapes that remain outside frame after resize
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:913:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui > can follow bound rotated shapes
+AssertionError: expected [ [ +0, +0 ], [ 44, +0 ], …(2) ] to deeply equal [ [ +0, +0 ], [ 51, +0 ], …(2) ]
+
+- Expected
++ Received
+
+  [
+    [
+      0,
+      0,
+    ],
+    [
+-     51,
++     44,
+      0,
+    ],
+    [
+-     51,
+-     164,
++     44,
++     200,
+    ],
+    [
+-     101,
+-     164,
++     88,
++     200,
+    ],
+  ]
+
+ ❯ packages/excalidraw/tests/element/elbowArrow.test.tsx:331:64
+    329|     UI.updateInput(inputAngle, String("40"));
+    330|
+    331|     expect(arrow.points.map((point) => point.map(Math.round))).toEqual…
+       |                                                                ^
+    332|       [0, 0],
+    333|       [51, 0],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  packages/excalidraw/tests/stickyNotes.test.tsx > sticky notes > Stats > keeps the base height on a width edit and scales the ceiling on a group edit
+AssertionError: expected null not to be null
+ ❯ UI.queryStatsProperty packages/excalidraw/tests/helpers/ui.ts:692:30
+    690|     const elementStats = UI.queryStats()?.querySelector("#elementStats…
+    691|
+    692|     expect(elementStats).not.toBeNull();
+       |                              ^
+    693|
+    694|     if (elementStats) {
+ ❯ statsInput packages/excalidraw/tests/stickyNotes.test.tsx:1100:10
+ ❯ packages/excalidraw/tests/stickyNotes.test.tsx:1123:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+ Test Files  3 failed | 158 passed (161)
+      Tests  10 failed | 2960 passed | 47 skipped | 1 todo (3018)

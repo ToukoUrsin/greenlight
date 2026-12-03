@@ -1,0 +1,75 @@
+packages/common/src/types.ts:16:export type ArrowType = "sharp" | "round" | "elbow";
+packages/excalidraw/mermaid.ts:4: * How Mermaid diagrams are converted: flowchart edges as elbow arrows, which
+packages/excalidraw/mermaid.ts:9:  elbow: { flowchart: true },
+packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:134:    // flowchart edges as elbow arrows
+packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:138:      elbow: { flowchart: true },
+packages/excalidraw/tests/clipboard.test.tsx:1164:    ).toHaveBeenCalledWith(text, { elbow: { flowchart: true } });
+packages/excalidraw/tests/lasso.test.tsx:220:        elbowed: false,
+packages/excalidraw/tests/arrowBinding.test.tsx:254:    it("elbow arrow does not snap to rectangle when binding is disabled", async () => {
+packages/excalidraw/tests/arrowBinding.test.tsx:257:        id: "rect-elbow-no-snap",
+packages/excalidraw/tests/arrowBinding.test.tsx:273:      // Create the elbow arrow
+packages/excalidraw/tests/arrowBinding.test.tsx:275:      API.setAppState({ currentItemArrowType: "elbow" });
+packages/excalidraw/tests/arrowBinding.test.tsx:286:      // Move the elbow arrow
+packages/excalidraw/tests/arrowBinding.test.tsx:379:    it("does not snap an angle-locked elbow binding to midpoint on finalize", async () => {
+packages/excalidraw/tests/arrowBinding.test.tsx:382:        id: "rect-elbow-angle-lock",
+packages/excalidraw/tests/arrowBinding.test.tsx:390:        currentItemArrowType: "elbow",
+packages/excalidraw/tests/convertElementType.binding.test.tsx:32:  for (const elbowed of [false, true]) {
+packages/excalidraw/tests/convertElementType.binding.test.tsx:34:      `elbowed=${elbowed}: %s -> %s`,
+packages/excalidraw/tests/convertElementType.binding.test.tsx:45:          elbowed,
+packages/excalidraw/tests/element/shape.test.ts:38:describe("elbow arrow shapes", () => {
+packages/excalidraw/tests/helpers/api.ts:244:    elbowed?: boolean;
+packages/excalidraw/tests/helpers/api.ts:382:          elbowed: rest.elbowed ?? false,
+packages/excalidraw/tests/element/flowchart.test.tsx:621:    elbowed = true,
+packages/excalidraw/tests/element/flowchart.test.tsx:625:      elbowed,
+packages/excalidraw/tests/element/bounds.test.ts:326:  it("fits cardinality markers before the rounded corner of elbow arrows", () => {
+packages/excalidraw/tests/element/bounds.test.ts:330:      elbowed: true,
+packages/excalidraw/tests/element/resize.test.tsx:670:    UI.clickOnTestId("elbow-arrow");
+packages/excalidraw/tests/element/resize.test.tsx:698:    UI.clickOnTestId("elbow-arrow");
+packages/excalidraw/tests/element/binding.test.tsx:144:      // Create a non-elbowed arrow with inner points bound to different elements
+packages/excalidraw/tests/element/binding.test.tsx:329:    it("keeps an elbow arrow drawn inside the frame where it was drawn", () => {
+packages/excalidraw/tests/element/binding.test.tsx:331:      UI.clickOnTestId("elbow-arrow");
+----
+  });
+
+  it("should show error in preview when mermaid library throws error", async () => {
+    const dialog = document.querySelector(".ttd-dialog")!;
+
+    expect(dialog).not.toBeNull();
+
+    const selector = ".ttd-dialog-input";
+    let editor = await getTextEditor({ selector, waitForEditor: true });
+
+    expect(dialog.querySelector('[data-testid="mermaid-error"]')).toBeNull();
+
+    // the sample definition is populated asynchronously after the editor
+    // mounts - asserting straight away races it (and under `--update` a lost
+    // race silently rewrites the snapshot to the empty interim state)
+    await waitFor(() => expect(editor.textContent).not.toBe(""));
+    expect(editor.textContent).toMatchSnapshot();
+
+    updateTextEditor(editor, "flowchart TD1");
+    editor = await getTextEditor({ selector, waitForEditor: false });
+
+    expect(editor.textContent).toBe("flowchart TD1");
+    expect(
+      dialog.querySelector('[data-testid="mermaid-error"]'),
+    ).toMatchInlineSnapshot("null");
+  });
+
+  it("should show a load error when a diagram chunk fails to load", async () => {
+    const dialog = document.querySelector(".ttd-dialog")!;
+    const selector = ".ttd-dialog-input";
+    const editor = await getTextEditor({ selector, waitForEditor: true });
+
+    updateTextEditor(editor, "sequenceDiagram");
+
+    await waitFor(() =>
+      expect(
+        dialog.querySelector('[data-testid="ttd-dialog-output-load-error"]'),
+      ).not.toBeNull(),
+    );
+    expect(
+      dialog.querySelector('[data-testid="ttd-dialog-output-error"]'),
+    ).toBeNull();
+  });
+});

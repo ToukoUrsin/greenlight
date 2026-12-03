@@ -1,0 +1,19 @@
+source bx_acn3ep75 (2001:41d0:303:2496:100::24): page server up, template benchp stays there
+  bx_h9c6ka2k  first contact                513 ms  exit 0  '4 282 42'                     14.6 MB moved, 16 page faults went to the source
+  bx_4m3nbwv3  first contact                449 ms  exit 0  '4 282 42'                     14.6 MB moved, 18 page faults went to the source
+  bx_m4egd8dd  first contact                613 ms  exit 0  '4 282 42'                     14.6 MB moved, 17 page faults went to the source
+  bx_tr9pkyn6  first contact                166 ms  exit 0  '3 282 42'                     14.7 MB moved, 23 page faults went to the source
+
+READ ALOUD: warm node process on A; first answer on 4 other machines in 613 ms (slowest; fastest 166 ms) having moved 59 MB (15 MB per machine); boat fork route 17 s.
+  (wall for the whole step from the box: 888 ms; includes ~0.3 s boat exec per call)
+
+  bx_h9c6ka2k  again (pages now local)      156 ms  exit 0  '3 282 42'                      0.0 MB moved, 0 page faults went to the source
+  bx_4m3nbwv3  again (pages now local)      131 ms  exit 0  '3 282 42'                      0.0 MB moved, 2 page faults went to the source
+  bx_m4egd8dd  again (pages now local)      147 ms  exit 0  '3 282 42'                      0.0 MB moved, 0 page faults went to the source
+  bx_tr9pkyn6  again (pages now local)      130 ms  exit 0  '3 282 42'                      0.0 MB moved, 0 page faults went to the source
+  bx_h9c6ka2k  fan-out: rest of memory fetched in 1.1 s (30 MB on the wire); 16/16 clones at once answered in 956 ms = 17 clones/s (p50 456 ms each)
+  bx_4m3nbwv3  fan-out: rest of memory fetched in 1.0 s (30 MB on the wire); 16/16 clones at once answered in 847 ms = 19 clones/s (p50 406 ms each)
+  bx_m4egd8dd  fan-out: rest of memory fetched in 2.2 s (30 MB on the wire); 16/16 clones at once answered in 872 ms = 18 clones/s (p50 416 ms each)
+  bx_tr9pkyn6  fan-out: rest of memory fetched in 0.8 s (30 MB on the wire); 16/16 clones at once answered in 1051 ms = 15 clones/s (p50 514 ms each)
+
+READ ALOUD: then 64 more clones of it, 16 per machine (one per core at a time), at 69 clones per second across 4 machines.

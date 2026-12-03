@@ -1,0 +1,232 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > additional binding behavior > should not unbind when duplicating via selection group
+AssertionError: expected 'id178' to be 'id175' // Object.is equality
+
+Expected: "id175"
+Received: "id178"
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:843:45
+    841|         height: 1,
+    842|       });
+    843|       expect(arrow.startBinding?.elementId).toBe(rectLeft.id);
+       |                                             ^
+    844|       expect(arrow.endBinding?.elementId).toBe(rectRight.id);
+    845|
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > additional binding behavior > should unbind arrow when arrow is resized
+AssertionError: expected 'id154' to be 'id151' // Object.is equality
+
+Expected: "id151"
+Received: "id154"
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:755:45
+    753|       const arrow = h.elements[h.elements.length - 1] as any;
+    754|
+    755|       expect(arrow.startBinding?.elementId).toBe(rectLeft.id);
+       |                                             ^
+    756|       expect(arrow.endBinding?.elementId).toBe(rectRight.id);
+    757|
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > additional binding behavior > should unbind arrow when arrow is rotated
+AssertionError: expected 'id166' to be 'id163' // Object.is equality
+
+Expected: "id163"
+Received: "id166"
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:804:45
+    802|       const arrow = API.getSelectedElement() as ExcalidrawArrowElement;
+    803|
+    804|       expect(arrow.startBinding?.elementId).toBe(rectLeft.id);
+       |                                             ^
+    805|       expect(arrow.endBinding?.elementId).toBe(rectRight.id);
+    806|
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > self-binding (both ends to the same element) single-click finalize > inside -> orbit finalizes on a single click
+AssertionError: expected { id: 'id20', type: 'arrow', …(32) } to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+{
+  "angle": 0,
+  "backgroundColor": "transparent",
+  "boundElements": null,
+  "created": 1,
+  "customData": undefined,
+  "elbowed": false,
+  "endArrowhead": "arrow",
+  "endBinding": null,
+  "fillStyle": "solid",
+  "frameId": null,
+  "groupIds": [],
+  "height": 200,
+  "id": "id20",
+  "index": "a1",
+  "isDeleted": false,
+  "link": null,
+  "locked": false,
+  "opacity": 100,
+  "points": [
+    [
+      0,
+      0,
+    ],
+    [
+      300,
+      -150,
+    ],
+    [
+      163,
+      50,
+    ],
+  ],
+  "roughness": 1,
+  "roundness": {
+    "type": 2,
+  },
+  "seed": 2125993399,
+  "startArrowhead": null,
+  "startBinding": null,
+  "strokeColor": "#1e1e1e",
+  "strokeStyle": "solid",
+  "strokeWidth": 2,
+  "type": "arrow",
+  "updated": 1,
+  "version": 5,
+  "versionNonce": 1073578969,
+  "width": 300,
+  "x": 250,
+  "y": 250,
+}
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:233:36
+    231|
+    232|       const arrow = h.elements[h.elements.length - 1] as ExcalidrawArr…
+    233|       expect(h.state.multiElement).toBe(null);
+       |                                    ^
+    234|       expect(h.state.activeTool.type).toBe("selection");
+    235|       expect(arrow.startBinding?.elementId).toBe(arrow.endBinding?.ele…
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > self-binding (both ends to the same element) single-click finalize > orbit -> orbit finalizes on a single click
+AssertionError: expected { id: 'id14', type: 'arrow', …(32) } to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+{
+  "angle": 0,
+  "backgroundColor": "transparent",
+  "boundElements": null,
+  "created": 1,
+  "customData": undefined,
+  "elbowed": false,
+  "endArrowhead": "arrow",
+  "endBinding": null,
+  "fillStyle": "solid",
+  "frameId": null,
+  "groupIds": [],
+  "height": 200.01999999999998,
+  "id": "id14",
+  "index": "a1",
+  "isDeleted": false,
+  "link": null,
+  "locked": false,
+  "opacity": 100,
+  "points": [
+    [
+      0,
+      0,
+    ],
+    [
+      363,
+      -200.01999999999998,
+    ],
+    [
+      226,
+      -0.01999999999998181,
+    ],
+  ],
+  "roughness": 1,
+  "roundness": {
+    "type": 2,
+  },
+  "seed": 1128667257,
+  "startArrowhead": null,
+  "startBinding": {
+    "elementId": "id11",
+    "fixedPoint": [
+      0.935,
+      0.5001,
+    ],
+    "mode": "inside",
+  },
+  "strokeColor": "#1e1e1e",
+  "strokeStyle": "solid",
+  "strokeWidth": 2,
+  "type": "arrow",
+  "updated": 1,
+  "version": 6,
+  "versionNonce": 726001975,
+  "width": 363,
+  "x": 187,
+  "y": 300.02,
+}
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:223:36
+    221|
+    222|       const arrow = h.elements[h.elements.length - 1] as ExcalidrawArr…
+    223|       expect(h.state.multiElement).toBe(null);
+       |                                    ^
+    224|       expect(h.state.activeTool.type).toBe("selection");
+    225|       expect(arrow.startBinding?.elementId).toBe(arrow.endBinding?.ele…
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > when arrow is outside of shape > should handle new arrow end point binding
+AssertionError: expected 'inside' to be 'orbit' // Object.is equality
+
+Expected: "orbit"
+Received: "inside"
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:579:38
+    577|       // Arrow should have end binding to rectangle
+    578|       expect(arrow.endBinding?.elementId).toBe(rectangle.id);
+    579|       expect(arrow.endBinding?.mode).toBe("orbit");
+       |                                      ^
+    580|       expect(arrow.startBinding).toBeNull();
+    581|     });
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > when arrow is outside of shape > should handle new arrow start point binding
+AssertionError: expected undefined to be 'id109' // Object.is equality
+
+- Expected:
+"id109"
+
++ Received:
+undefined
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:555:45
+    553|
+    554|       // Arrow should have start binding to rectangle
+    555|       expect(arrow.startBinding?.elementId).toBe(rectangle.id);
+       |                                             ^
+    556|       expect(arrow.startBinding?.mode).toBe("orbit"); // Default is or…
+    557|       expect(arrow.endBinding).toBeNull();
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > when both endpoints are bound inside the same element > should create an `inside` binding
+AssertionError: expected 110.00000000000001 to be 110 // Object.is equality
+
+- Expected
++ Received
+
+- 110
++ 110.00000000000001
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:72:23
+     70|
+     71|       const arrow = API.getSelectedElement() as ExcalidrawLinearElemen…
+     72|       expect(arrow.x).toBe(110);
+       |                       ^
+     73|       expect(arrow.y).toBe(110);
+     74|

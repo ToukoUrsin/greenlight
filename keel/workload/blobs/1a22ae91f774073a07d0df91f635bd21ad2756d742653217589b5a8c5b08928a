@@ -1,0 +1,45 @@
+ RUN  v3.0.6 /work/ws/0ee6a2914e85/excalidraw
+ ✓ packages/math/tests/ellipse.test.ts (8 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/pca.test.ts (16 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/polygon.test.ts (11 tests) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ❯ packages/math/tests/curve.test.ts (6 tests | 2 failed) <D>
+   ✓ Math curve > line segment intersection > point is found when control points are the same
+   ✓ Math curve > line segment intersection > point is found when control points aren't the same
+   × Math curve > line segment intersection > points are found when curve is sliced at 3 points <D>
+     → Cannot read properties of undefined (reading '0')
+   × Math curve > line segment intersection > can be detected where the determinant is overly precise <D>
+     → Cannot read properties of undefined (reading '0')
+   ✓ Math curve > point closest to other > point can be found
+   ✓ Math curve > point shortest distance > can be determined
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/math/tests/curve.test.ts > Math curve > line segment intersection > can be detected where the determinant is overly precise
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ setupTests.ts:31:30
+     29|     const pass = expected.every(
+     30|       (point, idx) =>
+     31|         Math.abs(received[idx][0] - point[0]) < COMPARE &&
+       |                              ^
+     32|         Math.abs(received[idx][1] - point[1]) < COMPARE,
+     33|     );
+ ❯ Object.toCloselyEqualPoints setupTests.ts:29:27
+ ❯ packages/math/tests/curve.test.ts:68:47
+
+ FAIL  packages/math/tests/curve.test.ts > Math curve > line segment intersection > points are found when curve is sliced at 3 points
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ setupTests.ts:31:30
+     29|     const pass = expected.every(
+     30|       (point, idx) =>
+     31|         Math.abs(received[idx][0] - point[0]) < COMPARE &&
+       |                              ^
+     32|         Math.abs(received[idx][1] - point[1]) < COMPARE,
+     33|     );
+ ❯ Object.toCloselyEqualPoints setupTests.ts:29:27
+ ❯ packages/math/tests/curve.test.ts:50:47
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  2 failed | 56 passed (58)

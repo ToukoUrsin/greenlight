@@ -1,0 +1,43 @@
+   ✓ textWysiwyg > autoResize handle > toggles auto-resizing of the text being edited with Alt+W 377ms
+   ✓ textWysiwyg > autoResize handle > leaves the canvas no cursor of the text's own while it's edited 482ms
+   ✓ textWysiwyg > history > removes a plain text in a single undo 623ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/MermaidToExcalidraw.test.tsx > Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid
+Error: Snapshot `Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1` mismatched
+ ❯ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:133:45
+    131|     const dialog = document.querySelector(".ttd-dialog")!;
+    132|     await waitFor(() => expect(dialog.querySelector("canvas")).not.toB…
+    133|     expect(normalizeDialogSnapshot(dialog)).toMatchSnapshot();
+       |                                             ^
+    134|     // flowchart edges as elbow arrows
+    135|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  packages/excalidraw/tests/export.test.tsx > export > exporting svg containing transformed images
+Error: Snapshot `export > exporting svg containing transformed images > svg export output 1` mismatched
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/excalidraw/tests/move.test.tsx > move element > rectangle
+Error: Snapshot `move element > rectangle 5` mismatched
+ ❯ packages/excalidraw/tests/move.test.tsx:73:53
+     71|     expect([h.elements[0].x, h.elements[0].y]).toEqual([0, 40]);
+     72| 
+     73|     h.elements.forEach((element) => expect(element).toMatchSnapshot());
+       |                                                     ^
+     74|   });
+     75| 
+ ❯ packages/excalidraw/tests/move.test.tsx:73:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+  Snapshots  3 failed
+ Test Files  3 failed | 13 passed (16)
+      Tests  3 failed | 775 passed | 4 skipped | 1 todo (783)
+   Start at  12:58:47
+   Duration  78.48s (transform 12.19s, setup 10.70s, collect 138.89s, tests 256.67s, environment 10.82s, prepare 2.98s)

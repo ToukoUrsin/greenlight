@@ -1,0 +1,90 @@
+23:import { normalizeElementOrder } from "./sortElements";
+24-
+25-import { bumpVersion } from "./mutateElement";
+26-
+27-import {
+28-  hasBoundTextElement,
+29-  isArrowElement,
+30-  isBoundToContainer,
+31-  isFrameLikeElement,
+32-} from "./typeChecks";
+33-
+34-import { getBoundTextElement, getContainerElement } from "./boundText";
+35-
+36-import { fixDuplicatedBindingsAfterDuplication } from "./binding";
+37-
+38-import { ShapeCache } from "./shape";
+39-
+40-import { isNonDeletedElement } from "./sceneElements";
+41-
+42-import type { ElementUpdate } from "./mutateElement";
+43-
+44-import type {
+45-  ElementsMap,
+46-  ExcalidrawArrowElement,
+47-  ExcalidrawElement,
+48-  GroupId,
+49-  NonDeletedExcalidrawElement,
+50-  NonDeletedSceneElementsMap,
+51-} from "./types";
+52-import type { ElementsState } from "./types";
+53-
+54-/**
+55- * Lookups supplied to the host's `props.onDuplicate`, covering just the
+56- * elements taking part in the duplication.
+57- */
+58-export type OnDuplicateData = {
+59-  /** the duplicates, by their id */
+60-  duplicateElements: ReadonlyMap<ExcalidrawElement["id"], ExcalidrawElement>;
+61-  /**
+62-   * The elements the duplicates were made from, by their id.
+63-   *
+64-   * On paste and library insert these are the inserted elements, which aren't
+65-   * part of the scene (though they may share ids with the scene elements they
+66-   * were copied from).
+67-   */
+68-  originalElements: ReadonlyMap<ExcalidrawElement["id"], ExcalidrawElement>;
+69-  /**
+70-   * id of an original -> id of its duplicate (e.g. to remap element ids you
+71-   * keep in `customData`, which the duplicate copied from its original)
+72-   */
+73-  origIdToDuplicateId: ReadonlyMap<
+--
+229:  elements = normalizeElementOrder(elements);
+230-
+231-  const elementsWithDuplicates: ExcalidrawElement[] = elements.slice();
+232-
+233-  // helper functions
+234-  // -------------------------------------------------------------------------
+235-
+236-  // Used for the heavy lifing of copying a single element, a group of elements
+237-  // an element with bound text etc.
+238-  const copyElements = <T extends ExcalidrawElement | ExcalidrawElement[]>(
+239-    element: T,
+240-  ): T extends ExcalidrawElement[]
+241-    ? ExcalidrawElement[]
+242-    : ExcalidrawElement | null => {
+243-    const elements = castArray(element);
+244-
+245-    const _newElements = elements.reduce(
+246-      (acc: ExcalidrawElement[], element) => {
+247-        if (processedIds.has(element.id)) {
+248-          return acc;
+249-        }
+250-
+251-        processedIds.set(element.id, true);
+252-
+253-        // SAFETY: this should never happen, but we
+254-        // want to make sure we log it if it does
+255-        if (!isNonDeletedElement(element)) {
+256-          console.error(
+257-            "[NONDELETED][INVARIANT] Element to duplicate should be non-deleted",
+258-          );
+259-        }
+260-
+261-        const newElement = duplicateElement(
+262-          appState.editingGroupId,
+263-          groupIdMap,
+264-          element,
+265-          opts.randomizeSeed,
+266-        ) as NonDeletedExcalidrawElement;

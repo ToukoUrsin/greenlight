@@ -1,0 +1,58 @@
+            "excalidraw--embeds":
+              !this.isInteractionEnabled() && this.isEmbedsEnabled(),
+            "excalidraw--allow-browser-zoom":
+              !this.isInteractionEnabled() && this.isBrowserZoomEnabled(),
+            "excalidraw--ui-hidden": !this.isDefaultUIEnabled(),
+            "excalidraw--mobile-toolbar":
+              this.editorInterface.formFactor === "phone" &&
+              this.isDefaultUIEnabled() &&
+              !this.state.viewModeEnabled,
+            "excalidraw--viewport-status-border":
+              !!this.props.viewportStatusFrame?.border,
+            "excalidraw--viewport-status-label":
+              !!this.props.viewportStatusFrame?.label,
+            "excalidraw--zen-mode": this.state.zenModeEnabled,
+          },
+        )}
+----
+                            onContextMenu={this.handleCanvasContextMenu}
+                            onClick={this.handleCanvasClick}
+                            onPointerMove={this.handleCanvasPointerMove}
+                            onPointerUp={this.handleCanvasPointerUp}
+                            onPointerCancel={this.handleCanvasPointerCancel}
+                            onTouchMove={this.handleTouchMove}
+                            onPointerDown={this.handleCanvasPointerDown}
+                            onDoubleClick={this.handleCanvasDoubleClick}
+                          />
+                          {this.props.viewportStatusFrame?.border &&
+                            this.editorInterface.formFactor === "phone" && (
+                              <ViewportStatusBorder
+                                border={this.props.viewportStatusFrame.border}
+                              />
+                            )}
+                          {this.renderFrameNames()}
+                          {this.isDefaultUIEnabled() &&
+                            this.state.activeLockedId && (
+                              <UnlockPopup
+                                app={this}
+                                activeLockedId={this.state.activeLockedId}
+                              />
+                            )}
+                          {this.isDefaultUIEnabled() &&
+                            showShapeSwitchPanel && (
+                              <ConvertElementTypePopup app={this} />
+----
+packages/excalidraw/components/MobileToolbar.tsx:40:import "./MobileToolbar.scss";
+packages/excalidraw/components/MobileToolbar.tsx:44:type MobileToolbarProps = {
+packages/excalidraw/components/MobileToolbar.tsx:49:export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
+packages/excalidraw/components/MobileMenu.tsx:12:import { MobileToolbar } from "./MobileToolbar";
+packages/excalidraw/components/MobileMenu.tsx:128:    return <MobileToolbar app={app} setAppState={setAppState} />;
+----
+48:import { MobileMenu } from "./MobileMenu";
+288:    mobile: "hide",
+442:                  // actions menu (same as we render it on mobile); shown
+456:                            isMobile
+509:                                isMobile
+770:              editorInterface.formFactor === "phone" ? "mobile" : "desktop"
+807:                      ? "mobile"
+928:        <MobileMenu

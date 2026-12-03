@@ -1,0 +1,92 @@
+7:7:  TEXT_AUTOWRAP_THRESHOLD,
+91:91: * committed on pointerup as a bound label; dragging past the autowrap
+92:92: * threshold first turns it into a free fixed-width text at the origin
+103:103:   * on the pointer's way out: a click binds a label, a drag creates free
+104:104:   * text instead. Deferring is what keeps the drag from first binding to
+169:169:   * edited or drag-sized, a multi-point element, a box selection, a drag of
+182:182:    // it resolves (the pointer may leave the snap radius before the drag
+183:183:    // threshold, and a release would still bind)
+196:196:      state.selectedElementsAreBeingDragged ||
+216:216:   * panning, a scrollbar drag, the hand tool), as on pointermove.
+265:265:   * (editing, drag-sizing), where a click has nothing to point at.
+298:298:          // the binding fixes the position, but the width is still the
+299:299:          // user's to drag out (see `getEndpointBoundTextDragAnchor`)
+341:341:   * moved past the autowrap threshold the click is a drag: free text is
+342:342:   * created at the origin and sized by the drag from here on. Horizontal
+344:344:   * deliberately wider than the generic drag threshold so a jittery click
+360:360:    if (this.isDrag(pointerCoords)) {
+388:388:      this.isDrag(pointerCoords),
+395:395:  private isDrag = (pointerCoords: ScenePoint) =>
+398:398:    TEXT_AUTOWRAP_THRESHOLD;
+---
+  nextY,
+  zoom,
+  scene,
+  renderEnvironment,
+  informMutation = true,
+}: {
+  newElement: ExcalidrawTextElement;
+  anchorX: number;
+  /** 0 = anchored by its left edge, 1 = by its right, 0.5 = by its centre */
+  anchorRatio: number;
+  pointerX: number;
+  /** free text re-tops itself to the drag origin; a bound one must not move */
+  nextY?: number;
+  zoom: NormalizedZoomValue;
+  scene: Scene;
+  renderEnvironment?: RenderEnvironment;
+  informMutation?: boolean;
+}) => {
+  const offset = pointerX - anchorX;
+
+  // how far the pointer has travelled away from the anchor along the direction
+  // the box may grow — negative once it heads back the other way
+  const reach =
+    anchorRatio === 0 ? offset : anchorRatio === 1 ? -offset : Math.abs(offset);
+
+  const width = Math.max(
+    // a centred box grows on both sides, so it widens at twice the reach
+    anchorRatio === 0.5 ? reach * 2 : reach,
+    getMinTextElementWidth(
+      getFontString({
+        fontSize: newElement.fontSize,
+        fontFamily: newElement.fontFamily,
+      }),
+      newElement.lineHeight,
+      renderEnvironment,
+    ),
+  );
+
+  scene.mutateElement(
+    newElement,
+    {
+      x: anchorX - width * anchorRatio,
+      ...(nextY === undefined ? {} : { y: nextY }),
+      width,
+      ...(reach > TEXT_AUTOWRAP_THRESHOLD / zoom ? { autoResize: false } : {}),
+    },
+    { informMutation, isDragging: false },
+  );
+};
+
+export const dragNewElement = ({
+  newElement,
+  elementType,
+  originX,
+  originY,
+  x,
+  y,
+  width,
+  height,
+  shouldMaintainAspectRatio,
+  shouldResizeFromCenter,
+  zoom,
+  scene,
+  renderEnvironment,
+  widthAspectRatio = null,
+  originOffset = null,
+  informMutation = true,
+}: {
+  newElement: NonDeletedExcalidrawElement;
+  elementType: ElementsState["activeTool"]["type"];
+  originX: number;

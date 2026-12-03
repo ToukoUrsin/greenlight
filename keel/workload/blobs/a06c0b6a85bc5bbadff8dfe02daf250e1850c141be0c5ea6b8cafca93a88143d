@@ -1,0 +1,118 @@
+    this.snapBackDebounced.cancel();
+
+    if (duration === null) {
+      this.app.setState({
+        ...viewportUpdate,
+        shouldCacheIgnoreZoom: false,
+      });
+      return;
+    }
+
+    const transition = {
+      target: viewportUpdate,
+    };
+    this.activeTransition = transition;
+
+    // The old lock has been superseded. Keep the new lock pending outside
+    // AppState so it cannot constrain animation frames back toward either
+    // endpoint, and install it together with the final viewport.
+    if (this.app.state.scrollConstraints) {
+      this.app.setState({ scrollConstraints: null });
+    }
+
+    animateToViewport(
+      from,
+      viewportUpdate,
+      duration,
+      this.scrollToContentAnimationKey,
+      this.app.ownerWindow,
+      (state) => {
+        if (this.activeTransition === transition) {
+          this.app.setState(state);
+----
+    }
+    this.cancelTransition();
+    if (!opts?.preserveScrollConstraintsSnapBack) {
+      AnimationController.cancel(this.snapBackAnimationKey);
+    }
+    this.app.requestUnfollow();
+
+    this.app.setState((prevState, props) => {
+      const update =
+        typeof state === "function" ? state(prevState, props) : state;
+      if (!update) {
+        return null;
+      }
+      const nextState = { ...prevState, ...update };
+      if (!nextState.scrollConstraints) {
+        return update;
+      }
+      const zoomed =
+        !opts?.zoomPreConstrained &&
+        nextState.zoom.value !== prevState.zoom.value;
+      const overscroll = zoomed ? 0 : nextState.scrollConstraints.overscroll;
+      if (overscroll > 0) {
+        this.snapBackDebounced();
+      }
+      return { ...nextState, ...constrainScrollState(nextState, overscroll) };
+    });
+
+    return true;
+  };
+
+  /** Clamps the viewport into the active scroll constraints. */
+  constrain = (overscroll = 0) => {
+    this.app.setState((prevState) =>
+      prevState.scrollConstraints
+        ? constrainScrollState(prevState, overscroll)
+        : null,
+    );
+  };
+
+  /**
+   * Marks a viewport gesture driven from outside of the canvas (e.g. dragging
+   * the minimap) as active, so that a rubberband overscroll is held for as
+   * long as it lasts, same as during a pan — including one that's snapping
+   * back already. Returns the function ending it, which releases the
+   * overscroll.
+   */
+  beginGesture = () => {
+    let isActive = true;
+    this.activeExternalGestures++;
+    AnimationController.cancel(this.snapBackAnimationKey);
+    return () => {
+      if (isActive) {
+        isActive = false;
+        this.activeExternalGestures--;
+        this.releaseOverscroll();
+      }
+    };
+  };
+
+  /** Releases a held rubberband overscroll. */
+  releaseOverscroll = () => {
+    if (!this.app.state.scrollConstraints) {
+      return;
+    }
+    this.snapBackDebounced.cancel();
+    this.snapBack();
+  };
+
+  private snapBack = () => {
+    if (
+      this.app.unmounted ||
+      this.dependencies.isGestureActive() ||
+      this.activeExternalGestures > 0
+    ) {
+      return;
+    }
+    snapBackToConstraints(
+      this.app.state,
+      (updater) => this.app.setState((state) => updater(state)),
+      {
+        scrollToContent: this.scrollToContentAnimationKey,
+        snapBack: this.snapBackAnimationKey,
+      },
+      this.app.ownerWindow,
+    );
+  };

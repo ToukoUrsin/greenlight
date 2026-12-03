@@ -1,0 +1,132 @@
+{
+ "run": "pair5",
+ "ticket": "m013+m014+m041",
+ "model": "haiku",
+ "plain_done": true,
+ "keel_done": true,
+ "time_plain": 814.2,
+ "time_keel": 70.1,
+ "solved_plain": true,
+ "solved_keel": true,
+ "calls": {
+  "plain": 34,
+  "keel": 17
+ },
+ "checks": {
+  "plain": 13,
+  "keel": 12
+ },
+ "tool_wait": {
+  "plain": 711.2,
+  "keel": 22.9
+ },
+ "machine_seconds": {
+  "plain": 814.2,
+  "keel_whole": 70.1,
+  "keel_in_use": 16.6
+ },
+ "cost_plain": 0.008142,
+ "cost_keel_whole": 0.001403,
+ "cost_keel_per_use": 0.000332,
+ "per_1000": {
+  "plain": 8.14,
+  "keel_whole": 1.4,
+  "keel_per_use": 0.33
+ },
+ "keel_by_how": {
+  "cold": 8,
+  "warm-proc": 9
+ },
+ "plain_by_how": {
+  "cold": 34
+ },
+ "price_per_h": {
+  "small": 0.018,
+  "default": 0.036,
+  "large": 0.072,
+  "xlarge": 0.2
+ },
+ "machines": {
+  "plain": "default",
+  "keel": "large"
+ },
+ "written": 1796309768.821295,
+ "notes": [
+  "the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2",
+  "build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false)"
+ ],
+ "calls_keel": [
+  {
+   "cmd": "pnpm exec vitest run packages/excalidraw/tests/element/zindex.test.tsx -t \"send back\" 2>&1 | grep -v \"^$\" | head -60",
+   "how": "warm-proc",
+   "wait_s": 7.0
+  }
+ ],
+ "calls_plain": [
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 15.2
+  },
+  {
+   "cmd": "pnpm test:code 2>&1 | tail -30; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 50.1
+  },
+  {
+   "cmd": "pnpm test:app --watch=false 2>&1 | tail -60; echo \"TEST_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 143.0
+  },
+  {
+   "cmd": "pnpm test:app --watch=false 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"FAIL |\u2717|\u00d7\" | sort -u | head -30",
+   "how": "cold",
+   "wait_s": 121.9
+  },
+  {
+   "cmd": "pnpm exec vitest run packages/excalidraw/tests/element/zindex.test.tsx -t \"send back\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -v \"^\\s*$\" | head -60",
+   "how": "cold",
+   "wait_s": 4.5
+  },
+  {
+   "cmd": "pnpm exec vitest run packages/excalidraw/tests/element/zindex.test.tsx 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"\u2713|\u00d7|FAIL|Tests|expected\" | head -30",
+   "how": "cold",
+   "wait_s": 7.8
+  },
+  {
+   "cmd": "pnpm test:typecheck >/tmp/tc.log 2>&1; echo \"TYPECHECK_EXIT=$?\"; tail -5 /tmp/tc.log",
+   "how": "cold",
+   "wait_s": 11.4
+  },
+  {
+   "cmd": "pnpm test:code >/tmp/lint.log 2>&1; echo \"LINT_EXIT=$?\"; grep -v \"MetaProperty\" /tmp/lint.log | tail -15",
+   "how": "cold",
+   "wait_s": 43.5
+  },
+  {
+   "cmd": "pnpm test:app --watch=false >/tmp/tests.log 2>&1; echo \"TEST_EXIT=$?\"; sed 's/\\x1b\\[[0-9;]*m//g' /tmp/tests.log | grep -E \"^ FAIL|Test Files|Tests  \" | sort -u",
+   "how": "cold",
+   "wait_s": 120.2
+  },
+  {
+   "cmd": "pnpm exec vitest run packages/excalidraw/tests/scene/export.test.ts 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"^ FAIL|\u00d7|Test Files|Tests  |AssertionError\" | he",
+   "how": "cold",
+   "wait_s": 4.9
+  },
+  {
+   "cmd": "pnpm test:typecheck >/tmp/tc.log 2>&1; echo \"TYPECHECK_EXIT=$?\"; tail -5 /tmp/tc.log",
+   "how": "cold",
+   "wait_s": 10.6
+  },
+  {
+   "cmd": "pnpm test:code >/tmp/lint.log 2>&1; echo \"LINT_EXIT=$?\"; grep -v \"MetaProperty\" /tmp/lint.log | tail -15",
+   "how": "cold",
+   "wait_s": 43.3
+  },
+  {
+   "cmd": "pnpm test:app --watch=false >/tmp/tests.log 2>&1; echo \"TEST_EXIT=$?\"; sed 's/\\x1b\\[[0-9;]*m//g' /tmp/tests.log | grep -E \"^ FAIL|Test Files|Tests  \" | sort -u",
+   "how": "cold",
+   "wait_s": 129.2
+  }
+ ]
+}

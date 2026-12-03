@@ -1,0 +1,81 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  excalidraw-app/tests/collab.test.tsx > collaboration > should allow to undo / redo even on force-deleted elements
+AssertionError: expected [ { id: 'A', …(27) }, …(1) ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+    ObjectContaining {
+      "height": 200,
+      "id": "A",
+      "type": "rectangle",
+      "width": 100,
+    },
++   {
++     "angle": 0,
++     "backgroundColor": "transparent",
++     "boundElements": null,
++     "created": 1,
++     "customData": undefined,
++     "fillStyle": "solid",
++     "frameId": null,
++     "groupIds": [],
++     "height": 200,
++     "id": "B",
++     "index": "a1",
++     "isDeleted": true,
++     "link": null,
++     "locked": false,
++     "opacity": 100,
++     "roughness": 1,
++     "roundness": null,
++     "seed": 1,
++     "strokeColor": "#1e1e1e",
++     "strokeStyle": "solid",
++     "strokeWidth": 2,
++     "type": "rectangle",
++     "updated": 1,
++     "version": 3,
++     "versionNonce": 21720659,
++     "width": 100,
++     "x": 0,
++     "y": 0,
++   },
+  ]
+
+ ❯ excalidraw-app/tests/collab.test.tsx:201:26
+    199|         expect.objectContaining({ ...rect2Props, isDeleted: true }),
+    200|       ]);
+    201|       expect(h.elements).toEqual([expect.objectContaining(rect1Props)]…
+       |                          ^
+    202|     });
+    203|
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: Couldn't generate room key
+ ❯ Module.generateCollaborationLinkData excalidraw-app/data/index.ts:125:11
+    123|
+    124|   if (!roomKey) {
+    125|     throw new Error("Couldn't generate room key");
+       |           ^
+    126|   }
+    127|
+ ❯ Collab.startCollaboration excalidraw-app/collab/Collab.tsx:508:30
+
+This error originated in "excalidraw-app/tests/collab.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "should allow to undo / redo even on force-deleted elements". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯

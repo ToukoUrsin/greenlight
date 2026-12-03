@@ -1,0 +1,131 @@
+        elementsMap,
+        zoom,
+        shouldSnapToOutline,
+        isMidpointSnappingEnabled,
+      ),
+    };
+  } else {
+    binding = {
+      elementId: hoveredElement.id,
+      mode,
+      ...calculateFixedPointForNonElbowArrowBinding(
+        arrow,
+        hoveredElement,
+        startOrEnd,
+        elementsMap,
+        focusPoint,
+      ),
+    };
+  }
+
+  applyBinding(arrow, hoveredElement, binding, startOrEnd, scene);
+};
+
+/**
+ * Whether the arrow's end is bound to an element it's beyond the binding area
+ * of, i.e. that it couldn't be bound to in the editor (e.g. a participant's
+ * header in a sequence diagram, as laid out by mermaid)
+ */
+export const isEndBoundBeyondBindingArea = (
+  arrow: ExcalidrawArrowElement,
+  startOrEnd: "start" | "end",
+  elementsMap: NonDeletedSceneElementsMap,
+  zoom: ElementsState["zoom"],
+): boolean => {
+  const binding =
+    startOrEnd === "start" ? arrow.startBinding : arrow.endBinding;
+  const bindableElement = binding && elementsMap.get(binding.elementId);
+  return (
+    !!bindableElement &&
+    isBindableElement(bindableElement) &&
+    !isPointInBindingArea(
+      LinearElementEditor.getPointAtIndexGlobalCoordinates(
+        arrow,
+        startOrEnd === "start" ? 0 : -1,
+        elementsMap,
+      ),
+      bindableElement,
+      elementsMap,
+      zoom,
+    )
+  );
+};
+
+// how far at least to extend an arrow's end segment looking for what it's
+// bound to (see `getBoundEndExtension`)
+const MIN_BOUND_END_EXTENSION = 100;
+
+/**
+ * Extends the arrow's bound end along its end segment, by the segment's length
+ * (at least MIN_BOUND_END_EXTENSION), to find where it would reach the element
+ * it's bound to, off the element by the binding gap. Moving the end there
+ * restores bindings given to arrows that just fall short of their elements.
+ *
+ * @returns where to move the end to, or null if it doesn't reach the element
+ */
+export const getBoundEndExtension = (
+  arrow: ExcalidrawArrowElement,
+  startOrEnd: "start" | "end",
+  elementsMap: NonDeletedSceneElementsMap,
+): GlobalPoint | null => {
+  const binding =
+    startOrEnd === "start" ? arrow.startBinding : arrow.endBinding;
+  const bindableElement = binding && elementsMap.get(binding.elementId);
+  if (
+    !bindableElement ||
+    !isBindableElement(bindableElement) ||
+    arrow.points.length < 2
+  ) {
+    return null;
+  }
+
+  const end = LinearElementEditor.getPointAtIndexGlobalCoordinates(
+    arrow,
+    startOrEnd === "start" ? 0 : -1,
+    elementsMap,
+  );
+  const adjacent = LinearElementEditor.getPointAtIndexGlobalCoordinates(
+    arrow,
+    startOrEnd !== "start" ? 1 : -2,
+    elementsMap,
+  );
+  const segmentLength = pointDistance(adjacent, end);
+  if (segmentLength < PRECISION) {
+    return null;
+  }
+
+  const extension = lineSegment(
+    end,
+    pointFromVector(
+      vectorScale(
+        vectorNormalize(vectorFromPoint(end, adjacent)),
+        Math.max(segmentLength, MIN_BOUND_END_EXTENSION),
+      ),
+      end,
+    ),
+  );
+  return (
+    intersectElementWithLineSegment(
+      bindableElement,
+      elementsMap,
+      extension,
+      getBindingGap(bindableElement),
+    ).sort((a, b) => pointDistanceSq(a, end) - pointDistanceSq(b, end))[0] ??
+    null
+  );
+};
+
+export const unbindBindingElement = (
+  arrow: ExcalidrawArrowElement,
+  startOrEnd: "start" | "end",
+  scene: Scene,
+): ExcalidrawBindableElement["id"] | null => {
+  const field = startOrEnd === "start" ? "startBinding" : "endBinding";
+  const binding = arrow[field];
+
+  if (binding == null) {
+    return null;
+  }
+
+  const oppositeBinding =
+    arrow[startOrEnd === "start" ? "endBinding" : "startBinding"];

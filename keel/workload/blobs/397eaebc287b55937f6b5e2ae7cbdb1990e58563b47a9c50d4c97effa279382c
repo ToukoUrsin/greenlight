@@ -1,0 +1,124 @@
+zindex.ts
+packages/element/src/zindex.ts:576:export const moveOneLeft = (
+packages/element/src/zindex.ts:584:export const moveOneRight = (
+    } as AppState);
+  });
+
+  return selectedElementIds;
+};
+
+type Actions =
+  | typeof actionBringForward
+  | typeof actionSendBackward
+  | typeof actionBringToFront
+  | typeof actionSendToBack;
+
+const assertZindex = ({
+  elements,
+  appState,
+  operations,
+}: {
+  elements: {
+    id: string;
+    isDeleted?: true;
+    isSelected?: true;
+    groupIds?: string[];
+    containerId?: string;
+    frameId?: ExcalidrawFrameElement["id"];
+    type?: ExcalidrawElementType;
+  }[];
+  appState?: Partial<AppState>;
+  operations: [Actions, string[]][];
+}) => {
+  const selectedElementIds = populateElements(elements, appState);
+  operations.forEach(([action, expected]) => {
+    API.executeAction(action);
+    expect(h.elements.map((element) => element.id)).toEqual(expected);
+    expect(h.state.selectedElementIds).toEqual(selectedElementIds);
+  });
+};
+
+describe("z-index manipulation", () => {
+  beforeEach(async () => {
+    await render(<Excalidraw />);
+  });
+
+  it("send back", () => {
+    assertZindex({
+      elements: [
+        { id: "A" },
+        { id: "B", isDeleted: true },
+        { id: "C", isDeleted: true },
+        { id: "D", isSelected: true },
+      ],
+      operations: [
+        [actionSendBackward, ["D", "A", "B", "C"]],
+        // noop
+        [actionSendBackward, ["D", "A", "B", "C"]],
+      ],
+    });
+
+    assertZindex({
+      elements: [
+        { id: "A", isSelected: true },
+        { id: "B", isSelected: true },
+        { id: "C", isSelected: true },
+      ],
+      operations: [
+        // noop
+        [actionSendBackward, ["A", "B", "C"]],
+      ],
+    });
+
+    assertZindex({
+      elements: [
+        { id: "A", isDeleted: true },
+        { id: "B" },
+        { id: "C", isDeleted: true },
+        { id: "D", isSelected: true },
+      ],
+      operations: [[actionSendBackward, ["A", "D", "B", "C"]]],
+    });
+
+    assertZindex({
+      elements: [
+        { id: "A" },
+        { id: "B", isDeleted: true },
+        { id: "C", isDeleted: true },
+        { id: "D", isSelected: true },
+        { id: "E", isSelected: true },
+        { id: "F" },
+      ],
+      operations: [
+        [actionSendBackward, ["D", "E", "A", "B", "C", "F"]],
+        // noop
+        [actionSendBackward, ["D", "E", "A", "B", "C", "F"]],
+      ],
+    });
+
+    assertZindex({
+      elements: [
+        { id: "A" },
+        { id: "B" },
+        { id: "C", isDeleted: true },
+        { id: "D", isDeleted: true },
+        { id: "E", isSelected: true },
+        { id: "F" },
+        { id: "G", isSelected: true },
+      ],
+      operations: [
+        [actionSendBackward, ["A", "E", "B", "C", "D", "G", "F"]],
+        [actionSendBackward, ["E", "A", "G", "B", "C", "D", "F"]],
+        [actionSendBackward, ["E", "G", "A", "B", "C", "D", "F"]],
+        // noop
+        [actionSendBackward, ["E", "G", "A", "B", "C", "D", "F"]],
+      ],
+    });
+
+    assertZindex({
+      elements: [
+        { id: "A" },
+        { id: "B" },
+        { id: "C", isDeleted: true },
+        { id: "D", isSelected: true },
+        { id: "E", isDeleted: true },

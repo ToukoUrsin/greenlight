@@ -1,0 +1,45 @@
+      expect(h.state.editingGroupId).toBe("A");
+      expect(h.state.selectedGroupIds).not.toEqual({ A: true });
+
+      Keyboard.undo();
+      assertSelectedElements([rect2]);
+      expect(API.getUndoStack().length).toBe(2);
+      expect(API.getRedoStack().length).toBe(1);
+      expect(h.state.editingGroupId).toBe("A");
+      expect(h.state.selectedGroupIds).not.toEqual({ A: true });
+
+      Keyboard.undo();
+      assertSelectedElements([rect1, rect2]);
+      expect(API.getUndoStack().length).toBe(1);
+      expect(API.getRedoStack().length).toBe(2);
+      expect(h.state.editingGroupId).toBeNull();
+      expect(h.state.selectedGroupIds).toEqual({ A: true });
+
+      // outside the editing group, testing duplication
+      Keyboard.withModifierKeys({ ctrl: true }, () => {
+        Keyboard.keyPress("d");
+      });
+      assertSelectedElements([h.elements[2], h.elements[3]]);
+      expect(API.getUndoStack().length).toBe(2);
+      expect(API.getRedoStack().length).toBe(0);
+      expect(h.elements.length).toBe(4);
+      expect(h.state.editingGroupId).toBeNull();
+      expect(h.state.selectedGroupIds).not.toEqual(
+        expect.objectContaining({ A: true }),
+      );
+
+      Keyboard.undo();
+      expect(API.getUndoStack().length).toBe(1);
+      expect(API.getRedoStack().length).toBe(1);
+      expect(h.elements.length).toBe(4);
+      expect(h.elements).toEqual([
+        expect.objectContaining({ id: rect1.id, isDeleted: false }),
+        expect.objectContaining({ id: rect2.id, isDeleted: false }),
+        expect.objectContaining({ [ORIG_ID]: rect1.id, isDeleted: true }),
+        expect.objectContaining({ [ORIG_ID]: rect2.id, isDeleted: true }),
+      ]);
+      expect(h.state.editingGroupId).toBeNull();
+      expect(h.state.selectedGroupIds).toEqual({ A: true });
+
+      Keyboard.redo();
+      expect(API.getUndoStack().length).toBe(2);

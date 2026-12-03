@@ -1,0 +1,108 @@
+   * binding gap derives from it (see `getTextBindingForArrowEndpoint`).
+   */
+  getTextBinding(
+    { arrow, startOrEnd }: ArrowEndpoint,
+    targetStrokeWidth: number,
+  ) {
+    return getTextBindingForArrowEndpoint(
+      arrow,
+      startOrEnd,
+      this.app.scene.getNonDeletedElementsMap(),
+      targetStrokeWidth,
+    );
+  }
+
+  /**
+   * Binds the arrow endpoint to the created text, at the side midpoint the
+   * placement resolved (`getTextBinding`'s `fixedPoint`).
+   */
+  bindText(
+    { arrow, startOrEnd }: ArrowEndpoint,
+    text: NonDeleted<ExcalidrawTextElement>,
+    fixedPoint: FixedPoint,
+  ): void {
+    bindBindingElementToFixedPoint(
+      arrow,
+      text,
+      startOrEnd,
+      fixedPoint,
+      this.app.scene,
+    );
+  }
+
+  /**
+   * A text bound to an arrow endpoint can't be positioned by the drag — the
+   * binding already placed it — so only its width is dragged out. Returns
+   * whether it owned the drag.
+   */
+  maybeDragNewText(
+    newElement: ExcalidrawElement,
+    pointerCoords: { x: number; y: number },
+  ): boolean {
+    if (
+      !isTextElement(newElement) ||
+      !isEndpointBoundText(
+        newElement,
+        this.app.scene.getNonDeletedElementsMap(),
+      )
+    ) {
+      return false;
+    }
+
+    dragNewTextElement({
+      newElement,
+      ...getEndpointBoundTextDragAnchor(newElement),
+      pointerX: pointerCoords.x,
+      zoom: this.app.state.zoom.value,
+      scene: this.app.scene,
+      renderEnvironment: this.app.renderEnvironment,
+    });
+
+    return true;
+  }
+
+  /**
+   * Whether the arrow's label is what a grab at this position would pick up:
+   * the pointer is over the label, and no element stacked above the arrow
+   * owns the hit instead.
+   */
+  isBoundTextGrabbable(
+    element: NonDeletedExcalidrawElement,
+    x: number,
+    y: number,
+  ): boolean {
+    if (
+      !isArrowElement(element) ||
+      !hitElementBoundText(
+----
+      event.type !== EVENT.POINTER_UP ||
+      this.app.state.activeTool.type !== "text"
+    ) {
+      this.cancel();
+      return;
+    }
+    const pointerCoords = viewportCoordsToSceneCoords(event, this.app.state);
+    this.resolvePending(
+      this.isDrag(pointerCoords),
+      pointerCoords,
+      pointerDownState,
+      event,
+    );
+  };
+
+  private isDrag = (pointerCoords: ScenePoint) =>
+    Math.abs(pointerCoords.x - this.pending!.origin.x) *
+      this.app.state.zoom.value >
+    TEXT_AUTOWRAP_THRESHOLD;
+
+  private resolvePending = (
+    isDrag: boolean,
+    pointerCoords: ScenePoint,
+    pointerDownState: PointerDownState,
+    event: PointerEvent,
+  ) => {
+    const { containerId, origin } = this.pending!;
+    this.pending = null;
+
+    // gone mid-press (a collaborator deleted it): nothing to create, but the
+    // click still ends the tool's turn

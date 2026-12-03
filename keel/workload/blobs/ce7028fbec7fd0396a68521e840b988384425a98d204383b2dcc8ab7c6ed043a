@@ -1,0 +1,37 @@
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx (51 tests | 1 failed | 50 skipped) 622ms
+   × regression tests > make a group and duplicate it 621ms
+     → Snapshot `regression tests > make a group and duplicate it > [end of test] number of renders 1` mismatched
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > make a group and duplicate it
+Error: Snapshot `regression tests > make a group and duplicate it > [end of test] number of renders 1` mismatched
+
+Expected: "13"
+Received: "17"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+  Snapshots  1 failed
+ Test Files  1 failed (1)
+      Tests  1 failed | 50 skipped (51)
+   Start at  10:41:05
+   Duration  9.67s (transform 5.24s, setup 500ms, collect 7.52s, tests 622ms, environment 453ms, prepare 143ms)
+
+[ELIFECYCLE] Command failed with exit code 1.
+----
+144:exports[`given element A and group of elements B and given both are selected when user clicks on B, on pointer up only elements from B should be selected > [end of test] number of renders 1`] = `18`;
+585:exports[`given element A and group of elements B and given both are selected when user shift-clicks on B, on pointer up only element A should be selected > [end of test] number of renders 1`] = `16`;
+1005:exports[`regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] number of renders 1`] = `26`;
+1589:exports[`regression tests > Drags selected element when hitting only bounding box and keeps element selected > [end of test] number of renders 1`] = `10`;
+1817:exports[`regression tests > adjusts z order when grouping > [end of test] number of renders 1`] = `15`;

@@ -1,0 +1,23 @@
+41:const ctrlKeyDown = (extra: Partial<KeyboardEventInit> = {}) =>
+42-  fireEvent.keyDown(document, {
+43-    key: "Control",
+44-    code: "ControlLeft",
+45-    ctrlKey: true,
+46-    repeat: false,
+47-    ...extra,
+48-  });
+49-
+50-/** Fire Ctrl (or Meta on Mac) keyup on document (ctrlKey is false on keyup). */
+51:const ctrlKeyUp = () =>
+52-  fireEvent.keyUp(document, {
+53-    key: "Control",
+54-    code: "ControlLeft",
+55-    ctrlKey: false,
+56-  });
+57-
+58-// ---------------------------------------------------------------------------
+59-
+60-describe("Arrow binding – non-default case (bindingPreference: disabled)", () => {
+61-  beforeAll(() => {
+62-    mockBoundingClientRect();
+63-  });

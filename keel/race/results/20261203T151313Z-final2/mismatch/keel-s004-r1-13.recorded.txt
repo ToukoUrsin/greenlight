@@ -1,0 +1,36 @@
+packages/common/src/utils.ts:130:export const getFontFamilyString = ({
+packages/common/src/utils.ts-131-  fontFamily,
+packages/common/src/utils.ts-132-}: {
+packages/common/src/utils.ts-133-  fontFamily: FontFamily;
+packages/common/src/utils.ts-134-}) => {
+packages/common/src/utils.ts-135-  // Custom font - referred to by its generated CSS name, never by the id
+packages/common/src/utils.ts-136-  // itself (see `getCustomFontCSSFamily`), plus the generic fallbacks. Also
+packages/common/src/utils.ts-137-  // covers a string we can't resolve (i.e. a bare "Comic Sans MS" kept by
+packages/common/src/utils.ts-138-  // `restore`): its generated name matches no font, so it renders in the
+packages/common/src/utils.ts-139-  // fallbacks on every machine rather than in whatever happens to be installed
+packages/common/src/utils.ts-140-  if (isCustomFontFamily(fontFamily)) {
+packages/common/src/utils.ts-141-    const fallbacks = getFontFamilyFallbacks(fontFamily);
+packages/common/src/utils.ts-142-    return `${getCustomFontCSSFamily(fontFamily)}${fallbacks
+packages/common/src/utils.ts-143-      .map((x) => `, ${x}`)
+packages/common/src/utils.ts-144-      .join("")}`;
+packages/common/src/utils.ts-145-  }
+packages/common/src/utils.ts-146-
+packages/common/src/utils.ts-147-  for (const [fontFamilyString, id] of Object.entries(FONT_FAMILY)) {
+packages/common/src/utils.ts-148-    if (id === fontFamily) {
+packages/common/src/utils.ts-149-      return `${fontFamilyString}${getFontFamilyFallbacks(id)
+packages/common/src/utils.ts-150-        .map((x) => `, ${x}`)
+packages/common/src/utils.ts-151-        .join("")}`;
+packages/common/src/utils.ts-152-    }
+packages/common/src/utils.ts-153-  }
+packages/common/src/utils.ts-154-  return WINDOWS_EMOJI_FALLBACK_FONT;
+packages/common/src/utils.ts-155-};
+packages/common/src/constants.ts:145:export const FONT_FAMILY = {
+packages/common/src/constants.ts:293:export const FONT_FAMILY_FALLBACKS = {
+packages/common/src/constants.ts:314:): Array<keyof typeof FONT_FAMILY_FALLBACKS> => {
+packages/excalidraw/fonts/Fonts.ts:2:  FONT_FAMILY_FALLBACKS,
+packages/excalidraw/fonts/Fonts.ts:812:        const family = FONT_FAMILY_FALLBACKS[CJK_HAND_DRAWN_FALLBACK_FONT];
+packages/excalidraw/fonts/Fonts.ts:819:        families.unshift(FONT_FAMILY_FALLBACKS[CJK_HAND_DRAWN_FALLBACK_FONT]);
+packages/common/src/font-metadata.ts:4:  FONT_FAMILY_FALLBACKS,
+packages/common/src/font-metadata.ts:123:  [FONT_FAMILY_FALLBACKS.Xiaolai]: {
+packages/common/src/font-metadata.ts:132:  [FONT_FAMILY_FALLBACKS["Segoe UI Emoji"]]: {
+packages/common/src/utils.ts:130:export const getFontFamilyString = ({

@@ -1,0 +1,149 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import type { Fonts } from "../../fonts";
+
+import type { FontProviders, FontSearchResult } from "../../types";
+
+const SEARCH_DEBOUNCE = 200;
+
+export type ProviderSearchResult = FontSearchResult & { providerId: string };
+
+interface FontSearchOptions {
+  fonts: Fonts;
+  fontProviders?: FontProviders;
+  searchTerm: string;
+}
+
+/** the providers' `search` results for the current term, in provider order */
+export const useFontSearch = ({
+  fonts,
+  fontProviders,
+  searchTerm,
+}: FontSearchOptions) => {
+  // `null` marks a failed search
+  const [search, setSearch] = useState<{
+    query: string;
+    results: Map<string, FontSearchResult | null>;
+  } | null>(null);
+  // hosts may pass `fontProviders` inline - re-run on the provider set
+  // (`fonts`, see `AppFonts.onPropsUpdated`), not on every new object
+  const fontProvidersRef = useRef(fontProviders);
+  fontProvidersRef.current = fontProviders;
+  const query = searchTerm.trim();
+
+  useEffect(() => {
+    const providers = Object.entries(fontProvidersRef.current ?? {}).filter(
+      ([, provider]) => provider.search,
+    );
+    if (!query || !providers.length) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const settle = (providerId: string, result: FontSearchResult | null) =>
+      setSearch((prev) => ({
+        query,
+        results: new Map(prev?.query === query ? prev.results : undefined).set(
+          providerId,
+          result,
+        ),
+      }));
+
+    const timeout = setTimeout(() => {
+      for (const [providerId, provider] of providers) {
+        Promise.resolve()
+          .then(() => provider.search!(query, { signal: controller.signal }))
+          .then((result) => {
+            if (!Array.isArray(result?.fonts)) {
+              throw new Error("expected { kind, fonts }");
+            }
+            if (!controller.signal.aborted) {
+              settle(providerId, result);
+            }
+          })
+          .catch((error) => {
+            if (!controller.signal.aborted) {
+              console.error(
+                `font search failed for provider "${providerId}"`,
+                error,
+              );
+              settle(providerId, null);
+            }
+          });
+      }
+    }, SEARCH_DEBOUNCE);
+
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [query, fonts]);
+
+  return useMemo(() => {
+    const results: ProviderSearchResult[] = [];
+    let isSearching = false;
+
+    for (const [providerId, provider] of Object.entries(fontProviders ?? {})) {
+      if (!provider.search) {
+        continue;
+      }
+      const result =
+        search?.query === query ? search.results.get(providerId) : undefined;
+      if (result) {
+        results.push({ ...result, providerId });
+      } else if (result === undefined && query) {
+        // `null` is a failed search, which leaves nothing to wait for
+        isSearching = true;
+      }
+    }
+
+    return { results, isSearching };
+  }, [search, query, fontProviders]);
+};
+1395:    const openAndSearch = async (
+1396-      providers: Record<string, FontProvider>,
+1397-      query: string,
+1398-      elements?: ExcalidrawElement[],
+1399-    ) => {
+1400-      const { queryByTestId } = await render(
+1401-        <Excalidraw
+1402-          handleKeyboardGlobally={true}
+1403-          fontProviders={providers}
+1404-          initialData={{ elements }}
+1405-        />,
+1406-      );
+1407-      Keyboard.keyPress(KEYS.T);
+1408-      fireEvent.click(queryByTestId("font-family-show-fonts")!);
+1409-      const input = document.querySelector<HTMLInputElement>(
+1410-        ".properties-content .QuickSearch__input",
+1411-      )!;
+1412-      fireEvent.input(input, { target: { value: query } });
+1413-      return input;
+1414-    };
+1415-
+1416:    const rowValues = () =>
+1417-      Array.from(
+1418-        document.querySelectorAll<HTMLButtonElement>(
+1419-          ".properties-content .dropdown-menu.fonts button[value]",
+1420-        ),
+1421-        (button) => button.value,
+1422-      );
+1423-
+1424-    it("lists the first matches, selecting one applies it", async () => {
+1425-      vi.spyOn(document.fonts, "check").mockReturnValue(false);
+1426-      vi.spyOn(document.fonts, "load").mockResolvedValue([]);
+1427-      const names = Array.from({ length: 12 }, (_, i) => `Sans ${i}`);
+1428-      await openAndSearch(
+1429-        {
+1430-          "test.provider": {
+1431-            icon: <span />,
+1432-            resolve,
+1433-            availableFonts: ["Sans 0"],
+1434-            search: async () => ({ kind: "match", fonts: names }),
+1435-          },
+1436-        },
+1437-        "sans",
+1438-      );
+1439-
+1440-      expect(await screen.findByText("Search results")).not.toBeNull();
+1441-      // "Sans 0" is listed already, so 11 left - 10 shown

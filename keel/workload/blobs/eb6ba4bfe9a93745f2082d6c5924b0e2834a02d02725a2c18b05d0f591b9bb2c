@@ -1,0 +1,79 @@
+      wasDraggingRef.current = isDragging;
+    }, [isDragging, inputRef]);
+
+    const hoverFontFamily = useCallback(
+      (fontFamily: FontFamily) => {
+        if (
+          isCustomFontFamily(fontFamily) &&
+          !registeredFonts.has(fontFamily)
+        ) {
+          // an unregistered family has no metrics yet, so its hover stays
+          // picker-local until it registers (see the effect below) - but
+          // clear the previous row's canvas preview, or the canvas would keep
+          // showing it under this row's highlight
+          setLocalHoveredFontFamily(fontFamily);
+          onLeave();
+          return;
+        }
+
+        setLocalHoveredFontFamily(null);
+        onHover(fontFamily);
+      },
+      [onHover, onLeave, registeredFonts],
+    );
+
+    // stable for the rows, which re-render only when what they show changes
+    const selectRowFontFamily = useStableCallback((fontFamily: FontFamily) =>
+      selectFontFamily(fontFamily),
+    );
+    const hoverRowFontFamily = useStableCallback(hoverFontFamily);
+
+    const leaveFontFamily = useCallback(() => {
+      setLocalHoveredFontFamily(null);
+      onLeave();
+    }, [onLeave]);
+
+    // Once the family has registered, its hover moves on to the canvas
+    // preview. The picker's own hover is dropped only when that has caught up
+    // (it takes a few renders): in between, the highlight would fall back to
+    // the selected font, and a key pressed right then would carry on from
+    // there - back at the top of the list.
+    const promotedHoverRef = useRef<FontFamily | null>(null);
+    useEffect(() => {
+      if (localHoveredFontFamily === null) {
+        promotedHoverRef.current = null;
+      } else if (hoveredFontFamily === localHoveredFontFamily) {
+        setLocalHoveredFontFamily(null);
+      } else if (
+        isCustomFontFamily(localHoveredFontFamily) &&
+        registeredFonts.has(localHoveredFontFamily) &&
+        promotedHoverRef.current !== localHoveredFontFamily
+      ) {
+        promotedHoverRef.current = localHoveredFontFamily;
+        onHover(localHoveredFontFamily);
+      }
+    }, [localHoveredFontFamily, hoveredFontFamily, onHover, registeredFonts]);
+
+    const {
+      setScrollContainerRef: setRegistrationScrollContainerRef,
+      setFontItemRef,
+    } = useVisibleFontRegistration({
+      fonts,
+      registeredFonts,
+      failedResolutions,
+      enabled: hasFontProviders,
+    });
+    const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+    const setScrollContainerRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        scrollContainerRef.current = node;
+        setRegistrationScrollContainerRef(node);
+      },
+      [setRegistrationScrollContainerRef],
+    );
+
+    const hoveredFont = useMemo(() => {
+      const activeHoveredFontFamily =
+----
+<ROOT>/packages/excalidraw/hooks/useStableCallback.ts:6:export const useStableCallback = <T extends (...args: any[]) => any>(
+<ROOT>/packages/excalidraw/hooks/useStableCallback.ts

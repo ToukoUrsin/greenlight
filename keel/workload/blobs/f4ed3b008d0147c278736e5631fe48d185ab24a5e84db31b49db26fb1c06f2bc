@@ -1,0 +1,34 @@
+Error restoring element: Error: FORBIDDEN!
+Linear element is not normalized Error:
+Error: Image cache update resulted with an error.
+   × z-index manipulation > send back <D>
+   × wrap (w) > wraps texts, keeping labeled containers selected to unwrap next <D>
+   × wrap (w) > brings back the container it made and removed, arrows included <D>
+   × wrap (w) > unbinds the texts of other containers, keeping both selected <D>
+   × wrap (w) > brings the container back where its text was moved <D>
+   × wrap (w) > doesn't count resizing the text as moving it <D>
+   × wrap (w) > brings the container back into the frame its text was moved to <D>
+Error: Image cache update resulted with an error.
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > brings back the container it made and removed, arrows included
+AssertionError: expected true to be false // Object.is equality
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > brings the container back into the frame its text was moved to
+AssertionError: expected null to be 'frame' // Object.is equality
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > brings the container back where its text was moved
+AssertionError: expected { Object (id, type, ...) } to match object { isDeleted: false, x: 95, y: 45 }
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > doesn't count resizing the text as moving it
+AssertionError: expected -5 to be close to 95, received difference is 100, but expected 0.005
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > unbinds the texts of other containers, keeping both selected
+AssertionError: expected { id: 'rect-label', …(38) } to match object { containerId: 'rect', …(1) }
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > wraps texts, keeping labeled containers selected to unwrap next
+AssertionError: expected true to be false // Object.is equality
+
+ Test Files  2 failed | 159 passed (161)
+      Tests  7 failed | 2963 passed | 47 skipped | 1 todo (3018)

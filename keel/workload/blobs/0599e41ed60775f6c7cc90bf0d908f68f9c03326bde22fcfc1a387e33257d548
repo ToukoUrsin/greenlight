@@ -1,0 +1,57 @@
+import {
+  distributeHorizontally,
+  distributeVertically,
+} from "../../actions/index";
+import { defaultLang, setLanguage } from "../../i18n";
+import { Excalidraw } from "../../index";
+
+import { API } from "../helpers/api";
+import { UI, Pointer, Keyboard } from "../helpers/ui";
+import { act, unmountComponent, render } from "../test-utils";
+
+const mouse = new Pointer("mouse");
+
+// Scenario: three rectangles that will be distributed with gaps
+const createAndSelectThreeRectanglesWithGap = () => {
+  UI.clickTool("rectangle");
+  mouse.down();
+  mouse.up(100, 100);
+  mouse.reset();
+
+  UI.clickTool("rectangle");
+  mouse.down(10, 10);
+  mouse.up(100, 100);
+  mouse.reset();
+
+  UI.clickTool("rectangle");
+  mouse.down(300, 300);
+  mouse.up(100, 100);
+  mouse.reset();
+
+  // Last rectangle is selected by default
+  Keyboard.withModifierKeys({ shift: true }, () => {
+    mouse.click(0, 10);
+    mouse.click(10, 0);
+  });
+};
+
+// Scenario: three rectangles that will be distributed by their centers
+const createAndSelectThreeRectanglesWithoutGap = () => {
+  UI.clickTool("rectangle");
+  mouse.down();
+  mouse.up(100, 100);
+  mouse.reset();
+
+  UI.clickTool("rectangle");
+  mouse.down(10, 10);
+  mouse.up(200, 200);
+  mouse.reset();
+
+  UI.clickTool("rectangle");
+packages/excalidraw/actions/actionDistribute.tsx:105:export const distributeVertically = register({
+packages/excalidraw/actions/actionDistribute.tsx:106:  name: "distributeVertically",
+packages/excalidraw/actions/actionDistribute.tsx:107:  label: "labels.distributeVertically",
+packages/excalidraw/actions/actionDistribute.tsx:127:      title={`${t("labels.distributeVertically")} — ${getShortcutKey("Alt+V")}`}
+packages/excalidraw/actions/actionDistribute.tsx:128:      aria-label={t("labels.distributeVertically")}
+packages/excalidraw/actions/index.ts:67:  distributeVertically,
+packages/excalidraw/actions/types.ts:118:  | "distributeVertically"

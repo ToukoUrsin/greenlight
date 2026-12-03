@@ -1,0 +1,101 @@
+910:  public isNavigationEnabled(
+911-    props: Pick<AppProps, "interaction"> = this.props,
+912-  ): boolean {
+913-    if (typeof props.interaction === "object" && props.interaction !== null) {
+914-      return props.interaction.enabled?.navigation === true;
+915-    }
+916-    return props.interaction !== false;
+917-  }
+918-
+--
+2351:              !this.isInteractionEnabled() && this.isNavigationEnabled(),
+2352-            "excalidraw--tools":
+2353-              !this.isInteractionEnabled() &&
+2354-              this.isToolSupported(this.state.activeTool.type),
+2355-            "excalidraw--embeds":
+2356-              !this.isInteractionEnabled() && this.isEmbedsEnabled(),
+2357-            "excalidraw--allow-browser-zoom":
+2358-              !this.isInteractionEnabled() && this.isBrowserZoomEnabled(),
+2359-            "excalidraw--ui-hidden": !this.isDefaultUIEnabled(),
+--
+2670:                            navigationEnabled={this.isNavigationEnabled()}
+2671-                            renderInteractiveSceneCallback={
+2672-                              this.renderInteractiveSceneCallback
+2673-                            }
+2674-                            handleCanvasRef={this.handleInteractiveCanvasRef}
+2675-                            onContextMenu={this.handleCanvasContextMenu}
+2676-                            onClick={this.handleCanvasClick}
+2677-                            onPointerMove={this.handleCanvasPointerMove}
+2678-                            onPointerUp={this.handleCanvasPointerUp}
+--
+----
+515:export const createMinimapEndpoint = (
+516-  postMessage: (message: MinimapOutMessage) => void,
+517-  { requestFrame, cancelFrame }: MinimapScheduler = defaultScheduler,
+518-) => {
+519-  let renderer: MinimapRenderer | null = null;
+520-  let frameId: number | null = null;
+521-  let elementsSeq = -1;
+522-  let reportedSeq = -1;
+523-  let reportedTransform: MinimapTransform | null = null;
+524-
+525-  const render = () => {
+526-    frameId = null;
+527-    // nothing is drawn (nor reported) until the first elements arrive: a
+528-    // minimap fitted to the viewport alone would only flash by, and couldn't
+529-    // be dragged in for the lack of content bounds
+530-    if (!renderer || elementsSeq < 0) {
+531-      return;
+532-    }
+533-    const transform = renderer.render();
+534-    // the editor only needs to know about new elements being rendered (so it
+535-    // can send the next ones) and about the transform changing (to map the
+536-    // pointer). Don't wake it up otherwise, e.g. on each panned frame.
+537-    if (
+538-      reportedSeq !== elementsSeq ||
+539-      !isSameTransform(reportedTransform, transform)
+540-    ) {
+541-      reportedSeq = elementsSeq;
+542-      reportedTransform = transform;
+543-      postMessage({
+544-        type: "frame",
+545-        transform,
+546-        elementsSeq,
+547-        contentBounds: renderer.getContentBounds(),
+548-      });
+549-    }
+550-  };
+551-
+552-  return {
+553-    handle: (message: MinimapInMessage) => {
+554-      switch (message.type) {
+555-        case "init":
+556-          renderer = new MinimapRenderer(message.canvas, message.config);
+557-          break;
+558-        case "config":
+559-          renderer?.setConfig(message.config);
+560-          break;
+561-        case "elements":
+562-          elementsSeq = message.seq;
+563-          renderer?.setElements(message.records);
+564-          break;
+565-        case "viewport":
+566-          renderer?.setViewport(message.viewport);
+567-          break;
+568-        case "lock":
+569-          renderer?.setLockedTransform(message.transform);
+570-          break;
+571-      }
+572-      if (frameId === null) {
+573-        frameId = requestFrame(render);
+574-      }
+575-    },
+576-    destroy: () => {
+577-      if (frameId !== null) {
+578-        cancelFrame(frameId);
+579-        frameId = null;
+580-      }
+581-      renderer = null;
+582-    },
+583-  };
+584-};

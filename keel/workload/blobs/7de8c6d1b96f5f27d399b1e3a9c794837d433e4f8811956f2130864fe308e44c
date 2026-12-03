@@ -1,0 +1,200 @@
+1:import {
+2:  ORIG_ID,
+3:  randomId,
+4:  randomInteger,
+5:  arrayToMap,
+6:  castArray,
+7:  findLastIndex,
+8:  getUpdatedTimestamp,
+9:  isTestEnv,
+10:} from "@excalidraw/common";
+11:
+12:import type { Mutable } from "@excalidraw/common/utility-types";
+13:
+14:import {
+15:  getElementsInGroup,
+16:  getNewGroupIdsForDuplication,
+17:  getSelectedGroupForElement,
+18:} from "./groups";
+19:
+20:import { bindElementsToFramesAfterDuplication } from "./frame";
+21:import { getFrameChildren } from "./frameChildren";
+22:
+23:import { normalizeElementOrder } from "./sortElements";
+24:
+25:import { bumpVersion } from "./mutateElement";
+26:
+27:import {
+28:  hasBoundTextElement,
+29:  isArrowElement,
+30:  isBoundToContainer,
+31:  isFrameLikeElement,
+32:} from "./typeChecks";
+33:
+34:import { getBoundTextElement, getContainerElement } from "./boundText";
+35:
+36:import { fixDuplicatedBindingsAfterDuplication } from "./binding";
+37:
+38:import { ShapeCache } from "./shape";
+39:
+40:import { isNonDeletedElement } from "./sceneElements";
+41:
+42:import type { ElementUpdate } from "./mutateElement";
+43:
+44:import type {
+45:  ElementsMap,
+46:  ExcalidrawArrowElement,
+47:  ExcalidrawElement,
+48:  GroupId,
+49:  NonDeletedExcalidrawElement,
+50:  NonDeletedSceneElementsMap,
+51:} from "./types";
+52:import type { ElementsState } from "./types";
+53:
+54:/**
+55: * Lookups supplied to the host's `props.onDuplicate`, covering just the
+56: * elements taking part in the duplication.
+57: */
+58:export type OnDuplicateData = {
+59:  /** the duplicates, by their id */
+60:  duplicateElements: ReadonlyMap<ExcalidrawElement["id"], ExcalidrawElement>;
+61:  /**
+62:   * The elements the duplicates were made from, by their id.
+63:   *
+64:   * On paste and library insert these are the inserted elements, which aren't
+65:   * part of the scene (though they may share ids with the scene elements they
+66:   * were copied from).
+67:   */
+68:  originalElements: ReadonlyMap<ExcalidrawElement["id"], ExcalidrawElement>;
+69:  /**
+70:   * id of an original -> id of its duplicate (e.g. to remap element ids you
+71:   * keep in `customData`, which the duplicate copied from its original)
+72:   */
+73:  origIdToDuplicateId: ReadonlyMap<
+74:    ExcalidrawElement["id"],
+75:    ExcalidrawElement["id"]
+76:  >;
+77:  /**
+78:   * id of a duplicate -> id of its original (e.g. to look up the original in
+79:   * `originalElements` while modifying the duplicate)
+80:   */
+81:  duplicateIdToOrigId: ReadonlyMap<
+82:    ExcalidrawElement["id"],
+83:    ExcalidrawElement["id"]
+84:  >;
+85:};
+86:
+87:/**
+88: * Duplicate an element, often used in the alt-drag operation.
+89: * Note that this method has gotten a bit complicated since the
+90: * introduction of gruoping/ungrouping elements.
+91: * @param editingGroupId The current group being edited. The new
+92: *                       element will inherit this group and its
+93: *                       parents.
+94: * @param groupIdMapForOperation A Map that maps old group IDs to
+95: *                               duplicated ones. If you are duplicating
+96: *                               multiple elements at once, share this map
+97: *                               amongst all of them
+98: * @param element Element to duplicate
+99: */
+100:export const duplicateElement = <TElement extends ExcalidrawElement>(
+101:  editingGroupId: ElementsState["editingGroupId"],
+102:  groupIdMapForOperation: Map<GroupId, GroupId>,
+103:  element: TElement,
+104:  randomizeSeed?: boolean,
+105:): Readonly<TElement> => {
+106:  const copy = deepCopyElement(element);
+107:
+108:  if (isTestEnv()) {
+109:    __test__defineOrigId(copy, element.id);
+110:  }
+111:
+112:  copy.id = randomId();
+113:  copy.updated = getUpdatedTimestamp();
+114:  copy.created = copy.updated;
+115:  if (randomizeSeed) {
+116:    copy.seed = randomInteger();
+117:    bumpVersion(copy);
+118:  }
+119:
+120:  copy.groupIds = getNewGroupIdsForDuplication(
+121:    copy.groupIds,
+122:    editingGroupId,
+123:    (groupId) => {
+124:      if (!groupIdMapForOperation.has(groupId)) {
+125:        groupIdMapForOperation.set(groupId, randomId());
+126:      }
+127:      return groupIdMapForOperation.get(groupId)!;
+128:    },
+129:  );
+130:  return copy;
+131:};
+132:
+133:export const duplicateElements = (
+134:  opts: {
+135:    elements: readonly ExcalidrawElement[];
+136:    randomizeSeed?: boolean;
+137:    overrides?: (data: {
+138:      duplicateElement: ExcalidrawElement;
+139:      origElement: ExcalidrawElement;
+140:      origIdToDuplicateId: Map<
+141:        ExcalidrawElement["id"],
+142:        ExcalidrawElement["id"]
+143:      >;
+144:    }) => Partial<ExcalidrawElement>;
+145:  } & (
+146:    | {
+147:        /**
+148:         * Duplicates all elements in array.
+149:         *
+150:         * Use this when programmaticaly duplicating elements, without direct
+151:         * user interaction.
+152:         */
+153:        type: "everything";
+154:        // TODO remove/review this once we add frame children order migration
+155:        // and invariant checks
+156:        preserveFrameChildrenOrder?: boolean;
+157:      }
+158:    | {
+159:        /**
+160:         * Duplicates specified elements and inserts them back into the array
+161:         * in specified order.
+162:         *
+163:         * Use this when duplicating Scene elements, during user interaction
+164:         * such as alt-drag or on duplicate action.
+165:         */
+166:        type: "in-place";
+167:        idsOfElementsToDuplicate: Map<
+168:          ExcalidrawElement["id"],
+169:          ExcalidrawElement
+170:        >;
+171:        appState: {
+172:          editingGroupId: ElementsState["editingGroupId"];
+173:          selectedGroupIds: ElementsState["selectedGroupIds"];
+174:        };
+175:      }
+176:  ),
+177:) => {
+178:  let { elements } = opts;
+179:
+180:  const appState =
+181:    "appState" in opts
+182:      ? opts.appState
+183:      : ({
+184:          editingGroupId: null,
+185:          selectedGroupIds: {},
+186:        } as const);
+187:
+188:  // Ids of elements that have already been processed so we don't push them
+189:  // into the array twice if we end up backtracking when retrieving
+190:  // discontiguous group of elements (can happen due to a bug, or in edge
+191:  // cases such as a group containing deleted elements which were not selected).
+192:  //
+193:  // This is not enough to prevent duplicates, so we do a second loop afterwards
+194:  // to remove them.
+195:  //
+196:  // For convenience we mark even the newly created ones even though we don't
+197:  // loop over them.
+198:  const processedIds = new Map<ExcalidrawElement["id"], true>();
+199:  const groupIdMap = new Map();
+200:  const duplicatedElements: NonDeletedExcalidrawElement[] = [];

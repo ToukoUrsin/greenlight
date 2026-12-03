@@ -1,0 +1,49 @@
+        });
+      }
+
+      // an armed bucket fill commits only on a GENUINE pointer up. The
+      // missing-pointer-up cleanup replays this handler with the pointer
+      // DOWN event (e.g. when a second finger lands mid-press — pinch/pan
+      // intent) or with a pointercancel, and a tool switch mid-press orphans
+      // the click — all must discard the fill instead of committing an
+      // unwanted edit.
+      if (
+        childEvent.type === "pointerup" &&
+        this.state.activeTool.type === TOOL_TYPE.bucketfill
+      ) {
+        this.bucketFill.handlePointerUp();
+      } else {
+        this.bucketFill.cancel();
+      }
+      const {
+        newElement,
+        resizingElement,
+        croppingElementId,
+        multiElement,
+        activeTool,
+        isResizing,
+        isRotating,
+        isCropping,
+      } = this.state;
+
+      this.activeResizeHandle = null;
+      this.setState((prevState) => ({
+        isResizing: false,
+        isRotating: false,
+        isCropping: false,
+        resizingElement: null,
+        selectionElement: null,
+        frameToHighlight: null,
+
+      this.savePointer(childEvent.clientX, childEvent.clientY, "up");
+
+      // if current elements are still selected
+      // and the pointer is just over a locked element
+      // do not allow activeLockedId to be set
+
+      const hitElements = pointerDownState.hit.allHitElements;
+
+      const sceneCoords = viewportCoordsToSceneCoords(
+        { clientX: childEvent.clientX, clientY: childEvent.clientY },
+        this.state,
+      );

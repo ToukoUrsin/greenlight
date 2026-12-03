@@ -1,0 +1,80 @@
+     1	import { getStrokeWidthByKey, THEME } from "@excalidraw/common";
+     2	import { clamp, pointFrom } from "@excalidraw/math";
+     3	
+     4	import type { LaserPointerOptions } from "@excalidraw/laser-pointer";
+     5	import type { GlobalPoint } from "@excalidraw/math";
+     6	
+     7	import { AnimatedTrail } from "./animatedTrail";
+     8	
+     9	import type App from "./components/App";
+    10	import type { Trail } from "./animatedTrail";
+    11	
+    12	export class DrawShapeTrail implements Trail {
+    13	  private trail: AnimatedTrail;
+    14	
+    15	  constructor(private app: App) {
+    16	    this.trail = new AnimatedTrail(this.app, {
+    17	      ...this.getTrailOptions(),
+    18	      fill: () =>
+    19	        app.state.theme === THEME.LIGHT
+    20	          ? "rgba(0, 0, 0, 0.2)"
+    21	          : "rgba(255, 255, 255, 0.2)",
+    22	    });
+    23	  }
+    24	
+    25	  private getTrailOptions() {
+    26	    return {
+    27	      simplify: 0,
+    28	      streamline: 0.4,
+    29	      size: 1,
+    30	      sizeMapping: () => {
+    31	        const size = clamp(
+    32	          getStrokeWidthByKey(
+    33	            "line",
+    34	            this.app.state.currentItemStrokeWidthKey,
+    35	          ) *
+    36	            0.65 *
+    37	            this.app.state.zoom.value,
+    38	          1.25,
+    39	          4,
+    40	        );
+    41	        return size;
+    42	      },
+    43	    } as Partial<LaserPointerOptions>;
+    44	  }
+    45	
+    46	  startPath(x: number, y: number): void {
+    47	    this.trail.startPath(y, x);
+    48	  }
+    49	
+    50	  addPointToPath(x: number, y: number): void {
+    51	    this.trail.addPointToPath(x, y);
+    52	  }
+    53	
+    54	  endPath(): void {
+    55	    this.trail.endPath();
+    56	  }
+    57	
+    58	  clearTrails(): void {
+    59	    this.trail.clearTrails();
+    60	  }
+    61	
+    62	  getCurrentPoints(): GlobalPoint[] {
+    63	    const currentTrail = this.trail.getCurrentTrail();
+    64	    if (!currentTrail) {
+    65	      return [];
+    66	    }
+    67	
+    68	    return currentTrail.originalPoints.map(([x, y]) =>
+    69	      pointFrom<GlobalPoint>(x, y),
+    70	    );
+    71	  }
+    72	
+    73	  start(container: SVGSVGElement) {
+    74	    this.trail.start(container);
+    75	  }
+    76	
+    77	  stop() {
+    78	    this.trail.stop();
+    79	  }
+    80	}

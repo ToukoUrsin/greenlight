@@ -1,0 +1,71 @@
+    };
+    arrowStartIsInside: boolean;
+    altFocusPoint: Readonly<GlobalPoint> | null;
+    arrowOtherEndpointInitialBinding: FixedPointBinding | null;
+    /**
+     * Bindable shapes that enclosed the start of the current elbow arrow
+     * creation or endpoint drag gesture (eligible for inside-binding until
+     * the gesture finishes).
+     */
+    elbowDragEnclosingIds: readonly ExcalidrawBindableElement["id"][] | null;
+  }>;
+
+  /** whether you're dragging a point */
+  public readonly isDragging: boolean;
+  public readonly lastUncommittedPoint: LocalPoint | null;
+  public readonly lastCommittedPoint: LocalPoint | null;
+  public readonly pointerOffset: Readonly<{ x: number; y: number }>;
+  public readonly hoverPointIndex: number;
+  public readonly segmentMidPointHoveredCoords: GlobalPoint | null;
+  public readonly hoveredFocusPointBinding: "start" | "end" | null;
+  public readonly draggedFocusPointBinding: "start" | "end" | null;
+  public readonly elbowed: boolean;
+  public readonly customLineAngle: number | null;
+  public readonly isEditing: boolean;
+
+  // @deprecated renamed to initialState because the data is used during linear
+  // element click creation as well (with multiple pointer down events)
+  // @ts-ignore
+  public readonly pointerDownState: never;
+
+  constructor(
+    element: NonDeleted<ExcalidrawLinearElement>,
+    elementsMap: ElementsMap,
+    isEditing: boolean = false,
+  ) {
+    this.elementId = element.id as string & {
+      _brand: "excalidrawLinearElementId";
+    };
+    if (!pointsEqual(element.points[0], pointFrom(0, 0))) {
+      console.error("Linear element is not normalized", Error().stack);
+      mutateElement(
+        element,
+        elementsMap,
+        LinearElementEditor.getNormalizeElementPointsAndCoords(element),
+      );
+    }
+    this.selectedPointsIndices = null;
+    this.lastUncommittedPoint = null;
+    this.lastCommittedPoint = null;
+    this.isDragging = false;
+    this.pointerOffset = { x: 0, y: 0 };
+    this.initialState = {
+      prevSelectedPointsIndices: null,
+      lastClickedPoint: -1,
+      origin: null,
+
+      segmentMidpoint: {
+        value: null,
+        index: null,
+        added: false,
+      },
+      arrowStartIsInside: false,
+      arrowOtherEndpointInitialBinding: null,
+      altFocusPoint: null,
+      elbowDragEnclosingIds: null,
+    };
+    this.hoverPointIndex = -1;
+    this.segmentMidPointHoveredCoords = null;
+    this.hoveredFocusPointBinding = null;
+    this.draggedFocusPointBinding = null;
+    this.elbowed = isElbowArrow(element) && element.elbowed;

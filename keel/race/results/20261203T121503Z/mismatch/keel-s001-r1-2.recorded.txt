@@ -1,0 +1,157 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/crossDocument.test.tsx:93:58
+     91|     try {
+     92|       await waitFor(() =>
+     93|         expect(editor.getAPI()?.getAppState().isLoading).toBe(false),
+       |                                                          ^
+     94|       );
+     95|       act(() => {
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/60]⎯
+
+ FAIL  packages/excalidraw/tests/hostAbstraction.test.tsx > multi-window editors > scopes host objects, scheduling and tooltips to each editor's own realm
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/60]⎯
+
+ FAIL  packages/excalidraw/tests/hostAbstraction.test.tsx > headless (server-side) export > renders a scene with no browser globals, through an injected environment
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/60]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched
+
+Expected: "35"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/60]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > click to select a shape
+Error: Snapshot `regression tests > click to select a shape > [end of test] number of renders 1` mismatched
+
+Expected: "10"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/60]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > key 2 selects rectangle tool
+Error: Snapshot `regression tests > key 2 selects rectangle tool > [end of test] number of renders 1` mismatched
+
+Expected: "6"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/60]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > key r selects rectangle tool
+Error: Snapshot `regression tests > key r selects rectangle tool > [end of test] number of renders 1` mismatched
+
+Expected: "6"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/60]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > key 3 selects diamond tool
+Error: Snapshot `regression tests > key 3 selects diamond tool > [end of test] number of renders 1` mismatched
+
+Expected: "6"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/60]⎯
+
+  Snapshots  6 failed
+             23 obsolete
+             ↳ packages/excalidraw/tests/export.test.tsx
+               · export > exporting svg containing transformed images > svg export output 1
+             ↳ packages/excalidraw/tests/dragCreate.test.tsx
+               · Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 3
+               · Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 4
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > click to select a shape > [end of test] appState 1
+               · regression tests > click to select a shape > [end of test] number of elements 1
+               · regression tests > click to select a shape > [end of test] redo stack 1
+               · regression tests > click to select a shape > [end of test] undo stack 1
+               · regression tests > draw every type of shape > [end of test] appState 1
+               · regression tests > draw every type of shape > [end of test] number of elements 1
+               · regression tests > draw every type of shape > [end of test] redo stack 1
+               · regression tests > draw every type of shape > [end of test] undo stack 1
+               · regression tests > key 2 selects rectangle tool > [end of test] appState 1
+               · regression tests > key 2 selects rectangle tool > [end of test] number of elements 1
+               · regression tests > key 2 selects rectangle tool > [end of test] redo stack 1
+               · regression tests > key 2 selects rectangle tool > [end of test] undo stack 1
+               · regression tests > key 3 selects diamond tool > [end of test] appState 1
+               · regression tests > key 3 selects diamond tool > [end of test] number of elements 1
+               · regression tests > key 3 selects diamond tool > [end of test] redo stack 1
+               · regression tests > key 3 selects diamond tool > [end of test] undo stack 1
+               · regression tests > key r selects rectangle tool > [end of test] appState 1
+               · regression tests > key r selects rectangle tool > [end of test] number of elements 1
+               · regression tests > key r selects rectangle tool > [end of test] redo stack 1
+               · regression tests > key r selects rectangle tool > [end of test] undo stack 1
+
+ Test Files  33 failed | 128 passed (161)
+      Tests  55 failed | 2915 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

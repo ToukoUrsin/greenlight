@@ -1,0 +1,253 @@
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+Dockerfile
+LICENSE
+README.md
+crowdin.yml
+dev-docs
+docker-compose.yml
+examples
+excalidraw-app
+firebase-project
+node_modules
+package.json
+packages
+pnpm-lock.yaml
+pnpm-workspace.yaml
+public
+scripts
+setupTests.ts
+tsconfig.json
+vercel.json
+vitest.config.mts
+{
+  "private": true,
+  "name": "excalidraw-monorepo",
+  "packageManager": "pnpm@11.28.12",
+  "devDependencies": {
+    "@babel/preset-env": "7.26.9",
+    "@excalidraw/common": "workspace:*",
+    "@excalidraw/eslint-config": "1.0.3",
+    "@excalidraw/prettier-config": "1.0.2",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.2.0",
+    "@types/chai": "4.3.0",
+    "@types/jest": "27.4.0",
+    "@types/lodash.throttle": "4.1.7",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "@types/react-dom": "19.0.4",
+    "@types/socket.io-client": "3.0.0",
+    "@vitejs/plugin-react": "3.1.0",
+    "@vitest/coverage-v8": "3.0.7",
+    "@vitest/ui": "2.0.5",
+    "chai": "4.3.6",
+    "dotenv": "16.0.1",
+    "esbuild": "0.19.10",
+    "esbuild-sass-plugin": "2.16.0",
+    "eslint": "7.32.0",
+    "eslint-config-prettier": "8.5.0",
+    "eslint-config-react-app": "7.0.1",
+    "eslint-plugin-import": "2.31.0",
+    "eslint-plugin-prettier": "3.3.1",
+    "fake-indexeddb": "3.1.7",
+    "fonteditor-core": "2.4.0",
+    "http-server": "14.1.1",
+    "husky": "7.0.4",
+    "jest-diff": "29.7.0",
+    "jsdom": "22.1.0",
+    "lint-staged": "12.3.7",
+    "pepjs": "0.5.3",
+    "playwright": "1.58.2",
+    "prettier": "2.6.2",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "vite-plugin-checker": "0.7.2",
+    "vite-plugin-ejs": "1.7.0",
+    "vite-plugin-pwa": "0.21.1",
+    "vite-plugin-svgr": "4.2.0",
+    "vitest": "3.0.6",
+    "vitest-canvas-mock": "0.3.3",
+    "wawoff2": "2.0.1",
+    "which": "4.0.0"
+  },
+  "engines": {
+    "node": ">=22.13.0",
+    "pnpm": ">=11.0.0"
+  },
+  "homepage": ".",
+  "prettier": "@excalidraw/prettier-config",
+  "scripts": {
+    "build:app:docker": "pnpm --dir excalidraw-app build:app:docker",
+    "build:app": "pnpm --dir excalidraw-app build:app",
+    "build:common": "pnpm --dir packages/common build:esm",
+    "build:element": "pnpm --dir packages/element build:esm",
+    "build:history": "pnpm --dir packages/history build:esm",
+    "build:excalidraw": "pnpm --dir packages/excalidraw build:esm",
+    "build:math": "pnpm --dir packages/math build:esm",
+    "build:fractional-indexing": "pnpm --dir packages/fractional-indexing build:esm",
+    "build:laser-pointer": "pnpm --dir packages/laser-pointer build:esm",
+    "build:packages": "pnpm build:common && pnpm build:fractional-indexing && pnpm build:laser-pointer && pnpm build:math && pnpm build:element && pnpm build:history && pnpm build:excalidraw",
+    "build:version": "pnpm --dir excalidraw-app build:version",
+    "stats:bundle": "pnpm --dir excalidraw-app exec cross-env VITE_APP_ENABLE_TRACKING=true vite build --config ../scripts/stats/vite.config.mts",
+    "stats:perf": "node ./scripts/stats/perf.mjs",
+    "stats:compare": "node ./scripts/stats/perf.mjs --compare",
+    "build": "pnpm --dir excalidraw-app build",
+    "build:preview": "pnpm --dir excalidraw-app build:preview",
+    "start": "pnpm --dir excalidraw-app start",
+    "start:production": "pnpm --dir excalidraw-app start:production",
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mgrows leftwards for a right-bound text, pinning its right edge[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mRangeError[22m: Maximum call stack size exceeded[39m
+[90m [2m❯[22m CSSStyleDeclaration._setProperty node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/CSSStyleDeclaration.js:[2m82:43[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1052:10[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m571:19[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m567:22[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set [as font] node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1162:36[22m[39m
+[36m [2m❯[22m updateWysiwygStyle packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m544:14[22m[39m
+    [90m542| [39m      }
+    [90m543| [39m
+    [90m544| [39m      [33mObject[39m[33m.[39m[34massign[39m(editable[33m.[39mstyle[33m,[39m {
+    [90m   | [39m             [31m^[39m
+    [90m545| [39m        font[33m,[39m
+    [90m546| [39m        [90m// must be defined *after* font ¯\_(ツ)_/¯[39m
+[90m [2m❯[22m packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m1448:5[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mdoes not let the drag run back over the arrow[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mRangeError[22m: Maximum call stack size exceeded[39m
+[90m [2m❯[22m CSSStyleDeclaration._setProperty node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/CSSStyleDeclaration.js:[2m82:43[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1052:10[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m571:19[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m567:22[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set [as font] node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1162:36[22m[39m
+[36m [2m❯[22m updateWysiwygStyle packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m544:14[22m[39m
+    [90m542| [39m      }
+    [90m543| [39m
+    [90m544| [39m      [33mObject[39m[33m.[39m[34massign[39m(editable[33m.[39mstyle[33m,[39m {
+    [90m   | [39m             [31m^[39m
+    [90m545| [39m        font[33m,[39m
+    [90m546| [39m        [90m// must be defined *after* font ¯\_(ツ)_/¯[39m
+[90m [2m❯[22m packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m1448:5[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mdoes not let the drag run back over the arrow[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mRangeError[22m: Maximum call stack size exceeded[39m
+[90m [2m❯[22m CSSStyleDeclaration.get [as length] node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/CSSStyleDeclaration.js:[2m222:19[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration._setProperty node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/CSSStyleDeclaration.js:[2m82:43[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1052:10[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m571:19[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m567:22[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set [as font] node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1162:36[22m[39m
+[36m [2m❯[22m updateWysiwygStyle packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m544:14[22m[39m
+    [90m542| [39m      }
+    [90m543| [39m
+    [90m544| [39m      [33mObject[39m[33m.[39m[34massign[39m(editable[33m.[39mstyle[33m,[39m {
+    [90m   | [39m             [31m^[39m
+    [90m545| [39m        font[33m,[39m
+    [90m546| [39m        [90m// must be defined *after* font ¯\_(ツ)_/¯[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mdoes not move the arrow when the text is un-wrapped[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mRangeError[22m: Maximum call stack size exceeded[39m
+[90m [2m❯[22m CSSStyleDeclaration._setProperty node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/CSSStyleDeclaration.js:[2m82:43[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1052:10[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m571:19[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m567:22[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set [as font] node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1162:36[22m[39m
+[36m [2m❯[22m updateWysiwygStyle packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m544:14[22m[39m
+    [90m542| [39m      }
+    [90m543| [39m
+    [90m544| [39m      [33mObject[39m[33m.[39m[34massign[39m(editable[33m.[39mstyle[33m,[39m {
+    [90m   | [39m             [31m^[39m
+    [90m545| [39m        font[33m,[39m
+    [90m546| [39m        [90m// must be defined *after* font ¯\_(ツ)_/¯[39m
+[90m [2m❯[22m packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m1448:5[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mdoes not move the arrow when the text is un-wrapped[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mRangeError[22m: Maximum call stack size exceeded[39m
+[90m [2m❯[22m CSSStyleDeclaration.get [as length] node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/CSSStyleDeclaration.js:[2m222:19[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration._setProperty node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/CSSStyleDeclaration.js:[2m82:43[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1052:10[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m571:19[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m567:22[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set [as font] node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1162:36[22m[39m
+[36m [2m❯[22m updateWysiwygStyle packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m544:14[22m[39m
+    [90m542| [39m      }
+    [90m543| [39m
+    [90m544| [39m      [33mObject[39m[33m.[39m[34massign[39m(editable[33m.[39mstyle[33m,[39m {
+    [90m   | [39m             [31m^[39m
+    [90m545| [39m        font[33m,[39m
+    [90m546| [39m        [90m// must be defined *after* font ¯\_(ツ)_/¯[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mleaves the arrow endpoint where it was[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mRangeError[22m: Maximum call stack size exceeded[39m
+[90m [2m❯[22m CSSStyleDeclaration._setProperty node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/CSSStyleDeclaration.js:[2m82:43[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1052:10[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m571:19[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.<anonymous> node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/parsers.js:[2m567:22[22m[39m
+[90m [2m❯[22m CSSStyleDeclaration.set [as font] node_modules/.pnpm/cssstyle@3.0.0/node_modules/cssstyle/lib/properties.js:[2m1162:36[22m[39m
+[36m [2m❯[22m updateWysiwygStyle packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m544:14[22m[39m
+    [90m542| [39m      }
+    [90m543| [39m
+    [90m544| [39m      [33mObject[39m[33m.[39m[34massign[39m(editable[33m.[39mstyle[33m,[39m {
+    [90m   | [39m             [31m^[39m
+    [90m545| [39m        font[33m,[39m
+    [90m546| [39m        [90m// must be defined *after* font ¯\_(ツ)_/¯[39m
+[90m [2m❯[22m packages/excalidraw/wysiwyg/textWysiwyg.tsx:[2m1448:5[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mleaves the arrow endpoint where it was[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m  Snapshots [22m [1m[32m5 updated [39m[22m
+[2m            [22m [1m[32m1 files removed [39m[22m
+[2m            [22m [1m[32m1 removed[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mMermaidToExcalidraw[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mApp[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m Test <App/> > should show error modal when using brave and measureText API is not working 1
+
+[2m Test Files [22m [1m[31m33 failed[39m[22m[2m | [22m[1m[32m128 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m44 failed[39m[22m[2m | [22m[1m[32m2926 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m     Errors [22m [1m[31m16 errors[39m[22m
+[2m   Start at [22m 12:35:25
+[2m   Duration [22m 176.27s[2m (transform 21.12s, setup 151.31s, collect 751.30s, tests 1324.72s, environment 188.29s, prepare 42.79s)[22m
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

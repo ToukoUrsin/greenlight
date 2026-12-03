@@ -1,0 +1,81 @@
+excalidraw-app/data/index.ts-95-export type SocketUpdateDataIncoming =
+excalidraw-app/data/index.ts-96-  SocketUpdateDataSource[keyof SocketUpdateDataSource];
+excalidraw-app/data/index.ts-97-
+excalidraw-app/data/index.ts-98-export type SocketUpdateData =
+excalidraw-app/data/index.ts-99-  SocketUpdateDataSource[keyof SocketUpdateDataSource] & {
+excalidraw-app/data/index.ts-100-    _brand: "socketUpdateData";
+excalidraw-app/data/index.ts-101-  };
+excalidraw-app/data/index.ts-102-
+excalidraw-app/data/index.ts-103-const RE_COLLAB_LINK = /^#room=([a-zA-Z0-9_-]+),([a-zA-Z0-9_-]+)$/;
+excalidraw-app/data/index.ts-104-
+excalidraw-app/data/index.ts-105-export const isCollaborationLink = (link: string) => {
+excalidraw-app/data/index.ts-106-  const hash = new URL(link).hash;
+excalidraw-app/data/index.ts-107-  return RE_COLLAB_LINK.test(hash);
+excalidraw-app/data/index.ts-108-};
+excalidraw-app/data/index.ts-109-
+excalidraw-app/data/index.ts-110-export const getCollaborationLinkData = (link: string) => {
+excalidraw-app/data/index.ts-111-  const hash = new URL(link).hash;
+excalidraw-app/data/index.ts-112-  const match = hash.match(RE_COLLAB_LINK);
+excalidraw-app/data/index.ts-113-  if (match && match[2].length !== 22) {
+excalidraw-app/data/index.ts-114-    window.alert(t("alerts.invalidEncryptionKey"));
+excalidraw-app/data/index.ts-115-    return null;
+excalidraw-app/data/index.ts-116-  }
+excalidraw-app/data/index.ts-117-  return match ? { roomId: match[1], roomKey: match[2] } : null;
+excalidraw-app/data/index.ts-118-};
+excalidraw-app/data/index.ts-119-
+excalidraw-app/data/index.ts-120-export const generateCollaborationLinkData = async () => {
+excalidraw-app/data/index.ts-121-  const roomId = await generateRoomId();
+excalidraw-app/data/index.ts-122-  const roomKey = await generateEncryptionKey();
+excalidraw-app/data/index.ts-123-
+excalidraw-app/data/index.ts-124-  if (!roomKey) {
+excalidraw-app/data/index.ts:125:    throw new Error("Couldn't generate room key");
+excalidraw-app/data/index.ts:7:  generateEncryptionKey,
+excalidraw-app/data/index.ts-8-  IV_LENGTH_BYTES,
+excalidraw-app/data/index.ts-9-} from "@excalidraw/excalidraw/data/encryption";
+excalidraw-app/data/index.ts-10-import { serializeAsJSON } from "@excalidraw/excalidraw/data/json";
+excalidraw-app/data/index.ts-11-import { isInitializedImageElement } from "@excalidraw/element";
+excalidraw-app/data/index.ts-12-import { t } from "@excalidraw/excalidraw/i18n";
+excalidraw-app/data/index.ts-13-import { bytesToHexString } from "@excalidraw/common";
+excalidraw-app/data/index.ts-14-
+excalidraw-app/data/index.ts-15-import type { UserIdleState } from "@excalidraw/common";
+excalidraw-app/data/index.ts-16-import type { ImportedDataState } from "@excalidraw/excalidraw/data/types";
+excalidraw-app/data/index.ts-17-import type { SceneBounds } from "@excalidraw/element";
+excalidraw-app/data/index.ts-18-import type {
+excalidraw-app/data/index.ts-19-  ExcalidrawElement,
+--
+excalidraw-app/data/index.ts:40:const generateRoomId = async () => {
+excalidraw-app/data/index.ts-41-  const buffer = new Uint8Array(ROOM_ID_BYTES);
+excalidraw-app/data/index.ts-42-  window.crypto.getRandomValues(buffer);
+excalidraw-app/data/index.ts-43-  return bytesToHexString(buffer);
+excalidraw-app/data/index.ts-44-};
+excalidraw-app/data/index.ts-45-
+excalidraw-app/data/index.ts-46-export type EncryptedData = {
+excalidraw-app/data/index.ts-47-  data: ArrayBuffer;
+excalidraw-app/data/index.ts-48-  iv: Uint8Array;
+excalidraw-app/data/index.ts-49-};
+excalidraw-app/data/index.ts-50-
+excalidraw-app/data/index.ts-51-export type SocketUpdateDataSource = {
+excalidraw-app/data/index.ts-52-  INVALID_RESPONSE: {
+--
+excalidraw-app/data/index.ts:121:  const roomId = await generateRoomId();
+excalidraw-app/data/index.ts:122:  const roomKey = await generateEncryptionKey();
+excalidraw-app/data/index.ts-123-
+excalidraw-app/data/index.ts-124-  if (!roomKey) {
+excalidraw-app/data/index.ts-125-    throw new Error("Couldn't generate room key");
+excalidraw-app/data/index.ts-126-  }
+excalidraw-app/data/index.ts-127-
+excalidraw-app/data/index.ts-128-  return { roomId, roomKey };
+excalidraw-app/data/index.ts-129-};
+excalidraw-app/data/index.ts-130-
+excalidraw-app/data/index.ts-131-export const getCollaborationLink = (data: {
+excalidraw-app/data/index.ts-132-  roomId: string;
+excalidraw-app/data/index.ts-133-  roomKey: string;
+excalidraw-app/data/index.ts-134-}) => {
+--
+excalidraw-app/data/index.ts:225:  const encryptionKey = await generateEncryptionKey("string");
+excalidraw-app/data/index.ts-226-
+excalidraw-app/data/index.ts-227-  const payload = await compressData(
+excalidraw-app/data/index.ts-228-    new TextEncoder().encode(
+excalidraw-app/data/index.ts-229-      serializeAsJSON(elements, appState, files, "database"),
+excalidraw-app/data/index.ts-230-    ),
+excalidraw-app/data/index.ts-231-    { encryptionKey },

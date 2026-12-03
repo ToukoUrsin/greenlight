@@ -1,0 +1,149 @@
+[31m+ Received[39m
+
+[32m- 12[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m451:20[22m[39m
+    [90m449| [39m        [33m.[39m[34mfilter[39m((text)[33m:[39m text is string [33m=>[39m [35mtypeof[39m text [33m===[39m [32m"string"[39m)[33m;[39m
+    [90m450| [39m
+    [90m451| [39m      [34mexpect[39m(bars)[33m.[39m[34mtoHaveLength[39m(
+    [90m   | [39m                   [31m^[39m
+    [90m452| [39m        parsedSpreadsheet[33m.[39mseries[[34m0[39m][33m.[39mvalues[33m.[39mlength [33m*[39m
+    [90m453| [39m          parsedSpreadsheet[33m.[39mseries[33m.[39mlength[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22mmakes multi-series bar charts wider than single-series bar charts
+[31m[1mAssertionError[22m: expected 128 to be greater than 128[39m
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m488:44[22m[39m
+    [90m486| [39m        )[33m?.[39mwidth [33m||[39m [34m0[39m[33m;[39m
+    [90m487| [39m
+    [90m488| [39m      [34mexpect[39m([34mgetXAxisWidth[39m(multiElements))[33m.[39m[34mtoBeGreaterThan[39m(
+    [90m   | [39m                                           [31m^[39m
+    [90m489| [39m        [34mgetXAxisWidth[39m(singleElements)[33m,[39m
+    [90m490| [39m      )[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22mwraps grouped bar labels with spaces and still ellipsifies long single words
+[31m[1mAssertionError[22m: expected undefined to be defined[39m
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m555:29[22m[39m
+    [90m553| [39m      )[33m;[39m
+    [90m554| [39m
+    [90m555| [39m      [34mexpect[39m(longWordLabel)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m556| [39m      [34mexpect[39m(longWordLabel[33m?.[39mtext)[33m.[39m[34mtoContain[39m([32m"..."[39m)[33m;[39m
+    [90m557| [39m      [34mexpect[39m(longWordLabel[33m?.[39moriginalText)[33m.[39m[34mtoBe[39m(longWordLabel[33m?.[39mtext)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22mkeeps single-series bar x-axis labels below axis and avoids neighbor overlap
+[31m[1mAssertionError[22m: expected [] to have a length of 10 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 10[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m595:26[22m[39m
+    [90m593| [39m      )[33m;[39m
+    [90m594| [39m
+    [90m595| [39m      [34mexpect[39m(axisLabels)[33m.[39m[34mtoHaveLength[39m(spreadsheet[33m.[39mlabels[33m![39m[33m.[39mlength)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m596| [39m
+    [90m597| [39m      [35mconst[39m bounds [33m=[39m axisLabels[33m.[39m[34mmap[39m(getRotatedBounds)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22mrenders one closed polygon line per radar series
+[31m[1mAssertionError[22m: expected [] to have a length of 3 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m804:30[22m[39m
+    [90m802| [39m      )[33m;[39m
+    [90m803| [39m
+    [90m804| [39m      [34mexpect[39m(seriesPolygons)[33m.[39m[34mtoHaveLength[39m([34m3[39m)[33m;[39m
+    [90m   | [39m                             [31m^[39m
+    [90m805| [39m      [35mfor[39m ([35mconst[39m polygon [35mof[39m seriesPolygons) {
+    [90m806| [39m        [34mexpect[39m(polygon[33m.[39mpoints[[34m0[39m])[33m.[39m[34mtoEqual[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22mnormalizes multi-series radar values with global scale
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'points')[39m
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m838:27[22m[39m
+    [90m836| [39m      [90m// On alpha axis, second series is about ~1.9x first series.[39m
+    [90m837| [39m      [35mconst[39m alphaRatio [33m=[39m
+    [90m838| [39m        [34mgetRadius[39m(series2[33m.[39mpoints[[34m0[39m][33m![39m) [33m/[39m [34mgetRadius[39m(series1[33m.[39mpoints[[34m0[39m][33m![39m)[33m;[39m
+    [90m   | [39m                          [31m^[39m
+    [90m839| [39m      [34mexpect[39m(alphaRatio)[33m.[39m[34mtoBeCloseTo[39m([34m76000[39m [33m/[39m [34m40000[39m[33m,[39m [34m1[39m)[33m;[39m
+    [90m840| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22muses log normalization for highly skewed single-series radar data
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'points')[39m
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m895:45[22m[39m
+    [90m893| [39m        [33mMath[39m[33m.[39m[34mhypot[39m(point[[34m0[39m][33m,[39m point[[34m1[39m])[33m;[39m
+    [90m894| [39m
+    [90m895| [39m      [35mconst[39m alphaRadius [33m=[39m [34mgetRadius[39m(polygon[33m.[39mpoints[[34m0[39m][33m![39m)[33m;[39m
+    [90m   | [39m                                            [31m^[39m
+    [90m896| [39m      [35mconst[39m epsilonRadius [33m=[39m [34mgetRadius[39m(polygon[33m.[39mpoints[[34m4[39m][33m![39m)[33m;[39m
+    [90m897| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22mdoes not render 0/max value labels for radar charts
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m920:68[22m[39m
+    [90m918| [39m      )[33m;[39m
+    [90m919| [39m
+    [90m920| [39m      expect(textElements.some((element) => element.text === "0")).toB…
+    [90m   | [39m                                                                   [31m^[39m
+    [90m921| [39m      [34mexpect[39m(
+    [90m922| [39m        textElements[33m.[39m[34msome[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22mwraps long radar axis labels instead of ellipsifying
+[31m[1mAssertionError[22m: expected 0 to be greater than 0[39m
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m963:40[22m[39m
+    [90m961| [39m      )[33m;[39m
+    [90m962| [39m
+    [90m963| [39m      [34mexpect[39m(wrappedAxisLabels[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m   | [39m                                       [31m^[39m
+    [90m964| [39m      [34mexpect[39m(
+    [90m965| [39m        wrappedAxisLabels[33m.[39m[34mevery[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mrenderSpreadsheet[2m > [22mpositions radar title with vertical clearance above axis labels
+[31m[1mAssertionError[22m: expected -331.3 to be less than -333[39m
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m1074:40[22m[39m
+    [90m1072| [39m
+    [90m1073| [39m      [34mexpect[39m(title)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m1074| [39m      [34mexpect[39m(title[33m![39m[33m.[39my [33m+[39m title[33m![39m[33m.[39mheight)[33m.[39m[34mtoBeLessThan[39m(topAxisLabelY [33m-[39m [34m4[39m)[33m;[39m
+    [90m   | [39m                                       [31m^[39m
+    [90m1075| [39m    })[33m;[39m
+    [90m1076| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m160 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m12 failed[39m[22m[2m | [22m[1m[32m2958 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 10:18:32
+[2m   Duration [22m 92.75s[2m (transform 12.17s, setup 77.94s, collect 412.52s, tests 660.26s, environment 104.31s, prepare 23.15s)[22m

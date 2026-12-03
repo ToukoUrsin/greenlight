@@ -1,0 +1,91 @@
+packages/excalidraw/types.ts:393:  openMenu: "canvas" | null;
+packages/excalidraw/appState.ts:105:    openMenu: null,
+packages/excalidraw/appState.ts:262:  openMenu: { browser: true, export: false, server: false },
+packages/excalidraw/actions/actionNavigate.tsx:56:        openMenu: appState.openMenu === "canvas" ? null : appState.openMenu,
+packages/excalidraw/actions/actionMenu.tsx:28:        openMenu: null,
+packages/excalidraw/components/MobileMenu.tsx:137:    !appState.openMenu &&
+packages/excalidraw/components/Toolbar.tsx:111:          setAppState({ openMenu: null, openPopup: null });
+packages/excalidraw/components/ConfirmDialog.tsx:50:            setAppState({ openMenu: null });
+packages/excalidraw/components/ConfirmDialog.tsx:66:            setAppState({ openMenu: null });
+packages/excalidraw/components/hyperlink/Hyperlink.tsx:304:    appState.openMenu ||
+packages/excalidraw/components/Sidebar/SidebarTrigger.tsx:40:          openMenu: null,
+packages/excalidraw/actions/actionLink.tsx:34:        openMenu: null,
+packages/excalidraw/components/CommandPalette/CommandPalette.tsx:506:              openMenu: prevState.openMenu === "canvas" ? null : "canvas",
+packages/excalidraw/components/MobileToolbar.tsx:243:            setAppState({ openMenu: null, openPopup: null });
+packages/excalidraw/components/App.tsx:3323:      openMenu: this.isInteractionEnabled() ? this.state.openMenu : null,
+packages/excalidraw/components/ElementCanvasButtons.tsx:48:    appState.openMenu ||
+packages/excalidraw/components/main-menu/MainMenu.tsx:42:          <DropdownMenu open={appState.openMenu === "canvas"}>
+packages/excalidraw/components/main-menu/MainMenu.tsx:46:                  openMenu: appState.openMenu === "canvas" ? null : "canvas",
+packages/excalidraw/components/main-menu/MainMenu.tsx:57:              onClickOutside={() => setAppState({ openMenu: null })}
+packages/excalidraw/components/main-menu/MainMenu.tsx:59:                setAppState({ openMenu: null });
+packages/excalidraw/components/Dialog.tsx:100:    setAppState({ openMenu: null });
+packages/excalidraw/components/Actions.tsx:967:          setAppState({ openMenu: null, openPopup: null });
+----
+                // it back
+                event.shiftKey
+                ? ev.key.toUpperCase()
+                : ev.key.toLowerCase()
+              : value;
+          },
+        });
+      }
+
+      if (!isInputLike(event.target)) {
+        if (
+          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+          this.state.croppingElementId
+        ) {
+          this.finishImageCropping();
+          return;
+        }
+
+        const selectedElements = getSelectedElements(
+          this.scene.getNonDeletedElementsMap(),
+          this.state,
+        );
+
+        if (
+          selectedElements.length === 1 &&
+          isImageElement(selectedElements[0]) &&
+          event.key === KEYS.ENTER
+        ) {
+          this.startImageCropping(selectedElements[0]);
+          return;
+        }
+
+        // Shape switching
+        if (
+          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+          editorJotaiStore.get(convertElementTypePopupAtom)
+        ) {
+          // only close the popup — don't fall through to deselecting (Esc)
+          // or entering text/line editing (Enter)
+          event.preventDefault();
+          this.updateEditorAtom(convertElementTypePopupAtom, null);
+          this.focusContainer();
+          return;
+        } else if (
+          event.key === KEYS.TAB &&
+          (this.ownerDocument.activeElement ===
+----
+        return;
+      }
+
+      // view mode hardcoded from upstream -> disable tool switching for now
+      const shouldPreventToolSwitching = this.props.viewModeEnabled === true;
+
+      if (
+        !shouldPreventToolSwitching &&
+        this.state.viewModeEnabled &&
+        event.key === KEYS.ESCAPE
+      ) {
+        this.setActiveTool({ type: "selection" });
+        return;
+      }
+
+      if (
+        !shouldPreventToolSwitching &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.metaKey &&
+        !this.state.newElement &&

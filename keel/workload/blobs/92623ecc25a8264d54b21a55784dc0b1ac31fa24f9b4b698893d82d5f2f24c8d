@@ -1,0 +1,43 @@
+packages/element/src/transform.ts
+40:  bindBindingElement,
+41:  bindBindingElementToFixedPoint,
+42:  calculateFixedPointForNonElbowArrowBinding,
+44:  isEndBoundBeyondBindingArea,
+45:  unbindBindingElement,
+339:  // (binding shortens a bound one)
+348:// extended past the end, with the end on its outline, so the arrow points
+395:const bindLinearElementToElement = (
+412:    startBinding: linearElement?.startBinding || null,
+413:    endBinding: linearElement.endBinding || null,
+499:      bindBindingElement(
+517:        console.error(`No element for end binding with id ${end.id} found`);
+542:            `No text found for end binding text element for ${linearElement.id}`,
+593:      bindBindingElement(
+678:  // too short to clear both ends: as close to both as it can be
+920:              bindLinearElementToElement(
+947:                bindLinearElementToElement(
+985:    // unless it just falls short of it: then extend it onto it. Decide for
+988:    const extendedEnds: PointsPositionUpdates = new Map();
+989:    const extendedEndPoints = new Map<"start" | "end", GlobalPoint>();
+992:        !isEndBoundBeyondBindingArea(
+1001:      const extendedEnd = getBoundEndExtension(
+1006:      if (extendedEnd) {
+1007:        extendedEndPoints.set(startOrEnd, extendedEnd);
+1008:        extendedEnds.set(startOrEnd === "start" ? 0 : arrow.points.length - 1, {
+1011:            extendedEnd,
+1017:      const elementId = unbindBindingElement(arrow, startOrEnd, scene);
+1025:    if (extendedEnds.size) {
+1026:      // moving an end reroutes elbow arrows from both their bindings, which
+1028:      // so rebind them first: extended ends where they're extended to
+1032:            startOrEnd === "start" ? arrow.startBinding : arrow.endBinding;
+1038:          const extendedEnd = extendedEndPoints.get(startOrEnd);
+1039:          if (extendedEnd) {
+1040:            bindBindingElementToFixedPoint(
+1044:              calculateFixedPointForNonElbowArrowBinding(
+1049:                extendedEnd,
+1054:            bindBindingElement(
+1067:      LinearElementEditor.movePoints(arrow, scene, extendedEnds);
+1074:        startOrEnd === "start" ? arrow.startBinding : arrow.endBinding;
+1078:        bindBindingElement(
+1089:      ![arrow.startBinding, arrow.endBinding].some(
+1111:    // placing an arrow shortens its path, so its label's `labelPosition` would

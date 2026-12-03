@@ -1,0 +1,106 @@
+  }
+
+  return (
+    Object.entries(FONT_FAMILY).find(([, id]) => id === fontFamily)?.[0] ??
+    registeredFont?.fontFaces[0]?.family ??
+    "Unknown"
+  );
+};
+
+interface FontCatalogOptions {
+  fonts: Fonts;
+  fontProviders?: FontProviders;
+  registeredFonts: Fonts["registered"];
+  failedResolutions: ReadonlyMap<string, unknown>;
+  selectedFontFamily: FontFamily | null;
+  hoveredFontFamily: FontFamily | null;
+  /** the user's favorites - see `ExcalidrawProps.fontFavorites` */
+  favoriteFamilies: ReadonlySet<FontFamily>;
+  /** fonts loaded on demand, in the order they arrived - see `useMoreFonts` */
+  moreFonts: readonly MoreFont[];
+  resolvingFamily: CustomFontFamily | null;
+  searchTerm: string;
+  searchResults: readonly ProviderSearchResult[];
+  showDeprecatedFonts: boolean;
+}
+
+export const useFontCatalog = ({
+  fonts,
+  fontProviders,
+  registeredFonts,
+  failedResolutions,
+  selectedFontFamily,
+  hoveredFontFamily,
+  favoriteFamilies,
+  moreFonts,
+  resolvingFamily,
+  searchTerm,
+  searchResults,
+  showDeprecatedFonts,
+}: FontCatalogOptions) => {
+  // a hover preview rewrites the selection's family, so the scene groups follow
+  // the registry only while there is none (and catch up once it ends)
+  const [sceneRegisteredFonts, setSceneRegisteredFonts] =
+    useState(registeredFonts);
+  if (hoveredFontFamily == null && sceneRegisteredFonts !== registeredFonts) {
+    setSceneRegisteredFonts(registeredFonts);
+  }
+
+  // the families of the elements on canvas - the current one (what the next
+  // text gets) isn't the scene's until an element uses it
+  const sceneFamilies = useMemo(
+    () => new Set(fonts.getSceneFamilies()),
+    // refresh after selection without recalculating on hover. `registeredFonts`
+    // additionally refreshes the groups when a scene-only custom family arrives
+    // while the picker is open (i.e. collab, paste), registering on load
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedFontFamily, sceneRegisteredFonts],
+  );
+
+  const getCustomFontStatus = useCallback(
+    (family: CustomFontFamily) => {
+      if (resolvingFamily === family) {
+        return "loading" as const;
+      }
+      const parsed = parseProviderFontFamily(family);
+      // own-property check: "toString:Foo" must not match an inherited
+      // `Object.prototype` member as a provider
+      if (
+        !parsed ||
+        !fontProviders ||
+        !Object.hasOwn(fontProviders, parsed.providerId)
+      ) {
+        return "unsupported" as const;
+      }
+      return failedResolutions.has(family) ? ("failed" as const) : undefined;
+    },
+    [fontProviders, failedResolutions, resolvingFamily],
+  );
+
+  const resultFamilies = useMemo(
+    () =>
+      new Set(
+        searchResults.flatMap(({ providerId, fonts }) =>
+          getProvidedFonts(fonts).map(({ id }) =>
+            createProviderFontFamily(providerId, id),
+          ),
+        ),
+      ),
+    [searchResults],
+  );
+
+  // what a provider says about a family arrives after the row it changes the
+  // icon of
+  const [providerInfoVersion, onProviderInfoChange] = useReducer(
+    (version: number) => version + 1,
+    0,
+  );
+  const getIcon = useMemo(() => {
+    // a new function per version: the lists below rebuild with the new icons
+    void providerInfoVersion;
+    return (fontFamily: FontFamily) =>
+      getFontFamilyIcon(fontFamily, fontProviders);
+  }, [fontProviders, providerInfoVersion]);
+
+  const { allFonts, moreOnlyFamilies } = useMemo(() => {
+    const descriptors = new Map<FontFamily, FontDescriptor>();

@@ -1,0 +1,74 @@
+ ✓ packages/excalidraw/tests/selection.test.tsx (68 tests | 1 skipped) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/stickyNotes.test.tsx (37 tests) <D>
+ ✓ packages/excalidraw/tests/tool.test.tsx (21 tests) <D>
+ ✓ packages/excalidraw/tests/toolDrag.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/tooltip.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/viewMode.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/wheel.test.tsx (26 tests) <D>
+ ✓ packages/excalidraw/tests/wrap.test.tsx (24 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx (12 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx (164 tests | 1 skipped) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/ellipse.test.ts (8 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/pca.test.ts (16 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/polygon.test.ts (11 tests) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/export.test.ts (19 tests) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > keeps a retried selection committed during a hover preview
+AssertionError: expected 'test.provider:StaleHover' not to be 'test.provider:StaleHover' // Object.is equality
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1219:53
+    1217|       fireEvent.mouseMove(findBuiltinRow());
+    1218|       await waitFor(() =>
+    1219|         expect(API.getElement(text).fontFamily).not.toBe(
+       |                                                     ^
+    1220|           "test.provider:StaleHover",
+    1221|         ),
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > keeps scene groups free of a hover preview while fonts register
+AssertionError: expected [ 'Comic Shanns' ] to deeply equal [ 'Nunito' ]
+
+- Expected
++ Received
+
+  [
+-   "Nunito",
++   "Comic Shanns",
+  ]
+
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1087:36
+    1085|       });
+    1086|
+    1087|       expect(getSceneGroupFonts()).toEqual(["Nunito"]);
+       |                                    ^
+    1088|
+    1089|       fireEvent.pointerLeave(document.querySelector(".properties-conte…
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > list > scrolls to the highlighted font on open and on keyboard navigation only
+AssertionError: expected "spy" to be called 2 times, but got 1 times
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:2116:52
+    2114|         // the keyboard moves the highlight where the pointer isn't
+    2115|         fireEvent.keyDown(popup, { key: KEYS.ARROW_DOWN });
+    2116|         await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTim…
+       |                                                    ^
+    2117|         expect(scrollIntoView.mock.contexts[1]).toBe(getRow("Nunito"));
+    2118|       } finally {
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  3 failed | 2967 passed | 47 skipped | 1 todo (3018)

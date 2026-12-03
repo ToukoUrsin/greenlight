@@ -1,0 +1,55 @@
+3217:    if (this.maybeHandlePageScrollKeyDown(event)) {
+3218-      // the editor consumes the input — the page must not scroll along
+3219-      event.preventDefault();
+3220-      return;
+3221-    }
+3222-    this.actionManager.handleKeyDown(event);
+3223-  };
+3224-
+3225-  /**
+3226-   * PageUp/PageDown scroll the canvas by a page — vertically, or
+3227-   * horizontally with shift. Respects `appState.scrollConstraints`
+3228-   * (via `viewport.translate`).
+3229-   */
+3230:  private maybeHandlePageScrollKeyDown = (
+3231-    event: KeyboardEvent | React.KeyboardEvent,
+3232-  ): boolean => {
+3233-    if (event.key !== KEYS.PAGE_UP && event.key !== KEYS.PAGE_DOWN) {
+3234-      return false;
+3235-    }
+3236-    let offset =
+3237-      (event.shiftKey ? this.state.width : this.state.height) /
+3238-      this.state.zoom.value;
+3239-    if (event.key === KEYS.PAGE_DOWN) {
+3240-      offset = -offset;
+3241-    }
+3242-    if (event.shiftKey) {
+3243-      this.viewport.translate((state) => ({
+3244-        scrollX: state.scrollX + offset,
+3245-      }));
+3246-    } else {
+3247-      this.viewport.translate((state) => ({
+3248-        scrollY: state.scrollY + offset,
+3249-      }));
+3250-    }
+3251-    return true;
+3252-  };
+3253-
+3254-  private preventBrowserZoomKeyDown = (event: KeyboardEvent) => {
+3255-    if (
+--
+----
+packages/excalidraw/components/App.flowchart.ts:54:  handleKeyEvent = (event: React.KeyboardEvent | KeyboardEvent): boolean => {
+packages/excalidraw/components/App.flowchart.ts-55-    const operation = this.resolveKeyboardEventToOperation(event);
+packages/excalidraw/components/App.flowchart.ts-56-
+packages/excalidraw/components/App.flowchart.ts-57-    switch (operation.type) {
+packages/excalidraw/components/App.flowchart.ts-58-      case "none":
+packages/excalidraw/components/App.flowchart.ts-59-        return false;
+packages/excalidraw/components/App.flowchart.ts-60-      case "canceled":
+packages/excalidraw/components/App.flowchart.ts-61-        this.app.triggerRender(true);
+packages/excalidraw/components/App.flowchart.ts-62-        return true;
+packages/excalidraw/components/App.flowchart.ts-63-      case "creating":
+packages/excalidraw/components/App.flowchart.ts-64-        event.preventDefault();
+packages/excalidraw/components/App.flowchart.ts-65-        if (operation.pending.length) {
+packages/excalidraw/components/App.flowchart.ts-66-          this.app.revealIfHidden(operation.pending);
+App.flowchart.ts

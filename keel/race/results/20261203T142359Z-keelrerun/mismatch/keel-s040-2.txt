@@ -1,0 +1,89 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+# Guidelines
+
+- For new DOM/browser API usage, use `app.ownerDocument` and `app.ownerWindow` instead of globals; without `app`, derive them from the mounted node's `ownerDocument` and its `defaultView`.
+- When overriding properties of an existing type, prefer `Merge<Base, Overrides>` from `@excalidraw/common/utility-types` over `Omit<Base, keyof Overrides> & Overrides`.
+
+# Crowdin (translations)
+
+Crowdin is the source of truth for `packages/excalidraw/locales/*.json` (except `en.json`). The GitHub integration reads `en.json` from `master` (Crowdin branch `master`, hence `-b master` on every CLI command) and pushes translations to `l10n_master`; edits committed straight to locale files are overwritten on its next sync.
+
+Workflow for changing translations:
+
+1. Check out `l10n_master` and pull. Older locale files would be imported as extra translations and can override translators' newer fixes.
+2. Edit the locale JSON files; keep `{{placeholders}}` and tags intact.
+3. Upload each edited language: `crowdin upload translations -b master -l <lang> --import-eq-suggestions --preserve-hierarchy`.
+   - `--preserve-hierarchy` is required: without it the CLI looks for `en.json` at the root of the Crowdin branch and fails ("Source file … does not exist"), even though `--dryrun` passes.
+   - `-l` takes one language (repeated flags keep only the last); without it, every language is uploaded.
+   - `--import-eq-suggestions` keeps translations identical to the English source (key names like `Ctrl`, `Tab`, product names); otherwise Crowdin skips them as untranslated.
+   - Uploads land as unapproved suggestions. A string with an approved translation keeps exporting the approved one, so changing an approved translation also needs an approval (Crowdin editor, or the API: add the translation, then `POST /approvals`).
+4. Sync back: `crowdin download -b master` in the same checkout. The output matches the integration's files byte for byte, so its next sync finds nothing to push.
+5. Check `git diff`: the edited files should match your edits exactly (a mismatch means Crowdin still exports another translation). Commit and push to `l10n_master`; CI recomputes `percentages.json`.
+An update (setState, replaceState, or forceUpdate) was scheduled from inside an update function. Update functions should be pure, with zero side-effects. Consider using componentDidUpdate or a callback.
+
+Please update the following component: App
+
+ ✓ packages/excalidraw/tests/regressionTests.test.tsx (51 tests) <D>
+ ✓ packages/excalidraw/tests/renderCaches.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/tests/renderEnvironmentLabels.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/renderOverrides.test.tsx (54 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/scene/export.test.ts (44 tests) <D>
+ ✓ packages/excalidraw/tests/scroll.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/scrollConstraints.test.tsx (40 tests) <D>
+ ✓ packages/excalidraw/tests/search.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/selection.test.tsx (68 tests | 1 skipped) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/stickyNotes.test.tsx (37 tests) <D>
+ ✓ packages/excalidraw/tests/tool.test.tsx (21 tests) <D>
+ ✓ packages/excalidraw/tests/toolDrag.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/tooltip.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/viewMode.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/wheel.test.tsx (26 tests) <D>
+ ✓ packages/excalidraw/tests/wrap.test.tsx (24 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx (12 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx (164 tests | 1 skipped) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/ellipse.test.ts (8 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/pca.test.ts (16 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/polygon.test.ts (11 tests) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/export.test.ts (19 tests) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/data/restore.test.ts > restoreElements > should refit a sticky note together with its label when refreshing dimensions
+AssertionError: expected 28 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 28
+
+ ❯ packages/excalidraw/tests/data/restore.test.ts:506:27
+    504|     expect(note.baseHeight).toBe(250);
+    505|     expect(note.height).toBeGreaterThan(250);
+    506|     expect(text.fontSize).toBe(STICKY_NOTE_MIN_FONT_SIZE);
+       |                           ^
+    507|     expect(text.baseFontSize).toBe(28);
+    508|     expect(note.height).toBeCloseTo(
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  1 failed | 2969 passed | 47 skipped | 1 todo (3018)

@@ -1,0 +1,66 @@
+            )
+            ? selectedPointsIndices &&
+              selectedPointsIndices.filter(
+                (pointIndex) =>
+                  pointIndex !== pointerDownState.lastClickedPoint,
+              )
+            : selectedPointsIndices
+          : selectedPointsIndices?.includes(pointerDownState.lastClickedPoint)
+          ? [pointerDownState.lastClickedPoint]
+          : selectedPointsIndices,
+      isDragging: false,
+      customLineAngle: null,
+      initialState: {
+        ...editingLinearElement.initialState,
+        origin: null,
+        arrowStartIsInside: false,
+        arrowOtherEndpointInitialBinding: null,
+        elbowDragEnclosingIds: null,
+      },
+    };
+  }
+
+  static getEditorMidPoints = (
+    element: ExcalidrawLinearElement,
+    elementsMap: ElementsMap,
+    appState: Pick<ElementsState, "selectedLinearElement" | "zoom">,
+  ): (GlobalPoint | null)[] => {
+    const boundText = getBoundTextElement(element, elementsMap);
+
+    // Since its not needed outside editor unless 2 pointer lines or bound text
+    if (
+      !isElbowArrow(element) &&
+      !appState.selectedLinearElement?.isEditing &&
+      element.points.length > 2 &&
+      !boundText
+    ) {
+      return [];
+    }
+
+    const points = LinearElementEditor.getPointsGlobalCoordinates(
+      element,
+      elementsMap,
+    );
+
+    let index = 0;
+    const midpoints: (GlobalPoint | null)[] = [];
+    while (index < points.length - 1) {
+      if (
+        LinearElementEditor.isSegmentTooShort(
+          element,
+          element.points[index],
+          element.points[index + 1],
+          index,
+          appState.zoom,
+          elementsMap,
+        )
+      ) {
+        midpoints.push(null);
+        index++;
+        continue;
+      }
+      const segmentMidPoint = LinearElementEditor.getSegmentMidPoint(
+        element,
+        index + 1,
+        elementsMap,
+      );

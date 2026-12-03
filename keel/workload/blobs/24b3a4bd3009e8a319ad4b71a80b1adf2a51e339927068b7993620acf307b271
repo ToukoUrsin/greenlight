@@ -1,0 +1,162 @@
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+[31m[1mTypeError[22m: Invalid URL[39m
+[90m [2m❯[22m new URL node:internal/url:[2m895:25[22m[39m
+[36m [2m❯[22m ExcalidrawFontFace.createUrls packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m260:15[22m[39m
+    [90m258| [39m
+    [90m259| [39m    [90m// fallback url for bundled fonts[39m
+    [90m260| [39m    urls.push(new URL(ExcalidrawFontFace.ASSETS_FALLBACK_URL, assetUrl…
+    [90m   | [39m              [31m^[39m
+    [90m261| [39m
+    [90m262| [39m    [35mreturn[39m urls[33m;[39m
+[90m [2m❯[22m new ExcalidrawFontFace packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m66:36[22m[39m
+[90m [2m❯[22m new ExcalidrawFontFace setupTests.ts:[2m153:27[22m[39m
+[90m [2m❯[22m packages/excalidraw/fonts/FontRegistry.ts:[2m60:7[22m[39m
+[90m [2m❯[22m createFontFaces packages/excalidraw/fonts/FontRegistry.ts:[2m58:30[22m[39m
+[90m [2m❯[22m FontRegistry.addTo packages/excalidraw/fonts/FontRegistry.ts:[2m233:20[22m[39m
+[90m [2m❯[22m init packages/excalidraw/fonts/FontRegistry.ts:[2m249:20[22m[39m
+[90m [2m❯[22m FontRegistry.initBuiltIns packages/excalidraw/fonts/FontRegistry.ts:[2m258:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'ERR_INVALID_URL', input: 'https://esm.sh/@excalidraw/excalidraw/dist/prod/', base: 'packages/excalidraw/fonts/Cascadia/CascadiaCode-Regular.woff2' }[39m
+[31mThis error originated in "[1mpackages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mcloses more tools on outside pointer and touch events after reopening[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯[1m[7m Unhandled Rejection [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mTypeError[22m: Invalid URL[39m
+[90m [2m❯[22m new URL node:internal/url:[2m895:25[22m[39m
+[36m [2m❯[22m ExcalidrawFontFace.createUrls packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m260:15[22m[39m
+    [90m258| [39m
+    [90m259| [39m    [90m// fallback url for bundled fonts[39m
+    [90m260| [39m    urls.push(new URL(ExcalidrawFontFace.ASSETS_FALLBACK_URL, assetUrl…
+    [90m   | [39m              [31m^[39m
+    [90m261| [39m
+    [90m262| [39m    [35mreturn[39m urls[33m;[39m
+[90m [2m❯[22m new ExcalidrawFontFace packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m66:36[22m[39m
+[90m [2m❯[22m new ExcalidrawFontFace setupTests.ts:[2m153:27[22m[39m
+[90m [2m❯[22m packages/excalidraw/fonts/FontRegistry.ts:[2m60:7[22m[39m
+[90m [2m❯[22m createFontFaces packages/excalidraw/fonts/FontRegistry.ts:[2m58:30[22m[39m
+[90m [2m❯[22m FontRegistry.addTo packages/excalidraw/fonts/FontRegistry.ts:[2m233:20[22m[39m
+[90m [2m❯[22m init packages/excalidraw/fonts/FontRegistry.ts:[2m249:20[22m[39m
+[90m [2m❯[22m FontRegistry.initBuiltIns packages/excalidraw/fonts/FontRegistry.ts:[2m258:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'ERR_INVALID_URL', input: 'https://esm.sh/@excalidraw/excalidraw/dist/prod/', base: 'packages/excalidraw/fonts/Cascadia/CascadiaCode-Regular.woff2' }[39m
+[31mThis error originated in "[1mpackages/excalidraw/tests/shortcuts.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mClear canvas shortcut should display confirm dialog[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯[1m[7m Unhandled Rejection [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mTypeError[22m: Invalid URL[39m
+[90m [2m❯[22m new URL node:internal/url:[2m895:25[22m[39m
+[36m [2m❯[22m ExcalidrawFontFace.createUrls packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m260:15[22m[39m
+    [90m258| [39m
+    [90m259| [39m    [90m// fallback url for bundled fonts[39m
+    [90m260| [39m    urls.push(new URL(ExcalidrawFontFace.ASSETS_FALLBACK_URL, assetUrl…
+    [90m   | [39m              [31m^[39m
+    [90m261| [39m
+    [90m262| [39m    [35mreturn[39m urls[33m;[39m
+[90m [2m❯[22m new ExcalidrawFontFace packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m66:36[22m[39m
+[90m [2m❯[22m new ExcalidrawFontFace setupTests.ts:[2m153:27[22m[39m
+[90m [2m❯[22m packages/excalidraw/fonts/FontRegistry.ts:[2m60:7[22m[39m
+[90m [2m❯[22m createFontFaces packages/excalidraw/fonts/FontRegistry.ts:[2m58:30[22m[39m
+[90m [2m❯[22m FontRegistry.addTo packages/excalidraw/fonts/FontRegistry.ts:[2m233:20[22m[39m
+[90m [2m❯[22m init packages/excalidraw/fonts/FontRegistry.ts:[2m249:20[22m[39m
+[90m [2m❯[22m FontRegistry.initBuiltIns packages/excalidraw/fonts/FontRegistry.ts:[2m258:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'ERR_INVALID_URL', input: 'https://esm.sh/@excalidraw/excalidraw/dist/prod/', base: 'packages/excalidraw/fonts/Cascadia/CascadiaCode-Regular.woff2' }[39m
+[31mThis error originated in "[1mpackages/excalidraw/tests/App.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mshould show error modal when using brave and measureText API is not working[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯[1m[7m Unhandled Rejection [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mTypeError[22m: Invalid URL[39m
+[90m [2m❯[22m new URL node:internal/url:[2m895:25[22m[39m
+[36m [2m❯[22m ExcalidrawFontFace.createUrls packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m260:15[22m[39m
+    [90m258| [39m
+    [90m259| [39m    [90m// fallback url for bundled fonts[39m
+    [90m260| [39m    urls.push(new URL(ExcalidrawFontFace.ASSETS_FALLBACK_URL, assetUrl…
+    [90m   | [39m              [31m^[39m
+    [90m261| [39m
+    [90m262| [39m    [35mreturn[39m urls[33m;[39m
+[90m [2m❯[22m new ExcalidrawFontFace packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m66:36[22m[39m
+[90m [2m❯[22m new ExcalidrawFontFace setupTests.ts:[2m153:27[22m[39m
+[90m [2m❯[22m packages/excalidraw/fonts/FontRegistry.ts:[2m60:7[22m[39m
+[90m [2m❯[22m createFontFaces packages/excalidraw/fonts/FontRegistry.ts:[2m58:30[22m[39m
+[90m [2m❯[22m FontRegistry.addTo packages/excalidraw/fonts/FontRegistry.ts:[2m233:20[22m[39m
+[90m [2m❯[22m init packages/excalidraw/fonts/FontRegistry.ts:[2m249:20[22m[39m
+[90m [2m❯[22m FontRegistry.initBuiltIns packages/excalidraw/fonts/FontRegistry.ts:[2m258:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'ERR_INVALID_URL', input: 'https://esm.sh/@excalidraw/excalidraw/dist/prod/', base: 'packages/excalidraw/fonts/Cascadia/CascadiaCode-Regular.woff2' }[39m
+[31mThis error originated in "[1mexcalidraw-app/tests/MobileMenu.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mshould set editor interface correctly[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯[1m[7m Unhandled Rejection [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mTypeError[22m: Invalid URL[39m
+[90m [2m❯[22m new URL node:internal/url:[2m895:25[22m[39m
+[36m [2m❯[22m ExcalidrawFontFace.createUrls packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m260:15[22m[39m
+    [90m258| [39m
+    [90m259| [39m    [90m// fallback url for bundled fonts[39m
+    [90m260| [39m    urls.push(new URL(ExcalidrawFontFace.ASSETS_FALLBACK_URL, assetUrl…
+    [90m   | [39m              [31m^[39m
+    [90m261| [39m
+    [90m262| [39m    [35mreturn[39m urls[33m;[39m
+[90m [2m❯[22m new ExcalidrawFontFace packages/excalidraw/fonts/ExcalidrawFontFace.ts:[2m66:36[22m[39m
+[90m [2m❯[22m new ExcalidrawFontFace setupTests.ts:[2m153:27[22m[39m
+[90m [2m❯[22m packages/excalidraw/fonts/FontRegistry.ts:[2m60:7[22m[39m
+[90m [2m❯[22m createFontFaces packages/excalidraw/fonts/FontRegistry.ts:[2m58:30[22m[39m
+[90m [2m❯[22m FontRegistry.addTo packages/excalidraw/fonts/FontRegistry.ts:[2m233:20[22m[39m
+[90m [2m❯[22m init packages/excalidraw/fonts/FontRegistry.ts:[2m249:20[22m[39m
+[90m [2m❯[22m FontRegistry.initBuiltIns packages/excalidraw/fonts/FontRegistry.ts:[2m258:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'ERR_INVALID_URL', input: 'https://esm.sh/@excalidraw/excalidraw/dist/prod/', base: 'packages/excalidraw/fonts/Cascadia/CascadiaCode-Regular.woff2' }[39m
+[31mThis error originated in "[1mexcalidraw-app/tests/MobileMenu.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mshould initialize with welcome screen and hide once user interacts[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m            [22m [1m[33m11 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/scene/[22m[1mexport[22m[2m.test.ts[22m
+[2m            [22m   [90m·[39m exportToSvg > with a CJK font 1
+[2m            [22m   [90m·[39m exportToSvg > with default arguments 1
+[2m            [22m   [90m·[39m exportToSvg > with elements that have a link 1
+[2m            [22m   [90m·[39m exportToSvg > with exportEmbedScene 1
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mregressionTests[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m regression tests > updates fontSize & fontFamily appState > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > updates fontSize & fontFamily appState > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > updates fontSize & fontFamily appState > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > updates fontSize & fontFamily appState > [end of test] undo stack 1
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mexport[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m export > export svg-embedded scene > svg-embdedded scene export output 1
+[2m            [22m   [90m·[39m export > exporting svg containing transformed images > svg export output 1
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mMermaidToExcalidraw[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1
+
+[2m Test Files [22m [1m[31m21 failed[39m[22m[2m | [22m[1m[32m140 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m196 failed[39m[22m[2m | [22m[1m[32m2774 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m     Errors [22m [1m[31m1776 errors[39m[22m
+[2m   Start at [22m 10:27:02
+[2m   Duration [22m 134.61s[2m (transform 13.70s, setup 99.88s, collect 518.07s, tests 1120.94s, environment 135.86s, prepare 28.40s)[22m

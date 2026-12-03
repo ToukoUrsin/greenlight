@@ -1,0 +1,49 @@
+34: * Store which captures the observed changes and emits them as `StoreIncrement` events.
+47:  private _snapshot = StoreSnapshot.empty();
+49:  public get snapshot() {
+50:    return this._snapshot;
+53:  public set snapshot(snapshot: StoreSnapshot) {
+54:    this._snapshot = snapshot;
+65:   * Use to schedule a delta calculation, which will consquentially be emitted as `DurableStoreIncrement` and pushed in the undo stack.
+75:  public scheduleMicroAction(
+104:      // as comparing against the snapshot might include yet uncomitted changes (i.e. async freedraw / text / image, etc.)
+136:   * Performs the incoming `CaptureUpdateAction` and emits the corresponding `StoreIncrement`.
+137:   * Emits `DurableStoreIncrement` when action is "capture", emits `EphemeralStoreIncrement` otherwise.
+139:   * @emits StoreIncrement
+165:    this.snapshot = StoreSnapshot.empty();
+170:   * Performs delta & change calculation and emits a durable increment.
+172:   * @emits StoreIncrement.
+174:  private emitDurableIncrement(
+175:    snapshot: StoreSnapshot,
+179:    const prevSnapshot = this.snapshot;
+187:      storeChange = StoreChange.create(prevSnapshot, snapshot);
+192:      // using the same instance, since in history we have a check against `HistoryEntry`, so that we don't re-record the same delta again
+195:      storeDelta = StoreDelta.calculate(prevSnapshot, snapshot);
+198:    if (!storeDelta.isEmpty()) {
+207:   * Performs change calculation and emits an ephemeral increment.
+209:   * @emits EphemeralStoreIncrement
+211:  private emitEphemeralIncrement(
+212:    snapshot: StoreSnapshot,
+220:      const prevSnapshot = this.snapshot;
+221:      storeChange = StoreChange.create(prevSnapshot, snapshot);
+231:    const prevSnapshot = this.snapshot;
+232:    const nextSnapshot = this.snapshot.applyChange(change);
+242:   * Clones the snapshot if there are changes detected.
+253:    const prevSnapshot = this.snapshot;
+254:    const nextSnapshot = this.snapshot.maybeClone(action, elements, appState);
+290:    // perf. optimisation, since "EVENTUALLY" does not update the snapshot,
+291:    // so if nobody is listening for increments, we don't need to even clone the snapshot
+322:        // only immediately emits a durable increment
+324:          this.emitDurableIncrement(nextSnapshot, change, delta);
+326:        // both never and eventually emit an ephemeral increment
+329:          this.emitEphemeralIncrement(nextSnapshot, change);
+335:      // update the snapshot no-matter what, as it would mess up with the next action
+337:        // both immediately and never update the snapshot, unlike eventually
+340:          this.snapshot = nextSnapshot;
+353:      // Capture has a precedence over update, since it also performs snapshot update
+356:      // Update has a precedence over none, since it also emits an (ephemeral) increment
+359:      // Default is to emit ephemeral increment and don't update the snapshot
+478:   * Calculate the delta between the previous and next snapshot.
+543:   * Apply the delta to the passed elements and appState, does not modify the snapshot.
+592:  public isEmpty() {
+593:    return this.elements.isEmpty() && this.appState.isEmpty();

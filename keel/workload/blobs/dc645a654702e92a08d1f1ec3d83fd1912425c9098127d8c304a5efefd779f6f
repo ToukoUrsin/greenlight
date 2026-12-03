@@ -1,0 +1,112 @@
+      ["A:R", "C:R", "B:R", "D:L"],
+    );
+
+    test(
+      ["A", "B", "C", "D"],
+      ["A", "C:1", "B", "D:1"],
+      ["A:R", "C:R", "B:R", "D:R"],
+    );
+
+    test(["A:1", "B:1", "C"], ["B:2"], ["A:L", "B:R", "C:L"]);
+    test(["A:1", "B:1", "C"], ["B:2", "C:2"], ["A:L", "B:R", "C:R"]);
+    test(["A", "B"], ["A", "C", "B", "D"], ["A:R", "C:R", "B:R", "D:R"]);
+    test(["A", "B"], ["B", "C", "D"], ["A:L", "B:R", "C:R", "D:R"]);
+    test(["A", "B"], ["C", "D"], ["A:L", "C:R", "B:L", "D:R"]);
+    test(["A", "B"], ["A", "B:1"], ["A:L", "B:R"]);
+    test(["A:2", "B"], ["A", "B:1"], ["A:L", "B:R"]);
+    test(["A:2", "B:2"], ["B:1"], ["A:L", "B:L"]);
+    test(["A:2", "B:2"], ["B:1", "C"], ["A:L", "B:L", "C:R"]);
+    test(["A:2", "B:2"], ["A", "C", "B:1"], ["A:L", "B:L", "C:R"]);
+
+    // concurrent convergency
+    test(["A", "B", "C"], ["A", "B", "D"], ["A:R", "B:R", "C:L", "D:R"]);
+    test(["A", "B", "E"], ["A", "B", "D"], ["A:R", "B:R", "D:R", "E:L"]);
+    test(
+      ["A", "B", "C"],
+      ["A", "B", "D", "E"],
+      ["A:R", "B:R", "C:L", "D:R", "E:R"],
+    );
+    test(
+      ["A", "B", "E"],
+      ["A", "B", "D", "C"],
+      ["A:R", "B:R", "D:R", "E:L", "C:R"],
+    );
+    test(["A", "B"], ["B", "D"], ["A:L", "B:R", "D:R"]);
+    test(["C", "A", "B"], ["C", "B", "D"], ["C:R", "A:L", "B:R", "D:R"]);
+  });
+
+  it("takes a newer remote copy of the text being edited", () => {
+    // the editor holds the draft and writes it on top (see textWysiwyg):
+    // discarded here, the copy isn't sent again and the clients diverge
+    const [local] = idsToElements(["A:1"]);
+    const [remote] = idsToElements(["A:2"]);
+    const reconciled = reconcileElements(
+      [local] as OrderedExcalidrawElement[],
+      [remote] as RemoteExcalidrawElement[],
+      { editingTextElement: local } as unknown as AppState,
+    );
+    expect(reconciled).toEqual([remote]);
+    expect(reconciled[0]).not.toBe(local);
+  });
+
+  it("test identical elements reconciliation", () => {
+    const testIdentical = (
+      local: ElementLike[],
+      remote: ElementLike[],
+      expected: Id[],
+----
+import { randomInteger } from "@excalidraw/common";
+import { newElementWith } from "@excalidraw/element";
+
+import { CaptureUpdateAction } from "@excalidraw/history";
+
+        {
+          ...h.elements[0],
+          created: 123,
+          version: h.elements[0].version + 1,
+          versionNonce: randomInteger(),
+        },
+      ],
+      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    });
+    expect(API.getUndoStack()).toHaveLength(2);
+
+    Keyboard.undo();
+
+    expect(h.elements[0]).toMatchObject({ x: 10, created: null });
+    expect(API.getUndoStack()).toHaveLength(0);
+    expect(API.getRedoStack()).toHaveLength(2);
+  });
+
+  it("preserves the remote creation timestamp and revision during reconciliation", () => {
+    const element = API.createElement({ type: "rectangle", created: 123 });
+    API.updateScene({
+      elements: [element],
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+    const remoteElement = newElementWith(h.elements[0], { x: 50 });
+    const reconciled = reconcileElements(
+      h.app.scene.getElementsIncludingDeleted(),
+      [remoteElement as RemoteExcalidrawElement],
+      h.state,
+    );
+
+    API.updateScene({
+      elements: reconciled,
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+
+    expect(h.elements[0]).toMatchObject({
+      x: 50,
+      created: 123,
+      version: remoteElement.version,
+      versionNonce: remoteElement.versionNonce,
+    });
+    expect(h.store.snapshot.elements.get(element.id)).toMatchObject({
+      created: 123,
+      version: remoteElement.version,
+      versionNonce: remoteElement.versionNonce,
+    });
+    expect(API.getUndoStack()).toHaveLength(0);
+  });
+});

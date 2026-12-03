@@ -1,0 +1,20 @@
+source #0 (A): page server up
+1. second machine: one clone (gets the working sets), fill, serve:
+   -> exit 0 out '42' ms 134.51 pages fetched on fault None MB 0.0 served by source # None err ''
+{"object":"benchp/mem","size":1073741824,"pages_had":262144,"fetched_bytes":0,"rx_bytes":0,"zero_bytes":0,"ms":5.0,"mb_per_s_logical":0.0,"raw":0}
+{"object":"benchp/disk","size":2940207104,"pages_had":717824,"fetched_bytes":0,"rx_bytes":0,"zero_bytes":0,"ms":4.7,"mb_per_s_logical":0.0,"raw":0}
+{"serving": ["benchp"], "root": "/home/user/keel/mesh-die/pub", "port": 7172, "disk": [true]}
+2. target, both sources alive, first contact (from nothing):
+   -> exit 0 out '42' ms 197.6 pages fetched on fault 11 MB 12.1 served by source # 0 err ''
+source #0 (A): page server KILLED
+3. target, same request, 5 clones (a clone touches 20-40 pages outside the working set, not the same ones every time):
+   -> exit 0 out '42' ms 147.5 pages fetched on fault 0 MB 0.0 served by source # 1 err ''
+   -> exit 0 out '42' ms 162.11 pages fetched on fault 0 MB 0.0 served by source # 1 err ''
+   -> exit 0 out '42' ms 152.49 pages fetched on fault 0 MB 0.0 served by source # 1 err ''
+   -> exit 0 out '42' ms 155.23 pages fetched on fault 0 MB 0.0 served by source # 1 err ''
+   -> exit 0 out '42' ms 165.06 pages fetched on fault 0 MB 0.0 served by source # 1 err ''
+4. target, a request whose pages it never fetched (git --version):
+   -> exit 0 out 'git version 2.43.0' ms 364.13 pages fetched on fault 58 MB 1.1 served by source # 1 err ''
+5. target, first contact from nothing with only the second source alive:
+   -> exit 0 out '42' ms 257.61 pages fetched on fault 8 MB 12.0 served by source # 1 err ''
+second source: page server stopped (cleanup)

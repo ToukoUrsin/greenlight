@@ -1,0 +1,61 @@
+  static arePointsEqual<Point extends LocalPoint | GlobalPoint>(
+    point1: Point | null,
+    point2: Point | null,
+  ) {
+    if (!point1 && !point2) {
+      return true;
+    }
+    if (!point1 || !point2) {
+      return false;
+    }
+    return pointsEqual(point1, point2);
+  }
+
+  static handlePointerMoveInEditMode(
+    event: React.PointerEvent<HTMLCanvasElement>,
+    scenePointerX: number,
+    scenePointerY: number,
+    app: LinearElementEditorHost,
+  ): LinearElementEditor | null {
+    const appState = app.state;
+862:  static getEditorMidPoints = (
+863-    element: ExcalidrawLinearElement,
+864-    elementsMap: ElementsMap,
+865-    appState: Pick<ElementsState, "selectedLinearElement" | "zoom">,
+866-  ): (GlobalPoint | null)[] => {
+867-    const boundText = getBoundTextElement(element, elementsMap);
+868-
+869-    // Since its not needed outside editor unless 2 pointer lines or bound text
+870-    if (
+871-      !isElbowArrow(element) &&
+872-      !appState.selectedLinearElement?.isEditing &&
+873-      element.points.length > 2 &&
+874-      !boundText
+875-    ) {
+876-      return [];
+877-    }
+878-
+879-    const points = LinearElementEditor.getPointsGlobalCoordinates(
+880-      element,
+881-      elementsMap,
+882-    );
+883-
+884-    let index = 0;
+885-    const midpoints: (GlobalPoint | null)[] = [];
+886-    while (index < points.length - 1) {
+887-      if (
+888-        LinearElementEditor.isSegmentTooShort(
+889-          element,
+890-          element.points[index],
+891-          element.points[index + 1],
+892-          index,
+893-          appState.zoom,
+894-          elementsMap,
+895-        )
+896-      ) {
+897-        midpoints.push(null);
+898-        index++;
+899-        continue;
+900-      }
+901-      const segmentMidPoint = LinearElementEditor.getSegmentMidPoint(
+902-        element,

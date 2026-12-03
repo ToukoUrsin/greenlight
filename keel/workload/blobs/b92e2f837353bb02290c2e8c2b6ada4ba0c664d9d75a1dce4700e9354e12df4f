@@ -1,0 +1,96 @@
+   */
+  handleSelectionDragOnPointerUp = (childEvent: PointerEvent) => {
+    const sceneCoords = viewportCoordsToSceneCoords(childEvent, this.app.state);
+    // update the relationships between selected elements and frames
+    const selectedElements = this.app.scene.getSelectedElements(this.app.state);
+    const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords(sceneCoords, {
+      currentFrameId: getCommonFrameId(selectedElements),
+      excludeElementIds: this.app.state.selectedElementIds,
+    });
+    let nextElements = this.app.scene.getElementsMapIncludingDeleted();
+
+    const updateGroupIdsAfterEditingGroup = (elements: ExcalidrawElement[]) => {
+      if (elements.length > 0) {
+        for (const element of elements) {
+          const index = element.groupIds.indexOf(
+            this.app.state.editingGroupId!,
+          );
+
+          this.app.scene.mutateElement(
+            element,
+            {
+              groupIds: element.groupIds.slice(0, index),
+            },
+            { informMutation: false, isDragging: false },
+          );
+        }
+
+        nextElements.forEach((element) => {
+          if (
+            element.groupIds.length &&
+            getElementsInGroup(
+              nextElements,
+              element.groupIds[element.groupIds.length - 1],
+            ).length < 2
+          ) {
+            this.app.scene.mutateElement(
+              element,
+              {
+                groupIds: [],
+              },
+              { informMutation: false, isDragging: false },
+            );
+          }
+        });
+
+        this.app.setState({
+          editingGroupId: null,
+        });
+      }
+    };
+
+    if (topLayerFrame && !this.app.state.selectedElementIds[topLayerFrame.id]) {
+      const elementsToAdd = selectedElements.filter((element) =>
+        isElementInFrame(element, nextElements, this.app.state),
+      );
+
+      if (this.app.state.editingGroupId) {
+        updateGroupIdsAfterEditingGroup(
+          elementsToAdd.filter(
+            (element) => element.frameId !== topLayerFrame.id,
+          ),
+        );
+      }
+
+      nextElements = addElementsToFrame(
+        nextElements,
+        elementsToAdd,
+        topLayerFrame,
+      );
+    } else if (!topLayerFrame) {
+      if (this.app.state.editingGroupId) {
+        const elementsToRemove = selectedElements.filter(
+          (element) =>
+            element.frameId &&
+            !isElementInFrame(element, nextElements, this.app.state),
+        );
+
+        updateGroupIdsAfterEditingGroup(elementsToRemove);
+      }
+    }
+
+    nextElements = updateFrameMembershipOfSelectedElements(
+      nextElements,
+      this.app.state,
+      this.app,
+    );
+    // the dragged arrows, and those bound to the dragged elements
+    removeArrowsWithoutEndInFrame(selectedElements, nextElements);
+
+    this.app.scene.replaceAllElements(nextElements);
+  };
+
+  /**
+   * The selection's transform handle at the scene point, if any — with its
+   * element, for a lone selected element.
+   *

@@ -1,0 +1,33 @@
+795:    if (props.activeTool) {
+796:      if ((props.activeTool.type as string) === "image") {
+797:        console.warn(`"image" tool cannot be forced via "props.activeTool"`);
+798:      } else if (!this.isToolSupported(props.activeTool.type, props)) {
+800:          `"${props.activeTool.type}" tool ("props.activeTool") cannot be activated — disabled via "UIOptions.tools", or not enabled while non-interactive (see "interaction.enabled.tools")`,
+803:        forcedActiveTool = updateActiveTool(defaultAppState, props.activeTool);
+962:  public isToolSupported = <T extends ToolType | "custom">(
+991:   * (padlock / Q) or by being host-forced (`props.activeTool`). A locked
+997:    return this.state.activeTool.locked || this.props.activeTool != null;
+1012:      return this.isToolSupported(this.state.activeTool.type);
+2354:              this.isToolSupported(this.state.activeTool.type),
+3407:      this.isToolSupported(prevState.activeTool.type, prevProps) !==
+3408:      this.isToolSupported(this.state.activeTool.type)
+3410:      if (!this.isToolSupported(this.state.activeTool.type)) {
+3425:      !this.isToolSupported(this.state.activeTool.type) &&
+3463:   * `props.activeTool`. `setActiveTool` refuses non-matching activations
+3466:   * scene load, ...) and re-applies the tool once it becomes activatable
+3473:    const forcedTool = this.props.activeTool;
+3485:        console.warn(`"image" tool cannot be forced via "props.activeTool"`);
+3500:      this.isToolSupported(forcedTool.type, prevProps) !==
+3501:        this.isToolSupported(forcedTool.type, this.props)
+4713:    if (this.props.activeTool) {
+5722:    if (!this.isToolSupported(tool.type)) {
+5732:      this.props.activeTool &&
+5733:      !this.isSameForcedTool(this.props.activeTool, tool)
+5736:        `"${tool.type}" tool activation ignored — the active tool is controlled by the host via "props.activeTool"`,
+6805:      if (this.isToolSupported(this.state.activeTool.type)) {
+7500:      !this.isToolSupported(this.state.activeTool.type)
+7686:      !this.props.activeTool &&
+10666:      // tool seeded from `props.activeTool`, or view-mode drag-to-pan)
+10822:    if (imageFiles.length > 0 && this.isToolSupported("image")) {
+10925:          !this.isToolSupported("image")
+11329:      !this.isToolSupported(this.state.activeTool.type)

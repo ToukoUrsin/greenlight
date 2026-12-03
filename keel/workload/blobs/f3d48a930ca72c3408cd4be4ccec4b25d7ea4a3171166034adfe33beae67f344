@@ -1,0 +1,401 @@
+packages/element/src/zindex.ts
+1:import { arrayToMap, findIndex, findLastIndex } from "@excalidraw/common";
+2:
+3:import { isFiniteNumber } from "@excalidraw/math";
+4:
+5:import { isFrameLikeElement } from "./typeChecks";
+6:import { getElementsInGroup } from "./groups";
+7:import { syncMovedIndices } from "./fractionalIndex";
+8:import { getSelectedElements } from "./selection";
+9:
+10:import type { Scene } from "./Scene";
+11:import type { ExcalidrawElement, ExcalidrawFrameLikeElement } from "./types";
+12:import type { ElementsState } from "./types";
+13:
+14:const isOfTargetFrame = (element: ExcalidrawElement, frameId: string) => {
+15:  return element.frameId === frameId || element.id === frameId;
+16:};
+17:
+18:/**
+19: * Returns indices of elements to move based on selected elements.
+20: * Includes contiguous deleted elements that are between two selected elements,
+21: *  e.g.: [0 (selected), 1 (deleted), 2 (deleted), 3 (selected)]
+22: *
+23: * Specified elements (elementsToBeMoved) take precedence over
+24: * appState.selectedElementsIds
+25: */
+26:const getIndicesToMove = (
+27:  elements: readonly ExcalidrawElement[],
+28:  appState: Pick<ElementsState, "selectedElementIds">,
+29:  elementsToBeMoved?: readonly ExcalidrawElement[],
+30:) => {
+31:  let selectedIndices: number[] = [];
+32:  let deletedIndices: number[] = [];
+33:  let includeDeletedIndex = null;
+34:  let index = -1;
+35:  const selectedElementIds = arrayToMap(
+36:    elementsToBeMoved
+37:      ? elementsToBeMoved
+38:      : getSelectedElements(elements, appState, {
+39:          includeBoundTextElement: true,
+40:          includeElementsInFrames: true,
+41:        }),
+42:  );
+43:  while (++index < elements.length) {
+44:    const element = elements[index];
+45:    if (selectedElementIds.get(element.id)) {
+46:      if (deletedIndices.length) {
+47:        selectedIndices = selectedIndices.concat(deletedIndices);
+48:        deletedIndices = [];
+49:      }
+50:      selectedIndices.push(index);
+51:      includeDeletedIndex = index - 1;
+52:    } else if (element.isDeleted && includeDeletedIndex === index) {
+53:      includeDeletedIndex = index + 1;
+54:      deletedIndices.push(index);
+55:    } else {
+56:      deletedIndices = [];
+57:    }
+58:  }
+59:  return selectedIndices;
+60:};
+61:
+62:const toContiguousGroups = (array: number[]) => {
+63:  let cursor = 0;
+64:  return array.reduce((acc, value, index) => {
+65:    if (index > 0 && array[index - 1] !== value - 1) {
+66:      cursor = ++cursor;
+67:    }
+68:    (acc[cursor] || (acc[cursor] = [])).push(value);
+69:    return acc;
+70:  }, [] as number[][]);
+71:};
+72:
+73:/**
+74: * @returns index of target element, consindering tightly-bound elements
+75: * (currently non-linear elements bound to a container) as a one unit.
+76: * If no binding present, returns `undefined`.
+77: */
+78:const getTargetIndexAccountingForBinding = (
+79:  nextElement: ExcalidrawElement,
+80:  elements: readonly ExcalidrawElement[],
+81:  direction: "left" | "right",
+82:  scene: Scene,
+83:) => {
+84:  if ("containerId" in nextElement && nextElement.containerId) {
+85:    // TODO: why not to get the container from the nextElements?
+86:    const containerElement = scene.getElement(nextElement.containerId);
+87:    if (containerElement) {
+88:      return direction === "left"
+89:        ? Math.min(
+90:            elements.indexOf(containerElement),
+91:            elements.indexOf(nextElement),
+92:          )
+93:        : Math.max(
+94:            elements.indexOf(containerElement),
+95:            elements.indexOf(nextElement),
+96:          );
+97:    }
+98:  } else {
+99:    const boundElementId = nextElement.boundElements?.find(
+100:      (binding) => binding.type !== "arrow",
+101:    )?.id;
+102:    if (boundElementId) {
+103:      const boundTextElement = scene.getElement(boundElementId);
+104:      if (boundTextElement) {
+105:        return direction === "left"
+106:          ? Math.min(
+107:              elements.indexOf(boundTextElement),
+108:              elements.indexOf(nextElement),
+109:            )
+110:          : Math.max(
+111:              elements.indexOf(boundTextElement),
+112:              elements.indexOf(nextElement),
+113:            );
+114:      }
+115:    }
+116:  }
+117:};
+118:
+119:const getContiguousFrameRangeElements = (
+120:  allElements: readonly ExcalidrawElement[],
+121:  frameId: ExcalidrawFrameLikeElement["id"],
+122:) => {
+123:  let rangeStart = -1;
+124:  let rangeEnd = -1;
+125:  allElements.forEach((element, index) => {
+126:    if (isOfTargetFrame(element, frameId)) {
+127:      if (rangeStart === -1) {
+128:        rangeStart = index;
+129:      }
+130:      rangeEnd = index;
+131:    }
+132:  });
+133:  if (rangeStart === -1) {
+134:    return [];
+135:  }
+136:  return allElements.slice(rangeStart, rangeEnd + 1);
+137:};
+138:
+139:/**
+140: * Returns next candidate index that's available to be moved to. Currently that
+141: *  is a non-deleted element, and not inside a group (unless we're editing it).
+142: */
+143:const getTargetIndex = (
+144:  appState: Pick<ElementsState, "editingGroupId">,
+145:  elements: readonly ExcalidrawElement[],
+146:  boundaryIndex: number,
+147:  direction: "left" | "right",
+148:  /**
+149:   * Frame id if moving frame children.
+150:   * If whole frame (including all children) is being moved, supply `null`.
+151:   */
+152:  containingFrame: ExcalidrawFrameLikeElement["id"] | null,
+153:  scene: Scene,
+154:) => {
+155:  const sourceElement = elements[boundaryIndex];
+156:
+157:  const indexFilter = (element: ExcalidrawElement) => {
+158:    if (element.isDeleted) {
+159:      return false;
+160:    }
+161:    if (containingFrame) {
+162:      return element.frameId === containingFrame;
+163:    }
+164:    // if we're editing group, find closest sibling irrespective of whether
+165:    // there's a different-group element between them (for legacy reasons)
+166:    if (appState.editingGroupId) {
+167:      return element.groupIds.includes(appState.editingGroupId);
+168:    }
+169:    return true;
+170:  };
+171:
+172:  const candidateIndex =
+173:    direction === "left"
+174:      ? findLastIndex(
+175:          elements,
+176:          (el) => indexFilter(el),
+177:          Math.max(0, boundaryIndex - 1),
+178:        )
+179:      : findIndex(elements, (el) => indexFilter(el), boundaryIndex + 1);
+180:
+181:  const nextElement = elements[candidateIndex];
+182:
+183:  if (!nextElement) {
+184:    return -1;
+185:  }
+186:
+187:  if (appState.editingGroupId) {
+188:    if (
+189:      // candidate element is a sibling in current editing group → return
+190:      sourceElement?.groupIds.join("") === nextElement?.groupIds.join("")
+191:    ) {
+192:      return (
+193:        getTargetIndexAccountingForBinding(
+194:          nextElement,
+195:          elements,
+196:          direction,
+197:          scene,
+198:        ) ?? candidateIndex
+199:      );
+200:    } else if (!nextElement?.groupIds.includes(appState.editingGroupId)) {
+201:      // candidate element is outside current editing group → prevent
+202:      return -1;
+203:    }
+204:  }
+205:
+206:  if (
+207:    !containingFrame &&
+208:    (nextElement.frameId || isFrameLikeElement(nextElement))
+209:  ) {
+210:    const frameElements = getContiguousFrameRangeElements(
+211:      elements,
+212:      nextElement.frameId || nextElement.id,
+213:    );
+214:    return direction === "left"
+215:      ? elements.indexOf(frameElements[0])
+216:      : elements.indexOf(frameElements[frameElements.length - 1]);
+217:  }
+218:
+219:  if (!nextElement.groupIds.length) {
+220:    return (
+221:      getTargetIndexAccountingForBinding(
+222:        nextElement,
+223:        elements,
+224:        direction,
+225:        scene,
+226:      ) ?? candidateIndex
+227:    );
+228:  }
+229:
+230:  const siblingGroupId = appState.editingGroupId
+231:    ? nextElement.groupIds[
+232:        nextElement.groupIds.indexOf(appState.editingGroupId) - 1
+233:      ]
+234:    : nextElement.groupIds[nextElement.groupIds.length - 1];
+235:
+236:  const elementsInSiblingGroup = getElementsInGroup(elements, siblingGroupId);
+237:
+238:  if (elementsInSiblingGroup.length) {
+239:    // assumes getElementsInGroup() returned elements are sorted
+240:    // by zIndex (ascending)
+241:    return direction === "left"
+242:      ? elements.indexOf(elementsInSiblingGroup[0])
+243:      : elements.indexOf(
+244:          elementsInSiblingGroup[elementsInSiblingGroup.length - 1],
+245:        );
+246:  }
+247:
+248:  return candidateIndex;
+249:};
+250:
+251:const getTargetElementsMap = <T extends ExcalidrawElement>(
+252:  elements: readonly T[],
+253:  indices: number[],
+254:) => {
+255:  return indices.reduce((acc, index) => {
+256:    const element = elements[index];
+257:    acc.set(element.id, element);
+258:    return acc;
+259:  }, new Map<string, ExcalidrawElement>());
+260:};
+261:
+262:const hasSameElementIds = (
+263:  prevElements: readonly ExcalidrawElement[],
+264:  nextElements: readonly ExcalidrawElement[],
+265:) => {
+266:  if (prevElements.length !== nextElements.length) {
+267:    console.error(
+268:      "z-index reordering failed: resulting array have different lengths",
+269:    );
+270:    return false;
+271:  }
+272:
+273:  const prevElementIdCounts = new Map<ExcalidrawElement["id"], number>();
+274:  for (const element of prevElements) {
+275:    prevElementIdCounts.set(
+276:      element.id,
+277:      (prevElementIdCounts.get(element.id) || 0) + 1,
+278:    );
+279:  }
+280:
+281:  for (const element of nextElements) {
+282:    const count = prevElementIdCounts.get(element.id);
+283:    if (!count) {
+284:      console.error(
+285:        "z-index reordering failed: element id mismatch / duplicate ids",
+286:      );
+287:      return false;
+288:    }
+289:    prevElementIdCounts.set(element.id, count - 1);
+290:  }
+291:
+292:  return true;
+293:};
+294:
+295:const shiftElementsByOne = (
+296:  elements: readonly ExcalidrawElement[],
+297:  appState: Pick<ElementsState, "selectedElementIds" | "editingGroupId">,
+298:  direction: "left" | "right",
+299:  scene: Scene,
+300:) => {
+301:  const originalElements = elements;
+302:  const indicesToMove = getIndicesToMove(elements, appState);
+303:  const targetElementsMap = getTargetElementsMap(elements, indicesToMove);
+304:
+305:  let groupedIndices = toContiguousGroups(indicesToMove);
+306:
+307:  if (direction === "right") {
+308:    groupedIndices = groupedIndices.reverse();
+309:  }
+310:
+311:  const selectedFrames = new Set<ExcalidrawFrameLikeElement["id"]>(
+312:    indicesToMove
+313:      .filter((idx) => isFrameLikeElement(elements[idx]))
+314:      .map((idx) => elements[idx].id),
+315:  );
+316:
+317:  groupedIndices.forEach((indices, i) => {
+318:    const leadingIndex = indices[0];
+319:    const trailingIndex = indices[indices.length - 1];
+320:    const boundaryIndex = direction === "left" ? leadingIndex : trailingIndex;
+321:
+322:    const containingFrame = indices.some((idx) => {
+323:      const el = elements[idx];
+324:      return el.frameId && selectedFrames.has(el.frameId);
+325:    })
+326:      ? null
+327:      : elements[boundaryIndex]?.frameId;
+328:
+329:    const targetIndex = getTargetIndex(
+330:      appState,
+331:      elements,
+332:      boundaryIndex,
+333:      direction,
+334:      containingFrame,
+335:      scene,
+336:    );
+337:
+338:    if (targetIndex === -1 || boundaryIndex === targetIndex) {
+339:      return;
+340:    }
+341:
+342:    const leadingElements =
+343:      direction === "left"
+344:        ? elements.slice(0, targetIndex)
+345:        : elements.slice(0, leadingIndex);
+346:    const targetElements = elements.slice(leadingIndex, trailingIndex + 1);
+347:    const displacedElements =
+348:      direction === "left"
+349:        ? elements.slice(targetIndex, leadingIndex)
+350:        : elements.slice(trailingIndex + 1, targetIndex + 1);
+351:    const trailingElements =
+352:      direction === "left"
+353:        ? elements.slice(trailingIndex + 1)
+354:        : elements.slice(targetIndex + 1);
+355:
+356:    elements =
+357:      direction === "left"
+358:        ? [
+359:            ...leadingElements,
+360:            ...targetElements,
+361:            ...displacedElements,
+362:            ...trailingElements,
+363:          ]
+364:        : [
+365:            ...leadingElements,
+366:            ...displacedElements,
+367:            ...targetElements,
+368:            ...trailingElements,
+369:          ];
+370:  });
+371:
+372:  if (!hasSameElementIds(originalElements, elements)) {
+373:    return originalElements;
+374:  }
+375:
+376:  syncMovedIndices(elements, targetElementsMap);
+377:
+378:  return elements;
+379:};
+380:
+381:const shiftElementsToEnd = (
+382:  elements: readonly ExcalidrawElement[],
+383:  appState: Pick<ElementsState, "selectedElementIds" | "editingGroupId">,
+384:  direction: "left" | "right",
+385:  containingFrame: ExcalidrawFrameLikeElement["id"] | null,
+386:  elementsToBeMoved?: readonly ExcalidrawElement[],
+387:) => {
+388:  const indicesToMove = getIndicesToMove(elements, appState, elementsToBeMoved);
+389:
+390:  // Nothing to move (e.g. `elementsToBeMoved` is empty because all selected
+391:  // elements were frame children handled in a prior pass). Bail out early —
+392:  // otherwise `leadingIndex`/`trailingIndex` below resolve to `undefined` and
+393:  // the resulting `slice()` calls overlap, duplicating elements.
+394:  if (indicesToMove.length === 0) {
+395:    return elements;
+396:  }
+397:
+398:  const targetElementsMap = getTargetElementsMap(elements, indicesToMove);
+399:  const displacedElements: ExcalidrawElement[] = [];
+400:

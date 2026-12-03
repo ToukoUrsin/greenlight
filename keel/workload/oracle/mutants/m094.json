@@ -1,0 +1,495 @@
+{
+ "id": "m094",
+ "kind": "mutant",
+ "changed_files": [
+  "packages/math/src/line.ts"
+ ],
+ "base_commit": "548eff0c3dedbee7a1839f66940098e65d9446a2",
+ "identical_to_base": false,
+ "changed_test_files": [
+  "packages/element/src/__tests__/transform.test.ts",
+  "packages/excalidraw/tests/arrowBinding.test.tsx",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx",
+  "packages/excalidraw/tests/bucketFill.test.tsx",
+  "packages/excalidraw/tests/contextmenu.test.tsx",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx",
+  "packages/excalidraw/tests/drawShape.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/bucketFill.test.ts",
+  "packages/excalidraw/tests/element/collision.test.tsx",
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/duplicate.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+  "packages/excalidraw/tests/element/resize.test.tsx",
+  "packages/excalidraw/tests/embeddable.test.tsx",
+  "packages/excalidraw/tests/history.test.tsx",
+  "packages/excalidraw/tests/interactivity.test.tsx",
+  "packages/excalidraw/tests/laser.test.tsx",
+  "packages/excalidraw/tests/move.test.tsx",
+  "packages/excalidraw/tests/rotate.test.tsx",
+  "packages/excalidraw/tests/selection.test.tsx",
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx",
+  "packages/math/tests/line.test.ts",
+  "packages/math/tests/segment.test.ts"
+ ],
+ "detail": {
+  "packages/element/src/__tests__/transform.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 16,
+   "examples": {
+    "Test Transform Test arrow bindings should bind arrows to existing shapes when start / end provided with ids": [
+     "passed",
+     "failed"
+    ],
+    "Test Transform Test arrow bindings should bind arrows to existing text elements when start / end provided with ids": [
+     "passed",
+     "failed"
+    ],
+    "Test Transform Test arrow bindings should bind arrows to shapes when start / end provided without ids": [
+     "passed",
+     "failed"
+    ],
+    "Test Transform Test arrow bindings should bind arrows to text when start / end provided without ids": [
+     "passed",
+     "failed"
+    ],
+    "Test Transform should extend arrow ends falling short of the elements they're bound to onto them": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/arrowBinding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 3,
+   "examples": {
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Arrow drawing with binding disabled arrow startBinding is set when binding is enabled": [
+     "passed",
+     "failed"
+    ],
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Arrow drawing with binding disabled re-enabling binding via action causes new arrows to bind again": [
+     "passed",
+     "failed"
+    ],
+    "Arrow binding \u2013 non-default case (bindingPreference: disabled) Midpoint snapping does not snap an angle-locked elbow binding to midpoint on finalize": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 11,
+   "examples": {
+    "binding text to an arrow endpoint drag-sizing does not move the arrow when the text is un-wrapped": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint drag-sizing leaves the arrow endpoint where it was": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint drag-sizing re-routes the other arrows bound to the text": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint interaction with existing text-tool behavior yields to a free text stacked above the arrow": [
+     "passed",
+     "failed"
+    ],
+    "binding text to an arrow endpoint the arrow stays put does not move the arrow when the text is created and typed into": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/bucketFill.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 3,
+   "examples": {
+    "bucket fill tool re-clicking a filled region does not stack a duplicate fill": [
+     "passed",
+     "failed"
+    ],
+    "bucket fill tool re-clicking with a changed color restyles the existing fill": [
+     "passed",
+     "failed"
+    ],
+    "bucket fill tool restyles an orphaned fill even when no region can be derived": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/contextmenu.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "contextMenu element right-clicking on a group should select whole group": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 3,
+   "examples": {
+    "convert element type keeps bound arrows attached elbowed=false: diamond -> rectangle": [
+     "passed",
+     "failed"
+    ],
+    "convert element type keeps bound arrows attached elbowed=false: ellipse -> rectangle": [
+     "passed",
+     "failed"
+    ],
+    "convert element type keeps bound arrows attached elbowed=false: rectangle -> diamond": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/drawShape.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "autoshape tool keeps inside-bindings for an arrow sketched within a single shape": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/binding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "binding for simple arrows midpoint snapping on diamonds elbow arrow snaps to a diamond's edge midpoint": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/bucketFill.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 3,
+   "examples": {
+    "computeBucketFillPolygon an opaque prior fill hides strokes beneath it from new fills": [
+     "passed",
+     "failed"
+    ],
+    "computeBucketFillPolygon fills a loop formed by a single self-crossing open polyline": [
+     "passed",
+     "failed"
+    ],
+    "computeBucketFillPolygon ignores outline portions hidden behind an opaque element on top": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/collision.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "binding hit tests overlapping elements binds to a smaller element straddling the container's edge when inside both": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/cropElement.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "Enter and leave the crop editor stay in the editor on shift-clicking the image": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/duplicate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "duplication z-order alt-duplicating bindable element with bound arrow should keep the arrow on the duplicate": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 19,
+   "examples": {
+    "elbow arrow routes with one or two corners doesn't route a leg too short to keep its corner": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui can follow bound rotated shapes": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui enters the side its end snaps to while dragged deep inside the element": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui starting an elbow arrow inside an element binds inside while dragging within the start element and drops inside": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui starting an elbow arrow inside an element drops with start orbiting A and end inside enclosing shape B": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "Test Linear Elements Test bound text element dragging the label along the arrow does not grab the label when it is covered by an element above the arrow": [
+     "passed",
+     "failed"
+    ],
+    "Test Linear Elements Test bound text element should wrap the bound text when arrow bound container moves": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/resize.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "multiple selection flips while resizing": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/embeddable.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "embeddables autoplays a Google Drive video on first activation only": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/history.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 10,
+   "examples": {
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind bindings when both are updated through the history and the arrow got bound to a different element in the meantime": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind bindings when both are updated through the history and there are no conflicting updates in the meantime": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind remotely added arrow when it's bindable elements are added through the history": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should rebind remotely added bindable elements when it's arrow is added through the history": [
+     "passed",
+     "failed"
+    ],
+    "history multiplayer undo/redo conflicts in arrows and their bindable elements should update bound element points when rectangle was remotely moved and arrow is added back through the history": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/interactivity.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "interaction={{ enabled: { embeds / interactiveContent } }} embeds: hovering & clicking an embeddable activates it": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/laser.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "iframe-like element hit testing outside frame bounds drags a embeddable from its visible part outside its frame": [
+     "passed",
+     "failed"
+    ],
+    "iframe-like element hit testing outside frame bounds drags a iframe from its visible part outside its frame": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/move.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "move element rectangles with binding arrow": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/rotate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "unselected bound arrow updates when rotating its target element": [
+     "passed",
+     "failed"
+    ],
+    "unselected bound arrows update when rotating their target elements": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/selection.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "alt-click cycling cycles on the selected element's resize handle, alt-resizing only past the drag threshold": [
+     "passed",
+     "failed"
+    ],
+    "alt-click cycling sets up the line editor of an arrow it selects": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 5,
+   "examples": {
+    "textWysiwyg autoResize handle gives the canvas, from over the editor, the cursor of where the pointer would leave it": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg autoResize handle leaves the canvas no cursor of the text's own while it's edited": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg autoResize handle toggles auto-resizing of the text being edited with Alt+W": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg autoResize handle unwraps the text being edited clicked on its handle, still editing it": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg start text editing should edit selected bound text on single click": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/math/tests/line.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "line-line intersections should correctly detect intersection at origin": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/math/tests/segment.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "line-segment intersections should correctly detect intersection": [
+     "passed",
+     "failed"
+    ]
+   }
+  }
+ },
+ "exit": 1,
+ "wall_s": 30.9,
+ "files_seen": 161,
+ "host": "box-node-53f2aaa14fae9d11"
+}

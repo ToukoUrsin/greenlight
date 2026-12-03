@@ -1,0 +1,31 @@
+ls: cannot access 'node_modules/fonteditor-core/wasm/': No such file or directory
+ls: cannot access 'packages/excalidraw/fonts/wasm': No such file or directory
+b64 len 969588 len%4 0
+decoded head 0061736d01000000
+node:fs:621
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open 'node_modules/fonteditor-core/wasm/woff2.wasm'
+    at Object.openSync (node:fs:621:18)
+    at Object.readFileSync (node:fs:487:35)
+    at [eval]:9:14
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'node_modules/fonteditor-core/wasm/woff2.wasm'
+}
+
+Node.js v24.22.1
+packages/excalidraw/subset/woff2/woff2-loader.ts:11:import binary from "./woff2-wasm";
+packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts:6:* The following wasm module is generated with `scripts/buildWasm.js` and encoded as base64.
+scripts/buildWasm.js:11:    dest: `..<ROOT>/packages/excalidraw/fonts/wasm/woff2-wasm.ts`,
+scripts/buildWasm.js:42:* The following wasm module is generated with \`scripts/buildWasm.js\` and encoded as base64.
+packages/excalidraw/subset/woff2/woff2-wasm.ts:6:* The following wasm module is generated with `scripts/buildWasm.js` and encoded as base64.

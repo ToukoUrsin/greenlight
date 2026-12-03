@@ -1,0 +1,73 @@
+        (element) => element.type === "text",
+      );
+      const title = textElements.find(
+        (element) => element.fontFamily === FONT_FAMILY["Lilita One"],
+      );
+      const axisLabels = textElements.filter(
+        (element) =>
+          element.fontFamily === FONT_FAMILY.Excalifont &&
+          element.text !== "Dunk" &&
+          element.text !== "Egg",
+      );
+      const topAxisLabelY = Math.min(...axisLabels.map((element) => element.y));
+
+      expect(title).toBeDefined();
+      expect(title!.y + title!.height).toBeLessThan(topAxisLabelY - 4);
+    });
+
+    it("spreads radar series colors across palette to avoid similar adjacent colors", () => {
+      const palette = getAllColorsSpecificShade(DEFAULT_CHART_COLOR_INDEX);
+      const spreadsheet: Spreadsheet = {
+        title: "Trait",
+        labels: ["A", "B", "C", "D", "E"],
+        series: [
+          { title: "S1", values: [1, 2, 3, 4, 5] },
+          { title: "S2", values: [2, 3, 4, 5, 1] },
+          { title: "S3", values: [3, 4, 5, 1, 2] },
+          { title: "S4", values: [4, 5, 1, 2, 3] },
+        ],
+      };
+
+      const randomSpy = vi.spyOn(Math, "random").mockReturnValue(0);
+      const elements = renderSpreadsheet("radar", spreadsheet, 0, 0);
+      randomSpy.mockRestore();
+
+      const seriesPolygons = elements!.filter(
+        (element) =>
+          element.type === "line" &&
+          "polygon" in element &&
+          element.polygon === true &&
+          element.strokeWidth === 2,
+      );
+      const colorIndices = seriesPolygons.map((polygon) =>
+        palette.findIndex((color) => color === polygon.strokeColor),
+      );
+
+      expect(colorIndices.every((index) => index >= 0)).toBe(true);
+
+      const circularDistance = (first: number, second: number) => {
+        const absoluteDistance = Math.abs(first - second);
+        return Math.min(absoluteDistance, palette.length - absoluteDistance);
+      };
+      const minDistance = Math.min(
+        ...colorIndices.flatMap((index, i) =>
+          colorIndices
+            .slice(i + 1)
+            .map((other) => circularDistance(index, other)),
+        ),
+      );
+
+      expect(minDistance).toBeGreaterThan(1);
+    });
+
+    it("positions series legend below the lowest axis label with clearance", () => {
+      const spreadsheet: Spreadsheet = {
+        title: "Trait",
+        labels: [
+          "Psychological Warfare",
+          "Divine Favor",
+          "Confidence",
+          "Morale",
+          "Armor Protection long wrapped label from above",
+----
+ugrep: warning: packages/excalidraw/charts.ts: No such file or directory

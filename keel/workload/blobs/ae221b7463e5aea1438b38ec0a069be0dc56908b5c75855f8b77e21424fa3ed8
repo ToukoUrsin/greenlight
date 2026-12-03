@@ -1,0 +1,23 @@
+        endInside: options?.endInside,
+      },
+    );
+  }
+
+  static shouldAddMidpoint(
+    linearElementEditor: LinearElementEditor,
+    pointerCoords: PointerCoords,
+    appState: Pick<ElementsState, "selectedLinearElement" | "zoom">,
+    elementsMap: ElementsMap,
+  ) {
+    const element = LinearElementEditor.getElement(
+      linearElementEditor.elementId,
+      elementsMap,
+    );
+
+    // Elbow arrows don't allow midpoints
+    if (element && isElbowArrow(element)) {
+      return false;
+packages/excalidraw/components/App.tsx:9138:          LinearElementEditor.shouldAddMidpoint(
+packages/excalidraw/components/App.tsx:9145:          const ret = LinearElementEditor.addMidpoint(
+packages/element/src/linearElementEditor.ts:1813:  static shouldAddMidpoint(
+packages/element/src/linearElementEditor.ts:1858:  static addMidpoint(

@@ -1,0 +1,23 @@
+{
+ "id": "m054",
+ "file": "packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts",
+ "line": 51,
+ "op": "wrong-constant",
+ "description": "wrong-constant at packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts:51: 'bytes[j++] = c2 << 6 | c3;' -> 'bytes[j++] = c2 << 7 | c3;'",
+ "package": "excalidraw",
+ "orig_line": "      bytes[j++] = c2 << 6 | c3;",
+ "new_line": "      bytes[j++] = c2 << 7 | c3;",
+ "failing_tests": [
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with default arguments",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with a CJK font",
+  "packages/excalidraw/tests/scene/export.test.ts > exportToSvg with exportEmbedScene"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/scene/export.test.ts",
+  "packages/excalidraw/tests/element/frame.test.tsx",
+  "packages/excalidraw/tests/hostAbstraction.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 9.1,
+ "miner_tsc_s": 11.4
+}

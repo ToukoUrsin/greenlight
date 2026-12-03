@@ -1,0 +1,46 @@
+721:  private initializeRoom = async ({
+722-    fetchScene,
+723-    roomLinkData,
+724-  }:
+725-    | {
+726-        fetchScene: true;
+727-        roomLinkData: { roomId: string; roomKey: string } | null;
+728-      }
+729-    | { fetchScene: false; roomLinkData?: null }) => {
+730-    clearTimeout(this.socketInitializationTimer!);
+731-    if (this.portal.socket && this.fallbackInitializationHandler) {
+732-      this.portal.socket.off(
+733-        "connect_error",
+734-        this.fallbackInitializationHandler,
+735-      );
+736-    }
+737-    if (fetchScene && roomLinkData && this.portal.socket) {
+738-      this.excalidrawAPI.resetScene();
+739-
+740-      try {
+741-        const elements = await loadFromFirebase(
+742-          roomLinkData.roomId,
+743-          roomLinkData.roomKey,
+744-          this.portal.socket,
+745-        );
+746-        if (elements) {
+747-          this.setLastBroadcastedOrReceivedSceneVersion(
+748-            getSceneVersion(elements),
+749-          );
+750-
+751-          return {
+752-            elements,
+753-            scrollToContent: true,
+754-          };
+755-        }
+756-      } catch (error: any) {
+757-        // log the error and move on. other peers will sync us the scene.
+758-        console.error(error);
+759-      } finally {
+760-        this.portal.socketInitialized = true;
+761-      }
+762-    } else {
+763-      this.portal.socketInitialized = true;
+764-    }
+765-    return null;
+766-  };

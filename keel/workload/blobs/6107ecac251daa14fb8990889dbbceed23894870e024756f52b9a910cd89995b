@@ -1,0 +1,38 @@
+packages/math/src/triangle.ts:14:export function triangleIncludesPoint<P extends GlobalPoint | LocalPoint>(
+packages/math/src/triangle.ts-15-  [a, b, c]: Triangle<P>,
+packages/math/src/triangle.ts-16-  p: P,
+packages/math/src/triangle.ts-17-): boolean {
+packages/math/src/triangle.ts-18-  const triangleSign = (p1: P, p2: P, p3: P) =>
+packages/math/src/triangle.ts-19-    (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1]);
+packages/math/src/triangle.ts-20-  const d1 = triangleSign(p, a, b);
+packages/math/src/triangle.ts-21-  const d2 = triangleSign(p, b, c);
+packages/math/src/triangle.ts-22-  const d3 = triangleSign(p, c, a);
+packages/math/src/triangle.ts-23-
+packages/math/src/triangle.ts-24-  const has_neg = d1 < 0 && d2 < 0 || d3 < 0;
+packages/math/src/triangle.ts-25-  const has_pos = d1 > 0 || d2 > 0 || d3 > 0;
+packages/math/src/triangle.ts-26-
+packages/math/src/triangle.ts-27-  return !(has_neg && has_pos);
+packages/math/src/triangle.ts-28-}
+packages/math/src/point.ts:229:export const pointScaleFromOrigin = <P extends GlobalPoint | LocalPoint>(
+packages/math/src/point.ts-230-  p: P,
+packages/math/src/point.ts-231-  mid: P,
+packages/math/src/point.ts-232-  multiplier: number,
+packages/math/src/point.ts-233-) => pointTranslate(mid, vectorScale(vectorFromPoint(p, mid), multiplier));
+packages/math/src/point.ts-234-
+packages/math/src/point.ts-235-/**
+packages/math/src/point.ts-236- * Returns whether `q` lies inside the segment/rectangle defined by `p` and `r`.
+packages/math/src/point.ts-237- * This is an approximation to "does `q` lie on a segment `pr`" check.
+packages/math/src/point.ts-238- *
+packages/math/src/point.ts-239- * @param p The first point to compare against
+packages/math/src/point.ts-240- * @param q The actual point this function checks whether is in between
+packages/math/src/point.ts-241- * @param r The other point to compare against
+packages/math/src/point.ts-242- * @returns TRUE if q is indeed between p and r
+packages/math/src/point.ts-243- */
+packages/math/src/point.ts-244-export const isPointWithinBounds = <P extends GlobalPoint | LocalPoint>(
+packages/math/src/point.ts-245-  p: P,
+packages/math/src/point.ts-246-  q: P,
+packages/math/src/point.ts-247-  r: P,
+packages/math/src/point.ts-248-) => {
+packages/math/src/point.ts-249-  return (
+packages/math/src/point.ts-250-    q[0] <= Math.max(p[0], r[0]) &&
+packages/math/src/point.ts-251-    q[0] >= Math.min(p[0], r[0]) &&

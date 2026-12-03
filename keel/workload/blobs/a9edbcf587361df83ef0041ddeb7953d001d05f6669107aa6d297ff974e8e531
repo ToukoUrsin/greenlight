@@ -1,0 +1,75 @@
+54:  const api: MermaidToExcalidrawLibProps["api"] = import(
+103:    const [mermaidToExcalidrawLib, setMermaidToExcalidrawLib] =
+105:        status: "loading",
+117:                status: "error",
+128:        prev.status === "error"
+131:              status: "loading",
+138:    const { api: mermaidToExcalidrawLibApi } = mermaidToExcalidrawLib;
+140:      const api = mermaidToExcalidrawLibApi;
+145:              ? { ...prev, status: "loaded", reloadRequired: false }
+154:    }, [mermaidToExcalidrawLibApi, setLoadError]);
+159:      if (mermaidToExcalidrawLib.status !== "error") {
+169:      mermaidToExcalidrawLib.status,
+206:                mermaidToExcalidrawLib={mermaidToExcalidrawLib}
+217:              mermaidToExcalidrawLib={mermaidToExcalidrawLib}
+----
+import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
+
+import type { MermaidConfig } from "@excalidraw/mermaid-to-excalidraw";
+
+import type { MermaidToExcalidrawResult } from "@excalidraw/mermaid-to-excalidraw/dist/interfaces";
+
+import type { RequestError } from "../../errors";
+
+import type { BinaryFiles } from "../../types";
+
+export type LLMMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export type MermaidData = {
+  elements: readonly NonDeletedExcalidrawElement[];
+  files: BinaryFiles | null;
+};
+
+export interface RateLimits {
+  rateLimit: number;
+  rateLimitRemaining: number;
+}
+
+export namespace TChat {
+  export type ChatMessage = {
+    id: string;
+    timestamp: Date;
+    isGenerating?: boolean;
+    error?: string;
+    errorDetails?: string;
+    errorType?: "parse" | "network" | "other";
+    lastAttemptAt?: number;
+    type: "user" | "assistant" | "warning";
+    warningType?: /* daily rate limit */
+    "messageLimitExceeded" | /* general 429 */ "rateLimitExceeded";
+    content?: string;
+    /**
+     * What an assistant's diagram was rendered with: Pele, since
+     * `@excalidraw/mermaid-to-excalidraw` v3. Not set on (saved) messages
+     * from before, which were rendered with Mermaid.
+     */
+    renderer?: "pele";
+  };
+
+  export type ChatHistory = {
+    id: string;
+    messages: ChatMessage[];
+    currentPrompt: string;
+  };
+}
+
+export interface SavedChat {
+  id: string;
+  title: string;
+  messages: TChat.ChatMessage[];
+  currentPrompt: string;
+  timestamp: number;
+}

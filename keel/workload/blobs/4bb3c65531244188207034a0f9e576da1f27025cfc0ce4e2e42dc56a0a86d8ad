@@ -1,0 +1,26 @@
+    createTwoPointerLinearElement("line");
+    const line = h.elements[0] as ExcalidrawLinearElement;
+    const originalX = line.x;
+    const originalY = line.y;
+    expect(line.points.length).toEqual(2);
+
+    mouse.clickAt(midpoint[0], midpoint[1]);
+    drag(midpoint, pointFrom(midpoint[0] + 1, midpoint[1] + 1));
+
+    expect(line.points.length).toEqual(2);
+
+    expect(line.x).toBe(originalX);
+    expect(line.y).toBe(originalY);
+    expect(line.points.length).toEqual(2);
+
+    drag(midpoint, pointFrom(midpoint[0] + delta, midpoint[1] + delta));
+    expect(line.x).toBe(originalX);
+    expect(line.y).toBe(originalY);
+    expect(line.points.length).toEqual(3);
+  });
+
+packages/element/src/dragElements.ts:6:  DRAGGING_THRESHOLD,
+packages/element/src/dragElements.ts:151:        DRAGGING_THRESHOLD ||
+packages/common/src/constants.ts:33:export const DRAGGING_THRESHOLD = 10; // px
+packages/element/src/linearElementEditor.ts:22:  DRAGGING_THRESHOLD,
+packages/element/src/linearElementEditor.ts:1851:      dist < DRAGGING_THRESHOLD / appState.zoom.value

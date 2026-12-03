@@ -1,0 +1,57 @@
+.<ROOT>/packages/fractional-indexing/src/index.ts
+.<ROOT>/packages/common/tests/queue.test.ts
+.<ROOT>/packages/common/tests/fontFamily.test.ts
+.<ROOT>/packages/common/tests/binary-heap.test.ts
+.<ROOT>/packages/common/tests/keys.test.ts
+.<ROOT>/packages/common/tests/url.test.tsx
+.<ROOT>/packages/common/debug.ts
+.<ROOT>/packages/common/global.d.ts
+.<ROOT>/packages/common/src/utils.test.ts
+.<ROOT>/packages/common/src/appEventBus.ts
+.<ROOT>/packages/common/src/editorInterface.ts
+.<ROOT>/packages/common/src/points.ts
+.<ROOT>/packages/common/src/constants.ts
+.<ROOT>/packages/common/src/random.ts
+.<ROOT>/packages/common/src/utility-types.ts
+.<ROOT>/packages/common/src/appEventBus.test.ts
+.<ROOT>/packages/common/src/binary-heap.ts
+.<ROOT>/packages/common/src/types.ts
+.<ROOT>/packages/common/src/index.ts
+.<ROOT>/packages/common/src/keys.ts
+.<ROOT>/packages/common/src/queue.ts
+.<ROOT>/packages/common/src/__snapshots__/colors.test.ts.snap
+.<ROOT>/packages/common/src/utils.ts
+.<ROOT>/packages/common/src/emitter.ts
+.<ROOT>/packages/common/src/font-metadata.ts
+.<ROOT>/packages/common/src/colors.ts
+.<ROOT>/packages/common/src/colors.test.ts
+.<ROOT>/packages/common/src/versionedSnapshotStore.ts
+.<ROOT>/packages/common/src/promise-pool.ts
+.<ROOT>/packages/common/src/bounds.ts
+---
+        lineSegment<GlobalPoint>(pointFrom(-100, 0), pointFrom(-10, 0)),
+      ),
+    ).toEqual([]);
+    expect(
+      ellipseSegmentInterceptPoints(
+        e,
+        lineSegment<GlobalPoint>(pointFrom(-10, 0), pointFrom(10, 0)),
+      ),
+    ).toEqual([pointFrom(-2, 0), pointFrom(2, 0)]);
+    expect(
+      ellipseSegmentInterceptPoints(
+        e,
+        lineSegment<GlobalPoint>(pointFrom(-10, -2), pointFrom(10, -2)),
+      ),
+    ).toEqual([pointFrom(0, -2)]);
+    expect(
+      ellipseSegmentInterceptPoints(
+        e,
+        lineSegment<GlobalPoint>(pointFrom(0, -1), pointFrom(0, 1)),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("line and ellipse", () => {
+  const e = ellipse(pointFrom(0, 0), 2, 2);

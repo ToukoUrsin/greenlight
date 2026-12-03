@@ -1,0 +1,109 @@
+{"t": 0.005, "ev": "start", "arm": "keel", "mutant": "m003", "session": "live-r1-keel-m003"}
+{"t": 2.623, "ev": "text", "text": "I'll start by running the test suite to see what's failing."}
+{"t": 3.135, "ev": "use", "id": "toolu_01XieeRvANcFWRiyJM8WSM9k", "name": "Bash", "arg": "cat package.json | grep -A30 '\"scripts\"' && ls && (test -d node_modules && echo \"node_modules present\" || echo \"no node_modules\")"}
+{"t": 3.841, "ev": "res", "id": "toolu_01XieeRvANcFWRiyJM8WSM9k", "err": false}
+{"t": 4.914, "ev": "use", "id": "toolu_01BsDrxzVNEqn2kbsGJ4ZuHm", "name": "Bash", "arg": "timeout 580 npx vitest run 2>&1 | tail -150"}
+{"t": 60.204, "ev": "res", "id": "toolu_01BsDrxzVNEqn2kbsGJ4ZuHm", "err": false}
+{"t": 62.815, "ev": "text", "text": "Ten failures in three files. Most point at the Stats panel: `#elementStats` is missing, and the multi-element width shows \"125\" where \"Mixed\" is expected. The elbow arrow rotation test is a separate symptom. I'll check the Stats component and its test helper."}
+{"t": 63.393, "ev": "use", "id": "toolu_01UP6omPg9RYmGbLZ4J4SizX", "name": "Bash", "arg": "grep -rn \"elementStats\" packages/excalidraw --include=*.tsx --include=*.ts | grep -v test | head -20; echo ---; sed -n 680,700p packages/excalidraw/tests/helpers/ui.ts"}
+{"t": 64.023, "ev": "use", "id": "toolu_01WMzDeSWhVHwxvU9GRVNym9", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"FAIL|\u2713|\u00d7|Tests\" | head -40"}
+{"t": 64.465, "ev": "res", "id": "toolu_01UP6omPg9RYmGbLZ4J4SizX", "err": false}
+{"t": 71.354, "ev": "res", "id": "toolu_01WMzDeSWhVHwxvU9GRVNym9", "err": false}
+{"t": 72.509, "ev": "text", "text": "The failures are in the non-generic and multi-element paths; the generic and text cases pass. I'll read the Stats component's logic for which rows get rendered."}
+{"t": 73.599, "ev": "use", "id": "toolu_01LsAn3U6huCxWh9D1xeohBF", "name": "Bash", "arg": "sed -n 200,260p packages/excalidraw/components/Stats/index.tsx; echo ----; ls packages/excalidraw/components/Stats/; echo ----; grep -rn \"isFrameLikeElement\\|hasStrokeColor\\|showFontSize\\|isTextElement\\|getStatsPropertyKeys\\|shouldShow\" packages/excalidraw/components/Stats/*.tsx | grep -v test | head -40"}
+{"t": 74.146, "ev": "res", "id": "toolu_01LsAn3U6huCxWh9D1xeohBF", "err": false}
+{"t": 75.271, "ev": "use", "id": "toolu_01BJM5WDdqrXaFoPXYtau14j", "name": "Bash", "arg": "sed -n 1,200p packages/excalidraw/components/Stats/index.tsx | grep -n \"\" | sed -n 1,200p | head -200"}
+{"t": 75.867, "ev": "res", "id": "toolu_01BJM5WDdqrXaFoPXYtau14j", "err": false}
+{"t": 77.681, "ev": "text", "text": "The `#elementStats` block is hidden when `_frameAndChildrenSelectedTogether` is true. Before I decide which path is wrong, I'll look at that helper and `getAtomicUnits`."}
+{"t": 78.165, "ev": "use", "id": "toolu_01Vxbc3zHs6zf1bkMinL1rmT", "name": "Bash", "arg": "cat packages/excalidraw/components/Stats/utils.ts; echo -----; grep -rn \"export const frameAndChildrenSelectedTogether\" -A25 packages/element/src/ 2>/dev/null || grep -rln \"frameAndChildrenSelectedTogether\" packages/element"}
+{"t": 78.739, "ev": "res", "id": "toolu_01Vxbc3zHs6zf1bkMinL1rmT", "err": false}
+{"t": 79.972, "ev": "text", "text": "`frameAndChildrenSelectedTogether` looks correct. I'll get the exact assertion errors for the single-element frame and image tests, since those don't involve multi-selection."}
+{"t": 80.579, "ev": "use", "id": "toolu_01GeDwyMkN8uuMm7ZYmaaPTe", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx -t \"non-generic\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -B2 -A12 \"FAIL.*frame element\\|FAIL.*image element\" | head -80"}
+{"t": 89.733, "ev": "res", "id": "toolu_01GeDwyMkN8uuMm7ZYmaaPTe", "err": false}
+{"t": 90.893, "ev": "use", "id": "toolu_01KaVYbTnYsCTvomsGn6YW4w", "name": "Read", "arg": "components/Stats/stats.test.tsx"}
+{"t": 91.044, "ev": "res", "id": "toolu_01KaVYbTnYsCTvomsGn6YW4w", "err": false}
+{"t": 94.916, "ev": "text", "text": "The single-frame case has `#elementStats` missing even though exactly one element is selected, and that shouldn't happen from the component logic I've read. I'll check the test setup and how the `stats` variable is obtained."}
+{"t": 95.286, "ev": "use", "id": "toolu_01XJCjmPq7hSvhpGdfGSq2bN", "name": "Read", "arg": "components/Stats/stats.test.tsx"}
+{"t": 95.415, "ev": "res", "id": "toolu_01XJCjmPq7hSvhpGdfGSq2bN", "err": false}
+{"t": 97.214, "ev": "text", "text": "The test setup is fine. Frame, image, and multi-selection all go through selection, so I'll check how `Scene.getSelectedElements` builds its list."}
+{"t": 97.612, "ev": "use", "id": "toolu_01DcDcs6TiGhCXh6zmNA2ays", "name": "Bash", "arg": "grep -n \"getSelectedElements\" -A40 packages/element/src/Scene.ts | head -80"}
+{"t": 98.419, "ev": "res", "id": "toolu_01DcDcs6TiGhCXh6zmNA2ays", "err": false}
+{"t": 99.563, "ev": "use", "id": "toolu_019FFooZqQSPs1gkVyEXypZk", "name": "Bash", "arg": "grep -n \"export const getSelectedElements\" -A45 packages/element/src/selection.ts; echo ----; grep -n \"getSelectedElements(\" -A25 packages/element/src/Scene.ts | sed -n 1,60p"}
+{"t": 100.157, "ev": "res", "id": "toolu_019FFooZqQSPs1gkVyEXypZk", "err": false}
+{"t": 101.96, "ev": "use", "id": "toolu_01Uto9BdTgXBZBSTvsiGNc5N", "name": "Read", "arg": "packages/element/src/Scene.ts"}
+{"t": 102.057, "ev": "res", "id": "toolu_01Uto9BdTgXBZBSTvsiGNc5N", "err": false}
+{"t": 106.683, "ev": "text", "text": "The Scene cache logic looks correct on re-read, so I'll move on to the rest of the Stats render, from the element-properties block to the end of the file."}
+{"t": 107.093, "ev": "use", "id": "toolu_019KszXEUQFZzBCNcM91vs9R", "name": "Read", "arg": "components/Stats/index.tsx"}
+{"t": 107.195, "ev": "res", "id": "toolu_019KszXEUQFZzBCNcM91vs9R", "err": false}
+{"t": 111.116, "ev": "text", "text": "The render logic looks right, so I'll isolate the single frame test to see whether it fails on its own or only because of earlier tests in the file."}
+{"t": 111.754, "ev": "use", "id": "toolu_01E89mvGQetP3ePKdJaHZx6W", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx -t \"frame element\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"\u2713|\u00d7|Tests|FAIL\" | head; echo ---; sed -n 1,40p packages/excalidraw/components/Stats/Collapsible.tsx"}
+{"t": 119.448, "ev": "res", "id": "toolu_01E89mvGQetP3ePKdJaHZx6W", "err": false}
+{"t": 121.224, "ev": "text", "text": "The frame test fails even in isolation, so this isn't test-order pollution. I'll add a temporary log to the Stats render to see what `selectedElements` and the frame flag actually are at that point."}
+{"t": 122.049, "ev": "use", "id": "toolu_01Uq15fG2zxCH1d6vFasAUCN", "name": "Edit", "arg": "components/Stats/index.tsx"}
+{"t": 122.602, "ev": "use", "id": "toolu_01JXkUKEZcWJGnAGwhRiBLyr", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx -t \"frame element\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -A1 \"DBG_STATS\" | head -30"}
+{"t": 122.782, "ev": "res", "id": "toolu_01Uq15fG2zxCH1d6vFasAUCN", "err": false}
+{"t": 129.178, "ev": "res", "id": "toolu_01JXkUKEZcWJGnAGwhRiBLyr", "err": false}
+{"t": 133.192, "ev": "text", "text": "The debug output shows the real problem: `selectedElements` is empty (length 0) even though the frame is in `selectedElementIds`. That points at selection lookup, so I'll check the Scene cache initialization and how `replaceAllElements` sets `nonDeletedElements`."}
+{"t": 133.736, "ev": "use", "id": "toolu_019hdo3m1Un2mtopYSjgaErG", "name": "Bash", "arg": "grep -n \"selectedElementsCache\" -B2 -A6 packages/element/src/Scene.ts | head -80"}
+{"t": 134.285, "ev": "res", "id": "toolu_019hdo3m1Un2mtopYSjgaErG", "err": false}
+{"t": 137.04, "ev": "text", "text": "The cache logic reads correctly, so I'll log the inputs directly: the selected ID keys, the non-deleted element IDs, and the cache-hit path."}
+{"t": 138.141, "ev": "use", "id": "toolu_01DDU8dzoQtiiLC93FNGWAhZ", "name": "Edit", "arg": "packages/element/src/Scene.ts"}
+{"t": 138.187, "ev": "res", "id": "toolu_01DDU8dzoQtiiLC93FNGWAhZ", "err": false}
+{"t": 138.7, "ev": "use", "id": "toolu_019RcKdPZSCh5gwaBjXvkpVj", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx -t \"frame element\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -A1 \"DBG_\" | head -30"}
+{"t": 146.367, "ev": "res", "id": "toolu_019RcKdPZSCh5gwaBjXvkpVj", "err": false}
+{"t": 150.309, "ev": "text", "text": "The scene-level log is informative. The last `DBG_SCENE` call correctly returns 1 selected element for `[\"id0\"]`, but no `DBG_STATS` render follows it. So the selection is computed correctly, and the Stats panel just never re-renders with it before the assertion. Next I'll check how the test helper "}
+{"t": 150.661, "ev": "use", "id": "toolu_01LvcwhHM2Xx9Q99QTaGyyPH", "name": "Bash", "arg": "grep -n \"static setAppState\\|static setElements\" -A14 packages/excalidraw/tests/helpers/api.ts"}
+{"t": 151.155, "ev": "res", "id": "toolu_01LvcwhHM2Xx9Q99QTaGyyPH", "err": false}
+{"t": 153.199, "ev": "text", "text": "`setAppState` is wrapped in `act`, so the update should flush. I'll check where `<Stats>` is mounted and what it re-renders on."}
+{"t": 153.909, "ev": "use", "id": "toolu_01PwpuHnjy7uJrQUenHbxVoF", "name": "Bash", "arg": "grep -rn \"<Stats\" -B4 -A8 packages/excalidraw/components/*.tsx | head -60; echo ----; grep -rn \"useExcalidrawAppState = \\|export const useExcalidrawAppState\" -A12 packages/excalidraw/components/App.context.ts* 2>/dev/null | head -30; grep -rln \"useExcalidrawAppState =\" packages/excalidraw/components | head"}
+{"t": 154.381, "ev": "res", "id": "toolu_01PwpuHnjy7uJrQUenHbxVoF", "err": false}
+{"t": 159.298, "ev": "text", "text": "`Stats` mounts through `LayerUI` and reads app state from context. I'll add a log in the wrapper too, so I can tell whether the wrapper re-runs after the selection changes and whether `StatsInner` bails out."}
+{"t": 160.265, "ev": "use", "id": "toolu_01MevrQMXM2YujAze4r1hSVZ", "name": "Edit", "arg": "components/Stats/index.tsx"}
+{"t": 160.298, "ev": "res", "id": "toolu_01MevrQMXM2YujAze4r1hSVZ", "err": false}
+{"t": 160.781, "ev": "use", "id": "toolu_01DfQaigRebuxh9nLRLdVemc", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx -t \"frame element\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep \"DBG_\" | head -30"}
+{"t": 168.288, "ev": "res", "id": "toolu_01DfQaigRebuxh9nLRLdVemc", "err": false}
+{"t": 175.968, "ev": "text", "text": "The wrapper now sees `['id0']` and 1 selected element, but `StatsInner` doesn't print after that. So the update reaches the wrapper and then stops before the inner memo renders. I'll log the frame test's state right before the assertion to see whether the render happens before or after the check."}
+{"t": 177.219, "ev": "use", "id": "toolu_01A7BB6XfUx1LyZDHFcwczvK", "name": "Edit", "arg": "components/Stats/stats.test.tsx"}
+{"t": 177.267, "ev": "res", "id": "toolu_01A7BB6XfUx1LyZDHFcwczvK", "err": false}
+{"t": 177.691, "ev": "use", "id": "toolu_01GcSq95LXSwAbamcXB3wQE3", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx -t \"frame element\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep \"DBG_\" | tail -8"}
+{"t": 185.343, "ev": "res", "id": "toolu_01GcSq95LXSwAbamcXB3wQE3", "err": false}
+{"t": 191.198, "ev": "text", "text": "The inner memo still hasn't rendered by the time the assertion runs. One possibility is that `StatsInner` throws between its first lines and my log, which React would swallow inside an error boundary. I'll check the test output for render errors."}
+{"t": 191.81, "ev": "use", "id": "toolu_01A8BuKerxeE8nu6f9U8SmDM", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx -t \"frame element\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -i -B3 -A10 \"error\\|warn\" | grep -v \"^DBG\" | head -80"}
+{"t": 198.448, "ev": "res", "id": "toolu_01A8BuKerxeE8nu6f9U8SmDM", "err": false}
+{"t": 203.247, "ev": "text", "text": "No render errors. The wrapper does receive the new selection, but the commit to `StatsInner` lands after the test checks the DOM. That makes it a timing question: whether app-state updates flush synchronously. I'll check how `App` pushes state into the context provider."}
+{"t": 204.069, "ev": "use", "id": "toolu_01QAcehZqo1UEGEAnZbizasZ", "name": "Bash", "arg": "grep -n \"ExcalidrawAppStateContext.Provider\\|flushSync\\|useSyncExternalStore\\|appStateContext\\|setState = \\|updateState\" packages/excalidraw/components/App.tsx | head -30"}
+{"t": 204.615, "ev": "res", "id": "toolu_01QAcehZqo1UEGEAnZbizasZ", "err": false}
+{"t": 206.952, "ev": "text", "text": "The context value is `this.state`, and `setState` inside `act` should flush synchronously, so I still don't have the cause. Next I'll move the inner log to the very top of `StatsInner` to determine whether the component runs at all after the update."}
+{"t": 207.945, "ev": "use", "id": "toolu_01M7gvy1byeQBbNczqz2uPqd", "name": "Edit", "arg": "components/Stats/index.tsx"}
+{"t": 207.992, "ev": "res", "id": "toolu_01M7gvy1byeQBbNczqz2uPqd", "err": false}
+{"t": 208.439, "ev": "use", "id": "toolu_016N8rWhqGmKH24VoNBYSs6v", "name": "Bash", "arg": "timeout 300 npx vitest run packages/excalidraw/components/Stats/stats.test.tsx -t \"frame element\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep \"DBG_\" | tail -8"}
+{"t": 216.482, "ev": "res", "id": "toolu_016N8rWhqGmKH24VoNBYSs6v", "err": false}
+{"t": 221.716, "ev": "text", "text": "`DBG_WRAP 1` runs, but `StatsInner` never runs after it. The wrapper's update isn't committed before the assertion, even though `act` wraps the state change. That suggests the `App`'s `setState` path is doing something unusual, so I'll look at how `App` handles it."}
+{"t": 222.205, "ev": "use", "id": "toolu_01FFXKvqiAre6eFYzcCNK2w4", "name": "Bash", "arg": "grep -n \"setState\" packages/excalidraw/components/App.tsx | head -20; echo ----; grep -n \"  public setState\\|  setState\\|componentDidUpdate(\" packages/excalidraw/components/App.tsx | head"}
+{"t": 222.759, "ev": "res", "id": "toolu_01FFXKvqiAre6eFYzcCNK2w4", "err": false}
+{"t": 224.291, "ev": "text", "text": "`App` doesn't override `setState`. I'll check the end of `Stats/index.tsx`, since the memo wrapper's definition could carry a custom comparator."}
+{"t": 224.897, "ev": "use", "id": "toolu_013WtHvFZwiemciAaNo2Au7M", "name": "Bash", "arg": "tail -30 packages/excalidraw/components/Stats/index.tsx"}
+{"t": 225.398, "ev": "res", "id": "toolu_013WtHvFZwiemciAaNo2Au7M", "err": false}
+{"t": 229.607, "ev": "text", "text": "Found it. The `memo` comparator at the bottom of `StatsInner` is inverted on the selection check:\n\n```ts\nprev.selectedElements !== next.selectedElements &&\n```\n\nThe comparator returns `true` to mean \"skip re-render.\" This line skips the re-render exactly when the selection *changed*, and it re-rende"}
+{"t": 230.724, "ev": "use", "id": "toolu_019W2ME4qSFbiMRuJaW1v4BP", "name": "Edit", "arg": "packages/element/src/Scene.ts"}
+{"t": 230.767, "ev": "res", "id": "toolu_019W2ME4qSFbiMRuJaW1v4BP", "err": false}
+{"t": 231.645, "ev": "use", "id": "toolu_01XEhCi1k55u67xJ5FaVi4ca", "name": "Edit", "arg": "components/Stats/index.tsx"}
+{"t": 231.676, "ev": "res", "id": "toolu_01XEhCi1k55u67xJ5FaVi4ca", "err": false}
+{"t": 232.589, "ev": "use", "id": "toolu_01XBBT6TeeNDNxUwvKgW2A78", "name": "Edit", "arg": "components/Stats/index.tsx"}
+{"t": 232.64, "ev": "res", "id": "toolu_01XBBT6TeeNDNxUwvKgW2A78", "err": false}
+{"t": 233.683, "ev": "use", "id": "toolu_012bH39c7KU1C6VKz8MC9Wki", "name": "Edit", "arg": "components/Stats/index.tsx"}
+{"t": 233.743, "ev": "res", "id": "toolu_012bH39c7KU1C6VKz8MC9Wki", "err": false}
+{"t": 234.564, "ev": "use", "id": "toolu_01WC7ZpyCR9p9GkQRYJg1qU3", "name": "Edit", "arg": "components/Stats/stats.test.tsx"}
+{"t": 234.666, "ev": "res", "id": "toolu_01WC7ZpyCR9p9GkQRYJg1qU3", "err": false}
+{"t": 235.492, "ev": "text", "text": "All debug logging is removed. Now the actual fix: the comparator should return `true` (skip) only when the selection is unchanged."}
+{"t": 236.371, "ev": "use", "id": "toolu_019ZiB1U4gfNg22JefZk8R6p", "name": "Edit", "arg": "components/Stats/index.tsx"}
+{"t": 236.408, "ev": "res", "id": "toolu_019ZiB1U4gfNg22JefZk8R6p", "err": false}
+{"t": 237.254, "ev": "use", "id": "toolu_016Q99WRwwW5TYABcRe5qWts", "name": "Bash", "arg": "timeout 580 npx vitest run packages/excalidraw/components/Stats packages/excalidraw/tests/element/elbowArrow.test.tsx packages/excalidraw/tests/stickyNotes.test.tsx 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"FAIL|\u00d7|Test Files|Tests \" | head -30"}
+{"t": 255.021, "ev": "res", "id": "toolu_016Q99WRwwW5TYABcRe5qWts", "err": false}
+{"t": 256.321, "ev": "text", "text": "The three previously failing files now pass (114 tests). Next I'll run the full test suite, typecheck, and lint, plus Prettier on the changed files."}
+{"t": 256.839, "ev": "use", "id": "toolu_01JndPoWadsdam6CtvrzcFKL", "name": "Bash", "arg": "timeout 580 npx vitest run 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"FAIL|\u00d7|Test Files|Tests \" | head -30"}
+{"t": 257.745, "ev": "use", "id": "toolu_01DDEZN1hk2297fQbH5J2ctP", "name": "Bash", "arg": "timeout 580 npx tsc 2>&1 | tail -20; echo \"tsc exit: ${PIPESTATUS[0]}\"; timeout 300 npx eslint --max-warnings=0 packages/excalidraw/components/Stats/index.tsx packages/excalidraw/components/Stats/stats.test.tsx packages/element/src/Scene.ts 2>&1 | tail -20; echo \"eslint exit: $?\"; npx prettier --list-different packages/excalidraw/components/Stats/index.tsx packages/excalidraw/components/Stats/stat"}
+{"t": 504.033, "ev": "res", "id": "toolu_01JndPoWadsdam6CtvrzcFKL", "err": false}
+{"t": 515.209, "ev": "res", "id": "toolu_01DDEZN1hk2297fQbH5J2ctP", "err": false}
+{"t": 519.632, "ev": "text", "text": "The bug was a inverted comparator in the Stats panel, and the fix is a one-character change. The full suite now passes, and typecheck, lint, and Prettier are clean.\n\n**Root cause**\n\n`packages/excalidraw/components/Stats/index.tsx`, the `memo` comparator at the bottom of `StatsInner`:\n\n```ts\nprev.sel"}
+{"t": 519.662, "ev": "end", "turns": 42, "is_error": false}

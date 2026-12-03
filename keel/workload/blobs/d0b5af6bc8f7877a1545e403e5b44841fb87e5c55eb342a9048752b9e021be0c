@@ -1,0 +1,64 @@
+ ❯ packages/excalidraw/tests/arrowBinding.test.tsx (24 tests | 3 failed) <D>
+   × Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > executing the action toggles binding from enabled → disabled <D>
+     → expected true to be false // Object.is equality
+   × Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > executing the action toggles binding from disabled → enabled <D>
+     → expected false to be true // Object.is equality
+   × Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > checked() returns false after action disables binding <D>
+     → expected true to be false // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > checked() returns false after action disables binding
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/arrowBinding.test.tsx:120:58
+    118|     it("checked() returns false after action disables binding", () => {
+    119|       API.executeAction(actionToggleArrowBinding); // true → false
+    120|       expect(actionToggleArrowBinding.checked!(h.state)).toBe(false);
+       |                                                          ^
+    121|     });
+    122|   });
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > executing the action toggles binding from disabled → enabled
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/arrowBinding.test.tsx:114:40
+    112|
+    113|       API.executeAction(actionToggleArrowBinding);
+    114|       expect(h.state.isBindingEnabled).toBe(true);
+       |                                        ^
+    115|       expect(h.state.bindingPreference).toBe("enabled");
+    116|     });
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > executing the action toggles binding from enabled → disabled
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/arrowBinding.test.tsx:103:40
+    101|       expect(h.state.isBindingEnabled).toBe(true);
+    102|       API.executeAction(actionToggleArrowBinding);
+    103|       expect(h.state.isBindingEnabled).toBe(false);
+       |                                        ^
+    104|       expect(h.state.bindingPreference).toBe("disabled");
+    105|     });
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  3 failed | 2967 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

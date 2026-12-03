@@ -1,0 +1,28 @@
+{
+ "id": "m061",
+ "file": "packages/excalidraw/components/ConvertElementTypePopup.tsx",
+ "line": 459,
+ "op": "off-by-one",
+ "description": "off-by-one at packages/excalidraw/components/ConvertElementTypePopup.tsx:459: '? GENERIC_TYPES.indexOf(convertibleGenericElements[0].type)' -> '? GENERIC_TYPES.indexOf(convertibleGenericElements[1].type)'",
+ "package": "excalidraw",
+ "orig_line": "      ? GENERIC_TYPES.indexOf(convertibleGenericElements[0].type)",
+ "new_line": "      ? GENERIC_TYPES.indexOf(convertibleGenericElements[1].type)",
+ "failing_tests": [
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached elbowed=false: rectangle -> diamond",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached elbowed=false: rectangle -> ellipse",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached elbowed=false: ellipse -> rectangle",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached elbowed=false: diamond -> rectangle",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached elbowed=true: rectangle -> diamond",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached elbowed=true: rectangle -> ellipse",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached elbowed=true: ellipse -> rectangle",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx > convert element type keeps bound arrows attached elbowed=true: diamond -> rectangle",
+  "packages/excalidraw/tests/convertElementType.test.tsx > convert element type recalculates roundness type when switching between generic shapes"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx",
+  "packages/excalidraw/tests/convertElementType.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 5.5,
+ "miner_tsc_s": 11.8
+}

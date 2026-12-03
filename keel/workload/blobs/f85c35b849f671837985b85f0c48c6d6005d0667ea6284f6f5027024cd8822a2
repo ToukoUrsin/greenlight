@@ -1,0 +1,79 @@
+134-      expect(result.generatedResponse).toBe("valid");
+135-    });
+136-
+137:    it("should handle null chunk as stream termination", async () => {
+138-      const mockChunks = [
+139-        createContentChunk("before null"),
+140-        createDataChunk("null"),
+141-        createContentChunk("after null"),
+142-      ];
+143-
+144-      global.fetch = vi.fn().mockResolvedValue({
+145-        ok: true,
+146-        headers: new Headers(),
+147-        body: createMockStream(mockChunks),
+148-      });
+149-
+150-      const result = await TTDStreamFetch({
+151-        url: "https://api.example.com/stream",
+152-        messages: [],
+153-      });
+154-
+155-      expect(result.generatedResponse).toBe("before null");
+156-    });
+157-  });
+158-
+159-  describe("rate limit handling", () => {
+--
+330-      expect(result.error?.message).toBe("Network connection failed");
+331-    });
+332-
+333:    it("should handle invalid JSON in stream", async () => {
+334-      const consoleWarnSpy = vi
+335-        .spyOn(console, "warn")
+336-        .mockImplementation(() => {});
+337-
+338-      const mockChunks = [
+339-        createDataChunk("invalid"),
+340-        createContentChunk("valid"),
+341-        DONE_CHUNK,
+342-      ];
+343-
+344-      global.fetch = vi.fn().mockResolvedValue({
+345-        ok: true,
+346-        headers: new Headers(),
+347-        body: createMockStream(mockChunks),
+348-      });
+349-
+350-      const result = await TTDStreamFetch({
+351-        url: "https://api.example.com/stream",
+352-        messages: [],
+353-      });
+354-
+355-      expect(result.generatedResponse).toBe("valid");
+--
+473-      expect(result.generatedResponse).toBe("partial");
+474-    });
+475-
+476:    it("should handle [DONE] marker to terminate stream", async () => {
+477-      const mockChunks = [
+478-        createContentChunk("content"),
+479-        DONE_CHUNK,
+480-        createContentChunk("should not appear"),
+481-      ];
+482-
+483-      global.fetch = vi.fn().mockResolvedValue({
+484-        ok: true,
+485-        headers: new Headers(),
+486-        body: createMockStream(mockChunks),
+487-      });
+488-
+489-      const result = await TTDStreamFetch({
+490-        url: "https://api.example.com/stream",
+491-        messages: [],
+492-      });
+493-
+494-      expect(result.generatedResponse).toBe("content");
+495-    });
+496-  });
+497-});

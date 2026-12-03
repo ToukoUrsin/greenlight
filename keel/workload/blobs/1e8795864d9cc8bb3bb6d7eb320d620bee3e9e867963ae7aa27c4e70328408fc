@@ -1,0 +1,30 @@
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > wraps texts, keeping labeled containers selected to unwrap next
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:181:47
+    179|     pressW();
+    180| 
+    181|     expect(getElement(containerId).isDeleted).toBe(false);
+       |                                               ^
+    182|     expect(getElement<ExcalidrawTextElement>("text").containerId).toBe(
+    183|       containerId,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 skipped (24)
+   Start at  12:58:51
+   Duration  7.44s (transform 4.28s, setup 492ms, collect 5.80s, tests 267ms, environment 510ms, prepare 85ms)
+
+  433 packages/excalidraw/components/App.wrap.ts
+   18 packages/excalidraw/actions/actionToggleWrap.ts
+  451 total
+-rw-rw-rw- 1 user user   623 Dec  3 12:33 packages/excalidraw/actions/actionToggleWrap.ts
+-rw-rw-rw- 1 user user 14037 Dec  3 12:56 packages/excalidraw/components/App.wrap.ts

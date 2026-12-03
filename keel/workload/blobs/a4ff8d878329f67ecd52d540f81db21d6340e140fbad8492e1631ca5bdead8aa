@@ -1,0 +1,15 @@
+import React from "react";
+import { Excalidraw } from "../index";
+import { render } from "./test-utils";
+
+it("debug init", async () => {
+  const origErr = console.error;
+  const errs: any[] = [];
+  console.error = (...a: any[]) => { errs.push(a.map(String).join(" ").slice(0, 400)); };
+  const start = Date.now();
+  const r = await render(<Excalidraw />).catch((e) => e);
+  console.error = origErr;
+  process.stdout.write(`RESULT ${r instanceof Error ? r.message : "ok"} after ${Date.now() - start}ms\n`);
+  process.stdout.write(`ERRS ${JSON.stringify(errs, null, 1).slice(0, 3000)}\n`);
+  process.stdout.write(`LOADING ${(window as any).h?.state?.isLoading} ERRMSG ${(window as any).h?.state?.errorMessage}\n`);
+});

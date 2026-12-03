@@ -1,0 +1,114 @@
+/* The film's own frames in a row under it. Imported by components/FilmStrip.tsx only.
+   Tokens come from paper.css. One instrument, in ink on paper: no icons, no dark bar. */
+
+.strip {
+  margin-top: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.strip-track {
+  position: relative;
+  display: flex;
+  height: 58px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Until the stills are taken, or when the film cannot be read here, the row is a plain bar. */
+.strip-track.is-bare {
+  height: 14px;
+  border-radius: 7px;
+}
+
+.strip-track:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.strip-track img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.strip-track img + img {
+  box-shadow: -1px 0 0 rgba(255, 255, 255, 0.7);
+}
+
+/* Where the film is now: one line of paper with an ink edge, readable on any frame. */
+.strip-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--ink);
+  pointer-events: none;
+}
+
+/* A moment the owner has said something about. */
+.strip-pin {
+  position: absolute;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+  pointer-events: none;
+}
+
+.strip-track.is-bare .strip-pin {
+  top: 2.5px;
+}
+
+.strip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.strip-clock {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.strip-say {
+  color: var(--ink);
+}
+
+/* One still, shown beside a version or a line of the ad. */
+.still {
+  display: block;
+  aspect-ratio: 9 / 16;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The play mark is for the console's player; on paper the word alone does the job. */
+.strip-play svg {
+  display: none;
+}

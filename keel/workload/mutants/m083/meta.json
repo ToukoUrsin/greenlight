@@ -1,0 +1,43 @@
+{
+ "id": "m083",
+ "file": "packages/element/src/utils.ts",
+ "line": 759,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/element/src/utils.ts:759: 'pointFrom<GlobalPoint>(element.x + x, element.y + y),' -> 'pointFrom<GlobalPoint>(element.x - x, element.y + y),'",
+ "package": "element",
+ "orig_line": "      pointFrom<GlobalPoint>(element.x + x, element.y + y),",
+ "new_line": "      pointFrom<GlobalPoint>(element.x - x, element.y + y),",
+ "failing_tests": [
+  "packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding \u2013 non-default case (bindingPreference: disabled) Midpoint snapping does not snap to midpoint when midpoint snapping is turned off",
+  "packages/element/src/__tests__/transform.test.ts > Test Transform should route elbow arrows extended onto elements as to elements sized to fit their labels after them as to those before them",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow segment move can move the second segment of a fully connected elbow arrow",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routing can generate proper points for bound elbow arrow",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui can follow bound shapes",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui can follow bound rotated shapes",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui enters the side its end snaps to while dragged deep inside the element",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui starting an elbow arrow inside an element orbit-binds a shape touching the bound shape when dragging an orbiting end onto it",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui keeps arrow shape when the whole set of arrow and bindables are duplicated",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui changes arrow shape to unbind variant if only the connected elbow arrow is duplicated",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners connects elements closer than the padding with a single corner",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners routes again to fit an arrowhead added to a short leg",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners keeps clear of an element by its binding gap, thick strokes included",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners connects elements with a single corner when a fixed segment lines up with the start",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners connects elements closer than the padding with two corners, turning halfway",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners turns closer to the end without an arrowhead to leave the arrowhead the padding",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners turns halfway as on the grid when there's room",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners doesn't put the arrowhead on a half too short for it"
+ ],
+ "tests_run": [
+  "packages/element/src/__tests__/transform.test.ts",
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/arrowBinding.test.tsx",
+  "packages/excalidraw/tests/convertElementType.binding.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/duplicate.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 19.3,
+ "miner_tsc_s": 12.1
+}

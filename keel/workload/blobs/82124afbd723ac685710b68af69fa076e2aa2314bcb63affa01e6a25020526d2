@@ -1,0 +1,66 @@
+Error: Image cache update resulted with an error.
+   ✓ wheel navigation > pans on plain wheel, horizontally with shift, and zooms on ctrl/cmd+wheel 336ms
+   ✓ wheel navigation > does nothing on a zoom tick at the zoom limit
+   ✓ wheel navigation > wheel button held down > zooms instead of panning, whatever the modifiers
+   ✓ wheel navigation > wheel button held down > zooms during the wheel-button drag-pan the button started
+   × wheel navigation > wheel button held down > while moving the pointer between zooms > keeps the zoom when the pan lands in the same React flush 157ms
+   ✓ wheel navigation > wheel button held down > while moving the pointer between zooms > applies a move still waiting for its frame before zooming
+   ✓ wheel navigation > wheel button held down > while moving the pointer between zooms > broadcasts the final pointer using the committed pan viewport on pointerup
+   ✓ wheel navigation > wheel button held down > while moving the pointer between zooms > broadcasts the final pointer using the committed pan viewport on blur
+   ✓ wheel navigation > wheel button held down > while moving the pointer between zooms > broadcasts the final pointer using the committed pan viewport on cleanup
+   ✓ wheel navigation > wheel button held down > while moving the pointer between zooms > keeps drawing from zoom-scaled bitmaps until the gesture is over 415ms
+   ✓ wheel navigation > inputDevice preference > defaults to auto, which resolves to trackpad until detection exists
+   ✓ wheel navigation > inputDevice preference > shift+wheel with auto input > pans only 'scrollX' on 'shift+wheel'
+   ✓ wheel navigation > inputDevice preference > shift+wheel with auto input > pans only 'scrollY' on 'ctrl+shift+wheel'
+   ✓ wheel navigation > inputDevice preference > shift+wheel with auto input > pans only 'scrollY' on 'cmd+shift+wheel'
+   ✓ wheel navigation > inputDevice preference > shift+wheel with mouse input > pans only 'scrollX' on 'shift+wheel'
+   ✓ wheel navigation > inputDevice preference > shift+wheel with mouse input > pans only 'scrollY' on 'ctrl+shift+wheel'
+   ✓ wheel navigation > inputDevice preference > shift+wheel with mouse input > pans only 'scrollY' on 'cmd+shift+wheel'
+   ✓ wheel navigation > inputDevice preference > shift+wheel with trackpad input > pans only 'scrollX' on 'shift+wheel'
+   ✓ wheel navigation > inputDevice preference > shift+wheel with trackpad input > pans only 'scrollY' on 'ctrl+shift+wheel'
+   ✓ wheel navigation > inputDevice preference > shift+wheel with trackpad input > pans only 'scrollY' on 'cmd+shift+wheel'
+   ✓ wheel navigation > inputDevice preference > mouse > zooms around the pointer on 'plain wheel'
+   ✓ wheel navigation > inputDevice preference > mouse > zooms around the pointer on 'ctrl+wheel'
+   ✓ wheel navigation > inputDevice preference > mouse > zooms around the pointer on 'cmd+wheel'
+   ✓ wheel navigation > inputDevice preference > mouse > keeps zooming with the wheel button held
+   ✓ wheel navigation > inputDevice preference > mouse > pans sideways on a horizontal-only wheel instead of zooming
+   ✓ wheel over a frame label > is handled once
+ ✓ packages/excalidraw/tests/contextmenu.test.tsx (17 tests) 5165ms
+   ✓ contextMenu element > shows context menu for canvas 595ms
+   ✓ contextMenu element > shows context menu for element 701ms
+   ✓ contextMenu element > shows context menu for element 343ms
+   ✓ contextMenu element > shows 'Group selection' in context menu for multiple selected elements 555ms
+   ✓ contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements 473ms
+   ✓ contextMenu element > selecting 'Copy styles' in context menu copies styles 320ms
+   ✓ contextMenu element > selecting 'Paste styles' in context menu pastes styles 670ms
+ ✓ packages/excalidraw/tests/regressionTests.test.tsx (51 tests) 11816ms
+   ✓ regression tests > draw every type of shape 1666ms
+   ✓ regression tests > click to select a shape 357ms
+   ✓ regression tests > switches from group of selected elements to another element on pointer down 411ms
+   ✓ regression tests > drags selected elements from point inside common bounding box that doesn't hit any element and keeps elements selected after dragging 326ms
+   ✓ regression tests > given a group of selected elements with an element that is not selected inside the group common bounding box when element that is not selected is clicked should switch selection to not selected element on pointer up 303ms
+   ✓ regression tests > given a selected element A and a not selected element B with higher z-index than A and given B partially overlaps A when there's a shift-click on the overlapped section B is added to the selection 384ms
+   ✓ regression tests > single-clicking on a subgroup of a selected group should not alter selection 638ms
+   ✓ regression tests > deleting last but one element in editing group should unselect the group 454ms
+   ✓ regression tests > Cmd/Ctrl-click exclusively select element under pointer 668ms
+ ✓ packages/excalidraw/tests/history.test.tsx (73 tests | 1 skipped) 15718ms
+   ✓ image insertion > should eventually initialize all dropped images 932ms
+   ✓ image insertion > should eventually initialize all pasted images 319ms
+   ✓ image insertion > should eventually initialize all images added through image tool 380ms
+   ✓ history > singleplayer undo/redo > keeps a font repair deferred during a drag out of the drag's undo entry 373ms
+   ✓ history > singleplayer undo/redo > keeps a font repair deferred during a text edit out of the edit's undo entry 445ms
+   ✓ history > singleplayer undo/redo > should not override appstate changes when redo stack is not cleared 328ms
+   ✓ history > singleplayer undo/redo > should support linear element creation and points manipulation through the editor 338ms
+   ✓ history > singleplayer undo/redo > should support bidirectional bindings > should unbind everything from non deleted elements when iterating through the whole undo stack and vice versa rebind everything on redo 544ms
+   ✓ history > singleplayer undo/redo > should support bidirectional bindings > should unbind rectangle from arrow on deletion and rebind on undo 605ms
+   ✓ history > singleplayer undo/redo > should support bidirectional bindings > should unbind rectangles from arrow on deletion and rebind on undo 632ms
+   ✓ history > multiplayer undo/redo > should not override remote changes on different elements 363ms
+   ✓ history > multiplayer undo/redo > should update history entries after remote changes on the same properties 488ms
+   ✓ history > multiplayer undo/redo > should override remotely added points on undo, but restore them on redo 427ms
+   ✓ history > multiplayer undo/redo > should redistribute deltas when element gets removed locally but is restored remotely 346ms
+   ✓ history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should rebind bindings when both are updated through the history and there are no conflicting updates in the meantime 343ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/wheel.test.tsx > wheel navigation > wheel button held down > while moving the pointer between zooms > keeps the zoom when the pan lands in the same React flush
+AssertionError: expected 96.18181818181817 to be close to 100, received difference is 3.8181818181818272, but expected 0.005
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 165 passed | 1 skipped (167)

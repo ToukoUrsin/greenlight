@@ -1,0 +1,38 @@
+ RUN  v3.0.6 /work/ws/96f41beea496/excalidraw
+
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx (17 tests | 1 failed) <D>
+   × contextMenu element > shows context menu for canvas <D>
+     → expected null not to be null
+ ❯ packages/excalidraw/tests/excalidraw.test.tsx (31 tests | 1 failed) <D>
+   × <Excalidraw/> > Test gridModeEnabled prop > should show grid mode in context menu when gridModeEnabled is "undefined" <D>
+     → Unable to fire a "click" event - please provide a DOM element.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows context menu for canvas
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:101:27
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:104:13
+    102|       expect(
+    103|         contextMenu?.querySelector(`li[data-testid="${shortcutName}"]`…
+    104|       ).not.toBeNull();
+       |             ^
+    105|     });
+    106|   });
+
+ FAIL  packages/excalidraw/tests/excalidraw.test.tsx > <Excalidraw/> > Test gridModeEnabled prop > should show grid mode in context menu when gridModeEnabled is "undefined"
+Error: Unable to fire a "click" event - please provide a DOM element.
+ ❯ createEvent node_modules<ROOT>/node_modules/@testing-library/dom/dist/events.js:27:11
+ ❯ createEvent.<computed> [as click] node_modules<ROOT>/node_modules/@testing-library/dom/dist/events.js:106:38
+ ❯ fireEvent.<computed> [as click] node_modules<ROOT>/node_modules/@testing-library/dom/dist/events.js:110:68
+ ❯ fireEvent.<computed> [as click] node_modules<ROOT>/node_modules/@testing-library/react/dist/fire-event.js:15:52
+ ❯ packages/excalidraw/tests/excalidraw.test.tsx:115:17
+    113|       });
+    114|       const contextMenu = document.querySelector(".context-menu");
+    115|       fireEvent.click(queryByText(contextMenu as HTMLElement, "Toggle …
+       |                 ^
+    116|       expect(h.state.gridModeEnabled).toBe(true);
+    117|     });
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  2 failed | 117 passed (119)

@@ -1,0 +1,50 @@
+import React, { useEffect, useRef } from "react";
+
+import { isShallowEqual } from "@excalidraw/common";
+
+import type {
+  NonDeletedExcalidrawElement,
+  NonDeletedSceneElementsMap,
+} from "@excalidraw/element/types";
+
+import { isRenderThrottlingEnabled } from "../../reactUtils";
+import { renderStaticScene } from "../../renderer/staticScene";
+
+import type {
+  RenderableElementsMap,
+  StaticCanvasRenderConfig,
+} from "../../scene/types";
+import type { AppState, StaticCanvasAppState } from "../../types";
+import type { RoughCanvas } from "roughjs/bin/canvas";
+
+type StaticCanvasProps = {
+  canvas: HTMLCanvasElement;
+  rc: RoughCanvas;
+  elementsMap: RenderableElementsMap;
+  allElementsMap: NonDeletedSceneElementsMap;
+  visibleElements: readonly NonDeletedExcalidrawElement[];
+  canvasNonce: string;
+  selectionNonce: number | undefined;
+  scale: number;
+  appState: StaticCanvasAppState;
+  renderConfig: StaticCanvasRenderConfig;
+};
+
+const StaticCanvas = (props: StaticCanvasProps) => {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const isComponentMounted = useRef(false);
+
+  useEffect(() => {
+    props.canvas.style.width = `${props.appState.width}px`;
+    props.canvas.style.height = `${props.appState.height}px`;
+    props.canvas.width = props.appState.width * props.scale;
+    props.canvas.height = props.appState.height * props.scale;
+  }, [props.appState.height, props.appState.width, props.canvas, props.scale]);
+
+  useEffect(() => {
+packages/excalidraw/components/canvases/InteractiveCanvas.tsx:87:  const isComponentMounted = useRef(false);
+packages/excalidraw/components/canvases/InteractiveCanvas.tsx:104:    if (!isComponentMounted.current) {
+packages/excalidraw/components/canvases/InteractiveCanvas.tsx:105:      isComponentMounted.current = true;
+packages/excalidraw/components/canvases/StaticCanvas.tsx:35:  const isComponentMounted = useRef(false);
+packages/excalidraw/components/canvases/StaticCanvas.tsx:52:    if (isComponentMounted.current) {
+packages/excalidraw/components/canvases/StaticCanvas.tsx:53:      isComponentMounted.current = true;

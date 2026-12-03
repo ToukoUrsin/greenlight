@@ -1,0 +1,46 @@
+1265:export const bindBindingElement = (
+1266-  arrow: NonDeleted<ExcalidrawArrowElement>,
+1267-  hoveredElement: NonDeleted<ExcalidrawBindableElement>,
+1268-  mode: BindMode,
+1269-  startOrEnd: "start" | "end",
+1270-  scene: Scene,
+1271-  zoom: ElementsState["zoom"],
+1272-  focusPoint?: GlobalPoint,
+1273-  shouldSnapToOutline = true,
+1274-  isMidpointSnappingEnabled = true,
+1275-): void => {
+1276-  const elementsMap = scene.getNonDeletedElementsMap();
+1277-
+1278-  let binding: FixedPointBinding;
+1279-
+1280-  // Inside bound elbow arrow ends stay where they are within the element, with
+1281-  // no outline snapping, the same as other arrows
+1282-  if (isElbowArrow(arrow) && mode !== "inside") {
+1283-    binding = {
+1284-      elementId: hoveredElement.id,
+1285-      mode: "orbit",
+1286-      ...calculateFixedPointForElbowArrowBinding(
+1287-        arrow,
+1288-        hoveredElement,
+1289-        startOrEnd,
+1290-        elementsMap,
+1291-        zoom,
+1292-        shouldSnapToOutline,
+1293-        isMidpointSnappingEnabled,
+1294-      ),
+1295-    };
+1296-  } else {
+1297-    binding = {
+1298-      elementId: hoveredElement.id,
+1299-      mode,
+1300-      ...calculateFixedPointForNonElbowArrowBinding(
+1301-        arrow,
+1302-        hoveredElement,
+1303-        startOrEnd,
+1304-        elementsMap,
+1305-        focusPoint,
+1306-      ),
+1307-    };
+1308-  }
+1309-
+1310-  applyBinding(arrow, hoveredElement, binding, startOrEnd, scene);

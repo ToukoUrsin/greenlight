@@ -1,0 +1,55 @@
+            )}
+            <DefaultSidebarTriggerTunnel.Out />
+          </>
+        )}
+        {defaultUIEnabled &&
+          appState.viewModeEnabled &&
+          app.isInteractionEnabled() && (
+            <ExitViewModeButton actionManager={actionManager} />
+          )}
+      </div>
+    );
+
+    const topLeftUI = (
+      <div className="exc-region-top-left-content">
+        <div className="exc-region-top-left-host-slot">
+          {renderTopLeftUI?.(true, appState)}
+        </div>
+        <MainMenuTunnel.Out />
+        <RegionPhoneItems area="top-left" />
+      </div>
+    );
+
+    return (
+      <div
+        className="App-toolbar-content"
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "space-between",
+        }}
+      >
+        {topLeftUI}
+        {topRightUI}
+      </div>
+    );
+  };
+
+  const renderToolbar = () => {
+    return <MobileToolbar app={app} setAppState={setAppState} />;
+  };
+
+  const shouldRenderScrollBackToContent =
+    scrollBackToContentUIEnabled && appState.scrolledOutside;
+  const shouldRenderDefaultBottomBar =
+    defaultUIEnabled || !appState.viewModeEnabled;
+  const scrollBackToContentButton =
+    shouldRenderScrollBackToContent &&
+    !appState.openMenu &&
+    !appState.openSidebar ? (
+      <button
+        type="button"
+----
+34:    isMobile: boolean,
+38:    isMobile: boolean,
+87:                isMobile

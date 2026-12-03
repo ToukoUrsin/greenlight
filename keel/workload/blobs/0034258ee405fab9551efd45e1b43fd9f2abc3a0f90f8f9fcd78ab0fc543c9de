@@ -1,0 +1,100 @@
+    const getResetData = (): ChangeFontFamilyData => ({
+      currentHoveredFontFamily: null,
+      cachedElements: new Map(cachedElementsRef.current),
+      resetAll: true,
+    });
+
+    const updateDataRef = useRef(updateData);
+    updateDataRef.current = updateData;
+    const isOpened = appState.openPopup === "fontFamily";
+
+    // the cache lives while the popup is open - `onPopupChange(false)` also
+    // fires when it stays open (i.e. StrictMode, compact mode refocusing the
+    // editor). A close from outside the picker may unmount us before batched
+    // data applies, so revert a live preview right away
+    useEffect(() => {
+      if (!isOpened) {
+        return;
+      }
+      const cachedElements = cachedElementsRef.current;
+      return () => {
+        isPreviewAppliedRef.current = false;
+        if (cachedElements.size && app.state.currentHoveredFontFamily) {
+          updateDataRef.current(getResetData());
+          // a batched reset would only repeat this
+          setBatchedData({});
+        }
+        cachedElements.clear();
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpened, app]);
+
+    return (
+      <>
+        {stylesPanelMode === "full" && (
+          <legend>{t("labels.fontFamily")}</legend>
+        )}
+        <FontPicker
+          isOpened={isOpened}
+          selectedFontFamily={selectedFontFamily}
+          hoveredFontFamily={appState.currentHoveredFontFamily}
+          topPicks={appState.fontTopPicks}
+          compactMode={stylesPanelMode !== "full"}
+          onTopPicksChange={(fontTopPicks) => updateData({ fontTopPicks })}
+          onSelect={(fontFamily, { keepOpen } = {}) => {
+            // caret preservation is owned by the picker (`useFontResolution`'s
+            // `select`) - wrapping again here would schedule a competing
+            // restore
+            setBatchedData({
+              openPopup: keepOpen ? "fontFamily" : null,
+              currentHoveredFontFamily: null,
+              currentItemFontFamily: fontFamily,
+              refreshCache: keepOpen ? refreshCachedElements : undefined,
+            });
+
+            if (!keepOpen) {
+              // defensive clear so immediate close won't abuse the cached elements
+              cachedElementsRef.current.clear();
+            }
+          }}
+          onHover={(fontFamily) => {
+            setBatchedData({
+              currentHoveredFontFamily: fontFamily,
+              cachedElements: new Map(cachedElementsRef.current),
+              resetContainers: true,
+            });
+          }}
+          onLeave={() => {
+            setBatchedData(getResetData());
+          }}
+          onPopupChange={(open) => {
+            // WARN: read state through the stable `app` handle, never the
+            // render-scoped `appState`/`elements` props - `FontPicker`'s memo
+            // skips re-renders, so this closure may be from an older render
+            // than the state it must act on
+            if (open) {
+              // open, populate the cache from scratch
+              cachedElementsRef.current.clear();
+
+              const { editingTextElement } = app.state;
+
+              // still check type to be safe
+              if (editingTextElement?.type === "text") {
+                // retrieve the latest version from the scene, as `editingTextElement` isn't mutated
+                const latesteditingTextElement = app.scene.getElement(
+                  editingTextElement.id,
+                );
+
+                // inside the wysiwyg editor
+                cachedElementsRef.current.set(
+                  editingTextElement.id,
+                  newElementWith(
+                    latesteditingTextElement || editingTextElement,
+                    {},
+                    true,
+                  ),
+                );
+              } else {
+                const selectedElements = getSelectedElements(
+                  app.scene.getNonDeletedElements(),
+                  app.state,

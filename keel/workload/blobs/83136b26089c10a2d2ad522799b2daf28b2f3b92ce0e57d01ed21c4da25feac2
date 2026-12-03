@@ -1,0 +1,42 @@
+angle.ts
+constants.ts
+curve.ts
+ellipse.ts
+index.ts
+line.ts
+pca.ts
+point.ts
+polygon.ts
+range.ts
+rectangle.ts
+segment.ts
+triangle.ts
+types.ts
+utils.ts
+vector.ts
+94:  it("detects outside segment", () => {
+95-    const e = ellipse(pointFrom(0, 0), 2, 2);
+96-
+97-    expect(
+98-      ellipseSegmentInterceptPoints(
+99-        e,
+100-        lineSegment<GlobalPoint>(pointFrom(-100, 0), pointFrom(-10, 0)),
+101-      ),
+102-    ).toEqual([]);
+103-    expect(
+104-      ellipseSegmentInterceptPoints(
+105-        e,
+106-        lineSegment<GlobalPoint>(pointFrom(-10, 0), pointFrom(10, 0)),
+107-      ),
+108-    ).toEqual([pointFrom(-2, 0), pointFrom(2, 0)]);
+109-    expect(
+110-      ellipseSegmentInterceptPoints(
+111-        e,
+112-        lineSegment<GlobalPoint>(pointFrom(-10, -2), pointFrom(10, -2)),
+113-      ),
+114-    ).toEqual([pointFrom(0, -2)]);
+115-    expect(
+116-      ellipseSegmentInterceptPoints(
+117-        e,
+118-        lineSegment<GlobalPoint>(pointFrom(0, -1), pointFrom(0, 1)),
+119-      ),

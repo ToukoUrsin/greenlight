@@ -1,0 +1,36 @@
+              isTextElement(element) ||
+              getBoundTextElement(
+                element,
+                this.scene.getNonDeletedElementsMap(),
+              ),
+          )
+        ) {
+          event.preventDefault();
+          this.setState({ openPopup: "fontFamily" });
+        }
+      }
+
+      if (
+        event[KEYS.CTRL_OR_CMD] &&
+        (event.key === KEYS.BACKSPACE || event.key === KEYS.DELETE)
+      ) {
+        this.updateEditorAtom(activeConfirmDialogAtom, "clearCanvas");
+      }
+
+      // eye dropper
+      // -----------------------------------------------------------------------
+      const lowerCased = event.key.toLocaleLowerCase();
+      const isPickingStroke =
+        lowerCased === KEYS.S && event.shiftKey && !event[KEYS.CTRL_OR_CMD];
+      const isPickingBackground =
+        event.key === KEYS.I || (lowerCased === KEYS.G && event.shiftKey);
+
+      if (isPickingStroke || isPickingBackground) {
+        this.openEyeDropper({
+          type: isPickingStroke ? "stroke" : "background",
+        });
+----
+5544:        (event.key === KEYS.BACKSPACE || event.key === KEYS.DELETE)
+6043:      console.error("[NONDELETED][INVARIANT] Containing frame is deleted");
+----
+packages/excalidraw/actions/actionDeleteSelected.tsx:318:    (event.key === KEYS.BACKSPACE || event.key === KEYS.DELETE) &&

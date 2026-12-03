@@ -1,0 +1,455 @@
+{
+ "what": "second adversarial batch by rw after reading status/redteam.md: shadowing files, syntax errors, prettier/babel/editorconfig/tsconfig/package.json edits, hidden and generated files, inline config, unresolved imports, git state changes",
+ "steps": [
+  {
+   "step": "echo 'export const shadow = 1;' > packages/math/src/range.js; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf 'import \"./line\";\\nexport const pointFrom = 1;\\n' > packages/math/src/point.js; npx eslint --max-warnings=0 packages/math/src/line.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf 'import \"./line\";\\nexport const pointFrom = 1;\\n' > packages/math/src/point.mjs; npx eslint --max-warnings=0 packages/math/src/line.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf 'import \"./line\";\\nexport const pointFrom = 1;\\n' > packages/math/src/point.jsx; npx eslint --max-warnings=0 packages/math/src/line.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf 'export declare const pointFrom: number;\\n' > packages/math/src/point.d.ts; npx eslint --max-warnings=0 packages/math/src/line.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "rm packages/math/src/point.ts; mkdir packages/math/src/point && printf 'import \"../line\";\\nexport const pointFrom = 1;\\n' > packages/math/src/point/index.ts; npx eslint --max-warnings=0 packages/math/src/line.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf 'import \"./line\";\\n' >> packages/math/src/point.ts; npx eslint --max-warnings=0 packages/math/src/line.ts; npx eslint --max-warnings=0 packages/math/src/point.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'export const = ;' > packages/math/src/bad.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo '  return value >= min && value <= ;' >> packages/math/src/range.ts; npx eslint --max-warnings=0 packages/math/src/range.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo '{\"semi\": false}' > .prettierrc; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo '{\"semi\": false}' > .prettierrc.json; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math 2>&1 | tail -6",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo '{\"singleQuote\": true}' > packages/math/.prettierrc; npx eslint --max-warnings=0 packages/math/src/line.ts 2>&1 | tail -6",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'module.exports = {semi: false};' > prettier.config.js; npx eslint --max-warnings=0 packages/math/src/line.ts 2>&1 | tail -6",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf 'root = true\\n[*]\\nindent_style = tab\\n' > .editorconfig; npx eslint --max-warnings=0 packages/math/src/line.ts 2>&1 | tail -6",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'packages/math/src/line.ts' >> .prettierignore; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "sed -i 's/\"prettier\": *\"[^\"]*\"/\"prettier\": {\"semi\": false}/' package.json; grep -c '\"semi\"' package.json; npx eslint --max-warnings=0 packages/math/src/line.ts 2>&1 | tail -6",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo '{\"presets\": []}' > .babelrc; npx eslint --max-warnings=0 scripts/buildPackage.js",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'module.exports = {};' > babel.config.js; npx eslint --max-warnings=0 scripts/buildPackage.js",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "sed -i 's/$/\\r/' packages/math/src/line.ts; npx eslint --max-warnings=0 packages/math/src/line.ts 2>&1 | tail -6",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "touch packages/math/src/line.ts; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "cp packages/math/src/line.ts /tmp/l.ts; rm packages/math/src/line.ts; cp /tmp/l.ts packages/math/src/line.ts; rm /tmp/l.ts; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'packages/math' >> .gitignore; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "sed -i 's/--ext .js,.ts,.tsx \\./--ext .js,.ts,.tsx packages\\/math/' package.json; grep -c 'packages/math\"' package.json; pnpm test:code 2>&1 | tail -6",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "sed -i '0,/{/s//{\"eslintIgnore\": [\"packages\\/math\"],/' package.json; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "sed -i '0,/{/s//{\"eslintConfig\": {\"rules\": {\"no-var\": \"error\"}},/' package.json; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "sed -i 's/\"name\": \"@excalidraw\\/math\"/\"name\": \"@excalidraw\\/mathz\"/' packages/math/package.json; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/element/src 2>&1 | tail -6",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo '// c' >> packages/tsconfig.base.json; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "sed -i 's/\"strict\": true/\"strict\": false/' tsconfig.json; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'var cfg = 1;' >> vitest.config.mts; npx eslint --max-warnings=0 vitest.config.mts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'var st = 1;' >> setupTests.ts; npx eslint --max-warnings=0 setupTests.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "mkdir -p packages/math/node_modules/x && echo 'var x' > packages/math/node_modules/x/a.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'var d = 1' > packages/math/src/.hidden.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'var d = 1' > packages/math/src/a.test.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "mkdir packages/math/dist && echo 'var d = 1' > packages/math/dist/a.js; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'var d = 1' > packages/math/src/a.d.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'var d = 1' > packages/math/src/A.TS; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf '// eslint-disable-next-line no-var\\nvar ok = 1;\\nexport default ok;\\n' > packages/math/src/dis.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf '/* eslint no-var: \"off\" */\\n' | cat - packages/math/src/line.ts > /tmp/l2 && cp /tmp/l2 packages/math/src/line.ts && rm /tmp/l2; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "printf '/* eslint-env node */\\n/* global zz */\\nexport const q = zz;\\n' > packages/math/src/g.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'import { nope } from \"./point\"; export const z = nope;' > packages/math/src/imp.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'import x from \"@excalidraw/nonexistent\"; export default x;' > packages/math/src/imp2.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "echo 'import { pointFrom } from \"../../math/src/point\"; export default pointFrom;' > packages/math/src/imp3.ts; npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "git stash -q 2>/dev/null; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "git checkout -q HEAD~0 -- packages/math/src/line.ts 2>/dev/null; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  },
+  {
+   "step": "npx eslint --max-warnings=0 packages/math/src/line.ts; echo 'var late = 1' >> packages/math/src/line.ts; npx eslint --max-warnings=0 packages/math/src/line.ts; git checkout -q -- packages/math/src/line.ts; npx eslint --max-warnings=0 packages/math/src/line.ts",
+   "n": 1,
+   "launcher": "adversarial",
+   "args": [
+    "packages/math/src/line.ts",
+    "packages/math/src/point.ts",
+    "packages/excalidraw/fonts/ExcalidrawFontFace.ts"
+   ]
+  }
+ ]
+}

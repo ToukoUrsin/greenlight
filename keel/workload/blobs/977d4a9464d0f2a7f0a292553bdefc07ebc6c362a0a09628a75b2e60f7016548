@@ -1,0 +1,53 @@
+19:  startPath(x: number, y: number): void;
+20:  addPointToPath(x: number, y: number): void;
+21-  endPath(): void;
+22-}
+23-
+--
+118:  startPath(x: number, y: number) {
+119-    this.currentTrail = new LaserPointer(this.options);
+120-
+121-    this.currentTrail.addPoint([x, y, performance.now()]);
+--
+126:  addPointToPath(x: number, y: number) {
+127-    if (this.currentTrail) {
+128-      this.currentTrail.addPoint([x, y, performance.now()]);
+129-      this.update();
+----
+packages/element/src/collision.ts:607:export const intersectElementWithLineSegment = (
+packages/element/src/collision.ts-608-  element: ExcalidrawElement,
+packages/element/src/collision.ts-609-  elementsMap: ElementsMap,
+packages/element/src/collision.ts-610-  line: LineSegment<GlobalPoint>,
+packages/element/src/collision.ts-611-  offset: number = 0,
+packages/element/src/collision.ts-612-  onlyFirst = false,
+packages/element/src/collision.ts-613-): GlobalPoint[] => {
+packages/element/src/collision.ts-614-  // First check if the line intersects the element's axis-aligned bounding box
+packages/element/src/collision.ts-615-  // as it is much faster than checking intersection against the element's shape
+packages/element/src/collision.ts-616-  const intersectorBounds = [
+packages/element/src/collision.ts-617-    Math.min(line[0][0] - offset, line[1][0] - offset),
+packages/element/src/collision.ts-618-    Math.min(line[0][1] - offset, line[1][1] - offset),
+packages/element/src/collision.ts-619-    Math.max(line[0][0] + offset, line[1][0] + offset),
+packages/element/src/collision.ts-620-    Math.max(line[0][1] + offset, line[1][1] + offset),
+packages/element/src/collision.ts-621-  ] as Bounds;
+packages/element/src/collision.ts-622-  const elementBounds = getElementBounds(element, elementsMap);
+packages/element/src/collision.ts-623-
+packages/element/src/collision.ts-624-  if (!doBoundsIntersect(intersectorBounds, elementBounds)) {
+packages/element/src/collision.ts-625-    return [];
+packages/element/src/collision.ts-626-  }
+packages/element/src/collision.ts-627-
+packages/element/src/collision.ts-628-  // Do the actual intersection test against the element's shape
+packages/element/src/collision.ts-629-  switch (element.type) {
+packages/element/src/collision.ts-630-    case "rectangle":
+packages/element/src/collision.ts-631-    case "stickynote":
+packages/element/src/collision.ts-632-    case "image":
+----
+packages/excalidraw/laserTrails.ts:49:  addPointToPath(x: number, y: number): void {
+packages/excalidraw/laserTrails.ts:50:    this.localTrail.addPointToPath(x, y);
+packages/excalidraw/laserTrails.ts:124:          trail.addPointToPath(collaborator.pointer.x, collaborator.pointer.y);
+packages/excalidraw/laserTrails.ts:129:          trail.addPointToPath(collaborator.pointer.x, collaborator.pointer.y);
+packages/excalidraw/lasso/index.ts:152:    super.addPointToPath(y, x);
+packages/excalidraw/animatedTrail.ts:20:  addPointToPath(x: number, y: number): void;
+packages/excalidraw/animatedTrail.ts:126:  addPointToPath(x: number, y: number) {
+packages/excalidraw/drawShapeTrail.ts:50:  addPointToPath(x: number, y: number): void {
+packages/excalidraw/drawShapeTrail.ts:51:    this.trail.addPointToPath(x, y);
+packages/excalidraw/eraser/index.ts:76:  addPointToPath(x: number, y: number, restore = false) {

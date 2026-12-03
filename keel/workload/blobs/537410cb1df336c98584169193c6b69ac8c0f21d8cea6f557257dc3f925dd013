@@ -1,0 +1,147 @@
+    313|
+    314|     // the west handle, and so the east one
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[152/163]⎯
+
+ FAIL  packages/excalidraw/tests/element/duplicate.test.tsx > duplicating list items > undo reverts the marker before the duplication
+AssertionError: expected [ { id: 'id411', …(1) }, …(1) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
++ [
+    {
+      "id": "id411",
+      "originalText": "1. foo",
+    },
+    {
+      "id": "id412",
+-     "originalText": "1. foo",
++     "originalText": "2. foo",
+    },
+  ]
+
+ ❯ Module.assertElements packages/excalidraw/tests/test-utils.ts:377:32
+    375|   }
+    376|
+    377|   expect(mappedActualElements).toEqual(
+       |                                ^
+    378|     expect.arrayContaining(expectedElementsWithIds),
+    379|   );
+ ❯ packages/excalidraw/tests/element/duplicate.test.tsx:1075:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[153/163]⎯
+
+ FAIL  packages/excalidraw/tests/element/duplicate.test.tsx > duplicating list items > alt-drag advances the markers from the start of the drag, undoably
+AssertionError: expected [ { id: 'id417' }, …(3) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
++ [
+    {
+      "id": "id417",
+    },
+    {
+      "id": "id418",
+      "originalText": "9. foo",
+    },
+    {
+      "id": "id420",
+      "x": 50,
+      "y": 50,
+    },
+    {
+      "id": "id421",
+-     "originalText": "9. foo",
++     "originalText": "10. foo",
+    },
+  ]
+
+ ❯ Module.assertElements packages/excalidraw/tests/test-utils.ts:377:32
+    375|   }
+    376|
+    377|   expect(mappedActualElements).toEqual(
+       |                                ^
+    378|     expect.arrayContaining(expectedElementsWithIds),
+    379|   );
+ ❯ packages/excalidraw/tests/element/duplicate.test.tsx:1119:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[154/163]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > text element > updates font size via keyboard
+AssertionError: expected 20 to be 22 // Object.is equality
+
+- Expected
++ Received
+
+- 22
++ 20
+
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:812:29
+    810|     Keyboard.withModifierKeys({ shift: true, ctrl: true }, () => {
+    811|       Keyboard.keyDown(KEYS.CHEVRON_RIGHT);
+    812|       expect(text.fontSize).toBe(fontSize * 1.1);
+       |                             ^
+    813|
+    814|       Keyboard.keyDown(KEYS.CHEVRON_LEFT);
+ ❯ Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:80:7
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:810:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[155/163]⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > lets a font be undone which was picked after a font repair landed on its preview
+AssertionError: expected 8 to be 5 // Object.is equality
+
+- Expected
++ Received
+
+- 5
++ 8
+
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:382:45
+    380|
+    381|     Keyboard.undo();
+    382|     expect(API.getElement(text).fontFamily).toBe(initialFontFamily);
+       |                                             ^
+    383|   });
+    384|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[156/163]⎯
+
+  Snapshots  60 failed
+             24 obsolete
+             ↳ packages/excalidraw/tests/history.test.tsx
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] appState 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] element 0 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] element 1 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] element 2 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] number of elements 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] redo stack 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] undo stack 1
+               · history > singleplayer undo/redo > should support changes in elements' order > [end of test] appState 1
+               · history > singleplayer undo/redo > should support changes in elements' order > [end of test] element 0 1
+               · history > singleplayer undo/redo > should support changes in elements' order > [end of test] element 1 1
+               · history > singleplayer undo/redo > should support changes in elements' order > [end of test] element 2 1
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > noop interaction after undo shouldn't create history entry > [end of test] appState 1
+               · regression tests > noop interaction after undo shouldn't create history entry > [end of test] number of elements 1
+               · regression tests > noop interaction after undo shouldn't create history entry > [end of test] redo stack 1
+               · regression tests > noop interaction after undo shouldn't create history entry > [end of test] undo stack 1
+               · regression tests > should group elements and ungroup them > [end of test] appState 1
+               · regression tests > should group elements and ungroup them > [end of test] number of elements 1
+               · regression tests > should group elements and ungroup them > [end of test] redo stack 1
+               · regression tests > should group elements and ungroup them > [end of test] undo stack 1
+               · regression tests > undo/redo drawing an element > [end of test] appState 1
+               · regression tests > undo/redo drawing an element > [end of test] number of elements 1
+               · regression tests > undo/redo drawing an element > [end of test] redo stack 1
+               · regression tests > undo/redo drawing an element > [end of test] undo stack 1
+             ↳ packages/excalidraw/tests/App.test.tsx
+               · Test <App/> > should show error modal when using brave and measureText API is not working 1
+
+ Test Files  26 failed | 135 passed (161)
+      Tests  104 failed | 2866 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

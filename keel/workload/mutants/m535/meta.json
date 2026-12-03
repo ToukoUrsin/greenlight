@@ -1,0 +1,22 @@
+{
+ "id": "m535",
+ "file": "packages/element/src/arrowEndpointText.ts",
+ "line": 285,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/element/src/arrowEndpointText.ts:285: 'anchorX: newElement.x + newElement.width * anchorRatio,' -> 'anchorX: newElement.x + newElement.width / anchorRatio,'",
+ "package": "element",
+ "orig_line": "    anchorX: newElement.x + newElement.width * anchorRatio,",
+ "new_line": "    anchorX: newElement.x + newElement.width / anchorRatio,",
+ "failing_tests": [
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint drag-sizing sets a fixed width without moving the anchor (left-bound)",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint drag-sizing keeps a centred text centred on the anchor",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint drag-sizing does not let the drag run back over the arrow",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint drag-sizing leaves the arrow endpoint where it was"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 10.4,
+ "miner_tsc_s": 11.9
+}

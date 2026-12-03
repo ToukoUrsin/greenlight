@@ -1,0 +1,126 @@
+5631:exports[`history > multiplayer undo/redo > conflicts in bound text elements and their containers > should unbind remotely deleted container from bound text when the text is added through the history > [end of test] appState 1`] = `
+5632-{
+5633-  "activeEmbeddable": null,
+5634-  "activeLockedId": null,
+--
+5761:exports[`history > multiplayer undo/redo > conflicts in bound text elements and their containers > should unbind remotely deleted container from bound text when the text is added through the history > [end of test] element 0 1`] = `
+5762-{
+5763-  "angle": 0,
+5764-  "autoResize": true,
+--
+----
+3710-    });
+3711-
+3712:    describe("conflicts in bound text elements and their containers", () => {
+3713-      let container: ExcalidrawGenericElement;
+3714-      let text: ExcalidrawTextElement;
+3715-
+3716-      const containerProps = {
+3717-        type: "rectangle",
+3718-        width: 100,
+3719-        x: 10,
+3720-        y: 10,
+3721-        angle: 0,
+3722-      } as const;
+3723-
+3724-      const textProps = {
+3725-        type: "text",
+3726-        text: "que pasa",
+3727-        x: 15,
+3728-        y: 15,
+3729-        angle: 0,
+3730-      } as const;
+3731-
+3732-      beforeEach(() => {
+3733-        container = API.createElement({ ...containerProps });
+3734-        text = API.createElement({ ...textProps });
+3735-      });
+3736-
+3737-      it("should rebind bindings when both are updated through the history and there no conflicting updates in the meantime", async () => {
+3738-        // Initialize the scene
+3739-        API.updateScene({
+3740-          elements: [container, text],
+3741-          captureUpdate: CaptureUpdateAction.NEVER,
+3742-        });
+3743-
+3744-        // Simulate local update
+3745-        API.updateScene({
+3746-          elements: [
+3747-            newElementWith(h.elements[0], {
+3748-              boundElements: [{ id: text.id, type: "text" }],
+3749-            }),
+3750-            newElementWith(h.elements[1] as ExcalidrawTextElement, {
+3751-              containerId: container.id,
+3752-            }),
+----
+import { GlobalTestState } from "./test-utils";
+import { setupImageTest as _setupImageTest } from "./image.test";
+
+import type { AppState } from "../types";
+
+const { h } = window;
+
+const mouse = new Pointer("mouse");
+
+const checkpoint = (name: string) => {
+  expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+    `[${name}] number of renders`,
+  );
+  // `scrolledOutside` does not appear to be stable between test runs
+  // `selectedLinearElemnt` includes `startBindingElement` containing seed and versionNonce
+  const {
+    name: _,
+    scrolledOutside,
+    selectedLinearElement,
+    ...strippedAppState
+  } = h.state;
+  expect(strippedAppState).toMatchSnapshot(`[${name}] appState`);
+  expect(h.elements.length).toMatchSnapshot(`[${name}] number of elements`);
+
+  h.elements
+    .map(({ seed, versionNonce, ...strippedElement }) => strippedElement)
+    .forEach((element, i) =>
+      expect(element).toMatchSnapshot(`[${name}] element ${i}`),
+    );
+
+  checkpointHistory(h.history, name);
+};
+
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+
+const transparent = COLOR_PALETTE.transparent;
+const black = COLOR_PALETTE.black;
+const red = COLOR_PALETTE.red[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX];
+const blue = COLOR_PALETTE.blue[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX];
+const yellow = COLOR_PALETTE.yellow[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX];
+const violet = COLOR_PALETTE.violet[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX];
+
+describe("history", () => {
+  beforeEach(() => {
+    unmountComponent();
+    renderStaticScene.mockClear();
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+
+    reseed(7);
+
+    const generateIdSpy = vi.spyOn(blobModule, "generateIdFromFile");
+    const resizeFileSpy = vi.spyOn(blobModule, "resizeImageFile");
+
+    generateIdSpy.mockImplementation(() =>
+      Promise.resolve(randomId() as FileId),
+    );
+    resizeFileSpy.mockImplementation((file: File) => Promise.resolve(file));
+
+    Object.assign(document, {
+      elementFromPoint: () => GlobalTestState.canvas,
+    });
+  });
+
+  afterEach(() => {
+    checkpoint("end of test");
+  });
+
+  describe("singleplayer undo/redo", () => {
+    it("keeps a font repair deferred during a drag out of the drag's undo entry", async () => {
+      await render(<Excalidraw handleKeyboardGlobally={true} />);

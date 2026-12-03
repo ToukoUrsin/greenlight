@@ -1,0 +1,156 @@
+     1	import { KEYS, CODES, isDarwin } from "@excalidraw/common";
+     2
+     3	import {
+     4	  moveOneLeft,
+     5	  moveOneRight,
+     6	  moveAllLeft,
+     7	  moveAllRight,
+     8	} from "@excalidraw/element";
+     9
+    10	import { CaptureUpdateAction } from "@excalidraw/history";
+    11
+    12	import {
+    13	  BringForwardIcon,
+    14	  BringToFrontIcon,
+    15	  SendBackwardIcon,
+    16	  SendToBackIcon,
+    17	} from "../components/icons";
+    18	import { t } from "../i18n";
+    19	import { getShortcutKey } from "../shortcut";
+    20
+    21	import { register } from "./register";
+    22
+    23	export const actionSendBackward = register({
+    24	  name: "sendBackward",
+    25	  label: "labels.sendBackward",
+    26	  keywords: ["move down", "zindex", "layer"],
+    27	  icon: SendBackwardIcon,
+    28	  trackEvent: { category: "element" },
+    29	  perform: (elements, appState, value, app) => {
+    30	    return {
+    31	      elements: moveOneLeft(elements, appState, app.scene),
+    32	      appState,
+    33	      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    34	    };
+    35	  },
+    36	  keyPriority: 40,
+    37	  keyTest: (event) =>
+    38	    event[KEYS.CTRL_OR_CMD] &&
+    39	    !event.shiftKey &&
+    40	    event.code !== CODES.BRACKET_LEFT,
+    41	  PanelComponent: ({ updateData, appState }) => (
+    42	    <button
+    43	      type="button"
+    44	      className="zIndexButton"
+    45	      onClick={() => updateData(null)}
+    46	      title={`${t("labels.sendBackward")} — ${getShortcutKey("CtrlOrCmd+[")}`}
+    47	    >
+    48	      {SendBackwardIcon}
+    49	    </button>
+    50	  ),
+    51	});
+    52
+    53	export const actionBringForward = register({
+    54	  name: "bringForward",
+    55	  label: "labels.bringForward",
+    56	  keywords: ["move up", "zindex", "layer"],
+    57	  icon: BringForwardIcon,
+    58	  trackEvent: { category: "element" },
+    59	  perform: (elements, appState, value, app) => {
+    60	    return {
+    61	      elements: moveOneRight(elements, appState, app.scene),
+    62	      appState,
+    63	      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    64	    };
+    65	  },
+    66	  keyPriority: 40,
+    67	  keyTest: (event) =>
+    68	    event[KEYS.CTRL_OR_CMD] &&
+    69	    !event.shiftKey &&
+    70	    event.code === CODES.BRACKET_RIGHT,
+    71	  PanelComponent: ({ updateData, appState }) => (
+    72	    <button
+    73	      type="button"
+    74	      className="zIndexButton"
+    75	      onClick={() => updateData(null)}
+    76	      title={`${t("labels.bringForward")} — ${getShortcutKey("CtrlOrCmd+]")}`}
+    77	    >
+    78	      {BringForwardIcon}
+    79	    </button>
+    80	  ),
+    81	});
+    82
+    83	export const actionSendToBack = register({
+    84	  name: "sendToBack",
+    85	  label: "labels.sendToBack",
+    86	  keywords: ["move down", "zindex", "layer"],
+    87	  icon: SendToBackIcon,
+    88	  trackEvent: { category: "element" },
+    89	  perform: (elements, appState) => {
+    90	    return {
+    91	      elements: moveAllLeft(elements, appState),
+    92	      appState,
+    93	      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+    94	    };
+    95	  },
+    96	  keyTest: (event) =>
+    97	    isDarwin
+    98	      ? event[KEYS.CTRL_OR_CMD] &&
+    99	        event.altKey &&
+   100	        event.code === CODES.BRACKET_LEFT
+   101	      : event[KEYS.CTRL_OR_CMD] &&
+   102	        event.shiftKey &&
+   103	        event.code === CODES.BRACKET_LEFT,
+   104	  PanelComponent: ({ updateData, appState }) => (
+   105	    <button
+   106	      type="button"
+   107	      className="zIndexButton"
+   108	      onClick={() => updateData(null)}
+   109	      title={`${t("labels.sendToBack")} — ${
+   110	        isDarwin
+   111	          ? getShortcutKey("CtrlOrCmd+Alt+[")
+   112	          : getShortcutKey("CtrlOrCmd+Shift+[")
+   113	      }`}
+   114	    >
+   115	      {SendToBackIcon}
+   116	    </button>
+   117	  ),
+   118	});
+   119
+   120	export const actionBringToFront = register({
+   121	  name: "bringToFront",
+   122	  label: "labels.bringToFront",
+   123	  keywords: ["move up", "zindex", "layer"],
+   124	  icon: BringToFrontIcon,
+   125	  trackEvent: { category: "element" },
+   126
+   127	  perform: (elements, appState) => {
+   128	    return {
+   129	      elements: moveAllRight(elements, appState),
+   130	      appState,
+   131	      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+   132	    };
+   133	  },
+   134	  keyTest: (event) =>
+   135	    isDarwin
+   136	      ? event[KEYS.CTRL_OR_CMD] &&
+   137	        event.altKey &&
+   138	        event.code === CODES.BRACKET_RIGHT
+   139	      : event[KEYS.CTRL_OR_CMD] &&
+   140	        event.shiftKey &&
+   141	        event.code === CODES.BRACKET_RIGHT,
+   142	  PanelComponent: ({ updateData, appState }) => (
+   143	    <button
+   144	      type="button"
+   145	      className="zIndexButton"
+   146	      onClick={(event) => updateData(null)}
+   147	      title={`${t("labels.bringToFront")} — ${
+   148	        isDarwin
+   149	          ? getShortcutKey("CtrlOrCmd+Alt+]")
+   150	          : getShortcutKey("CtrlOrCmd+Shift+]")
+   151	      }`}
+   152	    >
+   153	      {BringToFrontIcon}
+   154	    </button>
+   155	  ),
+   156	});

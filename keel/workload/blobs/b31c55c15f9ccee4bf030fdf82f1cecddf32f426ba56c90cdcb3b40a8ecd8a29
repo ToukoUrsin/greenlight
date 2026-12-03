@@ -1,0 +1,80 @@
+packages/element/src/utils.ts:70:const getElementShapesCacheEntry = <T extends ExcalidrawElement>(
+packages/element/src/utils.ts-71-  element: T,
+packages/element/src/utils.ts-72-  offset: number,
+packages/element/src/utils.ts-73-): ElementShape | undefined => {
+packages/element/src/utils.ts-74-  const record = ElementShapesCache.get(element);
+packages/element/src/utils.ts-75-
+packages/element/src/utils.ts-76-  if (!record) {
+packages/element/src/utils.ts-77-    return undefined;
+packages/element/src/utils.ts-78-  }
+packages/element/src/utils.ts-79-
+packages/element/src/utils.ts-80-  const { version, shapes } = record;
+packages/element/src/utils.ts-81-
+packages/element/src/utils.ts-82-  if (version !== element.version) {
+packages/element/src/utils.ts-83-    ElementShapesCache.delete(element);
+packages/element/src/utils.ts-84-    return undefined;
+packages/element/src/utils.ts-85-  }
+packages/element/src/utils.ts-86-
+packages/element/src/utils.ts-87-  return shapes.get(offset);
+packages/element/src/utils.ts-88-};
+packages/element/src/utils.ts-89-
+packages/element/src/utils.ts:90:const setElementShapesCacheEntry = <T extends ExcalidrawElement>(
+packages/element/src/utils.ts-91-  element: T,
+packages/element/src/utils.ts-92-  shape: ElementShape,
+packages/element/src/utils.ts-93-  offset: number,
+packages/element/src/utils.ts-94-) => {
+packages/element/src/utils.ts-95-  const record = ElementShapesCache.get(element);
+packages/element/src/utils.ts-96-
+packages/element/src/utils.ts-97-  if (!record) {
+packages/element/src/utils.ts-98-    ElementShapesCache.set(element, {
+packages/element/src/utils.ts-99-      version: element.version,
+packages/element/src/utils.ts-100-      shapes: new Map([[offset, shape]]),
+packages/element/src/utils.ts-101-    });
+packages/element/src/utils.ts-102-
+packages/element/src/utils.ts-103-    return;
+packages/element/src/utils.ts-104-  }
+packages/element/src/utils.ts-105-
+packages/element/src/utils.ts-106-  const { version, shapes } = record;
+packages/element/src/utils.ts-107-
+packages/element/src/utils.ts-108-  if (version !== element.version) {
+packages/element/src/utils.ts-109-    ElementShapesCache.set(element, {
+packages/element/src/utils.ts-110-      version: element.version,
+packages/element/src/utils.ts-111-      shapes: new Map([[offset, shape]]),
+packages/element/src/utils.ts-112-    });
+--
+packages/element/src/utils.ts:130:  const cachedShape = getElementShapesCacheEntry(element, 0);
+packages/element/src/utils.ts-131-
+packages/element/src/utils.ts-132-  if (cachedShape) {
+packages/element/src/utils.ts-133-    return cachedShape;
+packages/element/src/utils.ts-134-  }
+packages/element/src/utils.ts-135-
+packages/element/src/utils.ts-136-  const ops = generateLinearCollisionShape(element, elementsMap);
+packages/element/src/utils.ts-137-  const lines: LineSegment<GlobalPoint>[] = [];
+packages/element/src/utils.ts-138-  const curves: Curve<GlobalPoint>[] = [];
+packages/element/src/utils.ts-139-
+packages/element/src/utils.ts-140-  for (let idx = 0; idx < ops.length; idx += 1) {
+packages/element/src/utils.ts-141-    const op = ops[idx];
+packages/element/src/utils.ts-142-    const prevPoint =
+packages/element/src/utils.ts-143-      ops[idx - 1] && pointFromArray<LocalPoint>(ops[idx - 1].data.slice(-2));
+packages/element/src/utils.ts-144-    switch (op.op) {
+packages/element/src/utils.ts-145-      case "move":
+packages/element/src/utils.ts-146-        continue;
+packages/element/src/utils.ts-147-      case "lineTo":
+packages/element/src/utils.ts-148-        if (!prevPoint) {
+packages/element/src/utils.ts-149-          throw new Error("prevPoint is undefined");
+packages/element/src/utils.ts-150-        }
+packages/element/src/utils.ts-151-
+packages/element/src/utils.ts-152-        lines.push(
+--
+packages/element/src/utils.ts:198:  setElementShapesCacheEntry(element, shape, 0);
+packages/element/src/utils.ts-199-
+packages/element/src/utils.ts-200-  return shape;
+packages/element/src/utils.ts-201-}
+packages/element/src/utils.ts-202-
+packages/element/src/utils.ts-203-export function getLinearElementPathSegments(
+packages/element/src/utils.ts-204-  element: ExcalidrawLinearElement | ExcalidrawFreeDrawElement,
+packages/element/src/utils.ts-205-  elementsMap: ElementsMap,
+packages/element/src/utils.ts-206-): LinearPathSegment[] {
+packages/element/src/utils.ts-207-  // For now, model elbow arrows as their unrounded logical path. Rounded
+packages/element/src/utils.ts-208-  // joints can be incorporated once the path model supports mixed straight
+packages/element/src/utils.ts-209-  // and curved segments.

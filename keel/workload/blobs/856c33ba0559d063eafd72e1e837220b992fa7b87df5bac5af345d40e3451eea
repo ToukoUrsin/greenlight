@@ -1,0 +1,120 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import {
+  applyDarkModeFilter,
+  BOUND_TEXT_PADDING,
+  FONT_FAMILY,
+  FRAME_STYLE,
+  TEXT_RENDERING,
+  THEME,
+} from "@excalidraw/common";
+
+import { pointFrom } from "@excalidraw/math";
+
+import type {
+  ExcalidrawTextElement,
+  FractionalIndex,
+  NonDeleted,
+  NonDeletedExcalidrawElement,
+} from "@excalidraw/element/types";
+
+import type { LocalPoint } from "@excalidraw/math";
+
+import { getDefaultAppState } from "../../appState";
+import * as staticSceneModule from "../../renderer/staticScene";
+import { registerFontResolvers } from "../../fonts";
+import { exportScene, serializeSvg } from "../../scene/export";
+
+import { prepareElementsForExport } from "../../data";
+import {
+  diamondFixture,
+  ellipseFixture,
+  rectangleWithLinkFixture,
+  textFixture,
+} from "../fixtures/elementFixture";
+import { API } from "../helpers/api";
+
+import type { ExportSceneData } from "../../scene/export";
+
+describe("exportToSvg", () => {
+  const ELEMENT_HEIGHT = 100;
+  const ELEMENT_WIDTH = 100;
+  const ELEMENTS = [
+    {
+      ...diamondFixture,
+      height: ELEMENT_HEIGHT,
+      width: ELEMENT_WIDTH,
+      index: "a0",
+    },
+    {
+      ...ellipseFixture,
+      height: ELEMENT_HEIGHT,
+      width: ELEMENT_WIDTH,
+      index: "a1",
+    },
+    {
+      ...textFixture,
+      height: ELEMENT_HEIGHT,
+      width: ELEMENT_WIDTH,
+      index: "a2",
+    },
+    {
+      ...textFixture,
+      fontFamily: FONT_FAMILY.Nunito, // test embedding external font
+      height: ELEMENT_HEIGHT,
+      width: ELEMENT_WIDTH,
+      index: "a3",
+    },
+  ] as NonDeletedExcalidrawElement[];
+
+  const DEFAULT_APP_STATE = {
+    viewBackgroundColor: "#ffffff",
+  };
+
+  it("with default arguments", async () => {
+    const svgElement = await exportScene({
+      type: "svg",
+      data: {
+        elements: ELEMENTS,
+        appState: DEFAULT_APP_STATE,
+packages/excalidraw/analytics.ts:5:// small subset of categories at a given time.
+packages/excalidraw/tests/googleFonts.test.ts:22:      ({ url, format = "woff2", unicodeRange }) => `/* subset */
+packages/excalidraw/tests/googleFonts.test.ts:100:          { url: "https://fonts.gstatic.com/a.woff2", unicodeRange: "U+0-FF" },
+packages/excalidraw/tests/googleFonts.test.ts:101:          { url: "https://fonts.gstatic.com/b.woff2" },
+packages/excalidraw/tests/googleFonts.test.ts:114:        uri: "https://fonts.gstatic.com/a.woff2",
+packages/excalidraw/tests/googleFonts.test.ts:117:      { uri: "https://fonts.gstatic.com/b.woff2" },
+packages/excalidraw/tests/googleFonts.test.ts:144:        ok(css([{ url: "https://fonts.gstatic.com/a.woff2" }])),
+packages/excalidraw/tests/googleFonts.test.ts:162:  it("explains a stylesheet without woff2 files", async () => {
+packages/excalidraw/tests/googleFonts.test.ts:179:      ok(css([{ url: "https://fonts.gstatic.com/a.woff2" }])),
+packages/excalidraw/tests/googleFonts.test.ts:196:      { uri: "https://mirror.example/roboto.woff2" },
+packages/excalidraw/tests/googleFonts.test.ts:204:      { uri: "https://mirror.example/roboto.woff2" },
+packages/excalidraw/tests/fileDrop.test.tsx:277:      fontFaces: [{ uri: "https://example.com/font.woff2" }] as const,
+packages/excalidraw/fonts/Cascadia/index.ts:3:import CascadiaCodeRegular from "./CascadiaCode-Regular.woff2";
+packages/excalidraw/fonts/Nunito/index.ts:5:import Cyrilic from "./Nunito-Regular-XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTA3j6zbXWjgevT5.woff2";
+packages/excalidraw/fonts/Nunito/index.ts:6:import Latin from "./Nunito-Regular-XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTQ3j6zbXWjgeg.woff2";
+packages/excalidraw/fonts/Nunito/index.ts:7:import CyrilicExt from "./Nunito-Regular-XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTk3j6zbXWjgevT5.woff2";
+packages/excalidraw/fonts/Nunito/index.ts:8:import LatinExt from "./Nunito-Regular-XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTo3j6zbXWjgevT5.woff2";
+packages/excalidraw/fonts/Nunito/index.ts:9:import Vietnamese from "./Nunito-Regular-XRXI3I6Li01BKofiOc5wtlZ2di8HDIkhdTs3j6zbXWjgevT5.woff2";
+packages/excalidraw/types.ts:1285:/** A subset of App class properties that we need to use elsewhere
+packages/excalidraw/tests/clipboard.test.tsx:810:          fontFaces: [{ uri: "https://example.com/font.woff2" }],
+packages/excalidraw/components/Minimap/minimap-worker.chunk.ts:3: * separate lazy-loaded chunk (see `subset-worker.chunk.ts` for details).
+packages/excalidraw/fonts/google/index.ts:178:/** the woff2 faces of a `css2` stylesheet, one per `unicode-range` subset */
+packages/excalidraw/fonts/google/index.ts:187:    ).find(([, , , , format]) => format.toLowerCase() === "woff2")?.[2];
+packages/excalidraw/fonts/google/index.ts:208: * stylesheet listing one woff2 file per `unicode-range` subset, on
+packages/excalidraw/fonts/google/index.ts:211: * WARN: `css2` answers by User-Agent, and only a browser's gets woff2. On a
+packages/excalidraw/fonts/google/index.ts:245:              ? `Google Fonts listed no woff2 files for "${font.name}" - on a server, pass a \`fetch\` which sends a browser User-Agent`
+packages/excalidraw/tests/scene/export.test.ts:112:    // extend the timeout, as it needs to first load the fonts from disk and then perform whole woff2 decode, subset and encode (without workers)
+packages/excalidraw/tests/scene/export.test.ts:460:      fontFaces: [{ uri: "https://example.com/font.woff2" }] as const,
+packages/excalidraw/tests/scene/export.test.ts:808:                fontFaces: [{ uri: "https://example.com/font.woff2" }],
+packages/excalidraw/tests/scene/export.test.ts:833:        path.resolve(__dirname, "../../fonts/Virgil/Virgil-Regular.woff2"),
+packages/excalidraw/tests/scene/export.test.ts:853:                { uri: `data:font/woff2;base64,${font.toString("base64")}` },
+packages/excalidraw/fonts/Xiaolai/index.ts:6:import _80 from "./Xiaolai-Regular-019d66dcad46dc156b162d267f981c20.woff2";
+packages/excalidraw/fonts/Xiaolai/index.ts:7:import _16 from "./Xiaolai-Regular-04b718e5623574919c8b0dea5f301444.woff2";
+packages/excalidraw/fonts/Xiaolai/index.ts:8:import _13 from "./Xiaolai-Regular-069e77aac84590e2e991d0a0176d34f2.woff2";
+packages/excalidraw/fonts/Xiaolai/index.ts:9:import _166 from "./Xiaolai-Regular-06c77b8c66e51ed6c63ccb502dd8b8af.woff2";
+packages/excalidraw/fonts/Xiaolai/index.ts:10:import _71 from "./Xiaolai-Regular-08e0dc436ad0ad61ba5558db0674d762.woff2";
+packages/excalidraw/fonts/Xiaolai/index.ts:11:import _161 from "./Xiaolai-Regular-093b9ef39a46ceae95a1df18a0a3a326.woff2";
+packages/excalidraw/fonts/Xiaolai/index.ts:12:import _183 from "./Xiaolai-Regular-095c169f3314805276f603a362766abd.woff2";
+packages/excalidraw/fonts/Xiaolai/index.ts:13:import _0 from "./Xiaolai-Regular-09850c4077f3fffe707905872e0e2460.woff2";
+packages/excalidraw/fonts/Xiaolai/index.ts:14:import _14 from "./Xiaolai-Regular-41521fade99856108931b4768b1b2648.woff2";

@@ -1,0 +1,77 @@
+        />
+      )}
+      {editorInterface.formFactor === "phone" && (
+        <MobileMenu
+          app={app}
+          appState={appState}
+          elements={elements}
+          actionManager={actionManager}
+          renderJSONExportDialog={renderJSONExportDialog}
+          renderImageExportDialog={renderImageExportDialog}
+          setAppState={setAppState}
+          onPenModeToggle={onPenModeToggle}
+          renderTopLeftUI={renderTopLeftUI}
+          renderTopRightUI={renderTopRightUI}
+          renderSidebars={renderSidebars}
+          renderWelcomeScreen={renderWelcomeScreen}
+          defaultUIEnabled={defaultUIEnabled}
+          scrollBackToContentUIEnabled={scrollBackToContentUIEnabled}
+        />
+      )}
+      {editorInterface.formFactor !== "phone" && (
+        <>
+          {appProps.viewportStatusFrame?.border && (
+            <ViewportStatusBorder
+              border={appProps.viewportStatusFrame.border}
+              style={
+                isSidebarDockedAndFits
+                  ? {
+                      // flush against the sidebar's own visible edge, not
+                      // just the --right-sidebar-width column it reserves
+                      // (which includes the sidebar's own outer margin).
+                      // Logical: the sidebar docks on the left in RTL.
+                      insetInlineEnd: `calc(var(--right-sidebar-width) - var(--space-factor) * 2)`,
+                    }
+                  : undefined
+              }
+            />
+          )}
+          <div
+            className={clsx("layer-ui__wrapper", {
+              "layer-ui__wrapper--sidebar-docked": isSidebarDockedAndFits,
+            })}
+            style={
+              isSidebarDockedAndFits
+                ? {
+                    // flush against the sidebar's visible edge (like the
+                    // canvas underneath), not the --right-sidebar-width
+                    // column it reserves — the 8px difference is the
+                    // sidebar's own outer margin, which would otherwise be
+                    // a dead gap between the UI area and the sidebar
+                    width: `calc(100% - (var(--right-sidebar-width) - var(--space-factor) * 2))`,
+                  }
+                : {}
+            }
+          >
+            {renderWelcomeScreen && <tunnels.WelcomeScreenCenterTunnel.Out />}
+            {renderUIRegions()}
+          </div>
+          {renderSidebars()}
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <UIAppStateContext.Provider value={appState}>
+      <TunnelsJotaiProvider>
+        <TunnelsContext.Provider value={tunnels}>
+          {layerUIJSX}
+        </TunnelsContext.Provider>
+      </TunnelsJotaiProvider>
+packages/excalidraw/appState.ts:42:    showWelcomeScreen: false,
+packages/excalidraw/appState.ts:180:  showWelcomeScreen: { browser: true, export: false, server: false },
+packages/excalidraw/types.ts:310:  showWelcomeScreen: boolean;
+packages/excalidraw/components/App.tsx:2440:                              this.state.showWelcomeScreen &&
+packages/excalidraw/components/App.tsx:4297:    if (!this.state.showWelcomeScreen && !elements.length) {
+packages/excalidraw/components/App.tsx:4298:      this.setState({ showWelcomeScreen: true });

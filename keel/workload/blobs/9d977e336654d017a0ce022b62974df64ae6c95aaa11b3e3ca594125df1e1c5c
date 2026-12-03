@@ -1,0 +1,48 @@
+packages/common/src/utils.ts:306:export const viewportCoordsToSceneCoords = (
+packages/common/src/utils.ts-307-  { clientX, clientY }: { clientX: number; clientY: number },
+packages/common/src/utils.ts-308-  {
+packages/common/src/utils.ts-309-    zoom,
+packages/common/src/utils.ts-310-    offsetLeft,
+packages/common/src/utils.ts-311-    offsetTop,
+packages/common/src/utils.ts-312-    scrollX,
+packages/common/src/utils.ts-313-    scrollY,
+packages/common/src/utils.ts-314-  }: {
+packages/common/src/utils.ts-315-    zoom: Zoom;
+packages/common/src/utils.ts-316-    offsetLeft: number;
+packages/common/src/utils.ts-317-    offsetTop: number;
+packages/common/src/utils.ts-318-    scrollX: number;
+packages/common/src/utils.ts-319-    scrollY: number;
+packages/common/src/utils.ts-320-  },
+packages/common/src/utils.ts-321-) => {
+packages/common/src/utils.ts-322-  const x = (clientX - offsetLeft) / zoom.value - scrollX;
+packages/common/src/utils.ts-323-  const y = (clientY - offsetTop) / zoom.value - scrollY;
+packages/common/src/utils.ts-324-
+packages/common/src/utils.ts-325-  return { x, y } as GlobalCoord;
+packages/common/src/utils.ts-326-};
+packages/common/src/utils.ts-327-
+packages/common/src/utils.ts:328:export const sceneCoordsToViewportCoords = (
+packages/common/src/utils.ts-329-  { sceneX, sceneY }: { sceneX: number; sceneY: number },
+packages/common/src/utils.ts-330-  {
+packages/common/src/utils.ts-331-    zoom,
+packages/common/src/utils.ts-332-    offsetLeft,
+packages/common/src/utils.ts-333-    offsetTop,
+packages/common/src/utils.ts-334-    scrollX,
+packages/common/src/utils.ts-335-    scrollY,
+packages/common/src/utils.ts-336-  }: {
+packages/common/src/utils.ts-337-    zoom: Zoom;
+packages/common/src/utils.ts-338-    offsetLeft: number;
+packages/common/src/utils.ts-339-    offsetTop: number;
+packages/common/src/utils.ts-340-    scrollX: number;
+packages/common/src/utils.ts-341-    scrollY: number;
+packages/common/src/utils.ts-342-  },
+packages/common/src/utils.ts-343-) => {
+packages/common/src/utils.ts-344-  const x = (sceneX + scrollX) * zoom.value + offsetLeft;
+packages/common/src/utils.ts-345-  const y = (sceneY + scrollY) * zoom.value + offsetTop;
+packages/common/src/utils.ts-346-  return { x, y };
+packages/common/src/utils.ts-347-};
+packages/common/src/utils.ts-348-
+packages/common/src/utils.ts-349-export const getGlobalCSSVariable = (name: string) =>
+packages/common/src/utils.ts-350-  getComputedStyle(document.documentElement).getPropertyValue(`--${name}`);
+packages/common/src/utils.ts-351-
+packages/common/src/utils.ts-352-const RS_LTR_CHARS =
+packages/common/src/utils.ts-353-  "A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02B8\u0300-\u0590\u0800-\u1FFF" +

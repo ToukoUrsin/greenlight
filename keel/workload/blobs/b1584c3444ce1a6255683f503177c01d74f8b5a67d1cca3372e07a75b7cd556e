@@ -1,0 +1,161 @@
+     1	import { line, linesIntersectAt } from "./line";
+     2
+     3	import {
+     4	  isPoint,
+     5	  pointCenter,
+     6	  pointDistance,
+     7	  pointFrom,
+     8	  pointFromVector,
+     9	  pointRotateRads,
+    10	} from "./point";
+    11	import { PRECISION } from "./utils";
+    12	import {
+    13	  vectorAdd,
+    14	  vectorCross,
+    15	  vectorFromPoint,
+    16	  vectorScale,
+    17	  vectorSubtract,
+    18	} from "./vector";
+    19
+    20	import type { GlobalPoint, LineSegment, LocalPoint, Radians } from "./types";
+    21
+    22	/**
+    23	 * Create a line segment from two points.
+    24	 *
+    25	 * @param points The two points delimiting the line segment on each end
+    26	 * @returns The line segment delineated by the points
+    27	 */
+    28	export function lineSegment<P extends GlobalPoint | LocalPoint>(
+    29	  a: P,
+    30	  b: P,
+    31	): LineSegment<P> {
+    32	  return [a, b] as LineSegment<P>;
+    33	}
+    34
+    35	/**
+    36	 *
+    37	 * @param segment
+    38	 * @returns
+    39	 */
+    40	export const isLineSegment = <Point extends GlobalPoint | LocalPoint>(
+    41	  segment: unknown,
+    42	): segment is LineSegment<Point> =>
+    43	  Array.isArray(segment) &&
+    44	  segment.length === 2 &&
+    45	  isPoint(segment[0]) &&
+    46	  isPoint(segment[1]);
+    47
+    48	/**
+    49	 * Return the coordinates resulting from rotating the given line about an origin by an angle in radians
+    50	 * note that when the origin is not given, the midpoint of the given line is used as the origin.
+    51	 *
+    52	 * @param l
+    53	 * @param angle
+    54	 * @param origin
+    55	 * @returns
+    56	 */
+    57	export const lineSegmentRotate = <Point extends LocalPoint | GlobalPoint>(
+    58	  l: LineSegment<Point>,
+    59	  angle: Radians,
+    60	  origin?: Point,
+    61	): LineSegment<Point> => {
+    62	  return lineSegment(
+    63	    pointRotateRads(l[0], origin || pointCenter(l[0], l[1]), angle),
+    64	    pointRotateRads(l[1], origin || pointCenter(l[0], l[1]), angle),
+    65	  );
+    66	};
+    67
+    68	/**
+    69	 * Calculates the point two line segments with a definite start and end point
+    70	 * intersect at.
+    71	 */
+    72	export const segmentsIntersectAt = <Point extends GlobalPoint | LocalPoint>(
+    73	  a: Readonly<LineSegment<Point>>,
+    74	  b: Readonly<LineSegment<Point>>,
+    75	): Point | null => {
+    76	  const a0 = vectorFromPoint(a[1]);
+    77	  const a1 = vectorFromPoint(a[1]);
+    78	  const b0 = vectorFromPoint(b[0]);
+    79	  const b1 = vectorFromPoint(b[1]);
+    80	  const r = vectorSubtract(a1, a0);
+    81	  const s = vectorSubtract(b1, b0);
+    82	  const denominator = vectorCross(r, s);
+    83
+    84	  if (denominator === 0) {
+    85	    return null;
+    86	  }
+    87
+    88	  const i = vectorSubtract(vectorFromPoint(b[0]), vectorFromPoint(a[0]));
+    89	  const u = vectorCross(i, r) / denominator;
+    90	  const t = vectorCross(i, s) / denominator;
+    91
+    92	  if (u === 0) {
+    93	    return null;
+    94	  }
+    95
+    96	  const p = vectorAdd(a0, vectorScale(r, t));
+    97
+    98	  if (t >= 0 && t < 1 && u >= 0 && u < 1) {
+    99	    return pointFromVector<Point>(p);
+   100	  }
+   101
+   102	  return null;
+   103	};
+   104
+   105	export const pointOnLineSegment = <Point extends LocalPoint | GlobalPoint>(
+   106	  point: Point,
+   107	  line: LineSegment<Point>,
+   108	  threshold = PRECISION,
+   109	) => {
+   110	  const distance = distanceToLineSegment(point, line);
+   111
+   112	  if (distance === 0) {
+   113	    return true;
+   114	  }
+   115
+   116	  return distance < threshold;
+   117	};
+   118
+   119	export const distanceToLineSegment = <Point extends LocalPoint | GlobalPoint>(
+   120	  point: Point,
+   121	  line: LineSegment<Point>,
+   122	) => {
+   123	  return pointDistance(
+   124	    point,
+   125	    lineSegmentPointAt(line, lineSegmentClosestParameter(point, line)),
+   126	  );
+   127	};
+   128
+   129	/**
+   130	 * Returns the point at parameter `t` along the segment, where `t = 0` is the
+   131	 * segment's start and `t = 1` its end. Not clamped.
+   132	 */
+   133	export function lineSegmentPointAt<Point extends GlobalPoint | LocalPoint>(
+   134	  line: LineSegment<Point>,
+   135	  t: number,
+   136	): Point {
+   137	  const [[x1, y1], [x2, y2]] = line;
+   138
+   139	  return pointFrom<Point>(x1 + t * (x2 - x1), y1 + t * (y2 - y1));
+   140	}
+    ].forEach((p) => {
+      expect(pointInEllipse(p, ellipse)).toBe(true);
+    });
+
+    expect(pointInEllipse(pointFrom(-1, 0.8), ellipse)).toBe(true);
+    expect(pointInEllipse(pointFrom(1, -0.8), ellipse)).toBe(true);
+
+    expect(pointInEllipse(pointFrom(-1, 1), ellipse)).toBe(false);
+    expect(pointInEllipse(pointFrom(-1.4, 0.8), ellipse)).toBe(false);
+  });
+});
+
+describe("line and line", () => {
+  const lineA: LineSegment<GlobalPoint> = lineSegment(
+    pointFrom(1, 4),
+    pointFrom(3, 4),
+  );
+  const lineB: LineSegment<GlobalPoint> = lineSegment(
+    pointFrom(2, 1),
+    pointFrom(2, 7),
+  );

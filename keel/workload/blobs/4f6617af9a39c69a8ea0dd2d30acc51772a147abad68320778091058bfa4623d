@@ -1,0 +1,38 @@
+      right: var(--viewport-status-frame-border-width);
+      bottom: calc(30px + var(--sab, 0));
+      z-index: var(--zIndex-ui-bottom);
+    }
+
+    // …but when the default bottom toolbar renders, the stack is a normal
+    // (in-flow) row above MobileShapeActions/the toolbar Island inside
+    // .App-bottom-bar instead of being independently viewport-positioned —
+    // self-sizing regardless of whether MobileShapeActions is showing, with
+    // no magic-number height math needed to clear the toolbar.
+    .App-bottom-bar > .floating-status-stack {
+      position: static;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      // (applies to a flex item even when static) the bar is already
+      // layered; within it, the stack must stay below the toolbar's
+----
+      outline: none;
+      border-color: var(--color-brand-hover);
+    }
+  }
+
+  @media print {
+    .App-bottom-bar,
+    .FixedSideContainer,
+    .layer-ui__wrapper {
+      display: none;
+    }
+  }
+
+----
+----
+121:  defaultUIEnabled: boolean;
+183:  defaultUIEnabled,
+200:      defaultUIEnabled &&
+372:      defaultUIEnabled && showSelectedShapeActions(appState, elements);
+375:      defaultUIEnabled &&

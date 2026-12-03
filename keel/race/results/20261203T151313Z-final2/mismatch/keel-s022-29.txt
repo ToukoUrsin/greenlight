@@ -1,0 +1,57 @@
+total 8
+lrwxrwxrwx 1 user user  21 Dec  3 14:49 common -> ..<ROOT>/packages/common
+lrwxrwxrwx 1 user user 168 Dec  3 14:49 eslint-config -> ..<ROOT>/node_modules/@excalidraw/eslint-config
+lrwxrwxrwx 1 user user  83 Dec  3 14:49 prettier-config -> ..<ROOT>/node_modules/@excalidraw/prettier-config
+drwxr-xr-x  3 user user   4096 Dec  3 09:48 eslint-config-prettier@8.5.0_eslint@7.32.0_supports-color@9.4.0_
+drwxr-xr-x  3 user user   4096 Dec  3 09:48 eslint-config-react-app@7.0.1_@babel+plugin-syntax-flow@7.26.0_@babel+core@7.26.9_suppo_d8ca9ed291f11bfded0582b8756ae8f2
+drwxr-xr-x  3 user user   4096 Dec  3 09:48 eslint-plugin-prettier@3.3.1_eslint-config-prettier@8.5.0_eslint@7.32.0_supports-color@_00a960dc5facf43548fa872c18d91227
+drwxr-xr-x  3 user user   4096 Dec  3 14:49 @excalidraw+eslint-config@1.0.3_@typescript-eslint+eslint-plugin@5.62.0_@typescript-esl_75424ab3d1bcbeaa18bea03539173a5a
+drwxr-xr-x  3 user user   4096 Dec  3 14:49 @excalidraw+markdown-to-text@0.1.2
+drwxr-xr-x  3 user user   4096 Dec  3 14:49 @excalidraw+mermaid-to-excalidraw@3.6.0
+drwxr-xr-x  3 user user   4096 Dec  3 14:49 @excalidraw+prettier-config@1.0.2
+drwxr-xr-x  3 user user   4096 Dec  3 14:49 @excalidraw+random-username@1.1.0
+total 676
+drwxr-xr-x  1 user user   4096 Dec  3 14:49 .
+drwxr-x--- 42 user user   4096 Dec  3 15:01 ..
+-rw-r--r--  1 user user   2191 Dec  3 09:48 AGENTS.md
+-rw-r--r--  1 user user   1589 Dec  3 09:48 CLAUDE.md
+{
+  "extends": ["@excalidraw/eslint-config", "react-app"],
+  "rules": {
+    "import/order": [
+      "warn",
+      {
+        "groups": ["builtin", "external", "internal", "parent", "sibling", "index", "object", "type"],
+        "pathGroups": [
+          {
+            "pattern": "@excalidraw/**",
+            "group": "external",
+            "position": "after"
+          }
+        ],
+        "newlines-between": "always-and-inside-groups",
+        "warnOnUnassignedImports": true
+      }
+    ],
+    "import/no-anonymous-default-export": "off",
+    "no-restricted-globals": "off",
+    "@typescript-eslint/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "type-imports",
+        "disallowTypeAnnotations": false,
+        "fixStyle": "separate-type-imports"
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "name": "jotai",
+        "message": "Do not import from \"jotai\" directly. Use our app-specific modules (\"editor-jotai\" or \"app-jotai\")."
+      }
+    ],
+    "react/jsx-no-target-blank": [
+      "error",
+      {
+        "allowReferrer": true
+      }

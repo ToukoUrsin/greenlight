@@ -1,0 +1,146 @@
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for a non-generic element > should display fontSize for bound text
+AssertionError: expected undefined to be defined
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:495:22
+    493|       ".drag-input",
+    494|     ) as HTMLInputElement;
+    495|     expect(fontSize).toBeDefined();
+       |                      ^
+    496|
+    497|     UI.updateInput(fontSize, "40");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/22]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for multiple elements > should display MIXED for elements with different values
+AssertionError: expected undefined to be 'Mixed' // Object.is equality
+
+- Expected:
+"Mixed"
+
++ Received:
+undefined
+
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:559:26
+    557|       ".drag-input",
+    558|     ) as HTMLInputElement;
+    559|     expect(width?.value).toBe("Mixed");
+       |                          ^
+    560|     const height = UI.queryStatsProperty("H")?.querySelector(
+    561|       ".drag-input",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/22]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for multiple elements > should display a property when one of the elements is editable for that property
+AssertionError: expected undefined to be defined
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:617:19
+    615|       ".drag-input",
+    616|     ) as HTMLInputElement;
+    617|     expect(width).toBeDefined();
+       |                   ^
+    618|     expect(width.value).toBe("Mixed");
+    619|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/22]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > stats for multiple elements > should treat groups as single units
+AssertionError: expected undefined to be defined
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:681:15
+    679|     ) as HTMLInputElement;
+    680|
+    681|     expect(x).toBeDefined();
+       |               ^
+    682|     expect(Number(x.value)).toBe(x1);
+    683|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/22]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > frame resizing behavior > should add shapes to frame when resizing frame to encompass them
+AssertionError: expected undefined to be defined
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:803:24
+    801|     ) as HTMLInputElement;
+    802|
+    803|     expect(widthInput).toBeDefined();
+       |                        ^
+    804|     expect(widthInput.value).toBe("100");
+    805|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/22]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > frame resizing behavior > should add multiple shapes when frame encompasses them through height resize
+TypeError: Cannot read properties of undefined (reading 'focus')
+ ❯ packages/excalidraw/tests/helpers/ui.ts:607:13
+    605|   static updateInput = (input: HTMLInputElement, value: string | numbe…
+    606|     act(() => {
+    607|       input.focus();
+       |             ^
+    608|       fireEvent.change(input, { target: { value: String(value) } });
+    609|       input.blur();
+ ❯ node_modules<ROOT>/node_modules/@testing-library/react/dist/act-compat.js:48:24
+ ❯ process.env.NODE_ENV.exports.act node_modules<ROOT>/node_modules/react/cjs/react.development.js:1081:22
+ ❯ Proxy.<anonymous> node_modules<ROOT>/node_modules/@testing-library/react/dist/act-compat.js:47:25
+ ❯ UI.updateInput packages/excalidraw/tests/helpers/ui.ts:606:5
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:861:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/22]⎯
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > frame resizing behavior > should not affect shapes that remain outside frame after resize
+TypeError: Cannot read properties of undefined (reading 'focus')
+ ❯ packages/excalidraw/tests/helpers/ui.ts:607:13
+    605|   static updateInput = (input: HTMLInputElement, value: string | numbe…
+    606|     act(() => {
+    607|       input.focus();
+       |             ^
+    608|       fireEvent.change(input, { target: { value: String(value) } });
+    609|       input.blur();
+ ❯ node_modules<ROOT>/node_modules/@testing-library/react/dist/act-compat.js:48:24
+ ❯ process.env.NODE_ENV.exports.act node_modules<ROOT>/node_modules/react/cjs/react.development.js:1081:22
+ ❯ Proxy.<anonymous> node_modules<ROOT>/node_modules/@testing-library/react/dist/act-compat.js:47:25
+ ❯ UI.updateInput packages/excalidraw/tests/helpers/ui.ts:606:5
+ ❯ packages/excalidraw/components/Stats/stats.test.tsx:917:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/22]⎯
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui > can follow bound rotated shapes
+TypeError: Cannot read properties of undefined (reading 'focus')
+ ❯ packages/excalidraw/tests/helpers/ui.ts:607:13
+    605|   static updateInput = (input: HTMLInputElement, value: string | numbe…
+    606|     act(() => {
+    607|       input.focus();
+       |             ^
+    608|       fireEvent.change(input, { target: { value: String(value) } });
+    609|       input.blur();
+ ❯ node_modules<ROOT>/node_modules/@testing-library/react/dist/act-compat.js:48:24
+ ❯ process.env.NODE_ENV.exports.act node_modules<ROOT>/node_modules/react/cjs/react.development.js:1081:22
+ ❯ Proxy.<anonymous> node_modules<ROOT>/node_modules/@testing-library/react/dist/act-compat.js:47:25
+ ❯ UI.updateInput packages/excalidraw/tests/helpers/ui.ts:606:5
+ ❯ packages/excalidraw/tests/element/elbowArrow.test.tsx:329:8
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/22]⎯
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > arrows in frames > should take an arrow out of its frame when moving its ends out of it from the stats panel
+TypeError: Cannot read properties of null (reading 'querySelector')
+ ❯ packages/excalidraw/tests/element/frame.test.tsx:1706:32
+    1704|     API.setAppState({ stats: { ...h.state.stats, open: true } });
+    1705|     UI.updateInput(
+    1706|       UI.queryStatsProperty("X")!.querySelector(".drag-input")!,
+       |                                ^
+    1707|       "350",
+    1708|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/22]⎯
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > arrows in frames > should keep an arrow bound to an element in another frame when moving its frame from the stats panel
+TypeError: Cannot read properties of null (reading 'querySelector')
+ ❯ packages/excalidraw/tests/element/frame.test.tsx:1831:32
+    1829|     API.setAppState({ stats: { ...h.state.stats, open: true } });
+    1830|     UI.updateInput(
+    1831|       UI.queryStatsProperty("Y")!.querySelector(".drag-input")!,
+       |                                ^
+    1832|       "100",
+    1833|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/22]⎯
+
+ Test Files  4 failed | 157 passed (161)
+      Tests  22 failed | 2948 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

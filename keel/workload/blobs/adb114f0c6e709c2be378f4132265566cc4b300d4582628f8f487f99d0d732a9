@@ -1,0 +1,55 @@
+   ✓ <Excalidraw/> > Test autoFocus prop > should not focus when autoFocus is false
+   ✓ <Excalidraw/> > Test autoFocus prop > should focus when autoFocus is true
+   ✓ <Excalidraw/> > <MainMenu/> > should render main menu with host menu items if passed from host
+   ✓ <Excalidraw/> > <MainMenu/> > should show theme toggle when the theme prop and onThemeChange are defined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/excalidraw.test.tsx > <Excalidraw/> > Test UIOptions prop > Test canvasActions > should render menu with default items when "UIOPtions" is "undefined"
+Error: Snapshot `<Excalidraw/> > Test UIOptions prop > Test canvasActions > should render menu with default items when "UIOPtions" is "undefined" 1` mismatched
+
+- Expected
++ Received
+
+@@ -513,17 +513,21 @@
+            focusable="false"
+            role="img"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
++           stroke-width="1.5"
+            viewBox="0 0 20 20"
+          >
+-           <path
++           <g
+-             clip-rule="evenodd"
+-             d="M10 2.5h.328a6.25 6.25 0 0 0 6.6 10.372A7.5 7.5 0 1 1 10 2.493V2.5Z"
+-             stroke="currentColor"
++             stroke="currentColor"
++             stroke-linejoin="round"
++           >
++             <path
++               d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM10 4.167V2.5M14.167 5.833l1.166-1.166M15.833 10H17.5M14.167 14.167l1.166 1.166M10 15.833V17.5M5.833 14.167l-1.166 1.166M5 10H3.333M5.833 5.833 4.667 4.667"
++             />
+-           />
++           </g>
+          </svg>
+        </div>
+        <div
+          class="dropdown-menu-item__text"
+        >
+
+ ❯ packages/excalidraw/tests/excalidraw.test.tsx:147:59
+    145|         //open menu
+    146|         toggleMenu(container);
+    147|         expect(queryByTestId(container, "dropdown-menu")).toMatchSnaps…
+       |                                                           ^
+    148|       });
+    149|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+  Snapshots  1 failed
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 33 passed (34)

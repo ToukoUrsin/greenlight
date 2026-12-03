@@ -1,0 +1,112 @@
+578: FAIL  packages/excalidraw/tests/history.test.tsx > history > singleplayer undo/redo > should support duplication of groups, appstate group selection and editing group
+579-Error: Snapshot `history > singleplayer undo/redo > should support duplication of groups, appstate group selection and editing group > [end of test] element 2 1` mismatched
+580-
+581-- Expected
+582-+ Received
+583-
+584-@@ -23,8 +23,8 @@
+585-    "strokeWidth": 2,
+586-    "type": "rectangle",
+587-    "updated": 1,
+588-    "version": 4,
+589-    "width": 100,
+590--   "x": 10,
+591-+   "x": 0,
+592--   "y": 10,
+593-+   "y": 0,
+594-  }
+595-
+596- ❯ packages/excalidraw/tests/history.test.tsx:107:23
+597-    105|     .map(({ seed, versionNonce, ...strippedElement }) => strippedEleme…
+598-    106|     .forEach((element, i) =>
+599-    107|       expect(element).toMatchSnapshot(`[${name}] element ${i}`),
+600-       |                       ^
+601-    108|     );
+602-    109|
+603- ❯ checkpoint packages/excalidraw/tests/history.test.tsx:106:6
+604- ❯ packages/excalidraw/tests/history.test.tsx:145:5
+605-
+606-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+607-
+608- FAIL  packages/excalidraw/tests/move.test.tsx > duplicate element on move when ALT is clicked > rectangle
+        { id: rectangle2.id, selected: true, x: 250, y: 50 },
+      ]);
+    });
+
+    it("paste over a frame", async () => {
+      const [rectangle1, rectangle2] = createRectangles();
+      const frame = createFrame();
+      API.setElements([frame]);
+
+      mouse.moveTo(200, 200);
+      await paste([rectangle1, rectangle2]);
+
+      await waitFor(() => {
+        expect(onDuplicate).toHaveBeenCalledTimes(1);
+      });
+
+      expect(API.getUndoStack().length).toBe(0);
+      assertElements(h.elements, [{ id: frame.id }]);
+    });
+  });
+});
+
+describe("props.onDuplicate data", () => {
+  const onDuplicate = vi.fn<OnDuplicate>();
+
+  const getCall = () => {
+    expect(onDuplicate).toHaveBeenCalledTimes(1);
+    const [nextElements, prevElements, data] = onDuplicate.mock.calls[0];
+    return { nextElements, prevElements, ...data };
+  };
+
+  beforeEach(async () => {
+    onDuplicate.mockClear();
+    await renderWithOnDuplicate(onDuplicate);
+  });
+
+  it("duplicate action", () => {
+    const [container, text] = API.createTextContainer();
+    const rectangle = API.createElement({ type: "rectangle" });
+    API.setElements([container, text, rectangle]);
+    API.setSelectedElements([container]);
+
+    act(() => {
+      h.app.actionManager.executeAction(actionDuplicateSelection);
+    });
+
+    const {
+      duplicateElements,
+      originalElements,
+      origIdToDuplicateId,
+      duplicateIdToOrigId,
+    } = getCall();
+
+    const containerDuplicate = getCloneByOrigId(container.id);
+    const textDuplicate = getCloneByOrigId(text.id);
+
+    // only what takes part in the duplication
+    expect([...originalElements]).toEqual([
+      [container.id, container],
+      [text.id, text],
+    ]);
+    expect([...duplicateElements.keys()]).toEqual([
+      containerDuplicate.id,
+      textDuplicate.id,
+    ]);
+    expect(duplicateElements.get(containerDuplicate.id)).toBe(
+      containerDuplicate,
+    );
+    expect([...origIdToDuplicateId]).toEqual([
+      [container.id, containerDuplicate.id],
+      [text.id, textDuplicate.id],
+    ]);
+    expect([...duplicateIdToOrigId]).toEqual([
+      [containerDuplicate.id, container.id],
+      [textDuplicate.id, text.id],
+    ]);
+    // the original of a duplicate
+    expect(
+      originalElements.get(duplicateIdToOrigId.get(textDuplicate.id)!),
+    ).toBe(text);
+  });

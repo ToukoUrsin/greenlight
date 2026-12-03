@@ -1,0 +1,13 @@
+130:    const parsed = Number(updatedValue);
+131:    // Number.isFinite also rejects "Infinity"/"1e999", which `isNaN` lets
+133:    // don't survive the JSON round-trip on save)
+134:    if (!Number.isFinite(parsed)) {
+139:    const rounded = Number(parsed.toFixed(2));
+140:    const original = Number(value);
+147:    if (isNaN(original) || Math.abs(rounded - original) >= SMALLEST_DELTA) {
+166:        nextValue: rounded,
+244:            let startValue = Number(inputRef.current.value);
+359:        onPointerEnter={() => {
+371:        onKeyDown={(event) => {
+385:        onChange={(event) => {
+394:        onBlur={(event) => {

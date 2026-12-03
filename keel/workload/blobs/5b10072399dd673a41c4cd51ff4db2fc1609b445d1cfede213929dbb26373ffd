@@ -1,0 +1,23 @@
+111:  threshold: number;
+136:export const hitElementItself = ({
+139:  threshold,
+145:  // A cached hit stays valid for any larger threshold, while a cached miss
+146:  // stays valid only for a threshold no larger than the cached one (a larger
+147:  // threshold could turn a miss into a hit).
+154:    (cachedHit ? cachedThreshold <= threshold : cachedThreshold >= threshold) &&
+172:        pointFrom(frameNameBound.x - threshold, frameNameBound.y - threshold),
+175:          frameNameBound.x + frameNameBound.width + threshold,
+176:          frameNameBound.y + frameNameBound.height + threshold,
+189:      ? threshold + getFreedrawMaxStrokeRadius(element)
+190:      : threshold,
+209:  const hitElement = (
+215:      isPointOnElementOutline(point, element, elementsMap, threshold)
+216:    : isPointOnElementOutline(point, element, elementsMap, threshold);
+218:  const result = hitElement || hitFrameName;
+223:  cachedThreshold = threshold;
+249:export const hitElementBoundingBox = (
+259:export const hitElementBoundingBoxOnly = (
+263:  !hitElementItself(hitArgs) &&
+265:  !hitElementBoundText(hitArgs.point, hitArgs.element, elementsMap) &&
+266:  hitElementBoundingBox(hitArgs.point, hitArgs.element, elementsMap);
+268:export const hitElementBoundText = (

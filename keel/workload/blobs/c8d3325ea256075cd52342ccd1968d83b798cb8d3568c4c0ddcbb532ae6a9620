@@ -1,0 +1,151 @@
+     1	import {
+     2	  ELEMENT_PENDING_DRAW_SHAPE_OPACITY,
+     3	  getStrokeWidthByKey,
+     4	  ROUNDNESS,
+     5	} from "@excalidraw/common";
+     6	import {
+     7	  convexHull,
+     8	  distanceToLineSegment,
+     9	  elongation,
+    10	  kurtosis,
+    11	  lineSegment,
+    12	  orientPrincipalAxes,
+    13	  pointFrom,
+    14	  polygonArea,
+    15	  principalAxes,
+    16	  principalCoords,
+    17	  skewness,
+    18	} from "@excalidraw/math";
+    19
+    20	import type { LocalPoint, GlobalPoint, Radians } from "@excalidraw/math";
+    21	import type { Bounds } from "@excalidraw/common";
+    22
+    23	import { newArrowElement, newElement, newLinearElement } from "./newElement";
+    24	import { getBoundsFromPoints, getElementAbsoluteCoords } from "./bounds";
+    25
+    26	import { getFrameLikeElements } from "./frame";
+    27	import {
+    28	  isLinearElement,
+    29	  isLineElement,
+    30	  isUsingAdaptiveRadius,
+    31	} from "./typeChecks";
+    32	import { LinearElementEditor } from "./linearElementEditor";
+    33
+    34	import type {
+    35	  ExcalidrawArrowElement,
+    36	  ExcalidrawDiamondElement,
+    37	  ExcalidrawElement,
+    38	  ExcalidrawEllipseElement,
+    39	  ExcalidrawFreeDrawElement,
+    40	  ExcalidrawFrameLikeElement,
+    41	  ExcalidrawRectangleElement,
+    42	  ElementsMap,
+    43	  ExcalidrawNonSelectionElement,
+    44	  NonDeletedExcalidrawElement,
+    45	  NonDeleted,
+    46	  ExcalidrawLineElement,
+    47	} from "./types";
+    48	import type { Scene } from "./Scene";
+    49	import type { ElementsState } from "./types";
+    50
+    51	declare global {
+    52	  interface Window {
+    53	    LAST_POINTS?: readonly GlobalPoint[];
+    54	  }
+    55	}
+    56
+    57	// A moment-based shape recognizer.
+    58	//
+    59	// NOTE: Rectangle vs. diamond is deliberately *not* rotation invariant. A 45
+    60	// rectangle = diamond.
+    61
+    62	type NonDeletedRecognizedShapeElement = NonDeleted<
+    63	  | ExcalidrawRectangleElement
+    64	  | ExcalidrawEllipseElement
+    65	  | ExcalidrawDiamondElement
+    66	  | ExcalidrawArrowElement
+    67	  | ExcalidrawLineElement
+    68	  | ExcalidrawFreeDrawElement
+    69	>;
+    70
+    71	type Shape = NonDeletedRecognizedShapeElement["type"];
+    72
+    73	interface ShapeRecognitionResult<P extends LocalPoint | GlobalPoint> {
+    74	  // The type of the recognized shape, or "freedraw" if no good match was found
+    75	  type: Shape;
+    76
+    77	  // The original input points (not simplified)
+    78	  points: readonly P[];
+    79
+    80	  // Bounding box of the original input points, used for positioning the
+    81	  // converted shape
+    82	  boundingBox: Bounds;
+    83	}
+    84
+    85	// Number of points every stroke is resampled to before feature extraction.
+    86	const RESAMPLE_N = 64;
+    87
+    88	// Minimum apparent (on-screen) size of a stroke's larger bounding-box
+    89	// dimension, in pixels, for recognition to run — below this the stroke reads
+    90	// as an accidental scribble. Compared against `sceneSize * zoom` so the same
+    91	// physical gesture behaves the same at every zoom level.
+    92	//
+    93	// Maximum not required. Runtime is O(point count), points come in at roughly
+    94	// one per frame.
+    95	const RECOGNITION_MIN_SCREEN_SIZE = 25;
+    96
+    97	// A stroke whose endpoints are farther apart than this fraction of its own
+    98	// path length is treated as open (a line or an arrow) rather than closed (a
+    99	// rectangle, diamond or ellipse).
+   100	const CLOSED_GAP_MAX_RATIO = 0.15;
+   101
+   102	// Maximum elongation for an open stroke to count as straight.
+   103	const LINEAR_MAX_ELONGATION = 0.25;
+   104
+   105	// Fraction of the start→tip distance around the tip inside which an arrowhead
+   106	// may live: points there are exempt from the shaft straightness check.
+   107	const ARROWHEAD_ZONE_RATIO = 0.5;
+   108
+   109	// Maximum distance any point outside the arrowhead zone may stray from the
+   110	// start→tip chord, as a fraction of the chord length. Loose enough for a lazy
+   111	// bow or a small squiggle, tight enough to reject elbows, arcs and sawtooths
+   112	// that only *statistically* look straight (their point-cloud elongation
+   113	// passes, their geometry doesn't).
+   114	const LINEAR_MAX_SHAFT_DEVIATION = 0.15;
+   115
+   116	// Minimum |skew| along the major axis for an open, straight stroke to be an
+   117	// arrow rather than a plain line. Arrowhead add "mass" -> skews that way.
+   118	const ARROW_MIN_SKEW = 0.3;
+   119
+   120	// Maximum feature-space distance to a shape prototype, in units of the
+   121	// per-feature tolerances in CLOSED_SHAPE_PROTOTYPES. Beyond this the stroke is
+   122	// not enough like any known shape and stays freedraw.
+   123	const CLOSED_SHAPE_MAX_DISTANCE = 1.5;
+   124
+   125	// Half-width, in resampled points, of the chord window used to measure local
+   126	// turning along the stroke. Wide enough to smooth pen wobble, narrow enough
+   127	// that adjacent corners of a small quadrilateral stay separate peaks.
+   128	const TURN_WINDOW = 3;
+   129
+   130	// =============================================================================
+   131	// Feature extraction
+   132	// =============================================================================
+   133
+   134	// Resample `pts` to exactly `n` evenly-spaced points along the stroke path.
+   135	function resample<P extends LocalPoint | GlobalPoint>(
+   136	  pts: readonly P[],
+   137	  n: number,
+   138	): P[] {
+   139	  let totalLen = 0;
+   140	  for (let i = 1; i < pts.length; i++) {
+   141	    totalLen += Math.hypot(
+   142	      pts[i][0] - pts[i - 1][0],
+   143	      pts[i][1] - pts[i - 1][1],
+   144	    );
+   145	  }
+   146
+   147	  const interval = totalLen / (n - 1);
+   148	  let accumulated = 0;
+   149	  const result: P[] = [pts[0]];
+   150	  let prev = pts[0];
+843 packages/element/src/convertToShape.ts

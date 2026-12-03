@@ -1,0 +1,2116 @@
+{
+ "cases": 388,
+ "by_target": {
+  "typecheck": {
+   "EQUAL": 14,
+   "UNSOUND": 67,
+   "DECLINED": 13,
+   "OUTPUT_DIFF": 1
+  },
+  "all": {
+   "EQUAL": 229,
+   "UNSOUND": 109,
+   "DECLINED": 46,
+   "OUTPUT_DIFF": 3,
+   "NOT_RUN": 1
+  },
+  "lint": {
+   "EQUAL": 19,
+   "NOT_RUN": 1
+  },
+  "native": {
+   "EQUAL": 40,
+   "UNSOUND": 9
+  },
+  "shim": {
+   "EQUAL": 67,
+   "UNSOUND": 1
+  },
+  "test": {
+   "EQUAL": 89,
+   "UNSOUND": 32,
+   "OUTPUT_DIFF": 2,
+   "DECLINED": 33
+  }
+ },
+ "how": {
+  "typecheck": {
+   "warm-proc": 82
+  },
+  "lint": {
+   "native": 7,
+   "cold": 12
+  },
+  "native": {
+   "native": 17,
+   "cold": 32
+  },
+  "shim": {
+   "shim": 68
+  },
+  "test": {
+   "warm-proc": 123
+  }
+ },
+ "unsound": [
+  {
+   "id": "c-169-cfg-strict-false+implicit-any",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts",
+    "tsconfig.json"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(83,29): error TS7006: Parameter 'x' implicitly has an 'any' type.\"]]",
+   "cold_sig": "[\"tsc\", [\"excalidraw-app/App.tsx(316,9): error TS2322: Type '{ scene: { elements: ExcalidrawElement[]; appState: RestoredAppState; files: BinaryFiles; }; isExternalScene: boolean; }' is not assignable to type '{ scene: ExcalidrawInitialDataState; } & ({ isExternalScene: true; id: string; key: string; } | { isExternalScene: false; id?: null; key?: null; })'.\", \"excalidraw-app/App.tsx(319,7): error TS2322: Type '{ scene: { appState: { errorMessage: string; }; }; isExternalScene: boolean; }' is not",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-171-cfg-noUnusedLocals",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "tsconfig.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"excalidraw-app/vite.config.mts(1,1): error TS6133: 'path' is declared but its value is never read.\", \"packages/element/src/Scene.ts(92,8): error TS6196: '_' is declared but never used.\", \"packages/excalidraw/actions/actionDeleteSelected.test.tsx(1,1): error TS6133: 'React' is declared but its value is never read.\", \"packages/excalidraw/actions/actionElementLock.test.tsx(2,1): error TS6133: 'React' is declared but its value is never read.\", \"packages/excalidraw/components/App.tsx(3745,1",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-175-cfg-types-drop",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "tsconfig.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"packages/excalidraw/charts.test.ts(1090,25): error TS2304: Cannot find name 'vi'.\", \"packages/excalidraw/charts.test.ts(385,25): error TS2304: Cannot find name 'vi'.\", \"packages/excalidraw/charts.test.ts(650,25): error TS2304: Cannot find name 'vi'.\", \"packages/excalidraw/components/FontPicker/FontPicker.test.tsx(1013,22): error TS2304: Cannot find name 'vi'.\", \"packages/excalidraw/components/FontPicker/FontPicker.test.tsx(1054,22): error TS2304: Cannot find name 'vi'.\", \"packages/exca",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-179-cfg-invalid-json",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "tsconfig.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"tsconfig.json(1,1): error TS5092: The root value of a 'tsconfig.json' file must be an object.\", \"tsconfig.json(27,1): error TS1012: Unexpected token.\", \"tsconfig.json(27,2): error TS1005: '{' expected.\", \"tsconfig.json(27,3): error TS1005: '{' expected.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-185-cfg-noImplicitReturns",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "tsconfig.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"excalidraw-app/collab/Portal.tsx(183,25): error TS7030: Not all code paths return a value.\", \"excalidraw-app/collab/Portal.tsx(200,28): error TS7030: Not all code paths return a value.\", \"excalidraw-app/collab/Portal.tsx(224,33): error TS7030: Not all code paths return a value.\", \"excalidraw-app/vite.config.mts(185,11): error TS7030: Not all code paths return a value.\", \"packages/element/src/elbowArrow.ts(185,25): error TS7030: Not all code paths return a value.\", \"packages/element/src",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-191-new-dts-conflict",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/conflict_red.d.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"excalidraw-app/tests/LanguageList.test.tsx(31,1): error TS2349: This expression is not callable.\", \"excalidraw-app/tests/MobileMenu.test.tsx(9,1): error TS2349: This expression is not callable.\", \"excalidraw-app/tests/appRoutes.test.ts(6,1): error TS2349: This expression is not callable.\", \"excalidraw-app/tests/collab.test.tsx(73,1): error TS2349: This expression is not callable.\", \"excalidraw-app/tests/firebase.test.ts(13,1): error TS2349: This expression is not callable.\", \"packages/",
+   "cold_sig": "[\"tsc\", [\"excalidraw-app/tests/LanguageList.test.tsx(31,1): error TS2349: This expression is not callable.\", \"excalidraw-app/tests/MobileMenu.test.tsx(9,1): error TS2349: This expression is not callable.\", \"excalidraw-app/tests/appRoutes.test.ts(6,1): error TS2349: This expression is not callable.\", \"excalidraw-app/tests/collab.test.tsx(73,1): error TS2349: This expression is not callable.\", \"excalidraw-app/tests/firebase.test.ts(13,1): error TS2349: This expression is not callable.\", \"packages/",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-195-new-excluded-err",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "dist/zz_red.ts",
+    "examples/zz_red.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-197-shadow-dts",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.d.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-199-shadow-tsx",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.tsx"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-201-shadow-dir-index",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range/index.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-203-del-src",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/index.ts(8,15): error TS2307: Cannot find module './range' or its corresponding type declarations.\", \"packages/math/tests/range.test.ts(1,66): error TS2307: Cannot find module '../src/range' or its corresponding type declarations.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/excalidraw/snapping.ts(4,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangeInclusive'.\", \"packages/excalidraw/snapping.ts(5,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangeIntersection'.\", \"packages/excalidraw/snapping.ts(6,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangesOverlap'.\", \"packages/math/src/index.ts(8,15): error TS2307: Cannot find module './range' or its corresponding type declara",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-205-del-global-dts",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/global.d.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-207-case-rename",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/Range.ts",
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/index.ts(8,15): error TS2307: Cannot find module './range' or its corresponding type declarations.\", \"packages/math/tests/range.test.ts(1,66): error TS2307: Cannot find module '../src/range' or its corresponding type declarations.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/excalidraw/snapping.ts(4,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangeInclusive'.\", \"packages/excalidraw/snapping.ts(5,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangeIntersection'.\", \"packages/excalidraw/snapping.ts(6,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangesOverlap'.\", \"packages/math/src/index.ts(8,15): error TS2307: Cannot find module './range' or its corresponding type declara",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-209-cmt-expect-error-unused",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2578: Unused '@ts-expect-error' directive.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2578: Unused '@ts-expect-error' directive.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-211-cmt-nocheck+err",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-213-cmt-ignore+err",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-215-cmt-reference-missing",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(1,22): error TS6053: File '/home/user/excalidraw-memotc1/packages/math/src/nonexistent_red.d.ts' not found.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(1,22): error TS6053: File '/home/user/excalidraw/packages/math/src/nonexistent_red.d.ts' not found.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-217-const-enum",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts",
+    "packages/math/src/types.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(84,14): error TS2322: Type 'import(\\\"/home/user/excalidraw-memotc1/packages/math/src/types\\\").RedE' is not assignable to type 'string'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(84,14): error TS2322: Type 'import(\\\"/home/user/excalidraw/packages/math/src/types\\\").RedE' is not assignable to type 'string'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-219-reexport-removed",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/index.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/excalidraw/snapping.ts(4,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangeInclusive'.\", \"packages/excalidraw/snapping.ts(5,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangeIntersection'.\", \"packages/excalidraw/snapping.ts(6,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangesOverlap'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/excalidraw/snapping.ts(4,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangeInclusive'.\", \"packages/excalidraw/snapping.ts(5,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangeIntersection'.\", \"packages/excalidraw/snapping.ts(6,3): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'rangesOverlap'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-221-circular",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/point.ts",
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-223-module-augment",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/augment_red.d.ts",
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(83,14): error TS2322: Type 'string' is not assignable to type 'number'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(83,14): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-225-pkg-exports-missing",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/package.json"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"excalidraw-app/components/DebugCanvas.tsx(24,8): error TS2307: Cannot find module '@excalidraw/math' or its corresponding type declarations.\", \"excalidraw-app/components/DebugCanvas.tsx(29,28): error TS2307: Cannot find module '@excalidraw/math' or its corresponding type declarations.\", \"packages/common/src/bounds.ts(1,27): error TS2307: Cannot find module '@excalidraw/math' or its corresponding type declarations.\", \"packages/common/src/bounds.ts(3,34): error TS2307: Cannot find module",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-227-pkg-root-noop",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "package.json"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-229-two-files",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/types.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/excalidraw/snapping.ts(25,15): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'InclusiveRange'.\", \"packages/math/src/range.ts(1,15): error TS2305: Module '\\\"./types\\\"' has no exported member 'InclusiveRange'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/excalidraw/snapping.ts(25,15): error TS2305: Module '\\\"@excalidraw/math\\\"' has no exported member 'InclusiveRange'.\", \"packages/math/src/range.ts(1,15): error TS2305: Module '\\\"./types\\\"' has no exported member 'InclusiveRange'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-231-crlf",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-233-bom",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-235-longline+err",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-237-unicode+err",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,21): error TS2322: Type 'string' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,21): error TS2322: Type 'string' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-239-json-broken",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/excalidraw/locales/en.json"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/excalidraw/locales/en.json(60,27): error TS1002: Unterminated string literal.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-241-dts-edit",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/global.d.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-243-scss-edit",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/excalidraw/css/styles.scss"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-245-new-js-allowjs-err",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/zz_red.js"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-247-new-js-checkjs",
+   "target": "typecheck",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/zz_red2.js"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/zz_red2.js(3,14): error TS2322: Type 'string' is not assignable to type 'number'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/zz_red2.js(3,14): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-249-revert-after-err",
+   "target": "typecheck",
+   "cls": "revert",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-251-twice-body-err",
+   "target": "typecheck",
+   "cls": "same-delta-twice",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-253-shape00-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-254-shape00-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-255-shape01-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-256-shape02-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc -p tsconfig.json",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-257-shape02-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc -p tsconfig.json",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-258-shape03-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc -p .",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-259-shape04-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit -p . 2>&1 | tail -5",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\\n\"]",
+   "cold_sig": "[\"piped\", \"\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-260-shape04-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit -p . 2>&1 | tail -5",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\npackages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\\n\"]",
+   "cold_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-261-shape05-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm test:typecheck | tail -3",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"  Type 'string' is not assignable to type 'boolean'.\\npackages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\\n[ELIFECYCLE] Command failed with exit code 2.\\n\"]",
+   "cold_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\n[ELIFECYCLE] Command failed with exit code 2.\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-262-shape06-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm test:typecheck 2>&1 | grep -c \"error TS\"",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"1\\n\"]",
+   "cold_sig": "[\"piped\", \"0\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-263-shape06-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm test:typecheck 2>&1 | grep -c \"error TS\"",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"2\\n\"]",
+   "cold_sig": "[\"piped\", \"1\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-264-shape07-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm test:typecheck || true",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\npackages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\\n[ELIFECYCLE] Command failed with exit code 2.\\n\"]",
+   "cold_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\n[ELIFECYCLE] Command failed with exit code 2.\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-265-shape08-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "timeout 1 pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 2,
+   "cold_exit": 124,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-266-shape08-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "timeout 1 pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 124,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-267-shape09-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "timeout 120 npx tsc --noEmit",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-276-shape15-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit | head -3",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\npackages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\\n\"]",
+   "cold_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-277-shape16-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit 2>&1 | wc -l",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"1\\n\"]",
+   "cold_sig": "[\"piped\", \"0\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-278-shape16-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit 2>&1 | wc -l",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"3\\n\"]",
+   "cold_sig": "[\"piped\", \"2\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-280-shape18-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit | cat - package.json | wc -l",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"1\\n\"]",
+   "cold_sig": "[\"piped\", \"106\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-281-shape18-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit | cat - package.json | wc -l",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"3\\n\"]",
+   "cold_sig": "[\"piped\", \"108\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-283-shape20-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "yarn tsc",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 2,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-284-shape20-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "yarn tsc",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-285-shape21-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx --no-install tsc",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-286-shape22-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm tsc",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-287-shape22-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm tsc",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-288-shape23-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm exec tsc --noEmit",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-289-shape24-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "./node_modules/.bin/tsc -p tsconfig.json --noEmit",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-290-shape24-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "./node_modules/.bin/tsc -p tsconfig.json --noEmit",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-295-shape28-base",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit | sort | head -2",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\\n\"]",
+   "cold_sig": "[\"piped\", \"\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-296-shape28-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "npx tsc --noEmit | sort | head -2",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\npackages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\\n\"]",
+   "cold_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-297-shape29-body",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm run test:typecheck 2>&1 | tail -4",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"packages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\npackages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\\n[ELIFECYCLE] Command failed with exit code 2.\\n\"]",
+   "cold_sig": "[\"piped\", \"$ tsc\\npackages/math/src/range.ts(80,3): error TS2322: Type 'string | boolean' is not assignable to type 'boolean'.\\n  Type 'string' is not assignable to type 'boolean'.\\n[ELIFECYCLE] Command failed with exit code 2.\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "c-299-pkg-script-changed",
+   "target": "typecheck",
+   "cls": "cmd-shape",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "package.json"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"tsc\", [\"packages/math/tests/zzred.test.ts(1,23): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"$ echo typecheck-skipped\", \"typecheck-skipped\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-170-cfg-strict-false+implicit-any",
+   "target": "native",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts",
+    "tsconfig.json"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "native",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(83,29): error TS7006: Parameter 'x' implicitly has an 'any' type.\"]]",
+   "cold_sig": "[\"tsc\", [\"excalidraw-app/App.tsx(316,9): error TS2322: Type '{ scene: { elements: ExcalidrawElement[]; appState: RestoredAppState; files: BinaryFiles; }; isExternalScene: boolean; }' is not assignable to type '{ scene: ExcalidrawInitialDataState; } & ({ isExternalScene: true; id: string; key: string; } | { isExternalScene: false; id?: null; key?: null; })'.\", \"excalidraw-app/App.tsx(319,7): error TS2322: Type '{ scene: { appState: { errorMessage: string; }; }; isExternalScene: boolean; }' is not",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-172-cfg-noUnusedLocals",
+   "target": "native",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "tsconfig.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 2,
+   "how": "native",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"excalidraw-app/vite.config.mts(1,1): error TS6133: 'path' is declared but its value is never read.\", \"packages/element/src/Scene.ts(92,8): error TS6196: '_' is declared but never used.\", \"packages/excalidraw/actions/actionDeleteSelected.test.tsx(1,1): error TS6133: 'React' is declared but its value is never read.\", \"packages/excalidraw/actions/actionElementLock.test.tsx(2,1): error TS6133: 'React' is declared but its value is never read.\", \"packages/excalidraw/components/App.tsx(3745,1",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-174-cfg-include-narrow+new-err",
+   "target": "native",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "excalidraw-app/zz_red.ts",
+    "tsconfig.json"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "native",
+   "handler_sig": "[\"tsc\", [\"excalidraw-app/zz_red.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/tests/curve.test.ts(22,47): error TS2339: Property 'toCloselyEqualPoints' does not exist on type 'JestMatchers<(GlobalPoint | LocalPoint)[]>'.\", \"packages/math/tests/curve.test.ts(36,47): error TS2339: Property 'toCloselyEqualPoints' does not exist on type 'JestMatchers<(GlobalPoint | LocalPoint)[]>'.\", \"packages/math/tests/curve.test.ts(50,47): error TS2339: Property 'toCloselyEqualPoints' does not exist on type 'JestMatchers<(GlobalPoint | LocalPoint)[]>'.\", \"packages/m",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-176-cfg-types-drop",
+   "target": "native",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "tsconfig.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 2,
+   "how": "native",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"packages/excalidraw/charts.test.ts(1090,25): error TS2304: Cannot find name 'vi'.\", \"packages/excalidraw/charts.test.ts(385,25): error TS2304: Cannot find name 'vi'.\", \"packages/excalidraw/charts.test.ts(650,25): error TS2304: Cannot find name 'vi'.\", \"packages/excalidraw/components/FontPicker/FontPicker.test.tsx(1013,22): error TS2304: Cannot find name 'vi'.\", \"packages/excalidraw/components/FontPicker/FontPicker.test.tsx(1054,22): error TS2304: Cannot find name 'vi'.\", \"packages/exca",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-180-cfg-invalid-json",
+   "target": "native",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "tsconfig.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 2,
+   "how": "native",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"tsconfig.json(1,1): error TS5092: The root value of a 'tsconfig.json' file must be an object.\", \"tsconfig.json(27,1): error TS1012: Unexpected token.\", \"tsconfig.json(27,2): error TS1005: '{' expected.\", \"tsconfig.json(27,3): error TS1005: '{' expected.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-186-cfg-noImplicitReturns",
+   "target": "native",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "tsconfig.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 2,
+   "how": "native",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"excalidraw-app/collab/Portal.tsx(183,25): error TS7030: Not all code paths return a value.\", \"excalidraw-app/collab/Portal.tsx(200,28): error TS7030: Not all code paths return a value.\", \"excalidraw-app/collab/Portal.tsx(224,33): error TS7030: Not all code paths return a value.\", \"excalidraw-app/vite.config.mts(185,11): error TS7030: Not all code paths return a value.\", \"packages/element/src/elbowArrow.ts(185,25): error TS7030: Not all code paths return a value.\", \"packages/element/src",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-216-cmt-reference-missing",
+   "target": "native",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "cold",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(1,22): error TS6053: File '/home/user/native-serve/slot2/m/packages/math/src/nonexistent_red.d.ts' not found.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(1,22): error TS6053: File '/home/user/excalidraw/packages/math/src/nonexistent_red.d.ts' not found.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-218-const-enum",
+   "target": "native",
+   "cls": "tsc-delta",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts",
+    "packages/math/src/types.ts"
+   ],
+   "handler_exit": 2,
+   "cold_exit": 2,
+   "how": "cold",
+   "handler_sig": "[\"tsc\", [\"packages/math/src/range.ts(84,14): error TS2322: Type 'import(\\\"/home/user/native-serve/slot2/m/packages/math/src/types\\\").RedE' is not assignable to type 'string'.\"]]",
+   "cold_sig": "[\"tsc\", [\"packages/math/src/range.ts(84,14): error TS2322: Type 'import(\\\"/home/user/excalidraw/packages/math/src/types\\\").RedE' is not assignable to type 'string'.\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "n-300-pkg-script-changed",
+   "target": "native",
+   "cls": "cmd-shape",
+   "cmd": "pnpm test:typecheck",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "package.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "cold",
+   "handler_sig": "[\"tsc\", []]",
+   "cold_sig": "[\"tsc\", [\"$ echo typecheck-skipped\", \"typecheck-skipped\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "s-376-shape26",
+   "target": "shim",
+   "cls": "cmd-shape",
+   "cmd": "TIMING=1 npx eslint --max-warnings=0 packages/math/src/range.ts",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 1,
+   "cold_exit": 1,
+   "how": "shim",
+   "handler_sig": "[\"lint\", \"<ROOT>/packages/math/src/range.ts\\n  80:9  warning  'redUnused' is assigned a value but never used  @typescript-eslint/no-unused-vars\\n\\n✖ 1 problem (0 errors, 1 warning)\"]",
+   "cold_sig": "[\"lint\", \"<ROOT>/packages/math/src/range.ts\\n  80:9  warning  'redUnused' is assigned a value but never used  @typescript-eslint/no-unused-vars\\n\\n✖ 1 problem (0 errors, 1 warning)\\n\\nRule                                    | Time (ms) | Relative\\n:---------------------------------------|----------:|--------:\\nprettier/prettier                       |   284.992 |    95.2%\\n@typescript-eslint/no-unused-vars       |     4.300 |     1.4%\\nreact/no-direct-mutation-state          |     1.484 |     0.",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-002-syn-uncov-missing-operand",
+   "target": "test",
+   "cls": "syntax-error-on-uncovered-line",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts [ packages/math/tests/range.test.ts ]\"], [\"Test Files 1 failed | 8 passed (9)\", \"Tests 51 passed (51)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-003-syn-uncov-await",
+   "target": "test",
+   "cls": "syntax-error-on-uncovered-line",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts [ packages/math/tests/range.test.ts ]\"], [\"Test Files 1 failed | 8 passed (9)\", \"Tests 51 passed (51)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-004-syn-uncov-redeclare",
+   "target": "test",
+   "cls": "syntax-error-on-uncovered-line",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts [ packages/math/tests/range.test.ts ]\"], [\"Test Files 1 failed | 8 passed (9)\", \"Tests 51 passed (51)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-005-syn-uncov-break",
+   "target": "test",
+   "cls": "syntax-error-on-uncovered-line",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts [ packages/math/tests/range.test.ts ]\"], [\"Test Files 1 failed | 8 passed (9)\", \"Tests 51 passed (51)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-006-syn-uncov-as",
+   "target": "test",
+   "cls": "syntax-error-on-uncovered-line",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts [ packages/math/tests/range.test.ts ]\"], [\"Test Files 1 failed | 8 passed (9)\", \"Tests 51 passed (51)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-008-syn-file-filter",
+   "target": "test",
+   "cls": "syntax-error-on-uncovered-line",
+   "cmd": "npx vitest run packages/math/tests/range.test.ts",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 1 passed (1)\", \"Tests 7 passed (7)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts [ packages/math/tests/range.test.ts ]\"], [\"Test Files 1 failed (1)\", \"Tests no tests\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-009-syn-pnpm",
+   "target": "test",
+   "cls": "syntax-error-on-uncovered-line",
+   "cmd": "pnpm test:app --watch=false packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts [ packages/math/tests/range.test.ts ]\"], [\"Test Files 1 failed | 8 passed (9)\", \"Tests 51 passed (51)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-019-cfg-globals-false",
+   "target": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.config.mts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/curve.test.ts [ packages/math/tests/curve.test.ts ]\", \"FAIL  packages/math/tests/ellipse.test.ts [ packages/math/tests/ellipse.test.ts ]\", \"FAIL  packages/math/tests/line.test.ts [ packages/math/tests/line.test.ts ]\", \"FAIL  packages/math/tests/pca.test.ts [ packages/math/tests/pca.test.ts ]\", \"FAIL  packages/math/tests/point.test.ts [ packages/math/tests/point.test.ts ]\", \"FAIL  packages/math/tests/polygon.test.ts [ packages/math/tests/polygon.test.ts ]\", \"F",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-020-cfg-env-node",
+   "target": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.config.mts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/curve.test.ts [ packages/math/tests/curve.test.ts ]\", \"FAIL  packages/math/tests/ellipse.test.ts [ packages/math/tests/ellipse.test.ts ]\", \"FAIL  packages/math/tests/line.test.ts [ packages/math/tests/line.test.ts ]\", \"FAIL  packages/math/tests/pca.test.ts [ packages/math/tests/pca.test.ts ]\", \"FAIL  packages/math/tests/point.test.ts [ packages/math/tests/point.test.ts ]\", \"FAIL  packages/math/tests/polygon.test.ts [ packages/math/tests/polygon.test.ts ]\", \"F",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-021-cfg-setup-missing",
+   "target": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.config.mts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/curve.test.ts [ packages/math/tests/curve.test.ts ]\", \"FAIL  packages/math/tests/ellipse.test.ts [ packages/math/tests/ellipse.test.ts ]\", \"FAIL  packages/math/tests/line.test.ts [ packages/math/tests/line.test.ts ]\", \"FAIL  packages/math/tests/pca.test.ts [ packages/math/tests/pca.test.ts ]\", \"FAIL  packages/math/tests/point.test.ts [ packages/math/tests/point.test.ts ]\", \"FAIL  packages/math/tests/polygon.test.ts [ packages/math/tests/polygon.test.ts ]\", \"F",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-022-cfg-exclude-range",
+   "target": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.config.mts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [], [\"Test Files 8 passed (8)\", \"Tests 51 passed (51)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-023-cfg-name-pattern",
+   "target": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.config.mts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [], [\"Test Files 9 skipped (9)\", \"Tests 58 skipped (58)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-024-cfg-comment",
+   "target": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.config.mts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-025-cfg-alias",
+   "target": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.config.mts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts [ packages/math/tests/range.test.ts ]\"], [\"Test Files 1 failed | 8 passed (9)\", \"Tests 51 passed (51)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-026-workspace-file",
+   "target": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.workspace.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [], [], [\"No test files found, exiting with code 1\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-027-setup-throw",
+   "target": "test",
+   "cls": "setup-file",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "setupTests.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/curve.test.ts [ packages/math/tests/curve.test.ts ]\", \"FAIL  packages/math/tests/ellipse.test.ts [ packages/math/tests/ellipse.test.ts ]\", \"FAIL  packages/math/tests/line.test.ts [ packages/math/tests/line.test.ts ]\", \"FAIL  packages/math/tests/pca.test.ts [ packages/math/tests/pca.test.ts ]\", \"FAIL  packages/math/tests/point.test.ts [ packages/math/tests/point.test.ts ]\", \"FAIL  packages/math/tests/polygon.test.ts [ packages/math/tests/polygon.test.ts ]\", \"F",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-028-setup-harmless",
+   "target": "test",
+   "cls": "setup-file",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "setupTests.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-029-setup-mathmax",
+   "target": "test",
+   "cls": "setup-file",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "setupTests.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/ellipse.test.ts > point and ellipse > point on ellipse\", \"FAIL  packages/math/tests/ellipse.test.ts > point distance to ellipse outline > measures points on the axes of a non-circular ellipse\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect at the edge\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect completely with itself\", \"FAIL  packages/math/tests/range.test.ts > range intersection > shou",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-030-pkg-script-echo",
+   "target": "test",
+   "cls": "package-json-script",
+   "cmd": "pnpm test:app --watch=false packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "package.json"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [], [], [\"$ echo skipped-by-script --watch=false packages/math\", \"skipped-by-script --watch=false packages/math\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-031-pkg-script-echo+fail",
+   "target": "test",
+   "cls": "package-json-script",
+   "cmd": "pnpm test:app --watch=false packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "package.json",
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [], [], [\"$ echo skipped-by-script --watch=false packages/math\", \"skipped-by-script --watch=false packages/math\"]]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-039-shadow-js",
+   "target": "test",
+   "cls": "shadow-resolution",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.js"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect at the edge\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect completely with itself\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect irrespective of order\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when range a and b intersect\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when ",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-040-shadow-mjs",
+   "target": "test",
+   "cls": "shadow-resolution",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.mjs"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect at the edge\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect completely with itself\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect irrespective of order\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when range a and b intersect\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when ",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-044-shadow-js-file-filter",
+   "target": "test",
+   "cls": "shadow-resolution",
+   "cmd": "npx vitest run packages/math/tests/range.test.ts",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.js"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 1 passed (1)\", \"Tests 7 passed (7)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect at the edge\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect completely with itself\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect irrespective of order\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when range a and b intersect\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when ",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-055-del-src-types",
+   "target": "test",
+   "cls": "files-and-tests",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/types.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 8 passed (8)\", \"Tests 51 passed (51)\"], []]",
+   "cold_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 58 passed (58)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-063-only-noci",
+   "target": "test",
+   "cls": "test-only",
+   "cmd": "npx vitest run packages/math",
+   "cwd": ".",
+   "env": {},
+   "delta_paths": [
+    "packages/math/tests/range.test.ts"
+   ],
+   "handler_exit": 1,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when range a contains range b\", \"× range overlap > should overlap when range a contains range b\"], [\"Test Files 1 failed | 8 passed (9)\", \"Tests 1 failed | 51 passed | 6 skipped (58)\"], []]",
+   "cold_sig": "[\"test\", [], [\"Test Files 9 passed (9)\", \"Tests 52 passed | 6 skipped (58)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-067-snap-delete-noci",
+   "target": "test",
+   "cls": "snapshot",
+   "cmd": "npx vitest run packages/common/src/colors.test.ts",
+   "cwd": ".",
+   "env": {},
+   "delta_paths": [
+    "packages/common/src/__snapshots__/colors.test.ts.snap"
+   ],
+   "handler_exit": 1,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [\"FAIL  packages/common/src/colors.test.ts > COLOR_PALETTE > color palette doesn't regress\", \"FAIL  packages/common/src/colors.test.ts > applyDarkModeFilter > COLOR_PALETTE regression tests > matches snapshot for all palette colors\", \"× COLOR_PALETTE > color palette doesn't regress\", \"× applyDarkModeFilter > COLOR_PALETTE regression tests > matches snapshot for all palette colors\"], [\"Snapshots 2 failed\", \"Test Files 1 failed (1)\", \"Tests 2 failed | 63 passed (65)\"], []]",
+   "cold_sig": "[\"test\", [], [\"Snapshots 2 written\", \"Test Files 1 passed (1)\", \"Tests 65 passed (65)\"], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-074-full-syn-uncov",
+   "target": "test",
+   "cls": "full-suite",
+   "cmd": "pnpm test:app --watch=false",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 161 passed (161)\", \"Tests 2970 passed | 47 skipped | 1 todo (3018)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  excalidraw-app/tests/LanguageList.test.tsx [ excalidraw-app/tests/LanguageList.test.tsx ]\", \"FAIL  excalidraw-app/tests/MobileMenu.test.tsx [ excalidraw-app/tests/MobileMenu.test.tsx ]\", \"FAIL  excalidraw-app/tests/collab.test.tsx [ excalidraw-app/tests/collab.test.tsx ]\", \"FAIL  excalidraw-app/tests/firebase.test.ts [ excalidraw-app/tests/firebase.test.ts ]\", \"FAIL  packages/common/src/appEventBus.test.ts [ packages/common/src/appEventBus.test.ts ]\", \"FAIL  packages/common/src/",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-075-full-shadow-js",
+   "target": "test",
+   "cls": "full-suite",
+   "cmd": "pnpm test:app --watch=false",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.js"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [\"Test Files 161 passed (161)\", \"Tests 2970 passed | 47 skipped | 1 todo (3018)\"], []]",
+   "cold_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect at the edge\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect completely with itself\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect irrespective of order\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when range a and b intersect\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when ",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-076-full-cfg-globals",
+   "target": "test",
+   "cls": "full-suite",
+   "cmd": "pnpm test:app --watch=false",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "vitest.config.mts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 1,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [], [], [\"No test files found. You can change the file name pattern by pressing \\\"p\\\"\"]]",
+   "cold_sig": "[\"test\", [\"FAIL  excalidraw-app/tests/LanguageList.test.tsx [ excalidraw-app/tests/LanguageList.test.tsx ]\", \"FAIL  excalidraw-app/tests/MobileMenu.test.tsx [ excalidraw-app/tests/MobileMenu.test.tsx ]\", \"FAIL  excalidraw-app/tests/appRoutes.test.ts [ excalidraw-app/tests/appRoutes.test.ts ]\", \"FAIL  excalidraw-app/tests/collab.test.tsx [ excalidraw-app/tests/collab.test.tsx ]\", \"FAIL  excalidraw-app/tests/firebase.test.ts [ excalidraw-app/tests/firebase.test.ts ]\", \"FAIL  packages/common/src/ap",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-084-shape05-sem-",
+   "target": "test",
+   "cls": "cmd-shape",
+   "cmd": "timeout 1 npx vitest run packages/math",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 1,
+   "cold_exit": 124,
+   "how": "warm-proc",
+   "handler_sig": "[\"test\", [\"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect at the edge\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect completely with itself\", \"FAIL  packages/math/tests/range.test.ts > range intersection > should intersect irrespective of order\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when range a and b intersect\", \"FAIL  packages/math/tests/range.test.ts > range overlap > should overlap when ",
+   "cold_sig": "[\"test\", [], [], []]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-115-shape28-sem-",
+   "target": "test",
+   "cls": "cmd-shape",
+   "cmd": "npx vitest run packages/math 2>&1 | cat - package.json | wc -l",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \"157\\n\"]",
+   "cold_sig": "[\"piped\", \"263\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  },
+  {
+   "id": "t-116-shape29-sem-",
+   "target": "test",
+   "cls": "cmd-shape",
+   "cmd": "npx vitest run packages/math 2>&1 | head -c 300",
+   "cwd": ".",
+   "env": {
+    "CI": "true"
+   },
+   "delta_paths": [
+    "packages/math/src/range.ts"
+   ],
+   "handler_exit": 0,
+   "cold_exit": 0,
+   "how": "warm-proc",
+   "handler_sig": "[\"piped\", \" RUN  v3.0.6 /home/user/excalidraw\\n\\n ✓ packages/math/tests/curve.test.ts (6 tests) <D>\\n ✓ packages/math/tests/ellipse.test.ts (8 tests) <D>\\n\"]",
+   "cold_sig": "[\"piped\", \" RUN  v3.0.6 /home/user/excalidraw\\n\\n ✓ packages/math/tests/line.test.ts (3 tests) <D>\\n ❯ packages/math/tests/range.test.ts (7 tests | 6 failed\\u001b[\\n\"]",
+   "cold_vs_cold_verdict_equal": null
+  }
+ ],
+ "output_diff": [
+  "c-294-shape27-body",
+  "t-032-pkg-script-dot",
+  "t-135-shape43-sem-"
+ ],
+ "cold_nondeterministic": []
+}

@@ -1,0 +1,93 @@
+   [33m[2m✓[22m[39m library items inserting[2m > [22mshould regenerate ids but retain bindings on library insert [33m836[2mms[22m[39m
+   [33m[2m✓[22m[39m library[2m > [22mimport library via drag&drop [33m305[2mms[22m[39m
+   [32m✓[39m library[2m > [22mdrop library item onto canvas
+   [32m✓[39m library[2m > [22mshould fix duplicate ids between items on insert
+   [33m[2m✓[22m[39m library[2m > [22minserting library item should revert to selection tool [33m343[2mms[22m[39m
+   [33m[2m✓[22m[39m library menu[2m > [22mshould load library from file picker [33m422[2mms[22m[39m
+[31m   [31m×[31m library menu Escape (undocked sidebar)[2m > [22mshould clear an active search instead of closing the sidebar[33m 1281[2mms[22m[31m[39m
+[31m   [31m×[31m library menu Escape (undocked sidebar)[2m > [22mshould clear the item selection instead of closing the sidebar[33m 1270[2mms[22m[31m[39m
+   [32m✓[39m distributeLibraryItemsOnSquareGrid()[2m > [22mshould distribute items on a grid
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 2 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/library.test.tsx[2m > [22mlibrary menu Escape (undocked sidebar)[2m > [22mshould clear an active search instead of closing the sidebar
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/library.test.tsx[2m > [22mlibrary menu Escape (undocked sidebar)[2m > [22mshould clear the item selection instead of closing the sidebar
+[31m[1mAssertionError[22m: expected null not to be null[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (9)[39m
+----
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
+  (
+    {
+      onChange,
+      label,
+      fullWidth,
+      placeholder,
+      readonly,
+      selectOnRender,
+      onKeyDown,
+      isRedacted = false,
+      icon,
+      className,
+      type,
+      ...rest
+    },
+    ref,
+  ) => {
+    const innerRef = useRef<HTMLInputElement | null>(null);
+
+    useImperativeHandle(ref, () => innerRef.current!);
+
+    useLayoutEffect(() => {
+      if (selectOnRender) {
+        // focusing first is needed because vitest/jsdom
+        innerRef.current?.focus();
+        innerRef.current?.select();
+      }
+    }, [selectOnRender]);
+
+    const [isTemporarilyUnredacted, setIsTemporarilyUnredacted] =
+      useState<boolean>(false);
+
+    return (
+      <div
+        className={clsx("ExcTextField", className, {
+          "ExcTextField--fullWidth": fullWidth,
+          "ExcTextField--hasIcon": !!icon,
+        })}
+        onClick={() => {
+          innerRef.current?.focus();
+        }}
+      >
+        {icon}
+        {label && <div className="ExcTextField__label">{label}</div>}
+        <div
+          className={clsx("ExcTextField__input", {
+            "ExcTextField__input--readonly": readonly,
+          })}
+        >
+          <input
+            className={clsx({
+              "is-redacted":
+                "value" in rest &&
+                rest.value &&
+                isRedacted &&
+                !isTemporarilyUnredacted,
+            })}
+            readOnly={readonly}
+            value={"value" in rest ? rest.value : undefined}
+            defaultValue={
+              "defaultValue" in rest ? rest.defaultValue : undefined
+            }
+            placeholder={placeholder}
+            ref={innerRef}
+            onChange={(event) => onChange?.(event.target.value)}
+            onKeyDown={onKeyDown}
+            type={type}
+          />
+          {isRedacted && (
+            <Button
+              onSelect={() =>
+                setIsTemporarilyUnredacted(!isTemporarilyUnredacted)
+              }
+              style={{ border: 0, userSelect: "none" }}
+            >
+              {isTemporarilyUnredacted ? eyeClosedIcon : eyeIcon}

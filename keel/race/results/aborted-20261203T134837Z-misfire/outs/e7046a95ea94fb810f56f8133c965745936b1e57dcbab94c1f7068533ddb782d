@@ -1,0 +1,69 @@
+2288:      elementsMap: renderableElementsMap,
+2312:    this.hasRenderableElements = renderableElementsMap.size > 0;
+2314:    const allElementsMap = this.scene.getNonDeletedElementsMap();
+2494:                                elementsMap={renderableElementsMap}
+2516:                                elementsMap={renderableElementsMap}
+2579:                            elementsMap={renderableElementsMap}
+2585:                                    renderableElementsMap,
+2623:                              elementsMap={renderableElementsMap}
+2655:                            elementsMap={renderableElementsMap}
+---
+57:  public getVisibleElementsWithRenderOffsets(
+58-    visibleElements: readonly NonDeletedExcalidrawElement[],
+59-    elementsMap: RenderableElementsMap,
+60-    appState: AppState,
+61-    offsets: ElementRenderOffsets,
+62-  ) {
+63:    return this._getVisibleElementsWithRenderOffsets({
+64-      visibleElements,
+65-      elementsMap,
+66-      offsets,
+67-      zoom: appState.zoom,
+68-      scrollX: appState.scrollX,
+69-      scrollY: appState.scrollY,
+70-      offsetLeft: appState.offsetLeft,
+71-      offsetTop: appState.offsetTop,
+72-      width: appState.width,
+73-      height: appState.height,
+74-      selectedElements: this.scene.getSelectedElements(appState),
+75-      frameToHighlight: appState.selectedElementsAreBeingDragged
+76-        ? appState.frameToHighlight
+77-        : null,
+78-    });
+79-  }
+80-
+81:  private _getVisibleElementsWithRenderOffsets = memoize(
+82-    ({
+83-      visibleElements,
+84-      elementsMap,
+85-      offsets,
+86-      selectedElements,
+87-      frameToHighlight,
+88-      ...viewport
+89-    }: Pick<
+90-      GetRenderableElementsOpts,
+91-      | "zoom"
+92-      | "scrollX"
+93-      | "scrollY"
+94-      | "offsetLeft"
+95-      | "offsetTop"
+96-      | "width"
+97-      | "height"
+98-      | "selectedElements"
+99-      | "frameToHighlight"
+100-    > & {
+101-      visibleElements: readonly NonDeletedExcalidrawElement[];
+102-      elementsMap: RenderableElementsMap;
+103-      offsets: ElementRenderOffsets;
+104-    }) => {
+105-      // Shifting the viewport instead of the element also works for arrow
+106-      // labels, whose coordinates derive from their container.
+107-      const isVisible = (
+108-        element: NonDeletedExcalidrawElement,
+109-        offset: ElementRenderOffsets extends ReadonlyMap<string, infer T>
+110-          ? T
+111-          : never,
+--
+422:    this._getVisibleElementsWithRenderOffsets.clear();
+423-  }
+424-}

@@ -1,0 +1,381 @@
+{
+ "built_at": "2026-12-03T14:53:54.175Z",
+ "by": "world/tools/dossier/price.ts",
+ "site": "https://greenlight-arctic.fly.dev",
+ "price": {
+  "list_eur": 99,
+  "launch_eur": 79.2,
+  "hours": 48,
+  "src": "README.md (Price, Touko 3.12.2026); creem/README.md (launchOffer: 20 %, 48 h, one use, per business); the owner's page itself (biz[slug].page.phone.price / list / offer)"
+ },
+ "creem": {
+  "mode": "test",
+  "mode_src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (order.mode, product.mode, license.mode: \"test\")",
+  "sale": {
+   "slug": "discount-probe",
+   "request_id": "gl_discount-probe_mx7fal13",
+   "note": "a test-mode sale our creem lane ran through the real CREEM checkout (bun creem/cli.ts flow --plan single --discount), status/creem.md \"single with launch code 10:40 ok, EUR 79.20 charged\""
+  },
+  "replay": {
+   "from": "2026-12-03T10:39:42.755Z",
+   "to": "2026-12-03T10:40:01.920Z",
+   "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json"
+  },
+  "steps": [
+   {
+    "k": "store",
+    "at": "2026-12-03T10:04:23.316Z",
+    "say": "Store opened by our agent",
+    "proof": "sto_4YtV9nCVJj4jV2iJF6EFyL",
+    "src": "RUNS/env/creem.json (storeId, createdAt); creem/README.md line 3 (keyless CREEM sandbox store, test mode, not claimed; made by bun creem/cli.ts sandbox)"
+   },
+   {
+    "k": "product",
+    "at": "2026-12-03T10:11:54.531Z",
+    "say": "One product: the ad, EUR 99",
+    "proof": "prod_2XTv0YlKUM9FYDlP5KLAQq",
+    "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (object.product: id, price 9900 EUR, billing_type onetime, tax_mode inclusive, created_at)"
+   },
+   {
+    "k": "checkout",
+    "at": "2026-12-03T10:39:42.755Z",
+    "say": "Checkout, launch code applied",
+    "proof": "GL[code] · 20 % off",
+    "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (object.id ch_42KXxXX2X1PuELj5ZtEic7, order.created_at, object.discount: GL[code] percentage 20 once, order.discount_amount 1980)"
+   },
+   {
+    "k": "tax",
+    "at": "2026-12-03T10:40:00.905Z",
+    "say": "Payment and tax, as merchant of record",
+    "proof": "79.20 · VAT 16.09",
+    "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (order.status paid, amount_paid 7920, tax_amount 1609 = 25.5 % on the net, customer.country, product.tax_mode inclusive, order.updated_at); creem/README.md line 8 (CREEM is the seller of record: charges the VAT, issues receipt and invoice)"
+   },
+   {
+    "k": "licence",
+    "at": "2026-12-03T10:40:01.037Z",
+    "say": "Licence key issued",
+    "proof": "Q6HEG-DW339-TZLZ9-72AGH-6CO3T",
+    "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (object.feature.license_key: key, created_at, mode test)"
+   },
+   {
+    "k": "webhook",
+    "at": "2026-12-03T10:40:01.920Z",
+    "say": "Signed webhook: watermark off",
+    "proof": "HMAC-SHA256 3f48ad0a81…",
+    "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (id evt_4qIPMmIxzkRD94vOPRZmFS, created_at, headers.creem-signature); RUNS/creem/docs_code_webhooks.md (HMAC-SHA256 of the payload with the webhook secret); web/README.md (POST /api/creem/webhook verifies it, marks paid, the page wipes the watermark); status/creem.md (webhook-proof: /api/unlock paid 0.28 s after the redirect)"
+   }
+  ],
+  "events": 46,
+  "events_src": "RUNS/creem/events (46 signed webhook events of our test-mode store, 10:13 to 10:57 UTC)",
+  "pipe": {
+   "stages": [
+    {
+     "id": "checkout",
+     "label": "Checkout EUR 99",
+     "amount_eur": 99,
+     "at": "2026-12-03T10:39:42.755Z",
+     "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (object.product.price 9900 EUR: the price the checkout opened with; order.created_at)"
+    },
+    {
+     "id": "tax",
+     "label": "Tax EUR 16.09",
+     "amount_eur": 16.09,
+     "at": "2026-12-03T10:40:00.905Z",
+     "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (order.tax_amount 1609 = 25.5 % on the net, product.tax_mode inclusive, order.updated_at); creem/README.md line 8 (CREEM is the seller of record: charges the VAT)"
+    },
+    {
+     "id": "paid",
+     "label": "Paid EUR 79.20",
+     "amount_eur": 79.2,
+     "at": "2026-12-03T10:40:00.905Z",
+     "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (order.status paid, order.amount_paid 7920, order.updated_at)"
+    },
+    {
+     "id": "licence",
+     "label": "Licence key",
+     "at": "2026-12-03T10:40:01.037Z",
+     "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (object.feature.license_key: one key, created_at, mode test)"
+    },
+    {
+     "id": "webhook",
+     "label": "Signed webhook",
+     "at": "2026-12-03T10:40:01.920Z",
+     "src": "RUNS/creem/events/evt_4qIPMmIxzkRD94vOPRZmFS.json (one event, id evt_4qIPMmIxzkRD94vOPRZmFS, created_at, headers.creem-signature)"
+    },
+    {
+     "id": "film",
+     "label": "Watermark off",
+     "at": null,
+     "src": "web/README.md (POST /api/creem/webhook verifies the signature, marks the business paid, the page wipes the watermark); status/creem.md (webhook-proof); no timestamp of its own in the sale: it follows the webhook"
+    }
+   ],
+   "rate": 1.5,
+   "rate_src": "one sale: the one payment passes every link once, so every link gets the same rate (1.5 is only the readable scale)"
+  }
+ },
+ "case": {
+  "cost": {
+   "value": "$19.61",
+   "say": "what one ad costs us to make",
+   "note": "measured mean per ad: GPU seconds, Keenable calls, tokens at list price",
+   "src": "demo/numbers.json COST_PER_AD (bun pipeline/gl.ts stats: cost_per_ad_real_usd_mean (RUNS/ledger.jsonl); GPU seconds on Verda x machine USD/h + Keenable calls + tokens at list price, per ad; measured 2026-12-03T14:31:59.484Z)"
+  },
+  "studio": {
+   "value": "USD 8.71",
+   "n": 37,
+   "src": "RUNS/brain/money.json modes[studio].cost_usd_mean (From RUNS/ledger.jsonl (465 rows) and RUNS/gpu/usage.jsonl (774 rows). Tokens are priced at list price for scale; the runs are on the Claude gateway. GPU is the metered seconds of each shot, not the rent of the fleet (USD 45.92 an hour for 8 machines). ElevenLabs music and effects are not metered in the ledger. Studio critics' tokens are not in the ledger. EUR and USD are compared 1 to 1.)"
+  },
+  "monitors": {
+   "value": 54,
+   "search": 4,
+   "pages": 50,
+   "since": "2026-12-03T10:21:58.543Z",
+   "src": "RUNS/hunter/monitors.json (monitors: 50 watch a business site, 4 watch a search)",
+   "hit": {
+    "short": "new bakery items",
+    "at": "2026-12-03T12:04:38.789Z",
+    "monitor": "mon_55f6194126384a81951bdefe",
+    "slug": "kakkugalleria",
+    "url": "https://kakkugalleria.com/",
+    "summary": "New bakery and pastry products have been added to the selection, including Sitruuna-marenkitartaletti, Kinkkucroissant, Omenaviineri, and Hillomunkki.",
+    "src": "RUNS/hunter/triggers.jsonl (version:ver_2, via keenable-monitor)"
+   }
+  }
+ },
+ "biz": {
+  "kaffaroastery": {
+   "slug": "kaffaroastery",
+   "name": "Kaffa Roastery",
+   "live": {
+    "status": 200,
+    "bare_status": 200,
+    "film": true,
+    "paid": true,
+    "offer": null,
+    "at": "2026-12-03T14:53:53.980Z",
+    "how": "GET https://greenlight-arctic.fly.dev/v/kaffaroastery with our console key (bare_status is the same URL with neither the key nor the owner's private token)"
+   },
+   "page": {
+    "slug": "kaffaroastery",
+    "url": "https://greenlight-arctic.fly.dev/v/kaffaroastery",
+    "at": "2026-12-03T14:02:30.619Z",
+    "by": "world/tools/dossier/price.ts (the lane's GPU browser, 390 x 844 phone viewport, nothing clicked; opened by the owner's private link, token left out)",
+    "via": "private link",
+    "phone": {
+     "img": "./media/dossier/price/kaffaroastery-phone.jpg?v=mx7mjgca",
+     "button_img": null,
+     "h1": "Kaffa Roastery",
+     "line": "Your new ad, for the phone and the wide screen. Best with the sound on.",
+     "paid": true,
+     "ready": true,
+     "price": null,
+     "list": null,
+     "offer": null,
+     "code": null,
+     "until": null,
+     "button": null,
+     "button_to": null,
+     "gets": [],
+     "paid_at": "Paid 3 Dec, 12:03",
+     "test_payment": true,
+     "fine": "Questions, or a change you would like? Reply to the message that brought you here. Payments are handled by CREEM.",
+     "rects": {
+      "price": null,
+      "offer": null,
+      "button": null,
+      "film": {
+       "x": 16,
+       "y": 249,
+       "w": 358,
+       "h": 636.4375
+      },
+      "unl": {
+       "x": 16,
+       "y": 907.4375,
+       "w": 358,
+       "h": 375
+      }
+     },
+     "page": {
+      "w": 390,
+      "h": 1493
+     },
+     "scroll_to": 577
+    }
+   },
+   "missing": null,
+   "monitor": {
+    "id": "mon_a42586ed7e554cffbfa56dfa",
+    "since": "2026-12-03T10:59:02Z",
+    "src": "RUNS/hunter/monitors.json (page:kaffaroastery)"
+   }
+  },
+  "swmsweets": {
+   "slug": "swmsweets",
+   "name": "Stick With Me Sweets",
+   "live": {
+    "status": 200,
+    "bare_status": 200,
+    "film": true,
+    "paid": false,
+    "offer": "GL[code]",
+    "at": "2026-12-03T14:53:54.024Z",
+    "how": "GET https://greenlight-arctic.fly.dev/v/swmsweets with our console key (bare_status is the same URL with neither the key nor the owner's private token)"
+   },
+   "page": {
+    "slug": "swmsweets",
+    "url": "https://greenlight-arctic.fly.dev/v/swmsweets",
+    "at": "2026-12-03T14:02:34.771Z",
+    "by": "world/tools/dossier/price.ts (the lane's GPU browser, 390 x 844 phone viewport, nothing clicked; opened by the owner's private link, token left out)",
+    "via": "private link",
+    "phone": {
+     "img": "./media/dossier/price/swmsweets-phone.jpg?v=mx7mjixl",
+     "button_img": "./media/dossier/price/swmsweets-button.png?v=mx7mjixl",
+     "h1": "Stick With Me Sweets",
+     "line": "Made to run next to the ads you already have.",
+     "paid": false,
+     "ready": true,
+     "price": "EUR 79.20",
+     "list": "EUR 99",
+     "offer": "Launch price until Sat 5 Dec, 15:52, Helsinki time. 47 h 49 min left. The code GL[code] is applied at checkout.",
+     "code": "GL[code]",
+     "until": "2026-12-05T13:52:29.312Z",
+     "button": "Buy the ad, EUR 79.20",
+     "button_to": "/go/swmsweets?code=GL[code]",
+     "gets": [
+      "Vertical film, 1080 x 1920, no watermark",
+      "Wide film, 1920 x 1080, no watermark",
+      "Yours to run anywhere, with a licence key"
+     ],
+     "paid_at": null,
+     "test_payment": false,
+     "fine": "If you do not want it, do nothing: nobody is charged. Questions, or a change you would like? Reply to the message that brought you here. Payments are handled by CREEM.",
+     "rects": {
+      "price": {
+       "x": 16,
+       "y": 940.9375,
+       "w": 358,
+       "h": 42
+      },
+      "offer": {
+       "x": 16,
+       "y": 994.9375,
+       "w": 358,
+       "h": 63
+      },
+      "button": {
+       "x": 16,
+       "y": 1081.9375,
+       "w": 358,
+       "h": 56
+      },
+      "film": {
+       "x": 16,
+       "y": 249,
+       "w": 358,
+       "h": 636.4375
+      },
+      "unl": null
+     },
+     "page": {
+      "w": 390,
+      "h": 1659
+     },
+     "scroll_to": 390
+    }
+   },
+   "missing": null,
+   "monitor": null,
+   "film": {
+    "video": "./media/dossier/price/swmsweets-preview-16x9.mp4?v=2sqne",
+    "video_bytes": 4700138,
+    "video_src": "https://greenlight-arctic.fly.dev/m/swmsweets/preview-16x9.mp4",
+    "poster": "./media/dossier/price/swmsweets-poster-16x9.jpg?v=3sqj",
+    "poster_bytes": 177211,
+    "poster_src": "https://greenlight-arctic.fly.dev/m/swmsweets/poster-16x9.jpg",
+    "at": "2026-12-03T14:53:54.175Z",
+    "how": "plain GET of the two files the owner's page https://greenlight-arctic.fly.dev/v/swmsweets offers as the wide preview (watermarked, before the purchase); no key and no token"
+   }
+  },
+  "phillipschocolate": {
+   "slug": "phillipschocolate",
+   "name": "Phillips Chocolates",
+   "live": {
+    "status": 200,
+    "bare_status": 200,
+    "film": true,
+    "paid": false,
+    "offer": "GL[code]",
+    "at": "2026-12-03T14:53:54.048Z",
+    "how": "GET https://greenlight-arctic.fly.dev/v/phillipschocolate with our console key (bare_status is the same URL with neither the key nor the owner's private token)"
+   },
+   "page": {
+    "slug": "phillipschocolate",
+    "url": "https://greenlight-arctic.fly.dev/v/phillipschocolate",
+    "at": "2026-12-03T14:02:39.691Z",
+    "by": "world/tools/dossier/price.ts (the lane's GPU browser, 390 x 844 phone viewport, nothing clicked; opened by the owner's private link, token left out)",
+    "via": "private link",
+    "phone": {
+     "img": "./media/dossier/price/phillipschocolate-phone.jpg?v=mx7mjmr9",
+     "button_img": "./media/dossier/price/phillipschocolate-button.png?v=mx7mjmr9",
+     "h1": "Phillips Chocolates",
+     "line": "Made to run next to the ads you already have.",
+     "paid": false,
+     "ready": true,
+     "price": "EUR 79.20",
+     "list": "EUR 99",
+     "offer": "Launch price until Sat 5 Dec, 16:02, Helsinki time. 47 h 59 min left. The code GL[code] is applied at checkout.",
+     "code": "GL[code]",
+     "until": "2026-12-05T14:02:35.105Z",
+     "button": "Buy the ad, EUR 79.20",
+     "button_to": "/go/phillipschocolate?code=GL[code]",
+     "gets": [
+      "Vertical film, 1080 x 1920, no watermark",
+      "Wide film, 1920 x 1080, no watermark",
+      "Yours to run anywhere, with a licence key"
+     ],
+     "paid_at": null,
+     "test_payment": false,
+     "fine": "If you do not want it, do nothing: nobody is charged. Questions, or a change you would like? Reply to the message that brought you here. Payments are handled by CREEM.",
+     "rects": {
+      "price": {
+       "x": 16,
+       "y": 940.9375,
+       "w": 358,
+       "h": 42
+      },
+      "offer": {
+       "x": 16,
+       "y": 994.9375,
+       "w": 358,
+       "h": 63
+      },
+      "button": {
+       "x": 16,
+       "y": 1081.9375,
+       "w": 358,
+       "h": 56
+      },
+      "film": {
+       "x": 16,
+       "y": 249,
+       "w": 358,
+       "h": 636.4375
+      },
+      "unl": null
+     },
+     "page": {
+      "w": 390,
+      "h": 1659
+     },
+     "scroll_to": 390
+    }
+   },
+   "missing": null,
+   "monitor": null
+  }
+ },
+ "warm": [
+  "./media/dossier/price/swmsweets-poster-16x9.jpg?v=3sqj"
+ ]
+}

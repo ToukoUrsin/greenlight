@@ -1,0 +1,63 @@
+93:type ElbowArrowState = {
+94-  x: number;
+95-  y: number;
+96-  startBinding: FixedPointBinding | null;
+97-  endBinding: FixedPointBinding | null;
+98-  startArrowhead: Arrowhead | null;
+99-  endArrowhead: Arrowhead | null;
+100-};
+101-
+102-type ElbowArrowData = {
+103-  dynamicAABBs: Bounds[];
+104-  startDonglePosition: GlobalPoint | null;
+105-  startGlobalPoint: GlobalPoint;
+--
+1496:  arrow: ElbowArrowState,
+1497-  {
+1498-    startHeading,
+1499-    endHeading,
+1500-    startGlobalPoint,
+1501-    endGlobalPoint,
+1502-    hoveredStartElement,
+1503-    hoveredEndElement,
+1504-  }: ElbowArrowData,
+1505-  elementsMap: ElementsMap,
+1506-): GlobalPoint[] | null => {
+1507-  const oneCorner =
+1508-    headingIsHorizontal(startHeading) !== headingIsHorizontal(endHeading);
+--
+1601:  arrow: ElbowArrowState,
+1602-  elbowArrowData: ElbowArrowData,
+1603-  elementsMap: ElementsMap,
+1604-): GlobalPoint[] =>
+1605-  getElbowArrowCornerPoints(
+1606-    removeElbowArrowShortSegments(
+1607-      getSimpleRoute(arrow, elbowArrowData, elementsMap) ??
+1608-        getElbowArrowGridRoute(arrow, elbowArrowData) ??
+1609-        [],
+1610-    ),
+1611-  );
+1612-
+240-    );
+241-    if (filteredNextFixedSegments.length === 0) {
+242-      return normalizeArrowElementUpdate(
+243:        getElbowArrowRoute(
+244-          arrow,
+245-          getElbowArrowData(
+246-            arrow,
+--
+336-  );
+337-
+338-  const { points: restoredPoints } = normalizeArrowElementUpdate(
+339:    getElbowArrowRoute(arrow, elbowArrowData, elementsMap),
+340-    fixedSegments,
+341-    null,
+342-    null,
+--
+1084-  ////
+1085-  if (fixedSegments.length === 0) {
+1086-    return normalizeArrowElementUpdate(
+1087:      getElbowArrowRoute(arrow, elbowArrowData, elementsMap),
+1088-      fixedSegments,
+1089-      null,
+1090-      null,

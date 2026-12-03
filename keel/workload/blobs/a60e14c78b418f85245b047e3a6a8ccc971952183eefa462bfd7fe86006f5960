@@ -1,0 +1,133 @@
+              LinearElementEditor.getBoundTextElementPosition(
+                container,
+                element as ExcalidrawTextElementWithContainer,
+                elementsMap,
+              );
+            shiftX = (x2 - x1) / 2 - (boundTextCoords.x - x1);
+            shiftY = (y2 - y1) / 2 - (boundTextCoords.y - y1);
+          }
+        }
+        withSavedContext(context, () => {
+          context.translate(cx, cy);
+
+          const boundTextElement = getBoundTextElement(element, elementsMap);
+
+          if (isArrowElement(element) && boundTextElement) {
+            // Draw arrow directly as vector (no temp-canvas bitmap blit which
+            // introduces resampling blur). The label "hole" is cut by clipping
+            // the arrow's own strokes out of the label rect (even-odd clip)
+            // so that elements rendered beneath the arrow keep showing through
+            // the gap.
+            shiftX = element.width / 2 - (element.x - x1);
+            shiftY = element.height / 2 - (element.y - y1);
+
+            const [, , , , boundTextCx, boundTextCy] = getElementAbsoluteCoords(
+              boundTextElement,
+              elementsMap,
+            );
+            const holeX =
+              boundTextCx -
+              centerX -
+              boundTextElement.width / 2 -
+              BOUND_TEXT_PADDING;
+            const holeY =
+              boundTextCy -
+              centerY -
+              boundTextElement.height / 2 -
+              BOUND_TEXT_PADDING;
+            const holeWidth = boundTextElement.width + BOUND_TEXT_PADDING * 2;
+            const holeHeight = boundTextElement.height + BOUND_TEXT_PADDING * 2;
+
+            // generously covers the arrow's painted extent at any rotation
+            // (the hole rect stays axis-aligned in scene space)
+            const outerHalf =
+              Math.max(distance(x1, x2), distance(y1, y2)) +
+              getCanvasPadding(element) * 10;
+
+            withSavedContext(context, () => {
+              context.beginPath();
+              context.rect(
+                -outerHalf,
+                -outerHalf,
+                outerHalf * 2,
+                outerHalf * 2,
+              );
+              context.rect(holeX, holeY, holeWidth, holeHeight);
+              context.clip("evenodd");
+              context.rotate(element.angle);
+              context.translate(-shiftX, -shiftY);
+              drawElementOnCanvas(element, rc, context, renderConfig);
+            });
+          } else {
+            context.rotate(element.angle);
+
+            if (element.type === "image") {
+              // note: scale must be applied *after* rotating
+              context.scale(element.scale[0], element.scale[1]);
+            }
+
+            context.translate(-shiftX, -shiftY);
+            drawElementOnCanvas(element, rc, context, renderConfig);
+          }
+----
+  // is the render config's, not the owner window's
+  const devicePixelRatio = renderConfig.scale;
+  const padding = getCanvasPadding(element);
+  const [x1, y1, x2, y2] = getElementAbsoluteCoords(element, allElementsMap);
+  const cx =
+    ((x1 + x2) / 2 + positionOffset.x + appState.scrollX) * devicePixelRatio;
+  const cy =
+    ((y1 + y2) / 2 + positionOffset.y + appState.scrollY) * devicePixelRatio;
+
+  withSavedContext(context, () => {
+    context.scale(1 / devicePixelRatio, 1 / devicePixelRatio);
+
+    const boundTextElement = getBoundTextElement(element, allElementsMap);
+
+    if (isArrowElement(element) && boundTextElement) {
+      // punch the label "hole" by clipping the arrow's blit out of the label
+      // rect (even-odd) instead of baking a rotated arrow copy with a cleared
+      // hole into a separate (`maxDim`-squared!) canvas. The hole stays
+      // axis-aligned in scene space while the blit below rotates.
+      const [, , , , boundTextCx, boundTextCy] = getElementAbsoluteCoords(
+        boundTextElement,
+        allElementsMap,
+      );
+      // generously covers the arrow's blit at any rotation
+      const outerHalf =
+        Math.max(distance(x1, x2), distance(y1, y2)) * devicePixelRatio +
+        padding * 10;
+      context.beginPath();
+      context.rect(
+        cx - outerHalf,
+        cy - outerHalf,
+        outerHalf * 2,
+        outerHalf * 2,
+      );
+      context.rect(
+        (boundTextCx -
+          boundTextElement.width / 2 -
+          BOUND_TEXT_PADDING +
+          positionOffset.x +
+          appState.scrollX) *
+          devicePixelRatio,
+        (boundTextCy -
+          boundTextElement.height / 2 -
+          BOUND_TEXT_PADDING +
+          positionOffset.y +
+          appState.scrollY) *
+          devicePixelRatio,
+        (boundTextElement.width + BOUND_TEXT_PADDING * 2) * devicePixelRatio,
+        (boundTextElement.height + BOUND_TEXT_PADDING * 2) * devicePixelRatio,
+      );
+      context.clip("evenodd");
+    }
+
+    // we translate context to element center so that rotation and scale
+    // originates from the element center
+    context.translate(cx, cy);
+
+    context.rotate(element.angle);
+
+    if (
+      "scale" in elementWithCanvas.element &&

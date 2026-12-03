@@ -1,0 +1,60 @@
+  it("continues rubberband snap-back while wheel-zooming", async () => {
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+    await waitFor(() => expect(h.state.width).toBe(200));
+
+    React.act(() => {
+      h.app.viewport.setViewport({
+        target: [0, 0, 1000, 1000],
+        fit: "scale-down",
+        animation: false,
+        lock: { scroll: true, overscroll: 50 },
+      });
+      h.app.setActiveTool({ type: "hand" });
+    });
+
+    const mouse = new Pointer("mouse");
+    window.EXCALIDRAW_THROTTLE_RENDER = true;
+    try {
+      mouse.downAt(50, 2);
+      mouse.move(0, 5);
+      mouse.up();
+
+      expect(
+        AnimationController.running(h.app.viewport.snapBackAnimationKey),
+      ).toBe(true);
+      expect(h.state.scrollY).toBeGreaterThan(
+        constrainScrollState(h.state).scrollY,
+      );
+
+      const zoomBefore = h.state.zoom.value;
+      fireEvent.wheel(GlobalTestState.interactiveCanvas, {
+        ctrlKey: true,
+        deltaY: -10,
+      });
+
+      expect(h.state.zoom.value).toBeGreaterThan(zoomBefore);
+      expect(h.state.scrollY).toBeGreaterThan(
+        constrainScrollState(h.state).scrollY,
+      );
+      expect(
+        AnimationController.running(h.app.viewport.snapBackAnimationKey),
+      ).toBe(true);
+
+      await waitForAnimationToStop(h.app.viewport.snapBackAnimationKey);
+
+      expect(
+        AnimationController.running(h.app.viewport.snapBackAnimationKey),
+      ).toBe(false);
+      expect(h.state.zoom.value).toBeGreaterThan(zoomBefore);
+      const restingViewport = constrainScrollState(h.state);
+      expect(h.state.scrollX).toBeCloseTo(restingViewport.scrollX);
+      expect(h.state.scrollY).toBeCloseTo(restingViewport.scrollY);
+      expect(h.state.zoom.value).toBeCloseTo(restingViewport.zoom.value);
+    } finally {
+      window.EXCALIDRAW_THROTTLE_RENDER = undefined;
+    }
+  });
+
+  it("defaults to DEFAULT_OVERSCROLL when omitted or `true`, 0 when `false`", async () => {
+    await render(<Excalidraw />);
+    await waitFor(() => expect(h.state.width).toBe(200));

@@ -1,0 +1,106 @@
+TypeError: Cannot read properties of undefined (reading 'elements')
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:418:30
+    416|     await waitFor(async () => {
+    417|       const libraryItems = await h.app.library.getLatestLibrary();
+    418|       expect(libraryItems[0].elements[0]).toEqual(h.elements[0]);
+       |                              ^
+    419|     });
+    420|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > selecting 'Add to library' in context menu adds element to library
+Error: Snapshot `contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] appState 1` mismatched
+
+- Expected
++ Received
+
+@@ -43,11 +43,11 @@
+    "defaultSidebarDockedPreference": false,
+    "editingFrame": null,
+    "editingGroupId": null,
+    "editingTextElement": null,
+    "elementsToHighlight": null,
+-   "errorMessage": null,
++   "errorMessage": "IFrame elements cannot be added to the library.",
+    "exportBackground": true,
+import React from "react";
+import { vi } from "vitest";
+
+import { KEYS, STROKE_WIDTH, reseed } from "@excalidraw/common";
+
+import { setDateTimeForTests } from "@excalidraw/common";
+
+import { copiedStyles } from "../actions/actionStyles";
+import { Excalidraw } from "../index";
+import * as StaticScene from "../renderer/staticScene";
+
+import { API } from "./helpers/api";
+import { UI, Pointer, Keyboard } from "./helpers/ui";
+import {
+  render,
+  fireEvent,
+  mockBoundingClientRect,
+  restoreOriginalGetBoundingClientRect,
+  screen,
+  queryByText,
+  queryAllByText,
+  waitFor,
+  togglePopover,
+  unmountComponent,
+  checkpointHistory,
+} from "./test-utils";
+import { GlobalTestState } from "./test-utils";
+
+import type { ShortcutName } from "../actions/shortcuts";
+import type { ActionName } from "../actions/types";
+
+const checkpoint = (name: string) => {
+  expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+    `[${name}] number of renders`,
+  );
+  expect(h.state).toMatchSnapshot(`[${name}] appState`);
+  expect(h.elements.length).toMatchSnapshot(`[${name}] number of elements`);
+  h.elements.forEach((element, i) =>
+    expect(element).toMatchSnapshot(`[${name}] element ${i}`),
+  );
+
+  checkpointHistory(h.history, name);
+};
+
+const mouse = new Pointer("mouse");
+
+unmountComponent();
+
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+beforeEach(() => {
+  localStorage.clear();
+  renderStaticScene.mockClear();
+  reseed(7);
+});
+
+const { h } = window;
+
+describe("contextMenu element", () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    renderStaticScene.mockClear();
+    reseed(7);
+    setDateTimeForTests("201933152653");
+
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+  });
+
+  beforeAll(() => {
+    mockBoundingClientRect();
+  });
+
+  afterAll(() => {
+    restoreOriginalGetBoundingClientRect();
+  });
+
+  afterEach(() => {
+    checkpoint("end of test");
+
+    mouse.reset();
+    mouse.down(0, 0);

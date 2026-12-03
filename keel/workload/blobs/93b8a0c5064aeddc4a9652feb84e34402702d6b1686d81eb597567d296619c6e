@@ -1,0 +1,32 @@
+ RUN  v3.0.6 /work/ws/b7588f6979a4/excalidraw
+
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx (20 tests | 1 failed) <D>
+   × z-index manipulation > send back <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx (63 tests | 1 failed) <D>
+   × FontPicker > provider search > shows a pending search as such <D>
+     → Unable to find an element with the text: Searching…. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > provider search > shows a pending search as such
+TestingLibraryElementError: Unable to find an element with the text: Searching…. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ ❯ Object.getElementError setupTests.ts:62:21
+     60|   configure({
+     61|     getElementError: (message) => {
+     62|       const error = new Error(message ?? undefined);
+       |                     ^
+     63|       error.name = "TestingLibraryElementError";
+     64|       return error;
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1567:21
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 131 passed (133)

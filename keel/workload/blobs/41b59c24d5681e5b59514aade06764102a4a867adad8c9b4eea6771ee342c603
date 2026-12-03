@@ -1,0 +1,60 @@
+414:      const maskPath = svgRoot.ownerDocument.createElementNS(SVG_NS, "mask");
+416:        maskPath.setAttribute("id", `mask-${element.id}`);
+417:        const maskRectVisible = svgRoot.ownerDocument.createElementNS(
+423:        // Pin the mask to user space; the default maskUnits="objectBoundingBox"
+426:        maskPath.setAttribute("maskUnits", "userSpaceOnUse");
+427:        maskPath.setAttribute("x", "0");
+428:        maskPath.setAttribute("y", "0");
+429:        maskPath.setAttribute("width", `${element.width + 100 + offsetX}`);
+430:        maskPath.setAttribute("height", `${element.height + 100 + offsetY}`);
+431:        maskRectVisible.setAttribute("x", "0");
+432:        maskRectVisible.setAttribute("y", "0");
+433:        maskRectVisible.setAttribute("fill", "#fff");
+434:        maskRectVisible.setAttribute(
+438:        maskRectVisible.setAttribute(
+443:        maskPath.appendChild(maskRectVisible);
+444:        const maskRectInvisible = svgRoot.ownerDocument.createElementNS(
+455:        const maskX =
+457:        const maskY =
+460:        maskRectInvisible.setAttribute("x", maskX.toString());
+461:        maskRectInvisible.setAttribute("y", maskY.toString());
+462:        maskRectInvisible.setAttribute("fill", "#000");
+463:        maskRectInvisible.setAttribute(
+467:        maskRectInvisible.setAttribute(
+471:        maskRectInvisible.setAttribute("opacity", "1");
+472:        maskPath.appendChild(maskRectInvisible);
+476:        group.setAttribute("mask", `url(#mask-${element.id})`);
+502:          node.setAttribute("fill-rule", "evenodd");
+510:        [group, maskPath],
+519:        root.append(maskPath);
+680:          const mask = svgRoot.ownerDocument.createElementNS(SVG_NS, "mask");
+681:          mask.setAttribute("id", `mask-image-crop-${element.id}`);
+682:          mask.setAttribute("fill", "#fff");
+683:          const maskRect = svgRoot.ownerDocument.createElementNS(
+688:          maskRect.setAttribute("x", `${normalizedCropX}`);
+689:          maskRect.setAttribute("y", `${normalizedCropY}`);
+690:          maskRect.setAttribute("width", `${width}`);
+691:          maskRect.setAttribute("height", `${height}`);
+693:          mask.appendChild(maskRect);
+694:          root.appendChild(mask);
+695:          g.setAttribute("mask", `url(#${mask.id})`);
+----
+337:  `<svg viewBox="0 0 668 668" xmlns="http://www.w3.org/2000/svg" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2"><path d="M464 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h416c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48ZM112 120c-30.928 0-56 25.072-56 56s25.072 56 56 56 56-25.072 56-56-25.072-56-56-56ZM64 384h384V272l-87.515-87.515c-4.686-4.686-12.284-4.686-16.971 0L208 320l-55.515-55.515c-4.686-4.686-12.284-4.686-16.971 0L64 336v48Z" style="fill:#888;fill-rule:nonzero" transform="matrix(.81709 0 0 .81709 124.825 145.825)"/><path d="M256 8C119.034 8 8 119.033 8 256c0 136.967 111.034 248 248 248s248-111.034 248-248S392.967 8 256 8Zm130.108 117.892c65.448 65.448 70 165.481 20.677 235.637L150.47 105.216c70.204-49.356 170.226-44.735 235.638 20.676ZM125.892 386.108c-65.448-65.448-70-165.481-20.677-235.637L361.53 406.784c-70.203 49.356-170.226 44.736-235.638-20.676Z" style="fill:#888;fill-rule:nonzero" transform="matrix(.30366 0 0 .30366 506.822 60.065)"/></svg>`,
+416:  context.clip();
+427: * mustn't leave its transforms and clips behind for the next one.
+545:            context.clip();
+815:      // punch the label "hole" by clipping the arrow's blit out of the label
+817:      // hole into a separate (`maxDim`-squared!) canvas. The hole stays
+850:      context.clip("evenodd");
+884:      // blit the cached bitmap on whole device pixels. Nearest-neighbor at a
+1211:            // introduces resampling blur). The label "hole" is cut by clipping
+1212:            // the arrow's own strokes out of the label rect (even-odd clip)
+1222:            const holeX =
+1227:            const holeY =
+1232:            const holeWidth = boundTextElement.width + BOUND_TEXT_PADDING * 2;
+1233:            const holeHeight = boundTextElement.height + BOUND_TEXT_PADDING * 2;
+1236:            // (the hole rect stays axis-aligned in scene space)
+1249:              context.rect(holeX, holeY, holeWidth, holeHeight);
+1250:              context.clip("evenodd");
+1315:          // (the cropped image's own bitmap snaps to whole pixels by its own
+1345:            context.clip();

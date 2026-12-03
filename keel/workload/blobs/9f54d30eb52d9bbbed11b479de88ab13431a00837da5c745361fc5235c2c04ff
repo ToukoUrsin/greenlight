@@ -1,0 +1,71 @@
+packages/excalidraw/components/App.tsx:7759:        pointerDownState.origin,
+packages/excalidraw/components/App.tsx:7806:            pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:7807:            pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:8180:        origin: { ...origin },
+packages/excalidraw/components/App.tsx:8244:      pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:8245:      pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:8496:            x: pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:8497:            y: pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:8545:            pointerDownState.origin.x - rx,
+packages/excalidraw/components/App.tsx:8546:            pointerDownState.origin.y - ry,
+packages/excalidraw/components/App.tsx:8560:            x: pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:8561:            y: pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:8580:        pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:8581:        pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:8650:        pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:8651:        pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:8731:                origin: pointFrom<GlobalPoint>(
+packages/excalidraw/components/App.tsx:8732:                  pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:8733:                  pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:8807:      pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:8808:      pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:8876:      pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:8877:      pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:9053:            pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:9054:            pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:9273:            pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx:9274:            pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx:9752:            pointFrom(pointerDownState.origin.x, pointerDownState.origin.y),
+packages/excalidraw/components/App.tsx:9867:            pointerDownState.origin.x - size / 2,
+packages/excalidraw/components/App.tsx:9868:            pointerDownState.origin.y - size / 2,
+packages/excalidraw/components/App.tsx:8802:  private createGenericElementOnPointerDown = (
+packages/excalidraw/components/App.tsx-8803-    elementType: ExcalidrawGenericElement["type"] | "embeddable" | "stickynote",
+packages/excalidraw/components/App.tsx-8804-    pointerDownState: PointerDownState,
+packages/excalidraw/components/App.tsx-8805-  ): void => {
+packages/excalidraw/components/App.tsx-8806-    const [gridX, gridY] = getGridPoint(
+packages/excalidraw/components/App.tsx-8807-      pointerDownState.origin.x,
+packages/excalidraw/components/App.tsx-8808-      pointerDownState.origin.y,
+packages/excalidraw/components/App.tsx-8809-      this.lastPointerDownEvent?.[KEYS.CTRL_OR_CMD]
+packages/excalidraw/components/App.tsx-8810-        ? null
+packages/excalidraw/components/App.tsx-8811-        : this.getEffectiveGridSize(),
+packages/excalidraw/components/App.tsx-8812-    );
+packages/excalidraw/components/App.tsx-8813-
+packages/excalidraw/components/App.tsx-8814-    const topLayerFrame = this.getTopLayerFrameAtSceneCoords({
+packages/excalidraw/components/App.tsx-8815-      x: gridX,
+packages/excalidraw/components/App.tsx-8816-      y: gridY,
+packages/excalidraw/components/App.tsx-8817-    });
+packages/excalidraw/components/App.tsx-8818-
+packages/excalidraw/components/App.tsx-8819-    const baseElementAttributes = {
+packages/excalidraw/components/App.tsx-8820-      x: gridX,
+packages/excalidraw/components/App.tsx-8821-      y: gridY,
+packages/excalidraw/components/App.tsx-8822-      strokeColor:
+packages/excalidraw/components/App.tsx-8823-        elementType === "stickynote"
+packages/excalidraw/components/App.tsx-8824-          ? this.state.currentItemStickynoteStrokeColor
+packages/excalidraw/components/App.tsx-8825-          : this.state.currentItemStrokeColor,
+packages/excalidraw/components/App.tsx-8826-      backgroundColor:
+packages/excalidraw/components/App.tsx-8827-        elementType === "stickynote"
+packages/excalidraw/components/App.tsx-8828-          ? this.state.currentItemStickynoteBackgroundColor
+packages/excalidraw/components/App.tsx-8829-          : this.state.currentItemBackgroundColor,
+packages/excalidraw/components/App.tsx-8830-      fillStyle: this.state.currentItemFillStyle,
+packages/excalidraw/components/App.tsx-8831-      strokeWidth: this.getCurrentItemStrokeWidth(elementType),
+packages/excalidraw/components/App.tsx-8832-      strokeStyle: this.state.currentItemStrokeStyle,
+packages/excalidraw/components/App.tsx-8833-      roughness: this.state.currentItemRoughness,
+packages/excalidraw/components/App.tsx-8834-      opacity: this.state.currentItemOpacity,
+packages/excalidraw/components/App.tsx-8835-      roundness: this.getCurrentItemRoundness(elementType),
+packages/excalidraw/components/App.tsx-8836-      locked: false,
+packages/excalidraw/components/App.tsx-8837-      frameId: topLayerFrame ? topLayerFrame.id : null,
+packages/excalidraw/components/App.tsx-8838-    } as const;
+packages/excalidraw/components/App.tsx-8839-
+packages/excalidraw/components/App.tsx-8840-    let element;
+packages/excalidraw/components/App.tsx-8841-    if (elementType === "embeddable") {
+packages/excalidraw/components/App.tsx-8842-      element = newEmbeddableElement({

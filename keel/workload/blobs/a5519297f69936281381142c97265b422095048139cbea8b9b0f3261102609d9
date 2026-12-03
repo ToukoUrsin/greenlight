@@ -1,0 +1,29 @@
+19:export const MQ_MAX_MOBILE = 599;
+21:export const MQ_MAX_WIDTH_LANDSCAPE = 1000;
+22:export const MQ_MAX_HEIGHT_LANDSCAPE = 500;
+25:export const MQ_MIN_TABLET = MQ_MAX_MOBILE + 1; // lower bound (excludes phones)
+26:export const MQ_MAX_TABLET = 1180; // ipad air
+29:export const MQ_MIN_WIDTH_DESKTOP = 1440;
+32:export const MQ_RIGHT_SIDEBAR_MIN_WIDTH = 1229;
+45:export const isDarwin = /Mac|iPod|iPhone|iPad/.test(uaPlatform);
+46:export const isWindows = /^Win/.test(uaPlatform);
+47:export const isAndroid = /\b(android)\b/i.test(uaString);
+48:export const isFirefox =
+53:export const isChrome = uaString.indexOf("Chrome") !== -1;
+54:export const isSafari = !isChrome && uaString.indexOf("Safari") !== -1;
+55:export const isIOS =
+62:export const isBrave = () => (ua as any)?.brave?.isBrave?.name === "isBrave";
+64:// export const isMobile =
+72:export const isMobileBreakpoint = (width: number, height: number) => {
+73:  return (
+74:    width <= MQ_MAX_MOBILE ||
+75:    (height < MQ_MAX_HEIGHT_LANDSCAPE && width < MQ_MAX_WIDTH_LANDSCAPE)
+79:export const isTabletBreakpoint = (
+86:  return minSide >= MQ_MIN_TABLET && maxSide <= MQ_MAX_TABLET;
+105:      return true;
+111:      return looksTouchTablet;
+114:      return false;
+120:    return true;
+131:      return looksTouchTablet;
+140:    return false;
+142:  return false;

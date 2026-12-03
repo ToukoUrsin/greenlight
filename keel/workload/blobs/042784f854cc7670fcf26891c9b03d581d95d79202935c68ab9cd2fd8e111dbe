@@ -1,0 +1,26 @@
+packages/common/src/editorInterface.ts:145:export const getFormFactor = (
+packages/common/src/editorInterface.ts-146-  editorWidth: number,
+packages/common/src/editorInterface.ts-147-  editorHeight: number,
+packages/common/src/editorInterface.ts-148-): EditorInterface["formFactor"] => {
+packages/common/src/editorInterface.ts-149-  if (isMobileBreakpoint(editorWidth, editorHeight)) {
+packages/common/src/editorInterface.ts-150-    return "phone";
+packages/common/src/editorInterface.ts-151-  }
+packages/common/src/editorInterface.ts-152-
+packages/common/src/editorInterface.ts-153-  if (isTabletBreakpoint(editorWidth, editorHeight)) {
+packages/common/src/editorInterface.ts-154-    return "tablet";
+packages/common/src/editorInterface.ts-155-  }
+packages/common/src/editorInterface.ts-156-
+packages/common/src/editorInterface.ts-157-  return "desktop";
+packages/common/src/editorInterface.ts-158-};
+packages/common/src/editorInterface.ts-159-
+packages/common/src/editorInterface.ts-160-export const deriveStylesPanelMode = (
+packages/common/src/editorInterface.ts-161-  editorInterface: EditorInterface,
+packages/common/src/editorInterface.ts-162-): StylesPanelMode => {
+packages/common/src/editorInterface.ts-163-  if (editorInterface.formFactor === "phone") {
+packages/common/src/editorInterface.ts-164-    return "mobile";
+packages/common/src/editorInterface.ts-165-  }
+packages/common/src/editorInterface.ts-166-
+packages/common/src/editorInterface.ts-167-  if (editorInterface.formFactor === "tablet") {
+packages/common/src/editorInterface.ts-168-    return "compact";
+packages/common/src/editorInterface.ts-169-  }
+packages/common/src/editorInterface.ts-170-

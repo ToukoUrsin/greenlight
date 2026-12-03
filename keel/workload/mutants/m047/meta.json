@@ -1,0 +1,20 @@
+{
+ "id": "m047",
+ "file": "packages/excalidraw/components/FontPicker/FontPicker.tsx",
+ "line": 80,
+ "op": "off-by-one",
+ "description": "off-by-one at packages/excalidraw/components/FontPicker/FontPicker.tsx:80: 'if (picks.length >= FONT_TOP_PICKS_SLOTS) {' -> 'if (picks.length - 1 >= FONT_TOP_PICKS_SLOTS) {'",
+ "package": "excalidraw",
+ "orig_line": "    if (picks.length >= FONT_TOP_PICKS_SLOTS) {",
+ "new_line": "    if (picks.length - 1 >= FONT_TOP_PICKS_SLOTS) {",
+ "failing_tests": [
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker top picks drag & drop pins a font dragged from the list, replacing the hovered slot",
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker top picks drag & drop pads a short customized list with unpicked defaults"
+ ],
+ "tests_run": [
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 19.9,
+ "miner_tsc_s": 13.1
+}

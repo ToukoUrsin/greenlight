@@ -1,0 +1,104 @@
+packages/element/src/convertToShape.ts:274:      Math.abs(Math.atan2(v1x * v2y - v1y * v2x, v1x * v2x + v1y * v2y)),
+packages/math/src/polygon.ts:174:    const inAngle = Math.atan2(curr[1] - prev[1], curr[0] - prev[0]);
+packages/math/src/polygon.ts:175:    const outAngle = Math.atan2(next[1] - curr[1], next[0] - curr[0]);
+packages/element/src/resizeElements.ts:236:      Math.atan2(pointerY - cy, pointerX - cx)) as Radians;
+packages/element/src/resizeElements.ts:445:    (5 * Math.PI) / 2 + Math.atan2(pointerY - centerY, pointerX - centerX);
+packages/element/src/linearElementEditor.ts:2879:  Math.atan2(draggedPoint[1] - pivotPoint[1], draggedPoint[0] - pivotPoint[0]);
+packages/math/src/angle.ts:26:  normalizeRadians(Math.atan2(y, x) as Radians),
+packages/element/src/bucketFill.ts:1153:    Math.atan2(
+packages/element/src/binding.ts:3266:  let angle = Math.atan2(centerY, centerX);
+packages/element/src/sizeHelpers.ts:117:  const angle = Math.atan2(height, width) as Radians;
+packages/element/src/bounds.ts:1168:        Math.atan2(py - ty, px - tx) as Radians,
+packages/element/src/bounds.ts:1179:        Math.atan2(ty - py, tx - px) as Radians,
+---
+        {
+          shouldResizeFromCenter,
+          shouldMaintainAspectRatio,
+          flipByX,
+          flipByY,
+          nextWidth,
+          nextHeight,
+          originalBoundingBox,
+          renderEnvironment,
+        },
+      );
+
+      return true;
+    }
+  }
+  return false;
+};
+
+const rotateSingleElement = (
+  element: NonDeletedExcalidrawElement,
+  scene: Scene,
+  pointerX: number,
+  pointerY: number,
+  shouldRotateWithDiscreteAngle: boolean,
+) => {
+  const [x1, y1, x2, y2] = getElementAbsoluteCoords(
+    element,
+    scene.getNonDeletedElementsMap(),
+  );
+  const cx = (x1 + x2) / 2;
+  const cy = (y1 + y2) / 2;
+  let angle: Radians;
+  if (isFrameLikeElement(element)) {
+    angle = 0 as Radians;
+  } else {
+    angle = ((5 * Math.PI) / 2 +
+      Math.atan2(pointerY - cy, pointerX - cx)) as Radians;
+    if (shouldRotateWithDiscreteAngle) {
+      angle = (angle + SHIFT_LOCKING_ANGLE / 2) as Radians;
+      angle = (angle - (angle % SHIFT_LOCKING_ANGLE)) as Radians;
+    }
+    angle = normalizeRadians(angle as Radians);
+  }
+  const boundTextElementId = getBoundTextElementId(element);
+
+  let update: ElementUpdate<NonDeletedExcalidrawElement> = {
+    angle,
+  };
+
+  if (isBindingElement(element)) {
+    update = {
+      ...update,
+    } as ElementUpdate<NonDeletedExcalidrawElement>;
+
+    if (element.startBinding) {
+      unbindBindingElement(element, "start", scene);
+    }
+    if (element.endBinding) {
+      unbindBindingElement(element, "end", scene);
+    }
+  }
+
+  scene.mutateElement(element, update);
+
+  if (boundTextElementId) {
+    const textElement =
+      scene.getElement<ExcalidrawTextElementWithContainer>(boundTextElementId);
+
+    if (textElement && !isArrowElement(element)) {
+      const { x, y } = computeBoundTextPosition(
+        element,
+        textElement,
+        scene.getNonDeletedElementsMap(),
+      );
+      scene.mutateElement(textElement, {
+        angle,
+        x,
+        y,
+      });
+    }
+  }
+};
+
+export const rescalePointsInElement = (
+  element: NonDeletedExcalidrawElement,
+  width: number,
+  height: number,
+  normalizePoints: boolean,
+) =>
+  isLinearElement(element) || isFreeDrawElement(element)
+    ? {

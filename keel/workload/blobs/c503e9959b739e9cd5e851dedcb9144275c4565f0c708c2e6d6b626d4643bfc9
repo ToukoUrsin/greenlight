@@ -1,0 +1,232 @@
+packages/excalidraw/animatedTrail.ts
+packages/excalidraw/renderer/animation.ts
+packages/excalidraw/components/App.viewport.ts
+packages/excalidraw/components/canvases/InteractiveCanvas.tsx
+FILE=packages/excalidraw/renderer/animation.ts
+     1	import { isRenderThrottlingEnabled } from "../reactUtils";
+     2
+     3	/** String keys are shared process-wide; symbols are created per owning
+     4	 * instance, which lets concurrent instances run the same named animation
+     5	 * independently. */
+     6	export type AnimationKey = string | symbol;
+     7
+     8	export type Animation<R extends object> = (params: {
+     9	  deltaTime: number;
+    10	  state?: R;
+    11	}) => R | null | undefined;
+    12
+    13	type AnimationRecord = {
+    14	  animation: Animation<any>;
+    15	  lastTime: number;
+    16	  state: any;
+    17	  scheduler: AnimationScheduler;
+    18	};
+    19
+    20	export type AnimationScheduler = Pick<
+    21	  Window,
+    22	  | "requestAnimationFrame"
+    23	  | "cancelAnimationFrame"
+    24	  | "setTimeout"
+    25	  | "clearTimeout"
+    26	>;
+    27
+    28	type ScheduledFrame =
+    29	  | { id: number; type: "raf" }
+    30	  | { id: number; type: "timeout" };
+    31
+    32	export class AnimationController {
+    33	  private static scheduledFrames = new Map<
+    34	    AnimationScheduler,
+    35	    ScheduledFrame
+    36	  >();
+    37	  private static animations = new Map<AnimationKey, AnimationRecord>();
+    38	  private static readonly schedulerCleanups = new WeakMap<Window, void>();
+    39
+    40	  static start<R extends object>(
+    41	    key: AnimationKey,
+    42	    animation: Animation<R>,
+    43	    scheduler: AnimationScheduler = window,
+    44	  ) {
+    45	    if (AnimationController.animations.has(key)) {
+    46	      return;
+    47	    }
+    48
+    49	    const record: AnimationRecord = {
+    50	      animation,
+    51	      lastTime: 0,
+    52	      state: undefined,
+    53	      scheduler,
+    54	    };
+    55	    AnimationController.animations.set(key, record);
+    56
+    57	    let initialState: R | null | undefined;
+    58	    try {
+    59	      initialState = animation({
+    60	        deltaTime: 0,
+    61	        state: undefined,
+    62	      });
+    63	    } catch (error) {
+    64	      if (AnimationController.animations.get(key) === record) {
+    65	        AnimationController.animations.delete(key);
+    66	        AnimationController.cancelScheduledFrameIfIdle(record.scheduler);
+    67	      }
+    68	      throw error;
+    69	    }
+    70
+    71	    // The initial callback may synchronously cancel this animation or replace
+    72	    // it with another animation under the same key. Never resurrect or
+    73	    // overwrite it after control returns.
+    74	    if (AnimationController.animations.get(key) !== record) {
+    75	      return;
+    76	    }
+    77
+    78	    if (!initialState) {
+    79	      AnimationController.animations.delete(key);
+    80	      AnimationController.cancelScheduledFrameIfIdle(record.scheduler);
+    81	      return;
+    82	    }
+    83
+    84	    record.state = initialState;
+    85	    AnimationController.scheduleNextFrame(record.scheduler);
+    86	  }
+    87
+    88	  private static scheduleNextFrame(scheduler: AnimationScheduler) {
+    89	    if (AnimationController.scheduledFrames.has(scheduler)) {
+    90	      return;
+    91	    }
+    92	    AnimationController.registerSchedulerCleanup(scheduler);
+    93
+    94	    if (isRenderThrottlingEnabled()) {
+    95	      AnimationController.scheduledFrames.set(scheduler, {
+    96	        id: scheduler.requestAnimationFrame(() =>
+    97	          AnimationController.tick(scheduler),
+    98	        ),
+    99	        type: "raf",
+   100	      });
+   101	    } else {
+   102	      AnimationController.scheduledFrames.set(scheduler, {
+   103	        id: scheduler.setTimeout(() => AnimationController.tick(scheduler), 0),
+   104	        type: "timeout",
+   105	      });
+   106	    }
+   107	  }
+   108
+   109	  private static cancelScheduledFrame(scheduler: AnimationScheduler) {
+   110	    const scheduledFrame = AnimationController.scheduledFrames.get(scheduler);
+   111	    if (!scheduledFrame) {
+   112	      return;
+   113	    }
+   114
+   115	    if (scheduledFrame.type === "raf") {
+   116	      scheduler.cancelAnimationFrame(scheduledFrame.id);
+   117	    } else {
+   118	      scheduler.clearTimeout(scheduledFrame.id);
+   119	    }
+   120
+   121	    AnimationController.scheduledFrames.delete(scheduler);
+   122	  }
+   123
+   124	  private static cancelScheduledFrameIfIdle(scheduler: AnimationScheduler) {
+   125	    if (
+   126	      [...AnimationController.animations.values()].some(
+   127	        (animation) => animation.scheduler === scheduler,
+   128	      )
+   129	    ) {
+   130	      return false;
+   131	    }
+   132
+   133	    AnimationController.cancelScheduledFrame(scheduler);
+   134	    return true;
+   135	  }
+   136
+   137	  private static registerSchedulerCleanup(scheduler: AnimationScheduler) {
+   138	    const win = scheduler as Window;
+   139	    if (typeof win.addEventListener !== "function") {
+   140	      return;
+   141	    }
+   142	    if (AnimationController.schedulerCleanups.has(win)) {
+   143	      return;
+   144	    }
+   145	    const drop = () => {
+   146	      for (const [key, record] of AnimationController.animations) {
+   147	        if (record.scheduler === scheduler) {
+   148	          AnimationController.animations.delete(key);
+   149	        }
+   150	      }
+   151	      // The scheduled frame lives in the closing window and never fires
+   152	      AnimationController.scheduledFrames.delete(scheduler);
+   153	    };
+   154	    win.addEventListener("pagehide", drop);
+   155	    AnimationController.schedulerCleanups.set(win, undefined);
+   156	  }
+   157
+   158	  private static tick(scheduler: AnimationScheduler) {
+   159	    AnimationController.scheduledFrames.delete(scheduler);
+   160
+   161	    const animations = [...AnimationController.animations].filter(
+   162	      ([, animation]) => animation.scheduler === scheduler,
+   163	    );
+   164
+   165	    if (animations.length > 0) {
+   166	      // A callback may synchronously add, cancel, or replace animations. Work
+   167	      // from the frame's starting set so newly started animations begin on the
+   168	      // next frame and every record runs at most once per tick.
+   169	      for (const [key, animation] of animations) {
+   170	        if (AnimationController.animations.get(key) !== animation) {
+   171	          continue;
+   172	        }
+   173
+   174	        const now = performance.now();
+   175	        const deltaTime =
+   176	          animation.lastTime === 0 ? 0 : now - animation.lastTime;
+   177
+   178	        const state = animation.animation({
+   179	          deltaTime,
+   180	          state: animation.state,
+   181	        });
+   182
+   183	        // The callback may have cancelled or replaced itself. Only the record
+   184	        // that was invoked is allowed to update or remove its registration.
+   185	        if (AnimationController.animations.get(key) !== animation) {
+   186	          continue;
+   187	        }
+   188
+   189	        if (!state) {
+   190	          AnimationController.animations.delete(key);
+   191
+   192	          if (AnimationController.cancelScheduledFrameIfIdle(scheduler)) {
+   193	            return;
+   194	          }
+   195	        } else {
+   196	          animation.lastTime = now;
+   197	          animation.state = state;
+   198	        }
+   199	      }
+   200
+   201	      if (AnimationController.cancelScheduledFrameIfIdle(scheduler)) {
+   202	        return;
+   203	      }
+   204
+   205	      AnimationController.scheduleNextFrame(scheduler);
+   206	    }
+   207	  }
+   208
+   209	  static running(key: AnimationKey) {
+   210	    return AnimationController.animations.has(key);
+   211	  }
+   212
+   213	  static cancel(key: AnimationKey) {
+   214	    const record = AnimationController.animations.get(key);
+   215	    AnimationController.animations.delete(key);
+   216	    if (record) {
+   217	      AnimationController.cancelScheduledFrameIfIdle(record.scheduler);
+   218	    }
+   219	  }
+   220
+   221	  static reset() {
+   222	    AnimationController.animations.clear();
+   223	    for (const scheduler of [...AnimationController.scheduledFrames.keys()]) {
+   224	      AnimationController.cancelScheduledFrame(scheduler);
+   225	    }
+   226	  }
+   227	}

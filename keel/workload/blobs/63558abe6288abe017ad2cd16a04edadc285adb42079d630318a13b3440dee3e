@@ -1,0 +1,164 @@
+import { useState, useCallback } from "react";
+
+// Utility type for caret position
+export type CaretPosition = {
+  start: number;
+  end: number;
+};
+
+// Utility function to get text editor element
+const getTextEditor = (ownerDocument: Document): HTMLTextAreaElement | null => {
+  return ownerDocument.querySelector(
+    ".excalidraw-wysiwyg",
+  ) as HTMLTextAreaElement;
+};
+
+// Utility functions for caret position management
+export const saveCaretPosition = (
+  ownerDocument: Document = document,
+): CaretPosition | null => {
+  const textEditor = getTextEditor(ownerDocument);
+  if (textEditor) {
+    return {
+      start: textEditor.selectionStart,
+      end: textEditor.selectionEnd,
+    };
+  }
+  return null;
+};
+
+export const restoreCaretPosition = (
+  position: CaretPosition | null,
+  ownerDocument: Document = document,
+): void => {
+  const ownerWindow = ownerDocument.defaultView ?? window;
+  ownerWindow.setTimeout(() => {
+    const textEditor = getTextEditor(ownerDocument);
+    if (textEditor) {
+      textEditor.focus();
+      if (position) {
+        textEditor.selectionStart = position.start;
+        textEditor.selectionEnd = position.end;
+      }
+    }
+  }, 0);
+};
+
+export const withCaretPositionPreservation = (
+  callback: () => void,
+  isCompactMode: boolean,
+  isEditingText: boolean,
+  onPreventClose?: () => void,
+  ownerDocument: Document = document,
+): void => {
+  // Prevent popover from closing in compact mode
+  if (isCompactMode && onPreventClose) {
+    onPreventClose();
+  }
+
+  // Save caret position if editing text
+  const savedPosition =
+    isCompactMode && isEditingText ? saveCaretPosition(ownerDocument) : null;
+
+  // Execute the callback
+  callback();
+
+  // Restore caret position if needed
+  if (isCompactMode && isEditingText) {
+    restoreCaretPosition(savedPosition, ownerDocument);
+  }
+};
+
+// Hook for managing text editor caret position with state
+export const useTextEditorFocus = (ownerDocument: Document = document) => {
+  const [savedCaretPosition, setSavedCaretPosition] =
+    useState<CaretPosition | null>(null);
+
+  const saveCaretPositionToState = useCallback(() => {
+    const position = saveCaretPosition(ownerDocument);
+    setSavedCaretPosition(position);
+  }, [ownerDocument]);
+
+  const restoreCaretPositionFromState = useCallback(() => {
+    const ownerWindow = ownerDocument.defaultView ?? window;
+    ownerWindow.setTimeout(() => {
+      const textEditor = getTextEditor(ownerDocument);
+      if (textEditor) {
+        textEditor.focus();
+        if (savedCaretPosition) {
+          textEditor.selectionStart = savedCaretPosition.start;
+          textEditor.selectionEnd = savedCaretPosition.end;
+          setSavedCaretPosition(null);
+        }
+      }
+    }, 0);
+  }, [ownerDocument, savedCaretPosition]);
+
+  const clearSavedPosition = useCallback(() => {
+    setSavedCaretPosition(null);
+  }, []);
+
+  return {
+    saveCaretPosition: saveCaretPositionToState,
+    restoreCaretPosition: restoreCaretPositionFromState,
+    clearSavedPosition,
+    hasSavedPosition: !!savedCaretPosition,
+  };
+};
+
+// Utility function to temporarily disable text editor blur
+export const temporarilyDisableTextEditorBlur = (
+  ownerDocument: Document = document,
+  duration: number = 100,
+): void => {
+  const textEditor = getTextEditor(ownerDocument);
+  if (textEditor) {
+    const originalOnBlur = textEditor.onblur;
+    textEditor.onblur = null;
+
+    const ownerWindow = ownerDocument.defaultView ?? window;
+    ownerWindow.setTimeout(() => {
+      textEditor.onblur = originalOnBlur;
+    }, duration);
+  }
+};
+components/App.bucketFill.ts:104:      keepOpenOnAlt: true,
+components/Actions.tsx:429:  const { saveCaretPosition, restoreCaretPosition } = useTextEditorFocus(
+components/Actions.tsx:441:              saveCaretPosition();
+components/Actions.tsx:447:              restoreCaretPosition();
+components/Actions.tsx:467:                  saveCaretPosition();
+components/Actions.tsx:486:                restoreCaretPosition();
+tests/bucketFill.test.tsx:157:    expect(eyeDropper!.keepOpenOnAlt).toBe(true);
+components/ColorPicker/ColorPicker.tsx:32:  saveCaretPosition,
+components/ColorPicker/ColorPicker.tsx:33:  restoreCaretPosition,
+components/ColorPicker/ColorPicker.tsx:210:              ? saveCaretPosition(app.ownerDocument)
+components/ColorPicker/ColorPicker.tsx:217:              restoreCaretPosition(savedSelection, app.ownerDocument);
+components/ColorPicker/ColorPicker.tsx:224:                  keepOpenOnAlt: true,
+components/ColorPicker/ColorPicker.tsx:228:                state.keepOpenOnAlt = true;
+components/ColorPicker/ColorPicker.tsx:235:                    keepOpenOnAlt: false,
+hooks/useTextEditorFocus.ts:17:export const saveCaretPosition = (
+hooks/useTextEditorFocus.ts:30:export const restoreCaretPosition = (
+hooks/useTextEditorFocus.ts:61:    isCompactMode && isEditingText ? saveCaretPosition(ownerDocument) : null;
+hooks/useTextEditorFocus.ts:68:    restoreCaretPosition(savedPosition, ownerDocument);
+hooks/useTextEditorFocus.ts:77:  const saveCaretPositionToState = useCallback(() => {
+hooks/useTextEditorFocus.ts:78:    const position = saveCaretPosition(ownerDocument);
+hooks/useTextEditorFocus.ts:82:  const restoreCaretPositionFromState = useCallback(() => {
+hooks/useTextEditorFocus.ts:102:    saveCaretPosition: saveCaretPositionToState,
+hooks/useTextEditorFocus.ts:103:    restoreCaretPosition: restoreCaretPositionFromState,
+actions/actionProperties.tsx:176:  restoreCaretPosition,
+actions/actionProperties.tsx:1794:          onSelect={(fontFamily, { keepOpen } = {}) => {
+actions/actionProperties.tsx:1799:              openPopup: keepOpen ? "fontFamily" : null,
+actions/actionProperties.tsx:1802:              refreshCache: keepOpen ? refreshCachedElements : undefined,
+actions/actionProperties.tsx:1805:            if (!keepOpen) {
+actions/actionProperties.tsx:1876:                restoreCaretPosition(null, app.ownerDocument); // Just refocus without saved position
+components/EyeDropper.tsx:43:  keepOpenOnAlt: boolean;
+components/LayerUI.tsx:886:                return state?.keepOpenOnAlt && event.altKey ? state : null;
+components/FontPicker/useFontResolution.ts:8:  restoreCaretPosition,
+components/FontPicker/useFontResolution.ts:9:  saveCaretPosition,
+components/FontPicker/useFontResolution.ts:29:  keepOpen?: boolean;
+components/FontPicker/useFontResolution.ts:60:        isEditingText || !options?.keepOpen ? saveCaretPosition() : null;
+components/FontPicker/useFontResolution.ts:65:        restoreCaretPosition(savedCaret);
+components/FontPicker/useFontResolution.ts:94:        select(fontFamily, isRetry ? { keepOpen: true } : undefined);
+components/FontPicker/useFontResolution.ts:119:      select(fontFamily, isRetry ? { keepOpen: true } : undefined);
+components/App.tsx:3072:      keepOpenOnAlt: false,
+components/ColorPicker/ColorInput.tsx:133:                        keepOpenOnAlt: false,

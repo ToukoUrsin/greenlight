@@ -1,0 +1,34 @@
+{
+ "id": "m082",
+ "file": "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.ts",
+ "line": 7,
+ "op": "off-by-one",
+ "description": "off-by-one at packages/excalidraw/components/TTDDialog/utils/mermaidValidation.ts:7: 'const openBrackets = (trimmed.match(/\\\\[/g) || []).length;' -> 'const openBrackets = (trimmed.match(/\\\\[/g) || []).length - 1;'",
+ "package": "excalidraw",
+ "orig_line": "  const openBrackets = (trimmed.match(/\\[/g) || []).length;",
+ "new_line": "  const openBrackets = (trimmed.match(/\\[/g) || []).length - 1;",
+ "failing_tests": [
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax balanced brackets, braces, and parentheses should return true for content with balanced brackets",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax balanced brackets, braces, and parentheses should return true for content with balanced braces",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax balanced brackets, braces, and parentheses should return true for content with balanced parentheses",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax balanced brackets, braces, and parentheses should return true for content with multiple balanced delimiters",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax unbalanced brackets should return false for single unclosed bracket",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax incomplete patterns at end of line should return true when incomplete patterns are not at the end",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax incomplete patterns at end of line should only check the last line for incomplete patterns",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax complex real-world scenarios should return true for valid flowchart",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax complex real-world scenarios should return true for valid sequence diagram",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax complex real-world scenarios should return false for incomplete flowchart (unclosed bracket)",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax complex real-world scenarios should return true for diagram with multiple node types",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax complex real-world scenarios should return false for streaming content that is incomplete",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax complex real-world scenarios should return true for complete multi-line diagram",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax edge cases should handle content with only delimiters",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax edge cases should handle strings with special characters",
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts > isValidMermaidSyntax edge cases should trim content before validation"
+ ],
+ "tests_run": [
+  "packages/excalidraw/components/TTDDialog/utils/mermaidValidation.test.ts"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 1.7,
+ "miner_tsc_s": 13.0
+}

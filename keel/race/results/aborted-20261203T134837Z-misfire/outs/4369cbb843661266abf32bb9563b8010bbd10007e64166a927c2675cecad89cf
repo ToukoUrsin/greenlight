@@ -1,0 +1,31 @@
+339:export const actionWrapSelectionInFrame = register({
+340-  name: "wrapSelectionInFrame",
+341-  label: (elements, appState, app) =>
+342-    getFrameToUnwrap(
+343-      app.scene.getSelectedElements(appState),
+344-      app.scene.getNonDeletedElementsMap(),
+345-    )
+346-      ? "labels.removeFrame"
+347-      : "labels.wrapSelectionInFrame",
+348-  trackEvent: { category: "element" },
+349-  predicate: (elements, appState, _, app) => {
+350-    const selectedElements = getSelectedElements(elements, appState);
+351-
+352-    return (
+353-      selectedElements.length > 0 &&
+354-      !selectedElements.some((element) => isFrameLikeElement(element))
+355-    );
+356-  },
+357-  perform: (elements, appState, _, app) => {
+358-    const selectedElements = getSelectedElements(elements, appState);
+359-    // selecting all of a frame's children unwraps them instead
+360-    const frameToUnwrap = getFrameToUnwrap(
+361-      selectedElements,
+362-      app.scene.getNonDeletedElementsMap(),
+363-    );
+364-
+365-    return frameToUnwrap
+366-      ? unwrapFrame(elements, appState, frameToUnwrap, app)
+367-      : wrapInFrame(elements, appState, selectedElements, app);
+368-  },
+369-});

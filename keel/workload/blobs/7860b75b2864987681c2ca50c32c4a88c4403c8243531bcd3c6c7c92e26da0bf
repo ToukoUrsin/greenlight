@@ -1,0 +1,117 @@
+        { id: "E", isDeleted: true },
+        { id: "F", isSelected: true },
+        { id: "G" },
+      ],
+      operations: [
+        [actionSendBackward, ["A", "D", "E", "F", "B", "C", "G"]],
+        [actionSendBackward, ["D", "E", "F", "A", "B", "C", "G"]],
+        // noop
+        [actionSendBackward, ["D", "E", "F", "A", "B", "C", "G"]],
+      ],
+    });
+
+    // elements should not duplicate
+    assertZindex({
+      elements: [
+        { id: "A", containerId: "C" },
+        { id: "B" },
+        { id: "C", isSelected: true },
+      ],
+      operations: [
+        [actionSendBackward, ["A", "C", "B"]],
+        // noop
+        [actionSendBackward, ["A", "C", "B"]],
+      ],
+    });
+
+    // grouped elements should be atomic
+    // -------------------------------------------------------------------------
+
+    assertZindex({
+      elements: [
+        { id: "A" },
+        { id: "B", groupIds: ["g1"] },
+        { id: "C", groupIds: ["g1"] },
+        { id: "D", isDeleted: true },
+        { id: "E", isDeleted: true },
+----
+import { arrayToMap, findIndex, findLastIndex } from "@excalidraw/common";
+
+import { isFiniteNumber } from "@excalidraw/math";
+
+import { isFrameLikeElement } from "./typeChecks";
+import { getElementsInGroup } from "./groups";
+import { syncMovedIndices } from "./fractionalIndex";
+import { getSelectedElements } from "./selection";
+
+import type { Scene } from "./Scene";
+import type { ExcalidrawElement, ExcalidrawFrameLikeElement } from "./types";
+import type { ElementsState } from "./types";
+
+const isOfTargetFrame = (element: ExcalidrawElement, frameId: string) => {
+  return element.frameId === frameId || element.id === frameId;
+};
+
+/**
+ * Returns indices of elements to move based on selected elements.
+ * Includes contiguous deleted elements that are between two selected elements,
+ *  e.g.: [0 (selected), 1 (deleted), 2 (deleted), 3 (selected)]
+ *
+ * Specified elements (elementsToBeMoved) take precedence over
+ * appState.selectedElementsIds
+ */
+const getIndicesToMove = (
+  elements: readonly ExcalidrawElement[],
+  appState: Pick<ElementsState, "selectedElementIds">,
+  elementsToBeMoved?: readonly ExcalidrawElement[],
+) => {
+  let selectedIndices: number[] = [];
+  let deletedIndices: number[] = [];
+  let includeDeletedIndex = null;
+  let index = -1;
+  const selectedElementIds = arrayToMap(
+    elementsToBeMoved
+      ? elementsToBeMoved
+      : getSelectedElements(elements, appState, {
+          includeBoundTextElement: true,
+          includeElementsInFrames: true,
+        }),
+  );
+  while (++index < elements.length) {
+    const element = elements[index];
+    if (selectedElementIds.get(element.id)) {
+      if (deletedIndices.length) {
+        selectedIndices = selectedIndices.concat(deletedIndices);
+        deletedIndices = [];
+      }
+      selectedIndices.push(index);
+      includeDeletedIndex = index - 1;
+    } else if (element.isDeleted && includeDeletedIndex === index) {
+      includeDeletedIndex = index + 1;
+      deletedIndices.push(index);
+    } else {
+      deletedIndices = [];
+    }
+  }
+  return selectedIndices;
+};
+
+const toContiguousGroups = (array: number[]) => {
+  let cursor = 0;
+  return array.reduce((acc, value, index) => {
+    if (index > 0 && array[index - 1] !== value - 1) {
+      cursor = ++cursor;
+    }
+    (acc[cursor] || (acc[cursor] = [])).push(value);
+    return acc;
+  }, [] as number[][]);
+};
+
+/**
+ * @returns index of target element, consindering tightly-bound elements
+ * (currently non-linear elements bound to a container) as a one unit.
+ * If no binding present, returns `undefined`.
+ */
+const getTargetIndexAccountingForBinding = (
+  nextElement: ExcalidrawElement,
+  elements: readonly ExcalidrawElement[],

@@ -1,0 +1,58 @@
+          } else {
+            this.setActiveTool({ type: shape }, { toggle: true });
+          }
+
+          event.stopPropagation();
+
+          return;
+        } else if (event.key === KEYS.Q) {
+          this.toggleLock("keyboard");
+          event.stopPropagation();
+          return;
+        }
+      }
+
+      if (this.state.viewModeEnabled) {
+        return;
+      }
+
+      if (event[KEYS.CTRL_OR_CMD] && !event.repeat) {
+        if (getFeatureFlag("COMPLEX_BINDINGS")) {
+          this.resetDelayedBindMode();
+        }
+
+        flushSync(() => {
+          this.setState({
+            isBindingEnabled: this.state.bindingPreference !== "enabled",
+          });
+        });
+
+        // the toggle changes what a text-tool click at the current position
+        // would do, with no pointermove to refresh the affordance
+        this.textTool.refresh(event);
+
+        maybeHandleArrowPointlikeDrag({ app: this, event });
+      }
+
+      if (isArrowKey(event.key)) {
+        const selectedElements = this.scene.getSelectedElements({
+          selectedElementIds: this.state.selectedElementIds,
+          includeBoundTextElement: true,
+          includeElementsInFrames: true,
+----
+      !event[KEYS.CTRL_OR_CMD]
+    ) {
+      maybeHandleArrowPointlikeDrag({ app: this, event });
+    }
+    if (isArrowKey(event.key)) {
+      bindOrUnbindBindingElements(
+        this.scene.getSelectedElements(this.state).filter(isArrowElement),
+        this.scene,
+        this.state,
+      );
+
+      const elementsMap = this.scene.getNonDeletedElementsMap();
+
+      this.scene
+        .getSelectedElements(this.state)
+        .filter(isSimpleArrow)

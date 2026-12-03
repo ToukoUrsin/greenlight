@@ -1,0 +1,33 @@
+const CARDINALITY_MARKER_SIZE = 20;
+const CROWFOOT_ARROWHEAD_SIZE = 15;
+
+// layout of the parts of composite cardinality markers, in multiples of
+// the part's size (negative offsets move a part toward the tip)
+export const CARDINALITY_ONE_OR_MANY_BAR_OFFSET = -0.25;
+export const CARDINALITY_INNER_BAR_OFFSET = -0.5;
+export const CARDINALITY_ZERO_CIRCLE_OFFSET = 1.5;
+export const CARDINALITY_ZERO_CIRCLE_SCALE = 0.8;
+
+/** @returns number in pixels */
+export const getArrowheadSize = (arrowhead: Arrowhead): number => {
+  switch (arrowhead) {
+    case "arrow":
+      return 25;
+    case "diamond":
+    case "diamond_outline":
+      return 12;
+    case "cardinality_many":
+    case "cardinality_one_or_many":
+    case "cardinality_zero_or_many":
+      return CROWFOOT_ARROWHEAD_SIZE;
+    case "cardinality_one":
+    case "cardinality_exactly_one":
+    case "cardinality_zero_or_one":
+      return CARDINALITY_MARKER_SIZE;
+    default:
+      return 15;
+  }
+};
+
+const ARROW_ARROWHEAD_ANGLE = 20;
+packages/element/src/shape.ts:1074:export const ELBOW_ARROW_CORNER_RADIUS = 16;

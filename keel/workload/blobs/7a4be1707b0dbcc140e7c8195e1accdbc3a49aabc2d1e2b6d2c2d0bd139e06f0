@@ -1,0 +1,121 @@
+        )
+      : point;
+  const adjacentPoint =
+    customIntersector && !elbowed
+      ? customIntersector[1]
+      : LinearElementEditor.getPointAtIndexGlobalCoordinates(
+          arrowElement,
+          startOrEnd === "start" ? 1 : -2,
+          elementsMap,
+        );
+  const bindingGap = getBindingGap(bindableElement);
+  const aabb = aabbForElement(bindableElement, elementsMap);
+  const bindableCenter = getCenterForBounds(aabb);
+
+  let intersection: GlobalPoint | null = null;
+  if (elbowed) {
+    const snap = isMidpointSnappingEnabled
+      ? getElbowArrowSnapMidPoint(edgePoint, bindableElement, elementsMap, zoom)
+      : undefined;
+    const resolved = snap?.point ?? point;
+    // A midpoint on the element's axes fixes the side to bind to. The pointer
+    // can report another side, e.g. horizontal when slightly inside a
+    // diamond's top vertex, which would bind next to the vertex.
+    const isHorizontal = headingIsHorizontal(
+      snap?.onAxis
+        ? vectorToHeading(vectorFromPoint(snap.point, bindableCenter))
+        : headingForPointFromElement(bindableElement, aabb, point),
+    );
+    const otherPoint = pointFrom<GlobalPoint>(
+      isHorizontal ? bindableCenter[0] : resolved[0],
+      !isHorizontal ? bindableCenter[1] : resolved[1],
+    );
+    const intersector =
+      customIntersector ??
+      lineSegment(
+        otherPoint,
+        pointFromVector(
+          vectorScale(
+            vectorNormalize(vectorFromPoint(resolved, otherPoint)),
+            Math.max(bindableElement.width, bindableElement.height) * 2,
+          ),
+          otherPoint,
+        ),
+      );
+    // The ray can cross the outline twice (e.g. a thin rotated diamond), so
+    // take the crossing nearest to the point we aim at
+    const byDistanceToResolved = (a: GlobalPoint, b: GlobalPoint) =>
+      pointDistanceSq(a, resolved) - pointDistanceSq(b, resolved);
+    intersection = intersectElementWithLineSegment(
+      bindableElement,
+      elementsMap,
+      intersector,
+      bindingGap,
+    ).sort(byDistanceToResolved)[0];
+
+    if (!intersection) {
+      const anotherPoint = pointFrom<GlobalPoint>(
+        !isHorizontal ? bindableCenter[0] : resolved[0],
+        isHorizontal ? bindableCenter[1] : resolved[1],
+      );
+      const anotherIntersector = lineSegment(
+        anotherPoint,
+        pointFromVector(
+          vectorScale(
+            vectorNormalize(vectorFromPoint(resolved, anotherPoint)),
+            Math.max(bindableElement.width, bindableElement.height) * 2,
+          ),
+          anotherPoint,
+        ),
+      );
+      intersection = intersectElementWithLineSegment(
+        bindableElement,
+        elementsMap,
+        anotherIntersector,
+        BASE_BINDING_GAP,
+      ).sort(byDistanceToResolved)[0];
+    }
+  } else {
+    let intersector = customIntersector;
+    if (!intersector) {
+      const halfVector = vectorScale(
+        vectorNormalize(vectorFromPoint(edgePoint, adjacentPoint)),
+        pointDistance(edgePoint, adjacentPoint) +
+          Math.max(bindableElement.width, bindableElement.height) +
+          bindingGap * 2,
+      );
+      intersector =
+        customIntersector ??
+        lineSegment(
+          pointFromVector(halfVector, adjacentPoint),
+          pointFromVector(vectorScale(halfVector, -1), adjacentPoint),
+        );
+    }
+
+    intersection =
+      pointDistance(edgePoint, adjacentPoint) < 1
+        ? edgePoint
+        : intersectElementWithLineSegment(
+            bindableElement,
+            elementsMap,
+            intersector,
+            bindingGap,
+          ).sort(
+            (g, h) =>
+              pointDistanceSq(g, adjacentPoint) -
+              pointDistanceSq(h, adjacentPoint),
+          )[0];
+  }
+
+  if (
+    !intersection ||
+    // Too close to determine vector from intersection to edgePoint
+    pointDistanceSq(edgePoint, intersection) < PRECISION
+  ) {
+    return edgePoint;
+  }
+
+  return intersection;
+};
+
+export const avoidRectangularCorner = (

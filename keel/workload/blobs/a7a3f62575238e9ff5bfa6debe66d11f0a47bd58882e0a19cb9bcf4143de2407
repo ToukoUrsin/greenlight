@@ -1,0 +1,121 @@
+            (app.state.bindMode === "inside" || app.state.bindMode === "skip"),
+          altFocusPoint: null,
+          arrowOtherEndpointInitialBinding: element.startBinding,
+          elbowDragEnclosingIds: null,
+        },
+        selectedPointsIndices: [element.points.length - 1],
+        lastUncommittedPoint: null,
+      };
+
+      ret.didAddPoint = true;
+
+      return ret;
+    }
+
+    const pointIndexUnderCursor = LinearElementEditor.getPointIndexUnderCursor(
+      element,
+      elementsMap,
+      appState.zoom,
+      scenePointer.x,
+      scenePointer.y,
+    );
+    const clickedPointIsHandle = LinearElementEditor.isPointHandle(
+      element,
+      pointIndexUnderCursor,
+    );
+
+    const boundTextElement = getBoundTextElement(element, elementsMap);
+    let boundTextGrabOffset: { x: number; y: number } | null = null;
+    if (
+      !clickedPointIsHandle &&
+      // the segment midpoint knob keeps precedence over the label sitting
+      // on top of it, so a labeled arrow can still be bent at its middle
+      !segmentMidpoint &&
+      boundTextElement &&
+      isArrowElement(element) &&
+      app.arrowText.isBoundTextGrabbable(
+        element,
+        scenePointer.x,
+        scenePointer.y,
+      )
+    ) {
+      const { x: textX, y: textY } =
+        LinearElementEditor.getBoundTextElementPosition(
+          element,
+          boundTextElement,
+          elementsMap,
+        );
+      boundTextGrabOffset = {
+        x: scenePointer.x - (textX + boundTextElement.width / 2),
+        y: scenePointer.y - (textY + boundTextElement.height / 2),
+      };
+    }
+
+    // when the label grab wins (possible over a non-interactive elbow route
+    // point), the click must not double as a point click
+    const clickedPointIndex = boundTextGrabOffset ? -1 : pointIndexUnderCursor;
+    ret.hitBoundText = !!boundTextGrabOffset;
+
+    if (clickedPointIndex >= 0 || segmentMidpoint || boundTextGrabOffset) {
+      ret.hitElement = element;
+    }
+
+    const [x1, y1, x2, y2] = getElementAbsoluteCoords(element, elementsMap);
+    const cx = (x1 + x2) / 2;
+    const cy = (y1 + y2) / 2;
+    const targetPoint =
+      clickedPointIndex > -1 &&
+      pointRotateRads(
+        pointFrom<GlobalPoint>(
+          element.x + element.points[clickedPointIndex][0],
+          element.y + element.points[clickedPointIndex][1],
+        ),
+        pointFrom<GlobalPoint>(cx, cy),
+        element.angle,
+      );
+
+    const nextSelectedPointsIndices =
+      clickedPointIndex > -1 || event.shiftKey
+        ? event.shiftKey ||
+          linearElementEditor.selectedPointsIndices?.includes(clickedPointIndex)
+          ? normalizeSelectedPoints([
+              ...(linearElementEditor.selectedPointsIndices || []),
+              clickedPointIndex,
+            ])
+          : [clickedPointIndex]
+        : null;
+    let elbowDragEnclosingIds:
+      | readonly ExcalidrawBindableElement["id"][]
+      | null = null;
+    if (
+      isElbowArrow(element) &&
+      targetPoint &&
+      (clickedPointIndex === 0 ||
+        clickedPointIndex === element.points.length - 1)
+    ) {
+      elbowDragEnclosingIds = getElbowDragEnclosingIds(
+        targetPoint,
+        clickedPointIndex === 0 ? element.startBinding : element.endBinding,
+        scene.getNonDeletedElements(),
+        elementsMap,
+        app.state.zoom,
+      );
+    }
+
+    ret.linearElementEditor = {
+      ...linearElementEditor,
+      initialState: {
+        prevSelectedPointsIndices: linearElementEditor.selectedPointsIndices,
+        lastClickedPoint: clickedPointIndex,
+        origin: point,
+        segmentMidpoint: {
+          value: segmentMidpoint,
+          index: segmentMidpointIndex,
+          added: false,
+        },
+        arrowStartIsInside:
+          !!app.state.newElement &&
+          (app.state.bindMode === "inside" || app.state.bindMode === "skip"),
+        altFocusPoint: null,
+        arrowOtherEndpointInitialBinding: nextSelectedPointsIndices?.includes(0)
+          ? element.endBinding

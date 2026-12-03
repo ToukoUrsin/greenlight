@@ -1,0 +1,28 @@
+   260	    pointFrom(aabb[2], aabb[3]),
+   261	    midPoint,
+   262	    SEARCH_CONE_MULTIPLIER,
+   263	  ) as Point;
+   264
+   265	  return triangleIncludesPoint<Point>(
+   266	    [topLeft, topRight, midPoint] as Triangle<Point>,
+   267	    p,
+   268	  )
+   269	    ? HEADING_UP
+   270	    : triangleIncludesPoint<Point>(
+   271	        [topRight, bottomRight, midPoint] as Triangle<Point>,
+   272	        p,
+   273	      )
+   274	    ? HEADING_RIGHT
+   275	    : triangleIncludesPoint<Point>(
+   276	        [bottomRight, bottomLeft, midPoint] as Triangle<Point>,
+   277	        p,
+   278	      )
+   279	    ? HEADING_DOWN
+   280	    : HEADING_LEFT;
+   281	};
+   282
+   283	export const flipHeading = (h: Heading): Heading =>
+   284	  [
+   285	    h[0] === 0 ? 0 : h[0] > 0 ? -1 : 1,
+   286	    h[1] === 0 ? 0 : h[1] > 0 ? -1 : 1,
+   287	  ] as Heading;

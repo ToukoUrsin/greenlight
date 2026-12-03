@@ -1,0 +1,20 @@
+packages/math/src/curve.ts:92:    const dfx_ds = -(lineSegment[1][0] - lineSegment[0][0]);
+packages/math/src/curve.ts:93:    const dfy_ds = -(lineSegment[1][1] - lineSegment[0][1]);
+packages/math/src/pca.ts:140:  const major = vectorScale(axes.major, -1);
+packages/math/src/point.ts:76:export function pointFromVector<P extends GlobalPoint | LocalPoint>(
+packages/math/src/point.ts:233:) => pointTranslate(mid, vectorScale(vectorFromPoint(p, mid), multiplier));
+packages/math/src/segment.ts:28:export function lineSegment<P extends GlobalPoint | LocalPoint>(
+packages/math/src/segment.ts:96:  const p = vectorAdd(a0, vectorScale(r, t));
+packages/math/src/vector.ts:116:export function vectorScale(v: Vector, scalar: number): Vector {
+----
+packages/element/src/binding.ts:132:export const getBindingGap = (
+packages/element/src/binding.ts-133-  // only the stroke width is needed, so the gap can also be computed for a
+packages/element/src/binding.ts-134-  // bind target that doesn't exist yet (see `getTextBindingForArrowEndpoint`)
+packages/element/src/binding.ts-135-  bindTarget: Pick<ExcalidrawBindableElement, "strokeWidth">,
+packages/element/src/binding.ts-136-): number => {
+packages/element/src/binding.ts-137-  return BASE_BINDING_GAP + bindTarget.strokeWidth / 2;
+packages/element/src/binding.ts-138-};
+packages/element/src/binding.ts-139-
+packages/element/src/binding.ts-140-export const maxBindingDistance_simple = (
+packages/element/src/binding.ts-141-  zoom?: ElementsState["zoom"],
+packages/element/src/binding.ts-142-): number => {

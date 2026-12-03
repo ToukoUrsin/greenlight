@@ -1,0 +1,5 @@
+# single-file runs Haiku typed in pair3 (14:09): cold 10-16 s with the narrow keeld pattern
+pnpm vitest run packages/excalidraw/tests/element/zindex.test.tsx --reporter=verbose 2>&1 | grep -E "FAIL|Tests |AssertionError|Expected|Received" | head -60
+pnpm vitest run packages/excalidraw/tests/contextmenu.test.tsx --reporter=dot 2>&1 | tail -6
+timeout 300 npx vitest run packages/excalidraw/tests/scene/export.test.ts 2>&1 | tail -20
+grep -n "send back" -A60 packages/excalidraw/tests/element/zindex.test.tsx | head -20; npx vitest run packages/excalidraw/tests/element/zindex.test.tsx 2>&1 | tail -30

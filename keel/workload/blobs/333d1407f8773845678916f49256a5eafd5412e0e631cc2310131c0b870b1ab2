@@ -1,0 +1,75 @@
+<<< WARNING: test "rebinding an arrow end to another element > drops the elbow arrow from the element its end was bound to" does not wrap some state update in act() >>>
+<<< WARNING: test "rebinding an arrow end to another element > drops the elbow arrow from the element its end was bound to" does not wrap some state update in act() >>>
+<<< WARNING: test "rebinding an arrow end to another element > drops the elbow arrow from the element its end was bound to" does not wrap some state update in act() >>>
+<<< WARNING: test "rebinding an arrow end to another element > drops the elbow arrow from the element its end was bound to" does not wrap some state update in act() >>>
+
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx (46 tests | 4 failed) <D>
+   × binding text to an arrow endpoint > drag-sizing > sets a fixed width without moving the anchor (left-bound) <D>
+     → expected true to be false // Object.is equality
+   × binding text to an arrow endpoint > drag-sizing > keeps a centred text centred on the anchor <D>
+     → expected true to be false // Object.is equality
+   × binding text to an arrow endpoint > drag-sizing > does not let the drag run back over the arrow <D>
+     → expected Infinity to be close to 306, received difference is Infinity, but expected 0.5
+   × binding text to an arrow endpoint > drag-sizing > leaves the arrow endpoint where it was <D>
+     → expected Infinity to be close to 300, received difference is Infinity, but expected 0.05
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > drag-sizing > does not let the drag run back over the arrow
+AssertionError: expected Infinity to be close to 306, received difference is Infinity, but expected 0.5
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:546:22
+    544|       // treated as no drag at all — the text keeps autogrowing
+    545|       expect(text.autoResize).toBe(true);
+    546|       expect(text.x).toBeCloseTo(306, 0);
+       |                      ^
+    547|     });
+    548|
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > drag-sizing > keeps a centred text centred on the anchor
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:532:31
+    530|
+    531|       const text = getText();
+    532|       expect(text.autoResize).toBe(false);
+       |                               ^
+    533|       expect(text.textAlign).toBe("center");
+    534|       expect(text.x + text.width / 2).toBeCloseTo(300, 0);
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > drag-sizing > leaves the arrow endpoint where it was
+AssertionError: expected Infinity to be close to 300, received difference is Infinity, but expected 0.05
+ ❯ expectPointsClose packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:75:21
+     73|   expected: readonly [number, number],
+     74| ) => {
+     75|   expect(actual[0]).toBeCloseTo(expected[0], 1);
+       |                     ^
+     76|   expect(actual[1]).toBeCloseTo(expected[1], 1);
+     77| };
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:630:7
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > drag-sizing > sets a fixed width without moving the anchor (left-bound)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:507:31
+    505|
+    506|       const text = getText();
+    507|       expect(text.autoResize).toBe(false);
+       |                               ^
+    508|       expect(text.textAlign).toBe("left");
+    509|       // left edge is the anchor and must be untouched by the drag
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  4 failed | 2966 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

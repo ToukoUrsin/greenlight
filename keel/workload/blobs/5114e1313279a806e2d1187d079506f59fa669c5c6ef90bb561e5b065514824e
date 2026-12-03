@@ -1,0 +1,191 @@
+FontPicker.scss
+FontPicker.test.tsx
+FontPicker.tsx
+FontPickerList.tsx
+FontPickerListItem.tsx
+FontPickerTrigger.tsx
+fontProviderInfo.test.tsx
+fontProviderInfo.ts
+fontTopPicksDnD.ts
+keyboardNavHandlers.ts
+useFontCatalog.tsx
+useFontResolution.ts
+useFontSearch.ts
+useMoreFonts.ts
+useVisibleFontRegistration.ts
+  2500 packages/excalidraw/components/FontPicker/FontPicker.test.tsx
+   396 packages/excalidraw/components/FontPicker/FontPicker.tsx
+   606 packages/excalidraw/components/FontPicker/FontPickerList.tsx
+   130 packages/excalidraw/components/FontPicker/FontPickerListItem.tsx
+    59 packages/excalidraw/components/FontPicker/FontPickerTrigger.tsx
+   119 packages/excalidraw/components/FontPicker/fontProviderInfo.test.tsx
+   141 packages/excalidraw/components/FontPicker/fontProviderInfo.ts
+   119 packages/excalidraw/components/FontPicker/fontTopPicksDnD.ts
+    69 packages/excalidraw/components/FontPicker/keyboardNavHandlers.ts
+   588 packages/excalidraw/components/FontPicker/useFontCatalog.tsx
+   139 packages/excalidraw/components/FontPicker/useFontResolution.ts
+   102 packages/excalidraw/components/FontPicker/useFontSearch.ts
+   244 packages/excalidraw/components/FontPicker/useMoreFonts.ts
+   155 packages/excalidraw/components/FontPicker/useVisibleFontRegistration.ts
+  5367 total
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      fireEvent.pointerMove(window, { pointerId: 1, ...to });
+      fireEvent.pointerUp(window, { pointerId: 1, ...to });
+      // let the post-drop click suppression lapse
+      await new Promise((resolve) => setTimeout(resolve, 120));
+    };
+
+    const getStripFamilies = (container: HTMLElement) =>
+      Array.from(
+        container.querySelectorAll<HTMLElement>(
+          ".FontPicker__top-picks [data-top-pick-index]",
+        ),
+      ).map((button) => button.title);
+
+    const openFontPicker = async (
+      props?: Pick<ExcalidrawProps, "fontPickerTip" | "fontFavorites">,
+    ) => {
+      const utils = await render(
+        <Excalidraw handleKeyboardGlobally={true} {...props} />,
+      );
+      Keyboard.keyPress(KEYS.T);
+      act(() => {
+        utils.queryByTestId("font-family-show-fonts")!.click();
+      });
+      await waitFor(() =>
+        expect(
+          document.querySelector('.dropdown-menu.fonts [title="Lilita One"]'),
+        ).not.toBeNull(),
+      );
+      return utils;
+    };
+
+    it("pins a font dragged from the list, replacing the hovered slot", async () => {
+      const { container } = await openFontPicker();
+
+      const row = document.querySelector<HTMLElement>(
+        '.dropdown-menu.fonts [title="Lilita One"]',
+      )!;
+      await drag(row, { clientX: 16, clientY: 316 }, slotCenter(1));
+
+      await waitFor(() =>
+        expect(h.state.fontTopPicks).toEqual([
+          FONT_FAMILY.Excalifont,
+          FONT_FAMILY["Lilita One"],
+          FONT_FAMILY["Comic Shanns"],
+        ]),
+      );
+      expect(getStripFamilies(container)).toEqual([
+        "Hand-drawn",
+        "Lilita One",
+        "Code",
+      ]);
+      // pinning doesn't pick the font
+      expect(h.state.currentItemFontFamily).not.toBe(FONT_FAMILY["Lilita One"]);
+    });
+
+    it("pins a custom font as its preview text, resolving it on select", async () => {
+      vi.spyOn(document.fonts, "check").mockReturnValue(false);
+      vi.spyOn(document.fonts, "load").mockResolvedValue([]);
+      const deferred = createDeferredResolver();
+      let resolvePreviewText!: (text: string) => void;
+      const { container, queryByTestId } = await render(
+        <Excalidraw
+          handleKeyboardGlobally={true}
+          fontProviders={{
+            "test.provider": {
+              icon: <span />,
+              resolve: deferred.resolver,
+              availableFonts: ["Pinned"],
+              getPreviewText: () =>
+                new Promise((resolve) => (resolvePreviewText = resolve)),
+            },
+          }}
+        />,
+      );
+      Keyboard.keyPress(KEYS.T);
+      act(() => {
+        queryByTestId("font-family-show-fonts")!.click();
+      });
+
+      const row = (await screen.findByText("Pinned")).closest("button")!;
+      await drag(row, { clientX: 16, clientY: 316 }, slotCenter(1));
+
+      await waitFor(() =>
+        expect(h.state.fontTopPicks).toEqual([
+          FONT_FAMILY.Excalifont,
+          "test.provider:Pinned",
+          FONT_FAMILY["Comic Shanns"],
+        ]),
+      );
+      const pick = container.querySelector<HTMLElement>(
+        '.FontPicker__top-picks [data-top-pick-index="1"]',
+      )!;
+      expect(pick.querySelector("svg")).toBe(null);
+      expect(pick.textContent).toBe("Aa");
+      await act(async () => resolvePreviewText("あ"));
+      expect(pick.textContent).toBe("あ");
+
+      fireEvent.click(pick);
+      expect(h.state.currentItemFontFamily).not.toBe("test.provider:Pinned");
+      await act(async () => deferred.resolve());
+      await waitFor(() =>
+        expect(h.state.currentItemFontFamily).toBe("test.provider:Pinned"),
+      );
+    });
+
+    it("refuses pinning an already pinned font", async () => {
+      await openFontPicker();
+
+      const row = document.querySelector<HTMLElement>(
+        '.dropdown-menu.fonts [title="Nunito"]',
+      )!;
+      await drag(row, { clientX: 16, clientY: 316 }, slotCenter(0));
+
+      expect(h.state.fontTopPicks).toBe(null);
+    });
+
+    it("reorders picks dragged within the strip", async () => {
+      const { container } = await openFontPicker();
+
+      const firstPick = container.querySelector<HTMLElement>(
+        '.FontPicker__top-picks [data-top-pick-index="0"]',
+      )!;
+      await drag(firstPick, slotCenter(0), slotCenter(2));
+
+      await waitFor(() =>
+        expect(h.state.fontTopPicks).toEqual([
+          FONT_FAMILY.Nunito,
+          FONT_FAMILY["Comic Shanns"],
+          FONT_FAMILY.Excalifont,
+        ]),
+      );
+      expect(getStripFamilies(container)).toEqual([
+        "Normal",
+        "Code",
+        "Hand-drawn",
+      ]);
+    });
+
+    it("pads a short customized list with unpicked defaults", async () => {
+      const { container } = await openFontPicker();
+
+      act(() => {
+        API.setAppState({ fontTopPicks: [FONT_FAMILY["Lilita One"]] });
+      });
+      await waitFor(() =>
+        expect(getStripFamilies(container)).toEqual([
+          "Lilita One",
+          "Hand-drawn",
+          "Normal",
+        ]),
+      );
+
+      // padded defaults count as pinned
+      const row = document.querySelector<HTMLElement>(
+        '.dropdown-menu.fonts [title="Nunito"]',
+      )!;
+      await drag(row, { clientX: 16, clientY: 316 }, slotCenter(0));
+      expect(h.state.fontTopPicks).toEqual([FONT_FAMILY["Lilita One"]]);
+
+      // dropping on a padded slot persists the full strip

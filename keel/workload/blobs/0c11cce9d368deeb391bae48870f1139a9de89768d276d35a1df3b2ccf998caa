@@ -1,0 +1,149 @@
+[31m+       </style></defs><g transform="translate(30.710678118654755 30.710678118654755) rotate(315 50 50)" data-id="id1[7m0[27m"><use href="#image-file_A" width="100" height="100" opacity="1"></use></g><g transform="translate(130.71067811865476 30.710678118654755) rotate(45 25 25)" data-id="id1[7m1[27m"><use href="#image-file_A" width="50" height="50" opacity="1" transform="translate(25 25) scale(-1 1) translate(-25 -25)"></use></g><g transform="translate(30.710678118654755 130.71067811865476) rotate(45 50 50)" data-id="id1[7m2[27m"><use href="#image-file_A" width="100" height="100" opacity="1" transform="translate(50 50) scale(1 -1) translate(-50 -50)"></use></g><g transform="translate(130.71067811865476 130.71067811865476) rotate(315 25 25)" data-id="id1[7m3[27m"><use href="#image-file_A" width="50" height="50" opacity="1" transform="translate(25 25) scale(-1 -1) translate(-25 -25)"></use></g></svg>"[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/export.test.tsx:[2m291:21[22m[39m
+    [90m289| [39m    // in case of regressions, save the SVG to a file and visually com…
+    [90m290| [39m    [90m// src/tests/fixtures/svg-image-exporting-reference.svg[39m
+    [90m291| [39m    [34mexpect[39m(svgText)[33m.[39m[34mtoMatchSnapshot[39m([32m`svg export output`[39m)[33m;[39m
+    [90m   | [39m                    [31m^[39m
+    [90m292| [39m  })[33m;[39m
+    [90m293| [39m})[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/67]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/FontPicker/FontPicker.test.tsx[2m > [22mFontPicker[2m > [22mkeeps scene groups free of a hover preview while fonts register
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'parentElement')[39m
+[36m [2m❯[22m getSceneGroupFonts packages/excalidraw/components/FontPicker/FontPicker.test.tsx:[2m1045:65[22m[39m
+    [90m1043| [39m      [33mArray[39m[33m.[39m[35mfrom[39m(
+    [90m1044| [39m        Array.from(document.querySelectorAll(".dropdown-menu-group-tit…
+    [90m1045| [39m          [33m.[39m[34mfind[39m((title) [33m=>[39m title[33m.[39mtextContent [33m===[39m [32m"In this scene"[39m)[33m![39m
+    [90m   | [39m                                                                [31m^[39m
+    [90m1046| [39m          [33m.[39mparentElement[33m![39m[33m.[39m[34mquerySelectorAll[39m([32m"button"[39m)[33m,[39m
+    [90m1047| [39m      )[33m.[39m[34mmap[39m((button) [33m=>[39m button[33m.[39mtextContent)[33m;[39m
+[90m [2m❯[22m packages/excalidraw/components/FontPicker/FontPicker.test.tsx:[2m1087:14[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/67]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/FontPicker/FontPicker.test.tsx[2m > [22mFontPicker[2m > [22mlist[2m > [22mlists a favorite once, below the scene's fonts
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'In this scene', 'Favorites', …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "In this scene",[39m
+[32m-   "Favorites",[39m
+[32m-   "Available fonts",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m packages/excalidraw/components/FontPicker/FontPicker.test.tsx:[2m2080:9[22m[39m
+    [90m2078| [39m          (title) [33m=>[39m title[33m.[39mtextContent[33m,[39m
+    [90m2079| [39m        )[33m,[39m
+    [90m2080| [39m      )[33m.[39m[34mtoEqual[39m([[32m"In this scene"[39m[33m,[39m [32m"Favorites"[39m[33m,[39m [32m"Available fonts"[39m])[33m;[39m
+    [90m   | [39m        [31m^[39m
+    [90m2081| [39m    })[33m;[39m
+    [90m2082| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/67]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m18 failed[39m[22m
+[2m            [22m [1m[33m91 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mcontextmenu[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for canvas > [end of test] appState 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for canvas > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for canvas > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for canvas > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] appState 2
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] element 0 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] element 0 2
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] element 1 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] number of elements 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] number of elements 2
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] redo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] redo stack 2
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] undo stack 1
+[2m            [22m   [90m·[39m contextMenu element > shows context menu for element > [end of test] undo stack 2
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mdragCreate[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 3
+[2m            [22m   [90m·[39m Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 4
+
+[2m Test Files [22m [1m[31m34 failed[39m[22m[2m | [22m[1m[32m127 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m52 failed[39m[22m[2m | [22m[1m[32m2918 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:35:24
+[2m   Duration [22m 218.52s[2m (transform 21.58s, setup 151.50s, collect 806.54s, tests 1754.41s, environment 217.55s, prepare 45.54s)[22m

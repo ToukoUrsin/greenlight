@@ -1,0 +1,81 @@
+                vectorSubtract(bottomLeft, topLeft),
+              );
+
+              // project instantDrafOffset onto leftEdge and topEdge to decompose
+              const offsetVector = vector(
+                vectorDot(instantDragOffset, topEdge),
+                vectorDot(instantDragOffset, leftEdge),
+              );
+
+              const nextCrop = {
+                ...crop,
+                x: clamp(
+                  crop.x -
+                    offsetVector[0] * Math.sign(croppingElement.scale[0]),
+                  0,
+                  image.naturalWidth - crop.width,
+                ),
+                y: clamp(
+                  crop.y -
+                    offsetVector[1] * Math.sign(croppingElement.scale[1]),
+                  0,
+                  image.naturalHeight - crop.height,
+                ),
+              };
+
+              this.app.scene.mutateElement(croppingElement, {
+                crop: nextCrop,
+              });
+
+              return true;
+            }
+          }
+        }
+
+        // Snap cache *must* be synchronously popuplated before initial drag,
+        // otherwise the first drag even will not snap, causing a jump before
+        // it snaps to its position if previously snapped already.
+        this.app.maybeCacheVisibleGaps(event, selectedElements);
+        this.app.maybeCacheReferenceSnapPoints(event, selectedElements);
+
+        const { snapOffset, snapLines } = snapDraggedElements(
+          originalElements,
+          dragOffset,
+          this.app,
+          event,
+          this.app.scene.getNonDeletedElementsMap(),
+        );
+
+        this.app.setState({ snapLines });
+
+        // when we're editing the name of a frame, we want the user to be
+        // able to select and interact with the text input
+        if (!this.app.state.editingFrame) {
+          dragSelectedElements(
+            pointerDownState,
+            selectedElements,
+            dragOffset,
+            this.app.scene,
+            snapOffset,
+            event[KEYS.CTRL_OR_CMD] ? null : this.app.getEffectiveGridSize(),
+            this.app.renderEnvironment,
+          );
+        }
+
+        this.app.setState({
+          selectedElementsAreBeingDragged: true,
+          // element is being dragged and selectionElement that was created on pointer down
+          // should be removed
+          selectionElement: null,
+        });
+
+        // We duplicate the selected element if alt is pressed on pointer move
+        if (event.altKey && !pointerDownState.hit.hasBeenDuplicated) {
+          this.app.duplicate.duplicateDraggedSelection(pointerDownState, event);
+        }
+
+        return true;
+      }
+    }
+
+    return false;

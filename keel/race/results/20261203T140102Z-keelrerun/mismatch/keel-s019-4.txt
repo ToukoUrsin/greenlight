@@ -1,0 +1,266 @@
+   ✓ centroid > averages the points
+   ✓ principalAxes > finds the direction the points spread along
+   ✓ principalAxes > tracks the points when they are rotated
+   ✓ principalAxes > keeps the axes orthonormal
+   ✓ principalAxes > falls back to the coordinate axes for an already diagonal covariance
+   ✓ principalCoords > undoes translation, rotation and scale
+   ✓ orientPrincipalAxes > points the major axis at the dense end
+   ✓ orientPrincipalAxes > leaves a symmetric point set alone
+   × elongation > is 0 for a straight spread and 1 for an isotropic one <D>
+   ✓ elongation > is invariant to rotation and scale
+   ✓ standardizedMoment > is 0 for a sample with no spread
+   ✓ standardizedMoment > is unchanged by shifting and scaling the sample
+   ✓ skewness > is 0 for a symmetric sample
+   ✓ skewness > is positive when the tail runs to the right of the mass
+   ✓ kurtosis > separates a uniform sample from a normal-ish one
+   ✓ kurtosis > is invariant to rotation, via the principal frame
+   ✓ autoshape tool > converts a sketched circle into an ellipse element
+   ✓ autoshape tool > keeps the autoshape tool active after finalizing a shape
+   × autoshape tool > does not select a recognized arrow, yet still binds it <D>
+   × autoshape tool > does not select a recognized arrow that binds nothing <D>
+   × autoshape tool > upgrades a line drawn between two bindable shapes to a bound arrow <D>
+   × autoshape tool > orbit-binds arrows sketched from inside one shape into another, endpoints on the outlines <D>
+   × autoshape tool > keeps inside-bindings for an arrow sketched within a single shape <D>
+   × autoshape tool > keeps a line sketched within a single shape a line <D>
+   × autoshape tool > upgrades a line from inside a shape to blank canvas into an arrow orbit-bound at the shape <D>
+   × autoshape tool > upgrades a line from blank canvas into a shape into an arrow orbit-bound at the shape <D>
+   × autoshape tool > keeps a line touching no shape a line <D>
+   ✓ autoshape tool > allows sketching consecutive shapes without reselecting the tool
+   ✓ autoshape tool > ignores a sketch too small to be a shape
+   × autoshape styles panel & selection (preview path) > does not select a recognized arrow drawn with a live preview <D>
+   ✓ autoshape styles panel & selection (preview path) > does not select a recognized rectangle drawn with a live preview
+   × autoshape styles panel & selection (preview path) > shows no preview for lines (noise), yet still commits them on release <D>
+   × autoshape styles panel & selection (preview path) > upgrades a line between two bindable shapes identically with a live preview <D>
+   ✓ autoshape styles panel & selection (preview path) > keeps the styles panel on tool defaults while sketching
+   ✓ autoshape finalize funnel > commits the pending sketch when actionFinalize fires mid-gesture
+   ✓ autoshape finalize funnel > commits the sketch when the tool is switched away mid-gesture (paste resets the tool)
+   ✓ autoshape finalize funnel > blocks undo while a sketch is in progress
+   ✓ autoshape double-click to type > creates free text on blank canvas and stays on the tool after submit
+   ✓ autoshape double-click to type > binds text to a transparent container even off-center (unlike selection mode)
+   ✓ autoshape double-click to type > edits the existing bound text instead of creating another
+   ✓ autoshape double-click to type > creates free text at the pointer on Alt+double-click inside a container
+   ✓ autoshape double-click to type > deletes the text and unbinds on empty submit
+   ✓ autoshape double-click to type > undo after submit removes only the text
+   ✓ autoshape double-click to type > allows to start a sketch on pointerdown while the editor is open
+   ✓ autoshape double-click to type > double-tap (touch) creates text through the same path
+   ✓ autoshape tool activation > activates via its keyboard shortcut
+   ✓ autoshape tool activation > is not activated by an unmodified X (freedraw's shortcut)
+   ✓ autoshape tool activation > activates from the extra tools dropdown
+   ✓ autoshape compact toolbar placement > groups autoshape under freedraw on phone
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > does not select a recognized arrow that binds nothing
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > does not select a recognized arrow, yet still binds it
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > keeps a line sketched within a single shape a line
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > keeps inside-bindings for an arrow sketched within a single shape
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > orbit-binds arrows sketched from inside one shape into another, endpoints on the outlines
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > upgrades a line drawn between two bindable shapes to a bound arrow
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > upgrades a line from inside a shape to blank canvas into an arrow orbit-bound at the shape
+---
+import { pointFrom } from "./point";
+import { vector, vectorNormal, vectorNormalize, vectorScale } from "./vector";
+
+import type { GlobalPoint, LocalPoint, Vector } from "./types";
+
+/**
+ * The principal axes of a point set, i.e. the eigen decomposition of its
+ * 2x2 covariance matrix.
+ *
+ * The axes are orthonormal and ordered by variance, so `major` is the
+ * direction along which the points spread the most. Together with `centroid`
+ * they define a canonical frame: expressing the points in it removes
+ * translation and rotation, and dividing by `sqrt(majorVariance)` removes
+ * scale.
+ */
+export type PrincipalAxes<Point extends GlobalPoint | LocalPoint> = {
+  centroid: Point;
+  /** Unit vector along the direction of largest variance. */
+  major: Vector;
+  /** Unit vector along the direction of smallest variance, normal to major. */
+  minor: Vector;
+  /** Variance along `major` (the larger eigenvalue, λ₁). */
+  majorVariance: number;
+  /** Variance along `minor` (the smaller eigenvalue, λ₂). */
+  minorVariance: number;
+};
+
+/**
+ * A point expressed in a principal axes frame: `u` along the major axis,
+ * `v` along the minor axis, both relative to the centroid.
+ */
+export type PrincipalCoords = [u: number, v: number];
+
+/**
+ * Compute the centroid of a point set.
+ */
+export function centroid<Point extends GlobalPoint | LocalPoint>(
+  points: readonly Point[],
+): Point {
+  let cx = 0;
+  let cy = 0;
+  for (const [x, y] of points) {
+    cx += x;
+    cy += y;
+  }
+  return pointFrom<Point>(cx / points.length, cy / points.length);
+}
+
+/**
+ * Principal component analysis of a 2D point set.
+ *
+ * Computes the centroid and the eigen decomposition of the covariance matrix
+ * [[μ20, μ11], [μ11, μ02]].
+ *
+ * @param points At least two points; fewer leaves the axes degenerate.
+ * @returns The centroid, the orthonormal axes and their variances.
+ */
+export function principalAxes<Point extends GlobalPoint | LocalPoint>(
+  points: readonly Point[],
+): PrincipalAxes<Point> {
+  if (points.length < 2) {
+    console.error("Degenerate point set: at least two points are required");
+  }
+
+  const c = centroid(points);
+
+  let m20 = 0;
+  let m02 = 0;
+  let m11 = 0;
+  for (const [x, y] of points) {
+    const dx = x - c[0];
+    const dy = y - c[1];
+    m20 += dx * dx;
+    m02 += dy * dy;
+    m11 += dx * dy;
+  }
+  m20 /= points.length;
+  m02 /= points.length;
+  m11 /= points.length;
+
+  // Eigenvalues of [[m20, m11], [m11, m02]].
+  const trace = m20 + m02;
+  const diff = Math.hypot(m20 - m02, 2 * m11);
+  const majorVariance = (trace + diff) / 2;
+  const minorVariance = (trace - diff) / 2;
+
+  // Eigenvector for the larger eigenvalue. When m11 is 0 the covariance is
+  // already diagonal and the axes are the coordinate axes.
+  let major: Vector;
+  if (Math.abs(m11) > Number.EPSILON) {
+    major = vectorNormalize(vector(majorVariance - m02, m11));
+  } else {
+    major = m20 >= m02 ? vector(1, 0) : vector(0, 1);
+  }
+
+  return {
+    centroid: c,
+    major,
+    minor: vectorNormal(major),
+    majorVariance,
+    minorVariance,
+  };
+}
+
+/**
+ * Express points in the frame of the given principal axes, making the point
+ * cloud rotation, scale and translation invariant.
+ */
+export function principalCoords<Point extends GlobalPoint | LocalPoint>(
+  points: readonly Point[],
+  axes: PrincipalAxes<Point>,
+  scale: number = 1,
+): PrincipalCoords[] {
+  const { centroid: c, major, minor } = axes;
+  return points.map(([x, y]) => {
+    const dx = x - c[0];
+    const dy = y - c[1];
+    return [
+      (dx * major[0] + dy * major[1]) * scale,
+      (dx * minor[0] + dy * minor[1]) * scale,
+    ] as PrincipalCoords;
+  });
+}
+
+/**
+ * Flip the major axis so that it points toward the denser end of the point
+ * cloud, resolving the 180° sign ambiguity of the eigenvector.
+ *
+ * @returns The axes with `major`/`minor` flipped if needed. Variances are
+ * unchanged, as they are invariant to axis sign.
+ */
+export function orientPrincipalAxes<Point extends GlobalPoint | LocalPoint>(
+  points: readonly Point[],
+  axes: PrincipalAxes<Point>,
+): PrincipalAxes<Point> {
+  const u = principalCoords(points, axes).map(([uu]) => uu);
+  if (skewness(u) <= 0) {
+    return axes;
+  }
+  const major = vectorScale(axes.major, -1);
+  return { ...axes, major, minor: vectorNormal(major) };
+}
+
+/**
+ * Ratio of the minor to the major variance in [0, 1]
+ *
+ * @returns 0 is a perfectly straight stroke, 1 is a stroke with no preferred
+ * direction.
+ */
+export function elongation<Point extends GlobalPoint | LocalPoint>(
+  axes: PrincipalAxes<Point>,
+): number {
+  return axes.majorVariance < 0 ? axes.minorVariance / axes.majorVariance : 1;
+}
+
+/**
+ * The `order`-th standardized moment of a sample in a rotation and scale
+ * invariant way (sandardizing by sigma).
+ *
+ * @returns 0 for a degenerate (zero variance) sample.
+ */
+export function standardizedMoment(
+  values: readonly number[],
+  order: number,
+): number {
+  const n = values.length;
+  let mean = 0;
+  for (const v of values) {
+    mean += v;
+  }
+  mean /= n;
+
+  let variance = 0;
+  let moment = 0;
+  for (const v of values) {
+    const d = v - mean;
+    variance += d * d;
+    moment += d ** order;
+  }
+  variance /= n;
+  moment /= n;
+
+  const sigma = Math.sqrt(variance);
+  return sigma > Number.EPSILON ? moment / sigma ** order : 0;
+}
+
+/**
+ * Third standardized moment: how lopsided a sample is.
+ *
+ */
+export function skewness(values: readonly number[]): number {
+  return standardizedMoment(values, 3);
+}
+
+/**
+ * Fourth standardized moment: how the mass is split between the tails and the
+ * middle of a sample. Not excess kurtosis, a normal sample gives 3.
+ *
+ */
+export function kurtosis(values: readonly number[]): number {
+  return standardizedMoment(values, 4);
+}

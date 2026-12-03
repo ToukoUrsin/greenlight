@@ -1,0 +1,149 @@
+    [90m289| [39m
+    [90m290| [39m    [34mexpect[39m(createdElement[33m?.[39mframeId)[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m291| [39m    [34mexpect[39m(h[33m.[39melements[33m.[39m[34mmap[39m((element) [33m=>[39m element[33m.[39mid))[33m.[39m[34mtoEqual[39m([
+    [90m292| [39m      frame[33m.[39mid[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/43]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/frame.test.tsx[2m > [22madding elements to frames[2m > [22mdragging elements into the frame[2m > [22mshould not drag an element into a frame behind a non-frame element
+[31m[1mAssertionError[22m: expected 'id0' to be null // Object.is equality[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+"id0"
+
+[36m [2m❯[22m packages/excalidraw/tests/element/frame.test.tsx:[2m1134:29[22m[39m
+    [90m1132| [39m      mouse[33m.[39m[34mupAt[39m([34m20[39m[33m,[39m [34m20[39m)[33m;[39m
+    [90m1133| [39m
+    [90m1134| [39m      [34mexpect[39m(rect2[33m.[39mframeId)[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m1135| [39m    })[33m;[39m
+    [90m1136| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/43]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/frame.test.tsx[2m > [22marrows in frames[2m > [22mshould take an arrow out of its frame when what it's bound to in it leaves it
+[31m[1mAssertionError[22m: expected 'id426' to be null // Object.is equality[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+"id426"
+
+[36m [2m❯[22m packages/excalidraw/tests/element/frame.test.tsx:[2m1667:27[22m[39m
+    [90m1665| [39m    mouse[33m.[39m[34mup[39m()[33m;[39m
+    [90m1666| [39m
+    [90m1667| [39m    [34mexpect[39m(rectA[33m.[39mframeId)[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m   | [39m                          [31m^[39m
+    [90m1668| [39m    [34mexpect[39m(arrow[33m.[39mstartBinding[33m?.[39melementId)[33m.[39m[34mtoBe[39m(rectA[33m.[39mid)[33m;[39m
+    [90m1669| [39m    [34mexpect[39m(arrow[33m.[39mframeId)[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/43]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/linearElementEditor.test.tsx[2m > [22mTest Linear Elements[2m > [22mTest bound text element[2m > [22mdragging the label along the arrow[2m > [22mgrabs an elbow arrow's label lying over an intermediate route point
+[31m[1mAssertionError[22m: expected 0.5 not to be 0.5 // Object.is equality[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/linearElementEditor.test.tsx:[2m1921:15[22m[39m
+    [90m1919| [39m        [34mexpect[39m(
+    [90m1920| [39m          (h.elements[1] as ExcalidrawTextElementWithContainer).labelP…
+    [90m1921| [39m        )[33m.[39mnot[33m.[39m[34mtoBe[39m([34m0.5[39m)[33m;[39m
+    [90m   | [39m              [31m^[39m
+    [90m1922| [39m      })[33m;[39m
+    [90m1923| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/43]⎯[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Unhandled Errors [27m[22m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: Element being dragged must exist in the scene[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m LinearElementEditor.handlePointDragging packages/element/src/linearElementEditor.ts:[2m529:5[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9215:48[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+[90m [2m❯[22m innerInvokeEventListeners node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m350:25[22m[39m
+[90m [2m❯[22m invokeEventListeners node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m286:3[22m[39m
+[90m [2m❯[22m HTMLCanvasElementImpl._dispatch node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m233:9[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mmoves the click-to-place preview inside when Alt is pressed without moving[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: Element being dragged must exist in the scene[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m LinearElementEditor.handlePointDragging packages/element/src/linearElementEditor.ts:[2m529:5[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9215:48[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m32:7[22m[39m
+[90m [2m❯[22m ret packages/excalidraw/tests/helpers/mocks.ts:[2m17:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+[90m [2m❯[22m innerInvokeEventListeners node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m350:25[22m[39m
+[90m [2m❯[22m invokeEventListeners node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m286:3[22m[39m
+[90m [2m❯[22m HTMLCanvasElementImpl._dispatch node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m233:9[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mmoves the click-to-place preview inside when Alt is pressed without moving[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+
+[31m⎯⎯⎯⎯⎯[1m[7m Uncaught Exception [27m[22m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: Arrow element should exist if selectedLinearElement is set[39m
+[36m [2m❯[22m Proxy.invariant packages/common/src/utils.ts:[2m857:11[22m[39m
+    [90m855| [39mexport function invariant(condition: any, message: string): asserts co…
+    [90m856| [39m  [35mif[39m ([33m![39mcondition) {
+    [90m857| [39m    [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m          [31m^[39m
+    [90m858| [39m  }
+    [90m859| [39m}
+[90m [2m❯[22m Object.perform packages/excalidraw/actions/actionFinalize.tsx:[2m77:7[22m[39m
+[90m [2m❯[22m ActionManager.executeAction packages/excalidraw/actions/manager.tsx:[2m176:25[22m[39m
+[90m [2m❯[22m packages/excalidraw/components/App.tsx:[2m9791:32[22m[39m
+[90m [2m❯[22m Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:[2m411:14[22m[39m
+[90m [2m❯[22m packages/excalidraw/reactUtils.ts:[2m16:5[22m[39m
+[90m [2m❯[22m callTheUserObjectsOperation node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:[2m26:30[22m[39m
+[90m [2m❯[22m innerInvokeEventListeners node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m350:25[22m[39m
+[90m [2m❯[22m invokeEventListeners node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m286:3[22m[39m
+[90m [2m❯[22m HTMLCanvasElementImpl._dispatch node_modules/.pnpm/jsdom@22.1.0_supports-color@9.4.0/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:[2m233:9[22m[39m
+
+[31mThis error originated in "[1mpackages/excalidraw/tests/element/elbowArrow.test.tsx[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe latest test that might've caused the error is "[1mmoves the click-to-place preview inside when Alt is pressed without moving[22m". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m            [22m [1m[33m3 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mregressionTests[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] undo stack 1
+
+[2m Test Files [22m [1m[31m14 failed[39m[22m[2m | [22m[1m[32m147 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m42 failed[39m[22m[2m | [22m[1m[32m2928 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m     Errors [22m [1m[31m3 errors[39m[22m
+[2m   Start at [22m 10:45:56
+[2m   Duration [22m 42.18s[2m (transform 8.42s, setup 28.45s, collect 190.68s, tests 321.70s, environment 40.81s, prepare 9.03s)[22m

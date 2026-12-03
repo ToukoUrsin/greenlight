@@ -1,0 +1,49 @@
+<template>
+<style>
+@font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:400 900;font-style:normal}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500}
+#root{position:absolute;inset:0;overflow:hidden;background:#0B0D0C;font-family:'Schibsted Grotesk',sans-serif;color:#F3F1EA}
+.lay{position:absolute;inset:0;visibility:hidden}
+.media{position:absolute;overflow:hidden;transform-origin:50% 50%}
+.media video,.media img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.mono{font-family:'Plex Mono GL',monospace;font-weight:500;font-variant-numeric:tabular-nums}
+.T{font-weight:750;letter-spacing:-0.028em;line-height:1.04;margin:0;white-space:nowrap}
+.chip{position:absolute;left:96px;top:64px;display:flex;align-items:center;gap:16px;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:14px 22px 14px 18px;visibility:hidden}
+.chip i{width:16px;height:16px;border-radius:50%;background:#2BE47A;box-shadow:0 0 14px rgba(43,228,122,.55)}
+.chip b{font-family:'Plex Mono GL',monospace;font-weight:500;font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#F3F1EA}
+.chip span{font-size:28px;font-weight:500;color:#A9ADA6}
+.fact{position:absolute;left:96px;font-family:'Plex Mono GL',monospace;font-weight:500;font-size:28px;letter-spacing:.02em;color:#F3F1EA;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:12px 20px;visibility:hidden;white-space:nowrap}
+.fact em{font-style:normal;color:#2BE47A}
+.tok{font-family:'Plex Mono GL',monospace;color:#E4B62B;border:1px dashed #E4B62B;border-radius:4px;padding:0 .25em;font-size:.72em;letter-spacing:0;vertical-align:.1em}
+.T .tok{font-size:.26em;vertical-align:middle}
+.ph{position:absolute;inset:0;background:#121514;border:3px dashed #E4B62B;border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:28px;text-align:center}
+.ph b{font-family:'Plex Mono GL',monospace;font-weight:500;font-size:30px;letter-spacing:.06em;color:#E4B62B;text-transform:uppercase}
+.ph span{font-size:26px;line-height:1.3;color:#A9ADA6;max-width:92%}
+.ph small{font-family:'Plex Mono GL',monospace;font-size:20px;color:#737A74;max-width:92%;word-break:break-all}
+.test{position:absolute;font-family:'Plex Mono GL',monospace;font-size:28px;letter-spacing:.04em;color:#E4B62B;visibility:hidden;white-space:nowrap}
+.sweep{position:absolute;top:0;left:0;width:4px;height:1080px;background:#2BE47A;box-shadow:0 0 28px 6px rgba(43,228,122,.55);opacity:0}
+.standin{position:absolute;right:10px;top:10px;font-family:'Plex Mono GL',monospace;font-size:20px;letter-spacing:.06em;color:#04140B;background:#E4B62B;padding:3px 10px;border-radius:2px;z-index:5}
+.frame916{position:absolute;border-radius:10px;border:1px solid #262B28;overflow:hidden;background:#121514}
+.lc{position:absolute;border:3px solid transparent;border-radius:8px;box-sizing:border-box;overflow:hidden}.lc-d{position:absolute;inset:0;background:#0B0D0C;opacity:0}.ls{position:absolute;text-align:center;visibility:hidden}.ls b{display:block;font-size:46px;color:#F3F1EA}.ls span{display:block;font-size:23px;letter-spacing:.08em;margin-top:2px;opacity:0}.la{position:absolute;width:840px;visibility:hidden}.la .T{font-size:112px}.la .l{font-size:30px;line-height:1.3;color:#A9ADA6;margin-top:10px}#learn-strip{left:108px;top:150px;width:1704px;height:470px}#learn-ha{position:absolute;left:96px;top:764px;font-size:52px;font-weight:750;letter-spacing:-0.025em;visibility:hidden;white-space:nowrap}#learn-sa{top:884px}#learn-hb{position:absolute;left:96px;top:140px;font-size:48px;font-weight:750;letter-spacing:-0.025em;white-space:nowrap}.lm{position:absolute;left:96px;width:1200px;height:74px;border-top:1px solid #262B28;visibility:hidden}.lm i{position:absolute;left:4px;top:30px;width:14px;height:14px;border-radius:50%;background:#737A74}.lm i.ft{background:#2BE47A;box-shadow:0 0 12px rgba(43,228,122,.6)}.lm b{position:absolute;left:40px;top:20px;font-size:27px}.lm .g{position:absolute;left:300px;top:20px;font-size:27px;color:#A9ADA6;white-space:nowrap}.lm .w{position:absolute;left:600px;top:20px;font-size:27px;white-space:nowrap}.lm em{position:absolute;right:0;top:20px;font-style:normal;font-size:27px;color:#A9ADA6}#learn-txt{position:absolute;left:1352px;width:472px;visibility:hidden}#learn-txt .T{font-size:46px;white-space:normal;line-height:1.08}#learn-txt p{font-size:27px;line-height:1.35;color:#A9ADA6;margin:18px 0 0}.learn-cap{position:absolute;text-align:center;font-size:20px;letter-spacing:.06em;color:#A9ADA6}#learn-honest{left:96px}
+</style>
+<div id="root" data-composition-id="learn" data-width="1920" data-height="1080" data-duration="20.000">
+<div class="lay" id="learn-A"><div id="learn-ha" style="top:150px">It studies real ads, and how long each one ran</div><div class="la" id="learn-f0" style="left:96px;top:300px"><div class="T mono">2844</div><div class="l">shots cut from real video ads in Meta's Ad Library</div></div><div class="la" id="learn-f1" style="left:996px;top:300px"><div class="T mono">507</div><div class="l">usable shots, from 160 small brands</div></div><div class="la" id="learn-f2" style="left:96px;top:550px"><div class="T mono" style="color:#2BE47A">417</div><div class="l">from ads that ran 30 days or more · median 196 days</div></div><div class="la" id="learn-f3" style="left:996px;top:550px"><div class="T mono">90</div><div class="l">from ads stopped within a week · median 3 days</div></div><div class="fact" id="learn-sa" style="top:830px">Label: how long each ad ran. No language model picks. Round 2 adds 1696 businesses found with Keenable.</div></div>
+<div class="lay" id="learn-B"><div id="learn-hb">5 Verda machines ran the fine-tune · $52.92/h</div><div class="lm" id="learn-r0" style="top:236px"><i class="ft"></i><b class="mono">arctic-ads</b><span class="g">1x B200</span><span class="w" style="color:#2BE47A">LoRA P, evaluation</span><em class="mono">$10.19/h</em></div><div class="lm" id="learn-r1" style="top:310px"><i class="ft"></i><b class="mono">arctic-ads2</b><span class="g">1x B200</span><span class="w" style="color:#2BE47A">LoRA N, evaluation</span><em class="mono">$10.19/h</em></div><div class="lm" id="learn-r2" style="top:384px"><i class="ft"></i><b class="mono">arctic-ads3</b><span class="g">1x B200</span><span class="w" style="color:#2BE47A">round 2</span><em class="mono">$10.19/h</em></div><div class="lm" id="learn-r3" style="top:458px"><i class="ft"></i><b class="mono">arctic-ads4</b><span class="g">4x RTX PRO 6000</span><span class="w" style="color:#2BE47A">scrape, cut, LoRA C / R /…</span><em class="mono">$12.16/h</em></div><div class="lm" id="learn-r4" style="top:532px"><i class="ft"></i><b class="mono">arctic-ads5</b><span class="g">1x B200</span><span class="w" style="color:#2BE47A">DPO and KTO</span><em class="mono">$10.19/h</em></div><div class="frame916" style="left:1352px;top:150px;width:226px;height:402px"><div class="media" style="inset:0"><video id="learn-v0" class="clip" src="assets/footage/lora-v0.mp4" data-start="9.633" data-duration="10.367" data-media-start="0.000" data-track-index="0" muted playsinline></video></div></div><div class="frame916" style="left:1598px;top:150px;width:226px;height:402px"><div class="media" style="inset:0"><video id="learn-v1" class="clip" src="assets/footage/lora-v1.mp4" data-start="9.633" data-duration="10.367" data-media-start="0.000" data-track-index="0" muted playsinline></video></div></div><div class="learn-cap mono" style="left:1352px;top:564px;width:226px">BASE MODEL</div><div class="learn-cap mono" style="left:1598px;top:564px;width:226px;color:#2BE47A">OUR ADS LORA</div><div id="learn-txt" style="top:630px"><div class="T">Fine-tuned on Verda in 15 min</div><p>70 shots from ads that ran long, $2.81 of GPU time. 24 held-out shots: no gain beyond the noise yet. 102 clips of 40 unseen brands: none of 12 fine-tunes beat chance (best AUC 0.51).</p></div><div class="test" id="learn-honest" style="top:634px">how long an ad ran stands in for sales</div></div>
+<div class="chip" id="learn-chip" style=""><i></i><b>04 Learn</b><span>Fine-tuned on real ads, labelled by how long they ran</span></div>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const E='expo.out';
+const show=(s,t)=>tl.set(s,{visibility:'visible',opacity:1},t);
+const hide=(s,t)=>tl.set(s,{visibility:'hidden',opacity:0},t);
+const rise=(s,t,d=0.42,y=24)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0,y:y},{opacity:1,y:0,duration:d,ease:E},t)};
+const fade=(s,t,d=0.3)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0},{opacity:1,duration:d,ease:'power2.out'},t)};
+const out=(s,t,d=0.25)=>{tl.to(s,{opacity:0,duration:d,ease:'power2.in'},t-d);tl.set(s,{visibility:'hidden'},t)};
+const push=(s,t0,t1,a=1,b=1.04)=>tl.fromTo(s,{scale:a},{scale:b,duration:t1-t0,ease:'none'},t0);
+show('#learn-A',0);rise('#learn-chip',0.35);rise('#learn-ha',0.5);rise('#learn-f0',2.249,0.4,16);rise('#learn-f1',2.949,0.4,16);rise('#learn-f2',3.649,0.4,16);rise('#learn-f3',4.349,0.4,16);rise('#learn-sa',5.249,0.42,16);hide('#learn-A',9.633);hide('#learn-chip',9.633);show('#learn-B',9.633);rise('#learn-r0',9.733,0.35,14);rise('#learn-r1',9.823,0.35,14);rise('#learn-r2',9.913,0.35,14);rise('#learn-r3',10.003,0.35,14);rise('#learn-r4',10.093,0.35,14);rise('#learn-txt',9.933);tl.set('#learn-honest',{visibility:'visible'},10.833);
+tl.set({}, {}, 20.000);
+window.__timelines["learn"] = tl;
+</script>
+</template>

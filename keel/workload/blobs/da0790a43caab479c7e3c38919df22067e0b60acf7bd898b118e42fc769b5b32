@@ -1,0 +1,38 @@
+packages/common/src/constants.ts:673:export const LIBRARY_DISABLED_TYPES = new Set([
+packages/excalidraw/actions/actionAddToLibrary.ts:1:import { LIBRARY_DISABLED_TYPES, randomId } from "@excalidraw/common";
+packages/excalidraw/actions/actionAddToLibrary.ts:20:    for (const type of LIBRARY_DISABLED_TYPES) {
+packages/excalidraw/components/LibraryMenu.tsx:11:  LIBRARY_DISABLED_TYPES,
+packages/excalidraw/components/LibraryMenu.tsx:95:          for (const type of LIBRARY_DISABLED_TYPES) {
+8-} from "react";
+9-
+10-import {
+11:  LIBRARY_DISABLED_TYPES,
+12-  randomId,
+13-  isShallowEqual,
+14-  KEYS,
+15-  isWritableElement,
+16-  addEventListener,
+17-  EVENT,
+18-  CLASSES,
+19-} from "@excalidraw/common";
+20-
+21-import type {
+22-  ExcalidrawElement,
+23-  NonDeletedExcalidrawElement,
+--
+92-          libraryItems: LibraryItems,
+93-        ) => {
+94-          trackEvent("element", "addToLibrary", "ui");
+95:          for (const type of LIBRARY_DISABLED_TYPES) {
+96-            if (processedElements.some((element) => element.type === type)) {
+97-              return setAppState({
+98-                errorMessage: t(`errors.libraryElementTypeError.${type}`),
+99-              });
+100-            }
+101-          }
+102-          const nextItems: LibraryItems = [
+103-            {
+104-              status: "unpublished",
+105-              elements: processedElements,
+106-              id: randomId(),
+107-              created: Date.now(),

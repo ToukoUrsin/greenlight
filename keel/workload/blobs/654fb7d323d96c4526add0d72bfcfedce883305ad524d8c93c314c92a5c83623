@@ -1,0 +1,67 @@
+98-    );
+99-  });
+100-
+101:  describe("Test gridModeEnabled prop", () => {
+102:    it('should show grid mode in context menu when gridModeEnabled is "undefined"', async () => {
+103-      const { container } = await render(<Excalidraw />);
+104:      expect(h.state.gridModeEnabled).toBe(false);
+105-
+106-      expect(
+107-        container.getElementsByClassName("disable-zen-mode--visible").length,
+108-      ).toBe(0);
+109-      fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+110-        button: 2,
+111-        clientX: 1,
+112-        clientY: 1,
+113-      });
+114-      const contextMenu = document.querySelector(".context-menu");
+115-      fireEvent.click(queryByText(contextMenu as HTMLElement, "Toggle grid")!);
+116:      expect(h.state.gridModeEnabled).toBe(true);
+117-    });
+118-
+119:    it('should not show grid mode in context menu when gridModeEnabled is not "undefined"', async () => {
+120-      const { container } = await render(
+121:        <Excalidraw gridModeEnabled={false} />,
+122-      );
+123:      expect(h.state.gridModeEnabled).toBe(false);
+124-
+125-      expect(
+126-        container.getElementsByClassName("disable-zen-mode--visible").length,
+127-      ).toBe(0);
+128-      fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+129-        button: 2,
+130-        clientX: 1,
+131-        clientY: 1,
+132-      });
+133-      const contextMenu = document.querySelector(".context-menu");
+134-      expect(queryByText(contextMenu as HTMLElement, "Show grid")).toBe(null);
+135:      expect(h.state.gridModeEnabled).toBe(false);
+136-    });
+137-  });
+138-
+139-  describe("Test UIOptions prop", () => {
+140-    describe("Test canvasActions", () => {
+141-      it('should render menu with default items when "UIOPtions" is "undefined"', async () => {
+142-        const { container } = await render(
+143-          <Excalidraw UIOptions={undefined} />,
+144-        );
+145-        //open menu
+146-        toggleMenu(container);
+147-        expect(queryByTestId(container, "dropdown-menu")).toMatchSnapshot();
+148-      });
+149-
+150-      it("should hide clear canvas button when clearCanvas is false", async () => {
+151-        const { container } = await render(
+152-          <Excalidraw UIOptions={{ canvasActions: { clearCanvas: false } }} />,
+153-        );
+154-        //open menu
+155-        toggleMenu(container);
+156-        expect(queryByTestId(container, "clear-canvas-button")).toBeNull();
+157-      });
+158-
+159-      it("should hide export button when export is false", async () => {
+160-        const { container } = await render(
+packages/excalidraw/actions/types.ts:191:  predicate?: (
+packages/excalidraw/actions/types.ts:213:        predicate?: (
+957:   * out into its own predicate.)
+1005:   * trivially since view mode implies they're not active; this predicate only

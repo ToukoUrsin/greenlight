@@ -1,0 +1,58 @@
++             "y": -50,
++           },
++           "inserted": {
++             "isDeleted": true,
++             "version": 1,
++           },
++         },
++       },
++       "updated": {},
++     },
++     "id": "id3",
++   },
++ ]
+ ❯ Module.checkpointHistory packages/excalidraw/tests/test-utils.ts:416:5
+    414|       },
+    415|     })),
+    416|   ).toMatchSnapshot(`[${name}] undo stack`);
+       |     ^
+    417|
+    418|   expect(
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:110:3
+ ❯ packages/excalidraw/tests/history.test.tsx:145:5
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/39]⎯
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should update bound element points when rectangle was remotely moved and arrow is added back through the history
+Error: Snapshot `history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should update bound element points when rectangle was remotely moved and arrow is added back through the history > [end of test] number of renders 1` mismatched
+Expected: "10"
+Received: "12"
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:90:47
+     88|
+     89| const checkpoint = (name: string) => {
+     90|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     91|     `[${name}] number of renders`,
+     92|   );
+ ❯ packages/excalidraw/tests/history.test.tsx:145:5
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/39]⎯
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > multiplayer undo/redo > conflicts in frames and their children > should not rebind frame child with frame when frame was remotely deleted and frame child is added back through the history
+Error: Snapshot `history > multiplayer undo/redo > conflicts in frames and their children > should not rebind frame child with frame when frame was remotely deleted and frame child is added back through the history  > [end of test] number of renders 1` mismatched
+Expected: "7"
+Received: "13"
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:90:47
+     88|
+     89| const checkpoint = (name: string) => {
+     90|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     91|     `[${name}] number of renders`,
+     92|   );
+ ❯ packages/excalidraw/tests/history.test.tsx:145:5
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/39]⎯
+  Snapshots  39 failed
+             4 obsolete
+             ↳ packages/excalidraw/tests/history.test.tsx
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] element 1 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] element 2 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] redo stack 1
+               · history > multiplayer undo/redo > should redraw arrows on undo > [end of test] undo stack 1
+ Test Files  1 failed | 2 passed (3)
+      Tests  39 failed | 120 passed | 1 skipped (160)

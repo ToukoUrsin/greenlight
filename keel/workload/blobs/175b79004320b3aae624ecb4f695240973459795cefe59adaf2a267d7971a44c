@@ -1,0 +1,100 @@
+     1	import clsx from "clsx";
+     2	
+     3	import { Fragment } from "react";
+     4	
+     5	import { Button } from "../Button";
+     6	import Spinner from "../Spinner";
+     7	
+     8	import type { ReactNode } from "react";
+     9	
+    10	export type TTDPanelAction = {
+    11	  label: string;
+    12	  action?: () => void;
+    13	  icon?: ReactNode;
+    14	  variant: "button" | "link" | "rateLimit";
+    15	  disabled?: boolean;
+    16	  className?: string;
+    17	};
+    18	
+    19	interface TTDDialogPanelProps {
+    20	  label?: string | ReactNode;
+    21	  children: ReactNode;
+    22	  panelActions?: TTDPanelAction[];
+    23	  onTextSubmitInProgess?: boolean;
+    24	  renderTopRight?: () => ReactNode;
+    25	  renderSubmitShortcut?: () => ReactNode;
+    26	  className?: string;
+    27	  panelActionJustifyContent?:
+    28	    | "flex-start"
+    29	    | "flex-end"
+    30	    | "center"
+    31	    | "space-between"
+    32	    | "space-around"
+    33	    | "space-evenly";
+    34	}
+    35	
+    36	export const TTDDialogPanel = ({
+    37	  label,
+    38	  children,
+    39	  panelActions = [],
+    40	  onTextSubmitInProgess,
+    41	  renderTopRight,
+    42	  renderSubmitShortcut,
+    43	  className,
+    44	  panelActionJustifyContent = "flex-start",
+    45	}: TTDDialogPanelProps) => {
+    46	  const renderPanelAction = (panelAction: TTDPanelAction) => {
+    47	    if (panelAction?.variant === "link") {
+    48	      return (
+    49	        <button
+    50	          className={clsx(
+    51	            "ttd-dialog-panel-action-link",
+    52	            panelAction.className,
+    53	          )}
+    54	          onClick={panelAction.action}
+    55	          disabled={panelAction?.disabled || onTextSubmitInProgess}
+    56	          type="button"
+    57	        >
+    58	          {panelAction.label}
+    59	          {panelAction.icon && (
+    60	            <span className="ttd-dialog-panel-action-link__icon">
+    61	              {panelAction.icon}
+    62	            </span>
+    63	          )}
+    64	        </button>
+    65	      );
+    66	    }
+    67	
+    68	    if (panelAction?.variant === "button") {
+    69	      return (
+    70	        <Button
+    71	          className={clsx("ttd-dialog-panel-button", panelAction.className)}
+    72	          onSelect={panelAction.action ? panelAction.action : () => {}}
+    73	          disabled={panelAction?.disabled || onTextSubmitInProgess}
+    74	        >
+    75	          <div className={clsx({ invisible: onTextSubmitInProgess })}>
+    76	            {panelAction?.label}
+    77	            {panelAction?.icon && <span>{panelAction.icon}</span>}
+    78	          </div>
+    79	          {onTextSubmitInProgess || <Spinner />}
+    80	        </Button>
+    81	      );
+    82	    }
+    83	
+    84	    if (panelAction?.variant === "rateLimit") {
+    85	      return (
+    86	        <div
+    87	          className={clsx(
+    88	            "ttd-dialog-panel__rate-limit",
+    89	            panelAction.className,
+    90	          )}
+    91	        >
+    92	          {panelAction.label}
+    93	        </div>
+    94	      );
+    95	    }
+    96	  };
+    97	
+    98	  return (
+    99	    <div className={clsx("ttd-dialog-panel", className)}>
+   100	      {(label || renderTopRight) && (

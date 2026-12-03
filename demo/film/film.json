@@ -1,0 +1,411 @@
+{
+ "note": "The edit of the demo film: scene starts (snapped to the beat grid by build.ts), words on screen, footage slots. Numbers are {TOKENS} resolved from ../numbers.json. No dashboard in this film (director, 13:10 EET): the ads full screen, and what the agents do, drawn from the run data itself.",
+ "total": 119.5,
+ "wall_at": 51,
+ "captions": true,
+ "scenes": [
+  {
+   "id": "cold",
+   "at": 0,
+   "snap": false
+  },
+  {
+   "id": "black",
+   "at": 6.6,
+   "snap": false
+  },
+  {
+   "id": "hunt",
+   "at": 13.5
+  },
+  {
+   "id": "factory",
+   "at": 32.3
+  },
+  {
+   "id": "wall",
+   "at": 51
+  },
+  {
+   "id": "sale",
+   "at": 66
+  },
+  {
+   "id": "learn",
+   "at": 86
+  },
+  {
+   "id": "close",
+   "at": 106
+  }
+ ],
+ "black": {
+  "lines": [
+   "Nobody asked for this ad.",
+   "No human made it.",
+   "The business hasn't seen it yet."
+  ],
+  "line_at": [
+   0,
+   1.1,
+   2.2
+  ],
+  "music_in_s": 10,
+  "sub": "A finished video ad for a business that never asked for one."
+ },
+ "hunt": {
+  "desc": "Keenable search, fetch and Time Machine",
+  "mosaic_n": 12,
+  "mosaic_skip": [
+   "myomy",
+   "opalwhiteatelier"
+  ],
+  "facts": [
+   {
+    "say": [
+     "v02",
+     "small"
+    ],
+    "text": "[[{HUNT_BUSINESSES}]] businesses found · [[{DOSSIERS}]] full dossiers, [[{US_DOSSIERS}]] in New York and Boston"
+   },
+   {
+    "say": [
+     "v03",
+     "customers"
+    ],
+    "text": "[[{REVIEWS_READ}]] real reviews read, each with its source link"
+   },
+   {
+    "say": [
+     "v03",
+     "site"
+    ],
+    "text": "Keenable Time Machine: their homepage back to [[{HISTORY_FROM_YEAR}]]"
+   },
+   {
+    "say": [
+     "v03",
+     "competitor"
+    ],
+    "text": "Longest-running competitor ad: [[{COMP_AD_DAYS}]] days"
+   }
+  ],
+  "cols": [
+   "What customers say",
+   "What their site said",
+   "What competitors run"
+  ],
+  "quotes": [
+   "e14",
+   "e12"
+  ],
+  "mosaic_us": 6
+ },
+ "factory": {
+  "desc": "An agent writes each ad as code",
+  "fact_a": "Every decision cites its evidence · {EVIDENCE_LINKS} links in this storyboard",
+  "decisions": [
+   "s1",
+   "s3",
+   "s4"
+  ],
+  "label_blocks": "BLENDER BLOCKOUT · 720p · {BLOCKOUT_RENDER_S} s to render",
+  "label_real": "[[LTX ON VERDA B200]] · {LTX_SHOT_S} s per shot",
+  "review": {
+   "before_cap": "CRITIC · {CRITIC_SCORE} / 10 · SENT BACK",
+   "before_fix": "s3",
+   "sheet_cap": "THE AGENT'S OWN REVIEW SHEET",
+   "after_cap": "KEPT"
+  },
+  "fact_c": "Cuts on the beats · reveal on the drop · {GPU_COUNT} Verda GPUs live"
+ },
+ "wall": {
+  "line": "films finished today. Each for a real business.",
+  "zoom_from": 3.3,
+  "zoom_x": -16.5,
+  "zoom_y": 0,
+  "sponsor_line": "It also made one for every sponsor in this room.",
+  "sponsors": [
+   {
+    "slot": "sponsor-creem",
+    "name": "Creem"
+   },
+   {
+    "slot": "sponsor-keenable",
+    "name": "Keenable"
+   },
+   {
+    "slot": "sponsor-boat",
+    "name": "Boat"
+   },
+   {
+    "slot": "sponsor-verda",
+    "name": "Verda"
+   }
+  ],
+  "exclude": [
+   "myomy",
+   "opalwhiteatelier"
+  ],
+  "first": "swmsweets",
+  "count": "{WALL_TILES}",
+  "studio_only": true
+ },
+ "sale": {
+  "desc": "No call, no brief, no invoice",
+  "steps": [
+   {
+    "say": [
+     "v09",
+     "private"
+    ],
+    "text": "One private link|The ad, watermarked"
+   },
+   {
+    "say": [
+     "v09",
+     "wide"
+    ],
+    "text": "Vertical and wide|Both formats, with sound"
+   },
+   {
+    "say": [
+     "v10",
+     "seventy"
+    ],
+    "text": "Buy the ad, EUR 79.20|EUR 99 after 48 h · CREEM checkout"
+   },
+   {
+    "say": [
+     "v11",
+     "watermark"
+    ],
+    "text": "Paid. Watermark off.|Both files, licence key"
+   }
+  ],
+  "paid": "PAID · unlocked in {WEBHOOK_MS} ms",
+  "test_label": "test payment · CREEM sandbox"
+ },
+ "learn": {
+  "desc": "Fine-tuned on real ads, labelled by how long they ran",
+  "head_a": "It studies real ads, and how long each one ran",
+  "sub_a": "Label: how long each ad ran. No language model picks. Round 2 adds {ADS_K_BIZ} businesses found with Keenable.",
+  "cap_v0": "BASE MODEL",
+  "cap_v1": "OUR ADS LORA",
+  "headline": "Fine-tuned on Verda in {ADS_TRAIN_MIN} min",
+  "headline_running": "The fine-tune is running on Verda right now",
+  "body": "{ADS_TRAIN_P} shots from ads that ran long, {ADS_TRAIN_COST} of GPU time. {ADS_EVAL_N} held-out shots: {ADS_GATE_LINE} {ADS_PREF_N} clips of {ADS_PREF_BRANDS} unseen brands: {ADS_PREF_LINE}",
+  "honest": "how long an ad ran stands in for sales",
+  "machine_does": {
+   "ltx-serve": "LTX shots and upscaling",
+   "ltx-train": "LTX LoRA fine-tune",
+   "wan-serve": "Wan 2.2 shots",
+   "wan-train": "Wan 2.2 LoRA fine-tune",
+   "blender,audio": "Blender blockouts, beat analysis",
+   "studio,films": "Blender Cycles for the film agents"
+  },
+  "body_running": "{CANDS_SELECTED} top-scored clips are the training set. {FT_GPUS} GPUs train while {GEN_GPUS} keep making ads.",
+  "ads": {
+   "facts": [
+    {
+     "v": "{ADS_CLIPS}",
+     "l": "shots cut from real video ads in Meta's Ad Library"
+    },
+    {
+     "v": "{ADS_USABLE}",
+     "l": "usable shots, from {ADS_BRANDS} small brands"
+    },
+    {
+     "v": "{ADS_PERF}",
+     "l": "from ads that ran 30 days or more · median {ADS_PERF_DAYS} days",
+     "go": true
+    },
+    {
+     "v": "{ADS_NONPERF}",
+     "l": "from ads stopped within a week · median {ADS_NONPERF_DAYS} days"
+    }
+   ]
+  },
+  "machines": "ads"
+ },
+ "close": {
+  "reach_line": "Who to write to, and how.",
+  "reach_sub": "shown, never sent · the agent's own words",
+  "reachout": "/bulk3/runs/arctichack/biz/ryechocolates/reachout.json",
+  "made": "Made today. Measured.",
+  "numbers": [
+   {
+    "v": "{WALL_TILES}",
+    "l": "films finished today"
+   },
+   {
+    "v": "{HUNT_BUSINESSES}",
+    "l": "businesses found"
+   },
+   {
+    "v": "{GPU_JOBS}",
+    "l": "GPU jobs on Verda"
+   },
+   {
+    "v": "€99",
+    "l": "to buy one · €79.20 in the first 48 h"
+   }
+  ],
+  "row": "{GPU_COUNT} Verda GPUs · {GPU_HOURS} GPU-hours of jobs · {KEENABLE_CALLS} Keenable calls · {STUDIO_FILMS} films started by film agents",
+  "tagline": "The ad is already made.",
+  "url": "{WEB_URL}"
+ },
+ "mix": {
+  "note": "bed level per stretch: v with no voice, d under the voice. The bed is quiet before the drop and full after it.",
+  "levels": [
+   {
+    "from": "black",
+    "v": 1,
+    "d": 0.6
+   },
+   {
+    "from": "wall",
+    "v": 0.72,
+    "d": 0.24
+   },
+   {
+    "from": "sale",
+    "v": 0.3,
+    "d": 0.13
+   },
+   {
+    "from": "learn",
+    "v": 0.36,
+    "d": 0.13
+   },
+   {
+    "from": "close",
+    "v": 0.4,
+    "d": 0.15
+   },
+   {
+    "from": "close",
+    "plus": 9.2,
+    "v": 0.75,
+    "d": 0.3
+   }
+  ]
+ },
+ "slots": [
+  {
+   "id": "cold-ad",
+   "what": "The cold-open ad for a real Helsinki business, 16:9 master with the 9:16 ad centred, sound on",
+   "from": "bun demo/film/prep.ts ad kaffaroastery cold-ad  (RUNS/biz/kaffaroastery/final.mp4 is the studio film since 11:21 UTC)"
+  },
+  {
+   "id": "blockout-1",
+   "what": "Grey Blender blockout, shot 1",
+   "from": "bun demo/film/prep.ts wipe naritea s1 1  (RUNS/biz/<slug>/blockout/<id>/blockout.mp4)"
+  },
+  {
+   "id": "ltx-1",
+   "what": "The same shot after LTX on Verda",
+   "from": "bun demo/film/prep.ts wipe naritea s1 1  (RUNS/biz/<slug>/shots/<id>.mp4)"
+  },
+  {
+   "id": "blockout-2",
+   "what": "Grey Blender blockout, shot 2",
+   "from": "bun demo/film/prep.ts wipe kaffaroastery s2 2 --blockout RUNS/review/studio/kaffaroastery/s2_blockout.mp4 --real RUNS/review/studio/kaffaroastery/s2_ltx.mp4  (the cup shot of the cold-open ad)",
+   "optional": true
+  },
+  {
+   "id": "ltx-2",
+   "what": "The same shot after LTX on Verda",
+   "from": "same command as blockout-2",
+   "optional": true
+  },
+  {
+   "id": "blockout-3",
+   "what": "Grey Blender blockout, shot 3",
+   "from": "bun demo/film/prep.ts wipe kaisancafe s3 3",
+   "optional": true
+  },
+  {
+   "id": "ltx-3",
+   "what": "The same shot after LTX on Verda",
+   "from": "bun demo/film/prep.ts wipe kaisancafe s3 3",
+   "optional": true
+  },
+  {
+   "id": "crit-before",
+   "what": "The take the critic sent back (a frame of the first cut)",
+   "from": "bun demo/film/prep.ts frame crit-before RUNS/biz/kaffaroastery/final.fast.mp4 9.3  (the fast-mode first cut the critic scored)"
+  },
+  {
+   "id": "agent-sheet",
+   "what": "The film agent's own review sheet of its frames",
+   "from": "bun demo/film/prep.ts put agent-sheet RUNS/review/studio/kaffaroastery/r2.jpg"
+  },
+  {
+   "id": "crit-after",
+   "what": "The same shot in the cut that was kept",
+   "from": "bun demo/film/prep.ts frame crit-after RUNS/biz/kaffaroastery/final.mp4 10.5"
+  },
+  {
+   "id": "wall",
+   "what": "The grid of finished ads, cut in the film itself (4K so the pull-back stays sharp)",
+   "from": "bun demo/film/prep.ts wall  (every RUNS/biz/*/final.mp4 except sponsors and film.json wall.exclude)"
+  },
+  {
+   "id": "sponsor-creem",
+   "what": "The ad Greenlight made for Creem",
+   "from": "bun demo/film/prep.ts ad creem sponsor-creem"
+  },
+  {
+   "id": "sponsor-keenable",
+   "what": "The ad Greenlight made for Keenable",
+   "from": "bun demo/film/prep.ts ad keenable sponsor-keenable"
+  },
+  {
+   "id": "sponsor-boat",
+   "what": "The ad Greenlight made for Boat",
+   "from": "bun demo/film/prep.ts ad boat sponsor-boat"
+  },
+  {
+   "id": "sponsor-verda",
+   "what": "The ad Greenlight made for Verda",
+   "from": "bun demo/film/prep.ts ad verda sponsor-verda"
+  },
+  {
+   "id": "phone",
+   "what": "The buyer page on a phone: watermarked ad, why this ad, Greenlight it, CREEM checkout, watermark off, license key",
+   "from": "bun demo/capture/capture.ts phone  (writes phone.marks.json with paid_at)"
+  },
+  {
+   "id": "cands",
+   "what": "Six real candidate clips of the fine-tune round, with the judge scores in cands.marks.json",
+   "from": "bun demo/film/prep.ts cands  (RUNS/learn/round1/scores.jsonl + selection_a.json)",
+   "optional": true
+  },
+  {
+   "id": "lora-v0",
+   "what": "A shot from the base model",
+   "from": "bun demo/film/prep.ts lora --v0 RUNS/learn/ads-round1/eval/v0/glasshousehelsinki-1_orbit.mp4 --v1 RUNS/learn/ads-round1/eval/p/glasshousehelsinki-1_orbit.mp4  (same held-out input and seed: base model, and the LoRA trained on ads that ran long)",
+   "optional": true
+  },
+  {
+   "id": "lora-v1",
+   "what": "The same shot, same seed, with our LoRA v1",
+   "from": "same command as lora-v0",
+   "optional": true
+  },
+  {
+   "id": "loss-curve",
+   "what": "The loss curve of the fine-tune (image)",
+   "from": "bun demo/film/prep.ts lora  (RUNS/learn/*/loss.png)",
+   "optional": true
+  }
+ ],
+ "featured": "kaffaroastery",
+ "caption_skip": [
+  "It also made one for every sponsor in this room.",
+  "Each for a real business.",
+  "Greenlight.",
+  "The ad is already made."
+ ]
+}

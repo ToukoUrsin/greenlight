@@ -1,0 +1,91 @@
+          canLoadMoreFonts &&
+          hoveredFont &&
+          !hoveredFont.next
+        ) {
+          // on the last font, with more to come: load it rather than wrap
+          // around to the first one
+          loadMoreFonts();
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        const handled = fontPickerKeyHandler({
+          event,
+          inputRef,
+          hoveredFont,
+          filteredFonts: selectableFonts,
+          onSelect: selectFontFamily,
+          onHover: hoverFontFamily,
+          // Escape, wherever the focus is in the popup. `onClose` alone takes
+          // a preview back and leaves the popup open - it is also what a
+          // focus moving out reports, which doesn't close it
+          onClose: () => {
+            onClose();
+            setAppState((state) => ({
+              openPopup:
+                state.openPopup === "fontFamily" ? null : state.openPopup,
+            }));
+          },
+        });
+
+        if (handled) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      [
+        hoveredFont,
+        selectableFonts,
+        selectFontFamily,
+        hoverFontFamily,
+        onClose,
+        setAppState,
+        inputRef,
+        isLoadingMoreOnScroll,
+        canLoadMoreFonts,
+        loadMoreFonts,
+      ],
+    );
+
+    useEffect(() => {
+      onOpen();
+
+      return () => {
+        cancelResolution();
+        onClose();
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const groups: React.ReactNode[] = [];
+    const pushGroup = (
+      title: string,
+      key: string,
+      groupFonts: readonly FontDescriptor[],
+      footer?: React.ReactNode,
+    ) => {
+      // a footer is shown also on its own, i.e. "Browse more fonts" when the
+      // scene uses every available font
+      if (!groupFonts.length && !footer) {
+        return;
+      }
+      groups.push(
+        <DropdownMenuGroup title={title} key={key}>
+          {groupFonts.map((font) => (
+            <FontPickerListItem
+              key={font.value}
+              font={font}
+              isHovered={font.value === hoveredFont?.value}
+              isSelected={font.value === selectedFontFamily}
+              onSelect={selectRowFontFamily}
+              onHover={hoverRowFontFamily}
+              setItemRef={setFontItemRef}
+            />
+          ))}
+          {footer}
+        </DropdownMenuGroup>,
+      );
+    };
+
+    pushGroup(t("fontList.sceneFonts"), "group_1", sceneFilteredFonts);
+    pushGroup(

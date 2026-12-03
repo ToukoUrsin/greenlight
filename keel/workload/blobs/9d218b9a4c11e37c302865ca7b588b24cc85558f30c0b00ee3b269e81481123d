@@ -1,0 +1,91 @@
+   140	    // and elements outside that frame
+   141	    const groupingElementsFromDifferentFrames =
+   142	      new Set(selectedElements.map((element) => element.frameId)).size > 1;
+   143	    // when it happens, we want to remove elements that are in the frame
+   144	    // and are going to be grouped from the frame (mouthful, I know)
+   145	    if (groupingElementsFromDifferentFrames) {
+   146	      const frameElementsMap = groupByFrameLikes(selectedElements);
+   147	
+   148	      frameElementsMap.forEach((elementsInFrame, frameId) => {
+   149	        removeElementsFromFrame(
+   150	          elementsInFrame,
+   151	          app.scene.getNonDeletedElementsMap(),
+   152	        );
+   153	      });
+   154	    }
+   155	
+   156	    const newGroupId = randomId();
+   157	    const selectElementIds = arrayToMap(selectedElements);
+   158	
+   159	    nextElements = nextElements.map((element) => {
+   160	      if (!selectElementIds.get(element.id)) {
+   161	        return element;
+   162	      }
+   163	      return newElementWith(element, {
+   164	        groupIds: addToGroup(
+   165	          element.groupIds,
+   166	          newGroupId,
+   167	          appState.editingGroupId,
+   168	        ),
+   169	      });
+   170	    });
+   171	    // keep the z order within the group the same, but move them
+   172	    // to the z order of the highest element in the layer stack
+   173	    const elementsInGroup = getElementsInGroup(nextElements, newGroupId);
+   174	    const lastElementInGroup = elementsInGroup[elementsInGroup.length - 1];
+   175	    const lastGroupElementIndex = nextElements.lastIndexOf(
+   176	      lastElementInGroup as OrderedExcalidrawElement,
+   177	    );
+   178	    const elementsAfterGroup = nextElements.slice(lastGroupElementIndex + 1);
+   179	    const elementsBeforeGroup = nextElements
+   180	      .slice(0, lastGroupElementIndex)
+   181	      .filter(
+   182	        (updatedElement) => !isElementInGroup(updatedElement, newGroupId),
+   183	      );
+   184	    const reorderedElements = syncMovedIndices(
+   185	      [...elementsBeforeGroup, ...elementsInGroup, ...elementsAfterGroup],
+   186	      arrayToMap(elementsInGroup),
+   187	    );
+   188	
+   189	    return {
+   190	      appState: {
+   191	        ...appState,
+   192	        ...selectGroup(
+   193	          newGroupId,
+   194	          { ...appState, selectedGroupIds: {} },
+   195	          getNonDeletedElements(nextElements),
+   196	        ),
+   197	      },
+   198	      elements: reorderedElements,
+   199	      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+   200	    };
+   201	  },
+   202	  predicate: (elements, appState, _, app) => enableActionGroup(appState, app),
+   203	  keyTest: (event) =>
+   204	    !event.shiftKey && event[KEYS.CTRL_OR_CMD] && event.key === KEYS.G,
+   205	  PanelComponent: ({ elements, appState, updateData, app }) => (
+   206	    <IconButton
+   207	      hidden={!enableActionGroup(appState, app)}
+   208	      type="button"
+   209	      icon={<GroupIcon theme={appState.theme} />}
+   210	      onClick={() => updateData(null)}
+   211	      title={`${t("labels.group")} — ${getShortcutKey("CtrlOrCmd+G")}`}
+   212	      aria-label={t("labels.group")}
+   213	      visible={isSomeElementSelected(getNonDeletedElements(elements), appState)}
+   214	    ></IconButton>
+   215	  ),
+   216	});
+   217	
+   218	export const actionUngroup = register({
+   219	  name: "ungroup",
+   220	  label: "labels.ungroup",
+   221	  icon: (appState) => <UngroupIcon theme={appState.theme} />,
+   222	  trackEvent: { category: "element" },
+   223	  perform: (elements, appState, _, app) => {
+   224	    const groupIds = getSelectedGroupIds(appState);
+   225	    const elementsMap = arrayToMap(elements);
+   226	
+   227	    if (groupIds.length === 0) {
+   228	      return {
+   229	        appState,
+   230	        elements,

@@ -1,0 +1,71 @@
+packages/excalidraw/tests/history.test.tsx:928:      expect(h.state.isLoading).toBe(false);
+packages/excalidraw/tests/test-utils.ts:107:    if (window.h.state.isLoading) {
+packages/excalidraw/tests/crossDocument.test.tsx:93:        expect(editor.getAPI()?.getAppState().isLoading).toBe(false),
+packages/excalidraw/tests/crossDocument.test.tsx:264:      await waitFor(() => expect(api!.getAppState().isLoading).toBe(false));
+packages/excalidraw/tests/crossDocument.test.tsx:348:          expect(editor.getAPI()!.getAppState().isLoading).toBe(false),
+packages/excalidraw/types.ts:311:  isLoading: boolean;
+packages/excalidraw/actions/actionExport.tsx:154:  if (opts.app.state.isLoading) {
+packages/excalidraw/actions/actionExport.tsx:156:    await opts.app.onStateChange({ predicate: (state) => !state.isLoading });
+packages/excalidraw/appState.ts:97:    isLoading: false,
+packages/excalidraw/appState.ts:252:  isLoading: { browser: false, export: false, server: false },
+packages/excalidraw/components/FontPicker/useMoreFonts.ts:92:  const [isLoading, setIsLoading] = useState(false);
+packages/excalidraw/components/FontPicker/useMoreFonts.ts:240:    isLoading,
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:146:      isLoading: isLoadingMoreFonts,
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:147:      isActive: isLoadingMoreOnScroll,
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:201:    const isLoadingMoreAtListEnd =
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:202:      isLoadingMoreOnScroll && canLoadMoreFonts && !isLoadingMoreFonts;
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:205:      if (!isLoadingMoreAtListEnd || !scrollContainer) {
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:215:    }, [isLoadingMoreAtListEnd, loadMoreFontsAtListEnd, moreFonts]);
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:379:          isLoadingMoreOnScroll &&
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:423:        isLoadingMoreOnScroll,
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:483:          disabled={isLoadingMoreFonts}
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:495:          {t(isLoadingMoreFonts ? "fontList.loadingMore" : "fontList.loadMore")}
+packages/excalidraw/components/FontPicker/FontPickerListItem.tsx:38:const renderRetryIcon = (isLoading: boolean) => (
+packages/excalidraw/components/FontPicker/FontPickerListItem.tsx:41:      isLoading ? " FontPicker__retry-icon--loading" : ""
+packages/excalidraw/components/LibraryMenuItems.tsx:61:  isLoading,
+packages/excalidraw/components/LibraryMenuItems.tsx:72:  isLoading: boolean;
+packages/excalidraw/components/LibraryMenuItems.tsx:340:        {!isLoading && (
+packages/excalidraw/components/LibraryMenuItems.tsx:434:        {isLoading && (
+packages/excalidraw/components/Minimap/MinimapAnnouncementDot.tsx:33:  const isLoading = useAppStateValue("isLoading");
+packages/excalidraw/components/Minimap/MinimapAnnouncementDot.tsx:42:  if (!isLoading && !hadContentOnLoad.has(app)) {
+packages/excalidraw/components/IconButton.tsx:33:  isLoading?: boolean;
+packages/excalidraw/components/IconButton.tsx:77:    const [isLoading, setIsLoading] = useState(false);
+packages/excalidraw/components/IconButton.tsx:134:          disabled={isLoading || props.isLoading || !!props.disabled}
+packages/excalidraw/components/IconButton.tsx:148:              {props.isLoading && <Spinner />}
+packages/excalidraw/components/IconButton.tsx:153:              {props["aria-label"]} {isLoading && <Spinner />}
+packages/excalidraw/components/App.tsx:811:      isLoading: true,
+packages/excalidraw/components/App.tsx:2439:                              !this.state.isLoading &&
+packages/excalidraw/components/App.tsx:3526:        isLoading: opts?.resetLoadingState ? false : state.isLoading,
+packages/excalidraw/components/App.tsx:3557:    if (!this.state.isLoading) {
+packages/excalidraw/components/App.tsx:3558:      this.setState({ isLoading: true });
+---
+    },
+  });
+
+  await waitFor(() => {
+    const canvas = renderResult.container.querySelector("canvas.static");
+    if (!canvas) {
+      throw new Error("not initialized yet");
+    }
+
+    const interactiveCanvas =
+      renderResult.container.querySelector("canvas.interactive");
+    if (!interactiveCanvas) {
+      throw new Error("not initialized yet");
+    }
+
+    // hack-awaiting app.initialScene() which solves some test race conditions
+    // (later we may switch this with proper event listener)
+    if (window.h.state.isLoading) {
+      throw new Error("still loading");
+    }
+  });
+
+  return renderResult;
+};
+
+// re-export everything
+export * from "@testing-library/react";
+
+// override render method
+export { renderApp as render };

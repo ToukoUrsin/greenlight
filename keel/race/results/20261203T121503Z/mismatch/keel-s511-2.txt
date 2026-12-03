@@ -1,0 +1,73 @@
+ ✓ packages/excalidraw/tests/search.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/selection.test.tsx (68 tests | 1 skipped) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/stickyNotes.test.tsx (37 tests) <D>
+ ✓ packages/excalidraw/tests/tool.test.tsx (21 tests) <D>
+ ✓ packages/excalidraw/tests/toolDrag.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/tooltip.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/viewMode.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/wheel.test.tsx (26 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx (12 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx (164 tests | 1 skipped) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/ellipse.test.ts (8 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/pca.test.ts (16 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/polygon.test.ts (11 tests) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/export.test.ts (19 tests) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+ ❯ packages/excalidraw/tests/wrap.test.tsx (24 tests | 2 failed) <D>
+   × wrap (w) > frames > removes a selected frame along with its children <D>
+     → expected false to be true // Object.is equality
+   × wrap (w) > frames > removes the frame when all its children are selected <D>
+     → expected false to be true // Object.is equality
+   ✓ wrap (w) > frames > frames the deselected elements within the selection, below the rest
+   ✓ wrap (w) > frames > frames a group whole, along with its locked elements
+   ✓ wrap (w) > frames > frames what reaches out of an image, edge to edge with the image
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > frames > removes a selected frame along with its children
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:487:45
+    485|       pressW();
+    486|
+    487|       expect(getElement("frame").isDeleted).toBe(true);
+       |                                             ^
+    488|       expect(children.map((child) => getElement(child.id).frameId)).to…
+    489|         null,
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > frames > removes the frame when all its children are selected
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/wrap.test.tsx:501:45
+    499|       API.executeAction(actionWrapSelectionInFrame);
+    500|
+    501|       expect(getElement("frame").isDeleted).toBe(true);
+       |                                             ^
+    502|       expect(getElement("a").frameId).toBe(null);
+    503|       expect(selectedIds().sort()).toEqual(["a", "b"]);
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  2 failed | 2968 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

@@ -1,0 +1,97 @@
+554:export const arrayToMap = <T extends { id: string } | string>(
+555-  items: readonly T[] | Map<string, T>,
+556-) => {
+557-  if (items instanceof Map) {
+558-    return items;
+559-  }
+560-  return items.reduce((acc: Map<string, T>, element) => {
+561-    acc.set(typeof element === "string" ? element : element.id, element);
+562-    return acc;
+563-  }, new Map() as Map<string, T>);
+564-};
+565-
+566:export const arrayToMapWithIndex = <T extends { id: string }>(
+567-  elements: readonly T[],
+568-) =>
+569-  elements.reduce((acc, element: T, idx) => {
+570-    acc.set(element.id, [element, idx]);
+571-    return acc;
+572-  }, new Map<string, [element: T, index: number]>());
+573-
+574-/**
+575- * Transform array into an object, use only when array order is irrelevant.
+576- */
+577-export const arrayToObject = <T>(
+578-  array: readonly T[],
+579-  groupBy?: (value: T) => string | number,
+580-) =>
+581-  array.reduce((acc, value, idx) => {
+582-    acc[groupBy ? groupBy(value) : idx] = value;
+583-    return acc;
+584-  }, {} as { [key: string]: T });
+585-
+586-/** Doubly linked node */
+78:export const getSelectedGroupIds = (
+79-  appState: Pick<ElementsState, "selectedGroupIds">,
+80-): GroupId[] =>
+81-  Object.entries(appState.selectedGroupIds)
+82-    .filter(([groupId, isSelected]) => isSelected)
+83-    .map(([groupId, isSelected]) => groupId);
+84-
+85-// given a list of elements, return the the actual group ids that should be selected
+86-// or used to update the elements
+87-export const selectGroupsFromGivenElements = (
+88-  elements: readonly NonDeletedExcalidrawElement[],
+89-  appState: Pick<
+90-    ElementsState,
+91-    "selectedGroupIds" | "selectedElementIds" | "editingGroupId"
+92-  >,
+93-) => {
+94-  let nextAppState: Pick<
+95-    ElementsState,
+96-    "selectedGroupIds" | "selectedElementIds" | "editingGroupId"
+97-  > = {
+98-    ...appState,
+99-    selectedGroupIds: {},
+100-  };
+--
+147:export const getElementsInGroup = <
+148-  P extends NonDeletedExcalidrawElement | ExcalidrawElement,
+149->(
+150-  elements: P extends NonDeletedExcalidrawElement
+151-    ? NonDeletedElementsMapOrArray
+152-    : ElementsMapOrArray,
+153-  groupId: string,
+154-): P[] => {
+155-  const elementsInGroup: P[] = [];
+156-  for (const element of elements.values()) {
+157-    if (isElementInGroup(element, groupId)) {
+158-      elementsInGroup.push(element as P);
+159-    }
+160-  }
+161-  return elementsInGroup;
+162-};
+163-
+164:export const getSelectedGroupIdForElement = (
+165-  element: ExcalidrawElement,
+166-  selectedGroupIds: { [groupId: string]: boolean },
+167-) => element.groupIds.find((groupId) => selectedGroupIds[groupId]);
+168-
+169-export const addToGroup = (
+170-  prevGroupIds: ExcalidrawElement["groupIds"],
+171-  newGroupId: GroupId,
+172-  editingGroupId: ElementsState["editingGroupId"],
+173-) => {
+174-  // insert before the editingGroupId, or push to the end.
+175-  const groupIds = [...prevGroupIds];
+176-  const positionOfEditingGroupId = editingGroupId
+177-    ? groupIds.indexOf(editingGroupId)
+178-    : -1;
+179-  const positionToInsert =
+180-    positionOfEditingGroupId > -1 ? positionOfEditingGroupId : groupIds.length;
+181-  groupIds.splice(positionToInsert, 0, newGroupId);
+182-  return groupIds;
+183-};
+184-
+185-export const removeFromSelectedGroups = (
+186-  groupIds: ExcalidrawElement["groupIds"],

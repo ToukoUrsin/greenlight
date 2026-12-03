@@ -1,0 +1,53 @@
+123:const isSameTransform = (a: MinimapTransform | null, b: MinimapTransform) =>
+247:class MinimapRenderer {
+277:  setElements(records: Float32Array) {
+283:  setViewport(viewport: MinimapViewport) {
+287:  getContentBounds() {
+291:  setLockedTransform(transform: MinimapTransform | null) {
+432:  render(): MinimapTransform {
+439:    if (!isSameTransform(this.layerTransform, transform)) {
+533:    const transform = renderer.render();
+539:      !isSameTransform(reportedTransform, transform)
+547:        contentBounds: renderer.getContentBounds(),
+556:          renderer = new MinimapRenderer(message.canvas, message.config);
+559:          renderer?.setConfig(message.config);
+563:          renderer?.setElements(message.records);
+566:          renderer?.setViewport(message.viewport);
+569:          renderer?.setLockedTransform(message.transform);
+581:      renderer = null;
+
+const isSameTransform = (a: MinimapTransform | null, b: MinimapTransform) =>
+  !!a &&
+  a.scale === b.scale &&
+  a.translateX === b.translateX &&
+  a.translateY === b.translateY;
+
+/**
+ * The on-minimap rect of the viewport, grown to the minimum size around its
+ * center.
+ */
+export const getMinimapViewportRect = (
+  viewport: MinimapViewport,
+  transform: MinimapTransform,
+) => {
+  const width = Math.max(
+    viewport.width * transform.scale,
+    MINIMAP_MIN_VIEWPORT_SIZE,
+  );
+  const height = Math.max(
+    viewport.height * transform.scale,
+    MINIMAP_MIN_VIEWPORT_SIZE,
+  );
+  return {
+    x:
+      (viewport.x + viewport.width / 2) * transform.scale +
+      transform.translateX -
+      width / 2,
+    y:
+      (viewport.y + viewport.height / 2) * transform.scale +
+      transform.translateY -
+      height / 2,
+    width,
+    height,
+  };
+};

@@ -1,0 +1,120 @@
+      });
+    }
+  };
+
+  private getFormFactor = (editorWidth: number, editorHeight: number) => {
+    return (
+      this.props.UIOptions.getFormFactor?.(editorWidth, editorHeight) ??
+      getFormFactor(editorWidth, editorHeight)
+    );
+  };
+
+  public refreshEditorInterface = () => {
+    const container = this.excalidrawContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const { width: editorWidth, height: editorHeight } =
+      container.getBoundingClientRect();
+
+    const storedDesktopUIMode = loadDesktopUIModePreference();
+----
+1:  public async componentDidMount() {
+2:    this.unmounted = false;
+3:    this.fonts.onMount();
+4:    this.api = this.createExcalidrawAPI();
+5:    this.host.sync();
+6:
+7:    this.excalidrawContainerValue.container =
+8:      this.excalidrawContainerRef.current;
+9:
+10:    // The constructor couldn't measure the container (it wasn't mounted
+11:    // yet), so the first render used the default editor interface (desktop,
+12:    // full UI). Correct it before the first paint — otherwise e.g. a
+13:    // tablet-sized editor paints the full toolbar, and switches to the
+14:    // compact one on some later render. (Skipped where the container has no
+15:    // layout, e.g. when hidden, or in jsdom.)
+16:    if (this.excalidrawContainerRef.current?.offsetWidth) {
+17:      this.refreshEditorInterface();
+18:      this.setState({});
+19:    }
+20:
+21:    if (isTestEnv() || isDevEnv()) {
+22:      const setState = this.setState.bind(this);
+23:      Object.defineProperties(window.h, {
+24:        state: {
+25:          configurable: true,
+26:          get: () => {
+27:            return this.state;
+28:          },
+29:        },
+30:        setState: {
+31:          configurable: true,
+32:          value: (...args: Parameters<typeof setState>) => {
+33:            return this.setState(...args);
+34:          },
+35:        },
+36:        app: {
+37:          configurable: true,
+38:          value: this,
+39:        },
+40:        history: {
+41:          configurable: true,
+42:          value: this.history,
+43:        },
+44:        store: {
+45:          configurable: true,
+46:          value: this.store,
+47:        },
+48:        fonts: {
+49:          configurable: true,
+50:          get: () => this.fonts.instance,
+51:        },
+52:      });
+53:    }
+54:
+55:    this.store.onDurableIncrementEmitter.on((increment) => {
+56:      this.history.record(increment.delta);
+57:    });
+58:
+59:    // per. optimmisation, only subscribe if there is the `onIncrement` prop registered, to avoid unnecessary computation
+60:    if (this.props.onIncrement) {
+61:      this.store.onStoreIncrementEmitter.on((increment) => {
+62:        this.props.onIncrement?.(increment);
+63:      });
+64:    }
+65:
+66:    this.scene.onUpdate(this.triggerRender);
+67:    this.addEventListeners();
+68:
+69:    if (this.props.autoFocus && this.excalidrawContainerRef.current) {
+70:      this.focusContainer();
+71:    }
+72:
+73:    if (
+74:      typeof this.ownerWindow.ResizeObserver === "function" &&
+75:      this.excalidrawContainerRef.current
+76:    ) {
+77:      this.resizeObserver = new this.ownerWindow.ResizeObserver(() => {
+78:        this.refreshEditorInterface();
+79:        this.updateDOMRect();
+80:      });
+81:      this.resizeObserver?.observe(this.excalidrawContainerRef.current);
+82:    }
+83:
+84:    this.updateDOMRect(this.initializeScene);
+85:
+86:    // note that this check seems to always pass in localhost
+87:    if (isBrave() && !isMeasureTextSupported()) {
+88:      this.setState({
+89:        errorMessage: <BraveMeasureTextError />,
+90:      });
+91:    }
+92:
+93:    const mountPayload = {
+94:      excalidrawAPI: this.api,
+95:      container: this.excalidrawContainerRef.current,
+96:    };
+97:
+98:    this.editorLifecycleEvents.emit("editor:mount", mountPayload);

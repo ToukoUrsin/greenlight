@@ -1,0 +1,231 @@
+import React from "react";
+import { render } from "@testing-library/react";
+import { vi } from "vitest";
+
+import { Popover } from "./Popover";
+
+const mockPopoverDimensions = (width: number, height: number) => {
+  const getBoundingClientRect = vi
+    .spyOn(HTMLDivElement.prototype, "getBoundingClientRect")
+    .mockReturnValue({
+      left: 0,
+      top: 0,
+      right: width,
+      bottom: height,
+      width,
+      height,
+      x: 0,
+      y: 0,
+      toJSON: () => {},
+    });
+
+  return () => {
+    getBoundingClientRect.mockRestore();
+  };
+};
+
+describe("Popover", () => {
+  it("shifts overflowing content within its positioning container", () => {
+    const restoreDimensions = mockPopoverDimensions(100, 80);
+
+    try {
+      const { container } = render(
+        <Popover
+          left={180}
+          top={180}
+          fitInViewport={true}
+          viewportWidth={200}
+          viewportHeight={200}
+        />,
+      );
+      const popover = container.querySelector<HTMLDivElement>(".popover")!;
+
+      expect(popover.style.left).toBe("90px");
+      expect(popover.style.top).toBe("110px");
+    } finally {
+      restoreDimensions();
+    }
+  });
+
+  it("resizes oversized content within the container gap", () => {
+    const restoreDimensions = mockPopoverDimensions(250, 250);
+
+    try {
+      const { container } = render(
+        <Popover
+          left={180}
+          top={180}
+          fitInViewport={true}
+          viewportWidth={200}
+          viewportHeight={200}
+        />,
+      );
+      const popover = container.querySelector<HTMLDivElement>(".popover")!;
+
+      expect(popover.style.width).toBe("180px");
+      expect(popover.style.height).toBe("180px");
+      expect(popover.style.left).toBe("10px");
+      expect(popover.style.top).toBe("10px");
+      expect(popover.style.overflowX).toBe("scroll");
+      expect(popover.style.overflowY).toBe("scroll");
+    } finally {
+      restoreDimensions();
+    }
+  });
+});
+----
+     1	import React, { useLayoutEffect, useRef, useEffect } from "react";
+     2	import { unstable_batchedUpdates } from "react-dom";
+     3
+     4	import { KEYS, queryFocusableElements } from "@excalidraw/common";
+     5
+     6	import { clamp } from "@excalidraw/math";
+     7
+     8	import clsx from "clsx";
+     9
+    10	import "./Popover.scss";
+    11
+    12	const POPOVER_CONTAINER_GAP = 10;
+    13
+    14	type Props = {
+    15	  top?: number;
+    16	  left?: number;
+    17	  children?: React.ReactNode;
+    18	  onCloseRequest?(event: PointerEvent): void;
+    19	  fitInViewport?: boolean;
+    20	  viewportWidth?: number;
+    21	  viewportHeight?: number;
+    22	  className?: string;
+    23	};
+    24
+    25	export const Popover = ({
+    26	  children,
+    27	  left,
+    28	  top,
+    29	  onCloseRequest,
+    30	  fitInViewport = false,
+    31	  viewportWidth = window.innerWidth,
+    32	  viewportHeight = window.innerHeight,
+    33	  className,
+    34	}: Props) => {
+    35	  const popoverRef = useRef<HTMLDivElement>(null);
+    36
+    37	  useEffect(() => {
+    38	    const container = popoverRef.current;
+    39
+    40	    if (!container) {
+    41	      return;
+    42	    }
+    43
+    44	    // focus popover only if the caller didn't focus on something else nested
+    45	    // within the popover, which should take precedence. Fixes cases
+    46	    // like color picker listening to keydown events on containers nested
+    47	    // in the popover.
+    48	    if (!container.contains(document.activeElement)) {
+    49	      container.focus();
+    50	    }
+    51
+    52	    const handleKeyDown = (event: KeyboardEvent) => {
+    53	      if (event.key === KEYS.TAB) {
+    54	        const focusableElements = queryFocusableElements(container);
+    55	        const { activeElement } = document;
+    56	        const currentIndex = focusableElements.findIndex(
+    57	          (element) => element === activeElement,
+    58	        );
+    59
+    60	        if (activeElement === container) {
+    61	          if (event.shiftKey) {
+    62	            focusableElements[focusableElements.length - 1]?.focus();
+    63	          } else {
+    64	            focusableElements[0].focus();
+    65	          }
+    66	          event.preventDefault();
+    67	          event.stopImmediatePropagation();
+    68	        } else if (currentIndex === 0 && event.shiftKey) {
+    69	          focusableElements[focusableElements.length - 1]?.focus();
+    70	          event.preventDefault();
+    71	          event.stopImmediatePropagation();
+    72	        } else if (
+    73	          currentIndex === focusableElements.length - 1 &&
+    74	          !event.shiftKey
+    75	        ) {
+    76	          focusableElements[0]?.focus();
+    77	          event.preventDefault();
+    78	          event.stopImmediatePropagation();
+    79	        }
+    80	      }
+    81	    };
+    82
+    83	    container.addEventListener("keydown", handleKeyDown);
+    84
+    85	    return () => container.removeEventListener("keydown", handleKeyDown);
+    86	  }, []);
+    87
+    88	  const lastInitializedPosRef = useRef<{ top: number; left: number } | null>(
+    89	    null,
+    90	  );
+    91
+    92	  // ensure the popover doesn't overflow the viewport
+    93	  useLayoutEffect(() => {
+    94	    if (fitInViewport && popoverRef.current && top != null && left != null) {
+    95	      const element = popoverRef.current;
+    96	      const { width, height } = element.getBoundingClientRect();
+    97
+    98	      // hack for StrictMode so this effect only runs once for
+    99	      // the same top/left position, otherwise
+   100	      // we'd potentically reposition twice (once for viewport overflow)
+   101	      // and once for top/left position afterwards
+   102	      if (
+   103	        lastInitializedPosRef.current?.top === top &&
+   104	        lastInitializedPosRef.current?.left === left
+   105	      ) {
+   106	        return;
+   107	      }
+   108	      lastInitializedPosRef.current = { top, left };
+   109
+   110	      const maxWidth = Math.max(0, viewportWidth - POPOVER_CONTAINER_GAP * 2);
+   111	      if (width >= maxWidth) {
+   112	        element.style.width = `${maxWidth}px`;
+   113	        element.style.left = `${POPOVER_CONTAINER_GAP}px`;
+   114	        element.style.overflowX = "scroll";
+   115	      } else {
+   116	        element.style.left = `${clamp(
+   117	          left,
+   118	          POPOVER_CONTAINER_GAP,
+   119	          viewportWidth + POPOVER_CONTAINER_GAP - width,
+   120	        )}px`;
+   121	      }
+   122
+   123	      const maxHeight = Math.max(0, viewportHeight - POPOVER_CONTAINER_GAP * 2);
+   124	      if (height >= maxHeight) {
+   125	        element.style.height = `${maxHeight}px`;
+   126	        element.style.top = `${POPOVER_CONTAINER_GAP}px`;
+   127	        element.style.overflowY = "scroll";
+   128	      } else {
+   129	        element.style.top = `${clamp(
+   130	          top,
+   131	          POPOVER_CONTAINER_GAP,
+   132	          viewportHeight - POPOVER_CONTAINER_GAP - height,
+   133	        )}px`;
+   134	      }
+   135	    }
+   136	  }, [top, left, fitInViewport, viewportWidth, viewportHeight]);
+   137
+   138	  useEffect(() => {
+   139	    if (onCloseRequest) {
+   140	      const handler = (event: PointerEvent) => {
+   141	        if (!popoverRef.current?.contains(event.target as Node)) {
+   142	          unstable_batchedUpdates(() => onCloseRequest(event));
+   143	        }
+   144	      };
+   145	      document.addEventListener("pointerdown", handler, false);
+   146	      return () => document.removeEventListener("pointerdown", handler, false);
+   147	    }
+   148	  }, [onCloseRequest]);
+   149
+   150	  return (
+   151	    <div className={clsx("popover", className)} ref={popoverRef} tabIndex={-1}>
+   152	      {children}
+   153	    </div>
+   154	  );
+   155	};

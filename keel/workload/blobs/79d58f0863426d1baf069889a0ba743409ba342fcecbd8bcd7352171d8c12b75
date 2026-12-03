@@ -1,0 +1,82 @@
+    if (
+      typeof this.ownerWindow.ResizeObserver === "function" &&
+      this.excalidrawContainerRef.current
+    ) {
+      this.resizeObserver = new this.ownerWindow.ResizeObserver(() => {
+        this.refreshEditorInterface();
+        this.updateDOMRect();
+      });
+      this.resizeObserver?.observe(this.excalidrawContainerRef.current);
+    }
+
+    this.updateDOMRect(this.initializeScene);
+
+    // note that this check seems to always pass in localhost
+    if (isBrave() && !isMeasureTextSupported()) {
+      this.setState({
+        errorMessage: <BraveMeasureTextError />,
+      });
+    }
+
+    const mountPayload = {
+      excalidrawAPI: this.api,
+      container: this.excalidrawContainerRef.current,
+    };
+
+    this.editorLifecycleEvents.emit("editor:mount", mountPayload);
+    this.props.onMount?.(mountPayload);
+    this.props.onExcalidrawAPI?.(this.api);
+  }
+
+  public componentWillUnmount() {
+    // we're recreating the api object reference so that the
+    // <ExcalidrawAPIContext.Provider/> picks up on it
+    this.api = { ...this.api, isDestroyed: true };
+
+    for (const key of Object.keys(this.api) as (keyof typeof this.api)[]) {
+----
+packages/excalidraw/components/App.tsx:172:  isMeasureTextSupported,
+packages/excalidraw/components/App.tsx:3849:    if (isBrave() && !isMeasureTextSupported()) {
+packages/element/src/textMeasurements.ts:62:export const isMeasureTextSupported = () => {
+----
+// loadable under Node
+const ua = typeof navigator === "undefined" ? undefined : navigator;
+const uaPlatform = ua?.platform ?? "";
+const uaString = ua?.userAgent ?? "";
+
+export const isDarwin = /Mac|iPod|iPhone|iPad/.test(uaPlatform);
+export const isWindows = /^Win/.test(uaPlatform);
+export const isAndroid = /\b(android)\b/i.test(uaString);
+export const isFirefox =
+  typeof window !== "undefined" &&
+  "netscape" in window &&
+  uaString.indexOf("rv:") > 1 &&
+  uaString.indexOf("Gecko") > 1;
+export const isChrome = uaString.indexOf("Chrome") !== -1;
+export const isSafari = !isChrome && uaString.indexOf("Safari") !== -1;
+export const isIOS =
+  /iPad|iPhone/i.test(uaPlatform) ||
+  // iPadOS 13+
+  (uaString.includes("Mac") &&
+    typeof document !== "undefined" &&
+    "ontouchend" in document);
+// keeping function so it can be mocked in test
+export const isBrave = () => (ua as any)?.brave?.isBrave?.name === "isBrave";
+
+// export const isMobile =
+//   isIOS ||
+//   /android|webos|ipod|blackberry|iemobile|opera mini/i.test(
+//     navigator.userAgent,
+//   ) ||
+//   /android|ios|ipod|blackberry|windows phone/i.test(navigator.platform);
+
+// utilities
+export const isMobileBreakpoint = (width: number, height: number) => {
+  return (
+    width <= MQ_MAX_MOBILE ||
+    (height < MQ_MAX_HEIGHT_LANDSCAPE && width < MQ_MAX_WIDTH_LANDSCAPE)
+  );
+};
+
+export const isTabletBreakpoint = (
+  editorWidth: number,

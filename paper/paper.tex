@@ -1,0 +1,73 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xurl}
+\usepackage{enumitem}
+\emergencystretch=2em
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.7}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{5}
+\setlist{nosep,leftmargin=*}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\let\vv\relax\newcommand{\vv}{\boldsymbol{v}}
+\newcommand{\x}{\boldsymbol{x}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pending}[1]{\textcolor{orange!70!black}{[pending: #1]}}
+\newcommand{\figorbox}[2]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\fbox{\parbox{#2}{\centering\small figure pending: \texttt{\detokenize{#1}}}}}}
+\newcommand{\inputor}[1]{\IfFileExists{#1}{\input{#1}}{\pending{\texttt{\detokenize{#1}}}}}
+\providecommand{\adsfig}{figs/ads}
+\newcommand{\fig}[4]{\begin{figure}[tbp]\centering\figorbox{#1}{#2}\caption{#3}\label{#4}\end{figure}}
+
+\title{\textbf{Learning What Sells:}\\Fine-Tuning Video Generation Models on\\Advertiser-Revealed Ad Performance}
+\author{Touko Ursin \and Henri Palonen \and Veikka Silvekoski\\[4pt]\small Greenlight\\\small \today}
+\date{}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+\rule{\linewidth}{4pt}\\[12pt]
+{\LARGE\bfseries Learning What Sells:\\[2pt] Fine-Tuning Video Generation Models on\\[2pt] Advertiser-Revealed Ad Performance\par}
+\vspace{10pt}\rule{\linewidth}{1pt}\\[20pt]
+\begin{tabular}{c@{\hspace{3em}}c@{\hspace{3em}}c}
+\textbf{Touko Ursin} & \textbf{Henri Palonen} & \textbf{Veikka Silvekoski}\\
+Greenlight & Greenlight & Greenlight
+\end{tabular}\\[8pt]
+{\small \today}
+\end{center}
+\vspace{10pt}
+\begin{center}{\large\bfseries Abstract}\end{center}
+\begin{list}{}{\leftmargin=0.6in\rightmargin=0.6in\topsep=2pt}\item\relax
+\input{sections/abstract}
+\end{list}
+\vspace{6pt}
+\input{sections/intro}
+\input{sections/related}
+\input{sections/data}
+\input{sections/analysis}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/discussion}
+\input{sections/loop}
+\input{sections/limits}
+
+\section*{Reproducibility}
+All data, code and run logs referred to here live in the Greenlight repository (\texttt{gpu/train-ads/}, \texttt{paper/}) and the run directory (\texttt{RUNS/learn/ads-round1}, \texttt{ads-round2}). Every external work cited was opened on 3 December 2026; the URL and time of each fetch are in \texttt{paper/sources.jsonl}. No number in this paper is taken from a source we did not open; where a page redirected, the log holds the final address. Figures reported by advertising platforms and vendors are cited as reported and carry no interval. Analysis code: \texttt{paper/analysis/run\_all.py}; every within-brand number is in \texttt{paper/analysis/results.json}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+\end{document}

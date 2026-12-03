@@ -1,0 +1,49 @@
+\section{Introduction}
+A small business that wants a video ad can now get one from a video generation model in minutes. Whether the ad will sell is a different question, and it is the only one the business cares about. Open video models are post-trained towards what people find pleasing or what a vision-language judge rates highly: smooth motion, prompt alignment, aesthetics~\cite{liu2025videoalign,wu2025densedpo}. None of these is the outcome of an ad. A pleasing shot that does not stop the thumb, or that hides the product, is a bad ad.
+
+The outcome of an ad, though, is private: clicks, sales and return on spend live in the advertiser's dashboard. We start from an observation about what is public. A small advertiser pays for every day an ad runs and sees whether it pays back. Ads that work are left running; ads that do not are stopped, often within days. Meta's Ad Library publishes, for every ad, when it started and when it stopped. Run time is therefore a revealed preference, made with the advertiser's own money, about each ad they made. It is noisy and censored, and it is available for every ad of every brand, today.
+
+This paper asks two questions that meet in one system (Figure~\ref{fig:pipeline}); Figure~\ref{fig:qual-choice} shows the one route in it that moved a held-out score.
+\begin{enumerate}
+\item \textbf{What makes a product video sell?} We review what published industry and academic work has measured, and we measure it ourselves on 10,828 video ads of small, mostly European brands found through café, bakery, coffee and shop searches, labelled by a rule fixed in advance (shown 30 days or more against stopped within 7 days), comparing ads \emph{of the same brand} so that product, budget and audience are held fixed.
+\item \textbf{How do we make a video model produce that?} We survey the ways an outcome signal can enter the training of current open video models (LoRA and full fine-tuning; outcome-conditioned captions; reward-weighted regression; difference adapters; preference optimisation; reward and RL fine-tuning) under the constraint that our model is served distilled and without classifier-free guidance, and we report the fine-tunes we ran on real ad outcomes.
+\end{enumerate}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.82\linewidth]{\adsfig/qual_choice.jpg}
+\caption{Choosing the shot with the outcome critic, base model, no fine-tuning. Same product photo and seed in each column; frame at 2.4\,s. Top: the camera move the text critic ranks lowest (handheld). Bottom: the move it ranks highest for that photo. Numbers are the frame critic's $P(\text{performer})$ after generation. Shown are the four of twelve held-out photos with the largest gain; over all twelve the chosen moves score $+0.011$ (s.e.\ $0.004$) above handheld, ten of twelve up. In the rightmost column the printed labels degrade when the hand moves the product: the critic does not see that, the fidelity check does.}
+\label{fig:qual-choice}
+\end{figure}
+
+\begin{figure}[tb]\centering
+\begin{tikzpicture}[
+  box/.style={draw=#1!80!black, fill=#1!8, line width=0.9pt, rounded corners=3pt, text width=3.4cm, minimum height=3.9cm, align=flush center, inner sep=4pt, font=\footnotesize},
+  box/.default=blue,
+  arr/.style={-{Stealth[length=6pt]}, line width=0.9pt, draw=black!70},
+  node distance=0.5cm and 0.52cm]
+\node[box] (a) {{\small\bfseries 1. Find real ads}\\[4pt] Meta Ad Library: every video ad of small brands, with start and stop date.\\ Keenable search: small businesses and their accounts.};
+\node[box, right=of a] (b) {{\small\bfseries 2. Label by outcome}\\[4pt] Performer: shown 30 days or more.\\ Non-performer: stopped within 7 days.\\ Rule fixed in advance; no model scores anything.};
+\node[box, right=of b] (c) {{\small\bfseries 3. Cut and describe}\\[4pt] Single shots, $704{\times}1280$, described and screened blind to the label.\\ 1,146 clips, 328 brands, 40 brands held out.};
+\node[box=orange, right=of c] (d) {{\small\bfseries 4a. Fine-tune on Verda GPUs}\\[4pt] LTX-2.3 (22B) LoRAs: P, N, $P{-}N$, shared start, slider, NFT, DPO, tag; random- and shuffled-label controls.\\ 4 B200, 4 RTX PRO 6000: 20.6 GPU-hours.};
+\node[box=orange, below=of d] (e) {{\small\bfseries 5a. Gate}\\[4pt] Same photo, prompt and seed through base and candidate; outcome critic, fidelity, motion.\\ 20 candidates: none passes. The base model is served.};
+\node[box, below=of c] (f) {{\small\bfseries 4b. Fit outcome critics}\\[4pt] AUC on brands never seen:\\ frames 0.61,\\ motion 0.50,\\ description 0.63.};
+\node[box, below=of b] (g) {{\small\bfseries 5b. Choose the shot}\\[4pt] Score shot descriptions before any GPU is spent.\\ Chosen moves: $+0.011$ after generation, 10 of 12 photos.};
+\node[box=gray, below=of a] (h) {{\small\bfseries 6. Own ads}\\[4pt] Sent, opened, watched, paid: rows with real outcomes join the signal.\\ (None yet.)};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+\draw[arr] (d) -- (e); \draw[arr] (c) -- (f);
+\draw[arr, dashed] (f) -- (e);
+\draw[arr] (f) -- (g); \draw[arr] (g) -- (h);
+\draw[arr, dashed] (h) -- (a);
+\end{tikzpicture}
+\caption{The system. Real ads and their outcomes (1--3) feed two uses of the same signal. Orange: fine-tuning the video model on Verda cloud GPUs (4a; Table~\ref{tab:verda}), judged by a gate that uses no language model (5a). Blue: critics fitted on the outcomes (4b) that choose the shot before generation (5b). Dashed: the gate's critic comes from 4b, and our own ads' outcomes join the signal when they exist. Numbers are those of Sections~\ref{sec:exp} and~\ref{sec:discussion}; TikTok videos are labelled against their account's median (Section~\ref{sec:data}).}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A data set of advertiser-revealed outcomes: Meta Ad Library video ads of small brands with run times, labelled by a pre-registered rule, cut into 5,277 single-shot clips with captions written blind to the label, 74 brands with clips of both labels, and a second set of TikTok videos labelled against their own account's median views (Section~\ref{sec:data}).
+\item A within-brand analysis of which measurable properties of a shot or an ad separate performers from non-performers, with brand-cluster intervals on every number, brand-held-out prediction, and an explicit list of what shows no effect (Section~\ref{sec:analysis}).
+\item A single view of the outcome-to-weights objectives that survive distilled, guidance-free serving. We show that a contrastive ``slider'' adapter is the offline form of Diffusion Negative-aware Fine-Tuning~\cite{zheng2026diffusionnft}, derive its minimiser, and show that label imbalance leaks plain fine-tuning into it unless outcomes are centred within brand (Section~\ref{sec:method}).
+\item An evaluation protocol that needs neither sales nor a judge: the held-out implicit preference of an adapter for performers over non-performers of brands it never saw, against a shuffled-label control.
+\item The experiments as they ran, including the null results: an adapter trained on a judge's picks did not beat the base on that judge (5.46 against 5.51); twenty adapters from seven outcome methods on LTX-2.3 passed no gate, on the product path or from text alone; and the held-out preference test and a function-space cosine show why (Section~\ref{sec:exp}). Choosing the shot with an outcome critic before generation is the one route that moved a held-out score (Section~\ref{sec:discussion}). Finally, the closed loop in which our own opens, watch-throughs and payments replace the proxy (Section~\ref{sec:loop}).
+\end{itemize}

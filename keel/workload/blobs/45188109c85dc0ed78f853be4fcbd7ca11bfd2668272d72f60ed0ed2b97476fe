@@ -1,0 +1,124 @@
+846:export const updateStickyNoteLayout = (
+847-  container: ExcalidrawStickyNoteElement,
+848-  scene: Scene,
+849-  {
+850-    text,
+851-    bindings,
+852-    ...layoutOpts
+853-  }: StickyNoteLayoutOpts & {
+854-    /** the label to lay out when it is an uncommitted clone (font actions clone before install) */
+855-    text?: ExcalidrawTextElement | null;
+856-    bindings?:
+857-      | { simultaneouslyUpdated?: readonly NonDeletedExcalidrawElement[] }
+858-      | false;
+859-  } = {},
+860-): StickyNoteLayout => {
+861-  const elementsMap = scene.getNonDeletedElementsMap();
+862-  const textElement =
+863-    text === undefined ? getBoundTextElement(container, elementsMap) : text;
+864-  const layout = getStickyNoteLayout(container, textElement, layoutOpts);
+865-
+866-  scene.mutateElement(container, layout.container);
+867-  if (textElement && layout.text) {
+868-    scene.mutateElement(textElement, layout.text);
+869-  }
+870-  if (bindings !== false && !container.isDeleted) {
+871-    updateBoundElements(container as NonDeletedExcalidrawElement, scene, {
+872-      ...bindings,
+873-      renderEnvironment: layoutOpts.renderEnvironment,
+874-    });
+875-  }
+876-
+877-  return layout;
+878-};
+879-
+880-const STICKY_NOTE_LAYOUT_INPUTS = {
+881-  container: ["x", "y", "width", "baseHeight", "angle"],
+882-  text: [
+883-    "originalText",
+884-    "baseFontSize",
+885-    "fontFamily",
+886-    "lineHeight",
+887-    "textAlign",
+888-    "verticalAlign",
+889-  ],
+890-} as const;
+891-
+892-const hasStickyNoteLayoutInputChanged = (
+893-  container: ExcalidrawStickyNoteElement,
+894-  textElement: ExcalidrawTextElement | null,
+895-  prevElementsMap: ElementsMap,
+896-) => {
+897-  const prevContainer = prevElementsMap.get(container.id);
+898-  const prevText = textElement ? prevElementsMap.get(textElement.id) : null;
+899-  if (
+900-    !prevContainer ||
+901-    (textElement && !prevText) ||
+902-    (!textElement &&
+903-      prevContainer.boundElements?.some(({ type }) => type === "text"))
+904-  ) {
+905-    return true;
+906-  }
+907-  return (
+908-    STICKY_NOTE_LAYOUT_INPUTS.container.some(
+909-      (key) => (prevContainer as any)[key] !== container[key],
+910-    ) ||
+911-    (!!textElement &&
+912-      STICKY_NOTE_LAYOUT_INPUTS.text.some(
+913-        (key) => (prevText as any)[key] !== textElement[key],
+914-      ))
+915-  );
+916-};
+917-
+918-/**
+919- * Applies `getStickyNoteLayout` inside an immutable elements array (property
+920- * actions, paste styles, restore): the notes among `affectedIds` — or the
+921- * notes whose labels are — get both halves merged into their clones. Elements
+922- * that need no change keep their identity and version; when `prevElementsMap`
+923- * is given, notes whose layout inputs did not change skip the fit entirely.
+924- * Bound arrows are the caller's job once the result is installed.
+925- */
+926-export const relayoutStickyNotes = <T extends ExcalidrawElement>(
+927-  elements: readonly T[],
+928-  affectedIds: ReadonlySet<ExcalidrawElement["id"]>,
+929-  opts?: {
+930-    prevElementsMap?: ElementsMap;
+931-    renderEnvironment?: RenderEnvironment;
+932-  },
+933-): readonly T[] => {
+934-  if (!affectedIds.size) {
+935-    return elements;
+936-  }
+packages/element/src/stickyNote.ts:375:// font size — `baseFontSize` is the size the user picked, `fontSize` the fitted one
+packages/element/src/stickyNote.ts:381:export const normalizeStickyNoteFontSize = (fontSize: number) => {
+packages/element/src/stickyNote.ts:382:  if (!Number.isFinite(fontSize)) {
+packages/element/src/stickyNote.ts:385:  return Math.min(STICKY_NOTE_MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, fontSize));
+packages/element/src/stickyNote.ts:401: * sticky note label, plain `fontSize` for any other text.
+packages/element/src/stickyNote.ts:412:    ? textElement.baseFontSize ?? textElement.fontSize
+packages/element/src/stickyNote.ts:413:    : textElement.fontSize;
+packages/element/src/stickyNote.ts:419:  fontSize: number,
+packages/element/src/stickyNote.ts:421:): { fontSize: number } | { baseFontSize: number } => {
+packages/element/src/stickyNote.ts:423:    ? { baseFontSize: normalizeStickyNoteFontSize(fontSize) }
+packages/element/src/stickyNote.ts:424:    : { fontSize };
+packages/element/src/stickyNote.ts:507:  fontSize,
+packages/element/src/stickyNote.ts:509:}: Pick<ExcalidrawTextElement, "fontSize" | "fontFamily">) => {
+packages/element/src/stickyNote.ts:511:    normalizeStickyNoteFontSize(fontSize) * getLineHeight(fontFamily),
+packages/element/src/stickyNote.ts:564:    | "fontSize"
+packages/element/src/stickyNote.ts:576:  fontSize: number;
+packages/element/src/stickyNote.ts:596:  fit: (fontSize: number) => FontFit,
+packages/element/src/stickyNote.ts:599:    fontSizeMin,
+packages/element/src/stickyNote.ts:605:    fontSizeMin: number;
+packages/element/src/stickyNote.ts:613:    Math.ceil((baseFontSize - fontSizeMin) / STICKY_NOTE_FONT_STEP),
+packages/element/src/stickyNote.ts:616:    index >= steps ? fontSizeMin : baseFontSize - index * STICKY_NOTE_FONT_STEP;
+packages/element/src/stickyNote.ts:705:    opts.baseFontSize ?? textElement.baseFontSize ?? textElement.fontSize,
+packages/element/src/stickyNote.ts:707:  const fontSizeMin = Math.min(STICKY_NOTE_MIN_FONT_SIZE, baseFontSize);
+packages/element/src/stickyNote.ts:712:  const fit = (fontSize: number): FontFit => {
+packages/element/src/stickyNote.ts:713:    const font = getFontString({ fontFamily, fontSize });
+packages/element/src/stickyNote.ts:717:      fontSize,
+packages/element/src/stickyNote.ts:726:        fontSize: baseFontSize,
+packages/element/src/stickyNote.ts:729:          getFontString({ fontFamily, fontSize: baseFontSize }),
+packages/element/src/stickyNote.ts:736:        fontSizeMin,
+packages/element/src/stickyNote.ts:739:        warmStart: textElement.fontSize,
+packages/element/src/stickyNote.ts:756:      fontSize: fitted.fontSize,
+packages/element/src/stickyNote.ts:767:      fontSize: fitted.fontSize,
+packages/element/src/stickyNote.ts:808:    ? origText.baseFontSize ?? origText.fontSize

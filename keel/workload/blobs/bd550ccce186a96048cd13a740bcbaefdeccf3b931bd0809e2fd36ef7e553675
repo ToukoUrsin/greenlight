@@ -1,0 +1,53 @@
+1853:  const connect = (diamondY: number) => {
+1854-    // the rectangle's right side's middle is at y = 127.5
+1855-    UI.createElement("rectangle", { x: 0, y: 100, width: 120, height: 55 });
+1856-    UI.createElement("diamond", {
+1857-      x: 220,
+1858-      y: diamondY,
+1859-      width: 200,
+1860-      height: 124,
+1861-    });
+1862-    UI.clickTool("arrow");
+1863-    UI.clickOnTestId("elbow-arrow");
+1864-    mouse.reset();
+1865-    mouse.moveTo(120, 127.5);
+1866-    mouse.click();
+1867-    mouse.moveTo(320, diamondY);
+1868-    mouse.click();
+1869-
+1870-    return h.elements.find(
+1871-      (element) => element.type === "arrow",
+1872-    ) as ExcalidrawElbowArrowElement;
+1873-  };
+1874-
+1875-  it("connects elements closer than the padding with a single corner", () => {
+1876-    // 40px from the rectangle's side to the diamond's top: no step to the
+1877-    // padding around the diamond on the way
+1878-    const arrow = connect(167.5);
+--
+2032:  const connectBelow = (gap: number) => {
+2033-    UI.createElement("rectangle", { x: 0, y: 0, width: 278, height: 135 });
+2034-    UI.createElement("rectangle", {
+2035-      x: 518,
+2036-      y: 135 + gap,
+2037-      width: 278,
+2038-      height: 135,
+2039-    });
+2040-    UI.clickTool("arrow");
+2041-    UI.clickOnTestId("elbow-arrow");
+2042-    mouse.reset();
+2043-    mouse.moveTo(139, 135);
+2044-    mouse.click();
+2045-    mouse.moveTo(657, 135 + gap);
+2046-    mouse.click();
+2047-
+2048-    return h.elements.find(
+2049-      (element) => element.type === "arrow",
+2050-    ) as ExcalidrawElbowArrowElement;
+2051-  };
+2052-
+2053-  it("connects elements closer than the padding with two corners, turning halfway", () => {
+2054-    API.setAppState({ currentItemEndArrowhead: null });
+2055-    const arrow = connectBelow(84);
+2056-
+2057-    expect(arrow.points).toCloselyEqualPoints([

@@ -1,0 +1,97 @@
+            !isHorizontal ? points[i - 2][0] : p[0],
+            isHorizontal ? points[i - 2][1] : p[1],
+          ),
+        );
+      }
+
+      nextPoints.push(p);
+    });
+
+    const filteredNextFixedSegments = nextFixedSegments.filter(
+      (segment) =>
+        segment.index !== 1 && segment.index !== nextPoints.length - 1,
+    );
+    if (filteredNextFixedSegments.length === 0) {
+      return normalizeArrowElementUpdate(
+        getElbowArrowRoute(
+          arrow,
+          getElbowArrowData(
+            arrow,
+            elementsMap,
+            nextPoints.map((p) =>
+              pointFrom<LocalPoint>(p[0] - arrow.x, p[1] - arrow.y),
+            ),
+          ),
+          elementsMap,
+        ),
+        filteredNextFixedSegments,
+        null,
+        null,
+      );
+    }
+
+    isDevEnv() &&
+      invariant(
+        validateElbowPoints(nextPoints),
+----
+    false,
+  );
+};
+
+/**
+ *
+ */
+const handleSegmentMove = (
+  arrow: ExcalidrawElbowArrowElement,
+  fixedSegments: readonly FixedSegment[],
+  startHeading: Heading,
+  endHeading: Heading,
+  hoveredStartElement: ExcalidrawBindableElement | null,
+  hoveredEndElement: ExcalidrawBindableElement | null,
+): ElementUpdate<ExcalidrawElbowArrowElement> => {
+  const activelyModifiedSegmentIdx = fixedSegments
+    .map((segment, i) => {
+      if (
+        arrow.fixedSegments == null ||
+        arrow.fixedSegments[i] === undefined ||
+        arrow.fixedSegments[i].index !== segment.index
+      ) {
+        return i;
+      }
+
+      return (segment.start[0] !== arrow.fixedSegments![i].start[0] &&
+        segment.end[0] !== arrow.fixedSegments![i].end[0]) !==
+        (segment.start[1] !== arrow.fixedSegments![i].start[1] &&
+          segment.end[1] !== arrow.fixedSegments![i].end[1])
+        ? i
+        : null;
+    })
+    .filter((idx) => idx !== null)
+    .shift();
+
+  if (activelyModifiedSegmentIdx == null) {
+    return { points: arrow.points };
+  }
+
+  const firstSegmentIdx =
+    arrow.fixedSegments?.findIndex((segment) => segment.index === 1) ?? -1;
+  const lastSegmentIdx =
+    arrow.fixedSegments?.findIndex(
+      (segment) => segment.index === arrow.points.length - 1,
+    ) ?? -1;
+
+  // Handle special case for first segment move
+  const segmentLength = pointDistance(
+    fixedSegments[activelyModifiedSegmentIdx].start,
+    fixedSegments[activelyModifiedSegmentIdx].end,
+  );
+  const segmentIsTooShort = segmentLength < BASE_PADDING + 5;
+  if (
+    firstSegmentIdx === -1 &&
+    fixedSegments[activelyModifiedSegmentIdx].index === 1 &&
+    hoveredStartElement
+  ) {
+    const startIsHorizontal = headingIsHorizontal(startHeading);
+    const startIsPositive = startIsHorizontal
+      ? compareHeading(startHeading, HEADING_RIGHT)
+      : compareHeading(startHeading, HEADING_DOWN);

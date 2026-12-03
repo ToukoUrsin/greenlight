@@ -1,0 +1,61 @@
+55:export const bindElementsToFramesAfterDuplication = (
+56-  nextElements: readonly ExcalidrawElement[],
+57-  origElements: readonly ExcalidrawElement[],
+58-  origIdToDuplicateId: Map<ExcalidrawElement["id"], ExcalidrawElement["id"]>,
+59-) => {
+60-  const nextElementMap = arrayToMap(nextElements) as Map<
+61-    ExcalidrawElement["id"],
+62-    ExcalidrawElement
+63-  >;
+64-
+65-  for (const element of origElements) {
+66-    if (element.frameId) {
+67-      // use its frameId to get the new frameId
+68-      const nextElementId = origIdToDuplicateId.get(element.id);
+69-      const nextFrameId = origIdToDuplicateId.get(element.frameId);
+70-      const nextElement = nextElementId && nextElementMap.get(nextElementId);
+71-      if (nextElement) {
+72-        mutateElement(nextElement, nextElementMap, {
+73-          frameId: nextFrameId ?? null,
+74-        });
+75-      }
+76-    }
+77-  }
+78-};
+79-
+80-export function isElementIntersectingFrame(
+81-  element: ExcalidrawElement,
+82-  frame: ExcalidrawFrameLikeElement,
+83-  elementsMap: ElementsMap,
+84-) {
+85-  const frameLineSegments = getElementLineSegments(frame, elementsMap);
+86-
+87-  const elementLineSegments = getElementLineSegments(element, elementsMap);
+88-
+89-  const intersecting = frameLineSegments.some((frameLineSegment) =>
+90-    elementLineSegments.some((elementLineSegment) =>
+91-      segmentsIntersectAt(frameLineSegment, elementLineSegment),
+92-    ),
+93-  );
+94-
+95-  return intersecting;
+96-}
+97-
+98-/**
+99- * What's in the frame: to a hair beyond its edges, which snapping it to an
+100- * element's (or an element to its) leaves the element at.
+101- */
+102-const getFrameInnerBounds = (
+103-  frame: ExcalidrawFrameLikeElement,
+104-  elementsMap: ElementsMap,
+105-): Bounds => {
+106-  const [x1, y1, x2, y2] = getElementBounds(frame, elementsMap);
+107-  return [x1 - PRECISION, y1 - PRECISION, x2 + PRECISION, y2 + PRECISION];
+108-};
+109-
+110-export const getElementsCompletelyInFrame = (
+111-  elements: readonly ExcalidrawElement[],
+112-  frame: ExcalidrawFrameLikeElement,
+113-  elementsMap: ElementsMap,
+114-) =>
+115-  omitGroupsContainingFrameLikes(

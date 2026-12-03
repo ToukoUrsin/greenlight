@@ -1,0 +1,51 @@
+packages/excalidraw/components/Stats/stats.test.tsx:55:  UI.updateInput(input, String(nextValue));
+packages/excalidraw/components/Stats/stats.test.tsx-56-  if (property === "angle") {
+packages/excalidraw/components/Stats/stats.test.tsx-57-    expect(element[property]).toBe(
+packages/excalidraw/components/Stats/stats.test.tsx-58-      degreesToRadians(Number(nextValue) as Degrees),
+packages/excalidraw/components/Stats/stats.test.tsx-59-    );
+packages/excalidraw/components/Stats/stats.test.tsx-60-  } else if (property === "fontSize" && isTextElement(element)) {
+packages/excalidraw/components/Stats/stats.test.tsx-61-    expect(element[property]).toBe(Number(nextValue));
+packages/excalidraw/components/Stats/stats.test.tsx-62-  } else if (property !== "fontSize") {
+packages/excalidraw/components/Stats/stats.test.tsx-63-    expect(element[property]).toBe(Number(nextValue));
+packages/excalidraw/components/Stats/stats.test.tsx-64-  }
+packages/excalidraw/components/Stats/stats.test.tsx-65-};
+--
+packages/excalidraw/components/Stats/stats.test.tsx:139:    UI.updateInput(inputX, String("184"));
+packages/excalidraw/components/Stats/stats.test.tsx-140-    expect(linear.startBinding).not.toBe(null);
+packages/excalidraw/components/Stats/stats.test.tsx-141-  });
+packages/excalidraw/components/Stats/stats.test.tsx-142-
+packages/excalidraw/components/Stats/stats.test.tsx-143-  it("should unbind linear element on large position change", async () => {
+packages/excalidraw/components/Stats/stats.test.tsx-144-    const linear = h.elements[1] as ExcalidrawLinearElement;
+packages/excalidraw/components/Stats/stats.test.tsx-145-    const inputX = UI.queryStatsProperty("X")?.querySelector(
+packages/excalidraw/components/Stats/stats.test.tsx-146-      ".drag-input",
+packages/excalidraw/components/Stats/stats.test.tsx-147-    ) as HTMLInputElement;
+packages/excalidraw/components/Stats/stats.test.tsx-148-
+packages/excalidraw/components/Stats/stats.test.tsx-149-    expect(linear.startBinding).not.toBe(null);
+--
+packages/excalidraw/components/Stats/stats.test.tsx:151:    UI.updateInput(inputX, String("254"));
+43:const testInputProperty = (
+44-  element: ExcalidrawElement,
+45-  property: "x" | "y" | "width" | "height" | "angle" | "fontSize",
+46-  label: string,
+47-  initialValue: number,
+48-  nextValue: number,
+49-) => {
+50-  const input = UI.queryStatsProperty(label)?.querySelector(
+51-    ".drag-input",
+52-  ) as HTMLInputElement;
+53-  expect(input).toBeDefined();
+54-  expect(input.value).toBe(initialValue.toString());
+55-  UI.updateInput(input, String(nextValue));
+56-  if (property === "angle") {
+57-    expect(element[property]).toBe(
+58-      degreesToRadians(Number(nextValue) as Degrees),
+59-    );
+60-  } else if (property === "fontSize" && isTextElement(element)) {
+61-    expect(element[property]).toBe(Number(nextValue));
+62-  } else if (property !== "fontSize") {
+63-    expect(element[property]).toBe(Number(nextValue));
+64-  }
+65-};
+66-
+67-describe("step sized value", () => {
+68-  it("should return edge values correctly", () => {

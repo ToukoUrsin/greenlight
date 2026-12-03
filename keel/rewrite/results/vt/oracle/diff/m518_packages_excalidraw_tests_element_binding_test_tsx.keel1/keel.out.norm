@@ -1,0 +1,44 @@
+ RUN  v3.0.6 /home/user/excalidraw
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx (38 tests | 1 failed | 1 skipped) <D>
+   ✓ binding for simple arrows > when both endpoints are bound inside the same element > should create an `inside` binding
+   ✓ binding for simple arrows > when both endpoints are bound inside the same element > 3+ point arrow should be dragged along with the bindable
+   ✓ binding for simple arrows > self-binding (both ends to the same element) single-click finalize > orbit -> orbit finalizes on a single click
+   ✓ binding for simple arrows > self-binding (both ends to the same element) single-click finalize > inside -> orbit finalizes on a single click
+   ✓ binding for simple arrows > self-binding (both ends to the same element) single-click finalize > inside -> inside keep in multi-point mode (no single-click finalize)
+   ✓ binding for simple arrows > self-binding (both ends to the same element) single-click finalize > inside -> inside stays in multi-point mode when the pointer moves on
+   ✓ binding for simple arrows > self-binding (both ends to the same element) single-click finalize > bend point inside a shape the arrow doesn't start on stays in multi-point mode when the pointer moves on
+   ✓ binding for simple arrows > binding to frames > doesn't bind an arrow ending in the frame's empty interior
+   ✓ binding for simple arrows > binding to frames > binds an arrow ending on a frame child to the child
+   ✓ binding for simple arrows > binding to frames > binds an arrow ending just outside the frame to the frame
+   ✓ binding for simple arrows > binding to frames > keeps an elbow arrow drawn inside the frame where it was drawn
+   ✓ binding for simple arrows > binding at an ellipse's center > binds an arrow dropped at a circle's exact center
+   ✓ binding for simple arrows > midpoint snapping on diamonds > simple arrow ends a binding gap outside the sharp left vertex
+   ✓ binding for simple arrows > midpoint snapping on diamonds > elbow arrow ends a binding gap outside the sharp left vertex
+   ✓ binding for simple arrows > midpoint snapping on diamonds > elbow arrow binds above the sharp top vertex when the pointer is slightly inside
+   ✓ binding for simple arrows > midpoint snapping on diamonds > simple arrow ends a binding gap outside the rounded left vertex
+   ✓ binding for simple arrows > midpoint snapping on diamonds > elbow arrow ends a binding gap outside the rounded left vertex
+   ✓ binding for simple arrows > midpoint snapping on diamonds > elbow arrow binds above the rounded top vertex when the pointer is slightly inside
+   ✓ binding for simple arrows > midpoint snapping on diamonds > elbow arrow binds next to the tip of a thin rotated diamond
+   ✓ binding for simple arrows > midpoint snapping on diamonds > elbow arrow snaps to a diamond's edge midpoint
+   ✓ binding for simple arrows > when arrow is outside of shape > should handle new arrow start point binding
+   ✓ binding for simple arrows > when arrow is outside of shape > should handle new arrow end point binding
+   ✓ binding for simple arrows > additional binding behavior > editing arrow and moving its head to bind it to element A, finalizing theediting by clicking on element A should end up selecting A
+   ✓ binding for simple arrows > additional binding behavior > should unbind on bound element deletion
+   ✓ binding for simple arrows > additional binding behavior > should unbind arrow when arrow is resized
+   × binding for simple arrows > additional binding behavior > should unbind arrow when arrow is rotated <D>
+     → expected 8.710079750273602 to be less than 4.084070449666731
+   ✓ binding for simple arrows > additional binding behavior > should not unbind when duplicating via selection group
+   ✓ binding for simple arrows > to text elements > should update binding when text containerized
+   ✓ binding for simple arrows > to text elements > should keep binding on text update
+   ✓ binding for simple arrows > to text elements > should unbind on text element deletion by submitting empty text
+   ✓ binding to a point-like (sub-pixel) element > simple arrow binds to the center and stays put when the element grows
+   ✓ binding to a point-like (sub-pixel) element > elbow arrow binds to the center and stays put when the element grows
+   ✓ rebinding an arrow end to another element > drops the simple arrow from the element its end was bound to
+   ✓ rebinding an arrow end to another element > drops the elbow arrow from the element its end was bound to
+   ✓ rebinding an arrow end to another element > keeps the simple arrow on the element its other end is still bound to
+   ✓ rebinding an arrow end to another element > keeps the elbow arrow on the element its other end is still bound to
+   ✓ updateBoundElements with a render environment > re-measures bound arrow labels with the given environment
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 passed | 1 skipped (38)

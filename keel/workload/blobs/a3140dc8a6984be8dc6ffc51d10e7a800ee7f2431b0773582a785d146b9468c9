@@ -1,0 +1,60 @@
+   ✓ textWysiwyg > history > removes a plain text in a single undo <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/actions/actionProperties.test.tsx > element locking > properties when tool selected > should show active background top picks
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > converts a sketched rectangle into a rectangle element
+ FAIL  packages/excalidraw/components/hoc/withInternalFallback.test.tsx > Test internal component fallback rendering > should render only one menu per excalidraw instance (custom menu first scenario)
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > check rotated elements can be hit: > arrow
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > provider search > shows a pending search as such
+TestingLibraryElementError: Unable to find an element with the text: Searching…. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ ❯ Object.getElementError setupTests.ts:62:21
+     60|   configure({
+     61|     getElementError: (message) => {
+     62|       const error = new Error(message ?? undefined);
+       |                     ^
+     63|       error.name = "TestingLibraryElementError";
+     64|       return error;
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1567:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > list > loading more > keeps what got loaded, and loading at the list's end, when the picker reopens
+TestingLibraryElementError: Unable to find an element with the text: Available fonts. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ ❯ waitForWrapper node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1940:22
+    1938|         );
+    1939|         fireEvent.click(screen.getByTestId("font-family-show-fonts"));
+    1940|         await screen.findByText("Available fonts");
+       |                      ^
+    1941|
+    1942|         expect(getGroupFamilies("Available fonts").slice(-2)).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ Test Files  6 failed | 155 passed (161)
+      Tests  7 failed | 2963 passed | 47 skipped | 1 todo (3018)
+   Start at  <T>

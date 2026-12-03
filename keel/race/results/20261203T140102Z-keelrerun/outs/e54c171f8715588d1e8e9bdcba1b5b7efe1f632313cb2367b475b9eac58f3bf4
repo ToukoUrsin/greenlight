@@ -1,0 +1,21 @@
+1:import {
+8:} from "@excalidraw/common";
+9:import { pointDistance, pointFrom } from "@excalidraw/math";
+10:import { vi } from "vitest";
+12:import type { GlobalPoint, LocalPoint } from "@excalidraw/math";
+14:import {
+19:} from "../newElement";
+21:import { getBindingGap } from "../binding";
+22:import { getArrowheadSize, getCommonBounds } from "../bounds";
+23:import { LinearElementEditor } from "../linearElementEditor";
+24:import { getBoundTextElement } from "../boundText";
+25:import * as textMeasurements from "../textMeasurements";
+26:import * as textWrapping from "../textWrapping";
+27:import {
+30:} from "../transform";
+32:import type { RenderEnvironment } from "../renderEnvironment";
+34:import type {
+39:} from "../types";
+41:const opts = { regenerateIds: false };
+44:  it("should generate id unless opts.regenerateIds is set to false explicitly", () => {
+45:    const elements = [

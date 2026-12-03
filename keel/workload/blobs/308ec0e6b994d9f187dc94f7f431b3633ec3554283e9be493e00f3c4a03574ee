@@ -1,0 +1,87 @@
+      const editorInterface = useEditorInterface();
+      const appState = useUIAppState();
+      const appProps = useAppProps();
+      const setAppState = useExcalidrawSetAppState();
+
+      return (
+        <MainMenuTunnel.In>
+          <DropdownMenu open={appState.openMenu === "canvas"}>
+            <DropdownMenu.Trigger
+              onToggle={() => {
+                setAppState({
+                  openMenu: appState.openMenu === "canvas" ? null : "canvas",
+                  openPopup: null,
+                  openDialog: null,
+                });
+              }}
+              data-testid="main-menu-trigger"
+              className="main-menu-trigger"
+            >
+              {HamburgerMenuIcon}
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content
+              onClickOutside={() => setAppState({ openMenu: null })}
+              onSelect={composeEventHandlers(onSelect, () => {
+                setAppState({ openMenu: null });
+              })}
+              className="main-menu"
+              align="start"
+            >
+              {children}
+              {editorInterface.formFactor === "phone" &&
+                appState.collaborators.size > 0 && (
+                  <fieldset className="UserList-Wrapper">
+                    <legend>{t("labels.collaborators")}</legend>
+                    <UserList
+                      mobile={true}
+----
+import clsx from "clsx";
+
+import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
+
+import { useEditorInterface } from "../App.context";
+
+const MenuTrigger = ({
+  className = "",
+  children,
+  onToggle,
+  title,
+  ...rest
+}: {
+  className?: string;
+  children: React.ReactNode;
+  onToggle: () => void;
+  title?: string;
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onSelect">) => {
+  const editorInterface = useEditorInterface();
+  const classNames = clsx(
+    `dropdown-menu-button ${className}`,
+    "zen-mode-transition",
+    {
+      "dropdown-menu-button--mobile": editorInterface.formFactor === "phone",
+    },
+  ).trim();
+  return (
+    <DropdownMenuPrimitive.Trigger
+      className={classNames}
+      onClick={onToggle}
+      type="button"
+      data-testid="dropdown-menu-button"
+      title={title}
+      {...rest}
+    >
+      {children}
+    </DropdownMenuPrimitive.Trigger>
+  );
+};
+
+export default MenuTrigger;
+MenuTrigger.displayName = "DropdownMenuTrigger";
+----
+packages/excalidraw/components/IconPicker.tsx:309:      <Popover.Root open={isActive} onOpenChange={(open) => setActive(open)}>
+packages/excalidraw/components/Actions.tsx:262:        onOpenChange={(open) => {
+packages/excalidraw/components/Actions.tsx:347:        onOpenChange={(open) => {
+packages/excalidraw/components/Actions.tsx:438:        onOpenChange={(open) => {
+packages/excalidraw/components/Actions.tsx:529:        onOpenChange={(open) => {
+packages/excalidraw/components/FontPicker/FontPicker.tsx:358:          <Popover.Root open={isOpened} onOpenChange={onPopupChange}>
+packages/excalidraw/components/ColorPicker/ColorPicker.tsx:457:          onOpenChange={(open) => {

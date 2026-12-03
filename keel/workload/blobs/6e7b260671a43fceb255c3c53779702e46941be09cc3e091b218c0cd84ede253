@@ -1,0 +1,81 @@
+        height,
+        groupIds,
+        containerId,
+        frameId: frameId || null,
+      });
+      if (isSelected) {
+        selectedElementIds[element.id] = true;
+      }
+      return element;
+    },
+  );
+
+  // initialize `boundElements` on containers, if applicable
+  API.setElements(
+    newElements.map((element, index, elements) => {
+      const nextElement = elements[index + 1];
+      if (
+        nextElement &&
+        "containerId" in nextElement &&
+        element.id === nextElement.containerId
+      ) {
+        return {
+          ...element,
+          boundElements: [{ type: "text", id: nextElement.id }],
+        };
+      }
+      return element;
+    }),
+  );
+
+  act(() => {
+    h.setState({
+      ...selectGroupsForSelectedElements(
+        { ...h.state, ...appState, selectedElementIds },
+        getNonDeletedElements(h.elements),
+        h.state,
+        null,
+      ),
+      ...appState,
+      selectedElementIds,
+    } as AppState);
+  });
+
+  return selectedElementIds;
+};
+
+type Actions =
+  | typeof actionBringForward
+  | typeof actionSendBackward
+  | typeof actionBringToFront
+  | typeof actionSendToBack;
+
+const assertZindex = ({
+  elements,
+  appState,
+  operations,
+}: {
+  elements: {
+    id: string;
+    isDeleted?: true;
+    isSelected?: true;
+    groupIds?: string[];
+    containerId?: string;
+    frameId?: ExcalidrawFrameElement["id"];
+    type?: ExcalidrawElementType;
+  }[];
+  appState?: Partial<AppState>;
+  operations: [Actions, string[]][];
+}) => {
+  const selectedElementIds = populateElements(elements, appState);
+  operations.forEach(([action, expected]) => {
+    API.executeAction(action);
+    expect(h.elements.map((element) => element.id)).toEqual(expected);
+    expect(h.state.selectedElementIds).toEqual(selectedElementIds);
+  });
+};
+
+describe("z-index manipulation", () => {
+  beforeEach(async () => {
+    await render(<Excalidraw />);
+  });

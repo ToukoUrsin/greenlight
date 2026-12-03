@@ -1,0 +1,48 @@
+/* Find beat (lane dossier, prefix fd-), white look. Lives inside the lane's sheet: x 716..1832, headline at y 124, body to y 1000.
+   Type comes from the lane classes (dz-headline); nothing under 20px. Motion is transform and opacity only.
+   The pipes are the shared component (world/src/shared/pipes): this file only gives it its box. */
+.fd { color: var(--l-ink); }
+.fd-run { position: absolute; inset: 0; }
+.fd-h { position: absolute; left: 716px; top: 124px; white-space: nowrap; }
+
+/* in: the search field, one real query at a time */
+.fd-search { position: absolute; left: 716px; top: 218px; width: 560px; height: 52px; padding: 0 22px; border-radius: 26px; background: var(--l-bg-2); display: flex; align-items: center; gap: 14px; }
+.fd-search svg { flex: none; }
+.fd-search circle, .fd-search path { fill: none; stroke: var(--l-ink-3); stroke-width: 2; stroke-linecap: round; }
+.fd-qs { position: relative; flex: 1; height: 32px; overflow: hidden; }
+.fd-q { position: absolute; left: 0; top: 0; font: 400 24px/32px var(--l-body); color: var(--l-ink-2); white-space: nowrap; opacity: 0; animation: fd-q 11.4s linear infinite both; }
+@keyframes fd-q {
+  0% { opacity: 0; transform: translateY(14px); animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  4% { opacity: 1; transform: none; }
+  15.2% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  17.4% { opacity: 0; transform: translateY(-14px); }
+  100% { opacity: 0; transform: translateY(-14px); }
+}
+
+/* the machine: the main picture of the beat. One plain box, exactly the visible area between the search field and the tiles:
+   the shared component fits its track to this box and keeps its label plates inside it. Its canvas is transparent */
+.fd-pipes { position: absolute; left: 660px; top: 280px; width: 1228px; height: 526px; }
+/* only if the shared view fails: the same stations and real counts, flat */
+.fd-flat { position: absolute; left: 56px; right: 56px; top: 150px; display: flex; justify-content: space-between; align-items: flex-end; }
+.fd-flat div { display: flex; flex-direction: column; gap: 10px; color: var(--l-ink-3); transition: color .5s; }
+.fd-flat div.on { color: var(--l-ink); }
+.fd-flat b { font: 600 96px/1 var(--l-title); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.fd-flat span { font: 500 22px/1.2 var(--l-body); }
+
+/* out: the kept businesses, two rows of small photo tiles on the show's tilted plane (tokens.css: l-deck, l-plane, l-z1..3).
+   The tiles land with translate / scale / opacity: transform belongs to the height classes */
+.fd-deck { position: absolute; }
+.fd-plane { position: absolute; inset: 0; }
+.fd-tray { position: absolute; inset: 0; }
+.fd-tile { position: absolute; overflow: hidden; background: var(--l-bg-2); opacity: 0; animation: fd-tile .6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fd-tile { from { opacity: 0; translate: 0 20px; scale: .96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+.fd-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a hairline keeps a picture with a white ground reading as a tile on the white sheet */
+.fd-tile::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--l-hair); opacity: .7; }
+/* the business the pitch opens next: the highest tile, an ink ring, and a slow push-in that keeps it alive */
+.fd-tile.hero { box-shadow: 0 0 0 3px var(--l-bg), 0 0 0 5px var(--l-ink), var(--l-shadow-3); }
+.fd-tile.hero img { animation: fd-push 14s ease-out both; }
+@keyframes fd-push { from { transform: scale(1); } to { transform: scale(1.1); } }
+/* where the hairline meets the building: a white dot with a thin dark ring */
+.fd-dot { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.fd-dot i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--l-bg); box-shadow: 0 0 0 1.5px var(--l-ink); }

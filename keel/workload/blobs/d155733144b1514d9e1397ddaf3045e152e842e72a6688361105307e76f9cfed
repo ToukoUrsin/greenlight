@@ -1,0 +1,177 @@
+    updatedPoints,
+    fixedSegments,
+    startHeading,
+    endHeading,
+    startGlobalPoint,
+    endGlobalPoint,
+    hoveredStartElement,
+    hoveredEndElement,
+  );
+};
+
+/**
+ * The update routing an elbow arrow again where it is, e.g. once its
+ * arrowheads change, as its route makes room for them
+ */
+export const updateElbowArrowRoute = <T extends ExcalidrawElbowArrowElement>(
+  arrow: Readonly<T>,
+  elementsMap: NonDeletedSceneElementsMap,
+) =>
+  updateElbowArrowPoints(arrow, elementsMap, {
+    points: [arrow.points[0], arrow.points[arrow.points.length - 1]],
+  }) as ElementUpdate<T>;
+
+/**
+ * Retrieves data necessary for calculating the elbow arrow path.
+ *
+ * @param arrow - The arrow object containing its properties.
+ * @param elementsMap - A map of elements in the scene.
+ * @param nextPoints - The next set of points for the arrow.
+ * @param options - Optional parameters for the calculation.
+ * @param options.isDragging - Indicates if the arrow is being dragged.
+ * @param options.startIsMidPoint - Indicates if the start point is a midpoint.
+ * @param options.endIsMidPoint - Indicates if the end point is a midpoint.
+ * @param options.startInside - Whether the start binds inside the element
+ * it's dragged into (Alt held). Overrides the start binding's mode, which
+ * is only written on drop.
+ * @param options.endInside - The same for the end.
+ *
+ * @returns An object containing various properties needed for elbow arrow calculations:
+ * - dynamicAABBs: Dynamically generated axis-aligned bounding boxes.
+ * - startDonglePosition: The position of the start dongle.
+ * - startGlobalPoint: The global coordinates of the start point.
+ * - startHeading: The heading direction from the start point.
+ * - endDonglePosition: The position of the end dongle.
+ * - endGlobalPoint: The global coordinates of the end point.
+ * - endHeading: The heading direction from the end point.
+----
+    startGlobalPoint,
+    endGlobalPoint,
+    hoveredStartElement,
+    hoveredEndElement,
+  }: ElbowArrowData,
+  elementsMap: ElementsMap,
+): GlobalPoint[] | null => {
+  const oneCorner =
+    headingIsHorizontal(startHeading) !== headingIsHorizontal(endHeading);
+  if (
+    !hoveredStartElement ||
+    !hoveredEndElement ||
+    hoveredStartElement.id === hoveredEndElement.id ||
+    (!oneCorner && !compareHeading(startHeading, flipHeading(endHeading)))
+  ) {
+    return null;
+  }
+
+  // with one corner, the legs are as long as the end is ahead of the start
+  // along the start's heading, and the start ahead of the end along the
+  // end's (headings point away from their element), and with two, they
+  // share the former
+  const ahead =
+    (endGlobalPoint[0] - startGlobalPoint[0]) * startHeading[0] +
+    (endGlobalPoint[1] - startGlobalPoint[1]) * startHeading[1];
+  let firstLeg: number;
+  let lastLeg: number;
+  if (oneCorner) {
+    firstLeg = ahead;
+    lastLeg =
+      (startGlobalPoint[0] - endGlobalPoint[0]) * endHeading[0] +
+      (startGlobalPoint[1] - endGlobalPoint[1]) * endHeading[1];
+  } else {
+    // halfway, as the grid routing turns when there's room, unless that
+    // leaves an arrowhead a shorter leg than the padding, and the other end,
+    // without one, can spare some of its own (keeping enough to round its
+    // corner)
+    firstLeg = ahead / 2;
+    if (!arrow.startArrowhead !== !arrow.endArrowhead) {
+      const arrowheadLeg = Math.max(
+        ahead / 2,
+        Math.min(BASE_PADDING, ahead - ELBOW_ARROW_CORNER_RADIUS * 2),
+      );
+      firstLeg = arrow.startArrowhead ? arrowheadLeg : ahead - arrowheadLeg;
+    }
+    lastLeg = ahead - firstLeg;
+  }
+
+  // a leg is to keep its corner rounded (at least a quarter of the radius,
+  // rather than a stub hugging the element), and one with an arrowhead to
+  // fit it too (not to have it reach around the corner)
+  if (
+    firstLeg <=
+      Math.max(
+        ELBOW_ARROW_CORNER_RADIUS / 2,
+        arrow.startArrowhead ? getArrowheadSize(arrow.startArrowhead) : 0,
+      ) ||
+    lastLeg <=
+      Math.max(
+        ELBOW_ARROW_CORNER_RADIUS / 2,
+        arrow.endArrowhead ? getArrowheadSize(arrow.endArrowhead) : 0,
+      )
+  ) {
+    return null;
+  }
+
+  const firstTurn = pointFrom<GlobalPoint>(
+    startGlobalPoint[0] + startHeading[0] * firstLeg,
+    startGlobalPoint[1] + startHeading[1] * firstLeg,
+  );
+  const lastTurn = pointFrom<GlobalPoint>(
+    endGlobalPoint[0] + endHeading[0] * lastLeg,
+    endGlobalPoint[1] + endHeading[1] * lastLeg,
+  );
+
+  const [startBounds, endBounds] = [hoveredStartElement, hoveredEndElement].map(
+    (element) => {
+      const gap = getBindingGap(element);
+      return aabbForElement(element, elementsMap, [gap, gap, gap, gap]);
+    },
+  );
+  // (the first leg leaves the start, and the last enters the end)
+  if (
+    segmentCrossesBounds(startGlobalPoint, firstTurn, endBounds) ||
+    segmentCrossesBounds(firstTurn, lastTurn, startBounds) ||
+    segmentCrossesBounds(firstTurn, lastTurn, endBounds) ||
+    segmentCrossesBounds(lastTurn, endGlobalPoint, startBounds)
+  ) {
+    return null;
+  }
+
+  // (with one corner, both turns are at it, and merged later)
+  return [startGlobalPoint, firstTurn, lastTurn, endGlobalPoint];
+};
+
+/**
+ * The elbow arrow's route: with one or two corners if that fits, or on the
+ * grid otherwise, without short segments and the points between collinear
+ * ones
+ */
+const getElbowArrowRoute = (
+----
+packages/element/src/convertToShape.ts:107:const ARROWHEAD_ZONE_RATIO = 0.5;
+packages/element/src/convertToShape.ts:219:  // within ARROWHEAD_ZONE_RATIO of the tip are exempt, so an arrowhead
+packages/element/src/convertToShape.ts:248:    if (tipDist <= ARROWHEAD_ZONE_RATIO * tipDistance) {
+packages/element/src/bounds.ts:740:const CROWFOOT_ARROWHEAD_SIZE = 15;
+packages/element/src/bounds.ts:750:export const getArrowheadSize = (arrowhead: Arrowhead): number => {
+packages/element/src/bounds.ts:760:      return CROWFOOT_ARROWHEAD_SIZE;
+packages/element/src/bounds.ts:770:const ARROW_ARROWHEAD_ANGLE = 20;
+packages/element/src/bounds.ts:772:// collapse into the line, reaching it at ARROW_ARROWHEAD_WIDEST_SIZE
+packages/element/src/bounds.ts:773:const ARROW_ARROWHEAD_WIDEST_ANGLE = 30;
+packages/element/src/bounds.ts:774:const ARROW_ARROWHEAD_WIDEST_SIZE = 10;
+packages/element/src/bounds.ts:780:  size = getArrowheadSize(arrowhead),
+packages/element/src/bounds.ts:786:      const fullSize = getArrowheadSize(arrowhead);
+packages/element/src/bounds.ts:788:        (fullSize - size) / (fullSize - ARROW_ARROWHEAD_WIDEST_SIZE),
+packages/element/src/bounds.ts:792:      return (ARROW_ARROWHEAD_ANGLE +
+packages/element/src/bounds.ts:793:        (ARROW_ARROWHEAD_WIDEST_ANGLE - ARROW_ARROWHEAD_ANGLE) *
+packages/element/src/bounds.ts:894:      (getArrowheadSize("cardinality_one") *
+packages/element/src/bounds.ts:902:  const crowsFoot = () => length / getArrowheadSize("cardinality_many");
+packages/element/src/bounds.ts:908:    (getArrowheadSize("circle_outline") *
+packages/element/src/bounds.ts:934:const getArrowheadSizeBeyondLastSegment = (
+packages/element/src/bounds.ts:959:      : getArrowheadSize(arrowhead) *
+packages/element/src/bounds.ts:992:      const legibleSize = getArrowheadSize(arrowhead) / 2;
+packages/element/src/bounds.ts:1081:  const size = getArrowheadSize(arrowhead);
+packages/element/src/bounds.ts:1111:        getArrowheadSizeBeyondLastSegment(element, position, arrowhead),
+packages/element/src/elbowArrow.ts:56:  getArrowheadSize,
+packages/element/src/elbowArrow.ts:1555:        arrow.startArrowhead ? getArrowheadSize(arrow.startArrowhead) : 0,
+packages/element/src/elbowArrow.ts:1560:        arrow.endArrowhead ? getArrowheadSize(arrow.endArrowhead) : 0,
+packages/element/src/transform.ts:82:import { getArrowheadSize, getCommonBounds } from "./bounds";
+packages/element/src/transform.ts:664:      (arrowhead ? getArrowheadSize(arrowhead) : 0)

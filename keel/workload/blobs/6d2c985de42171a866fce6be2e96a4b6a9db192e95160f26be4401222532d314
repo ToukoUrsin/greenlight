@@ -1,0 +1,52 @@
+32:  getBackgroundColor,
+33:  getColorOffset,
+37:  getSeriesColors,
+47:  colorSeed?: number,
+60:  const colorOffset = getColorOffset(colorSeed);
+61:  const backgroundColor = getBackgroundColor(colorOffset);
+62:  const seriesColors = getSeriesColors(colorOffset, series.length);
+77:    backgroundColor,
+106:        backgroundColor,
+133:          backgroundColor: "transparent",
+153:      backgroundColor: "transparent",
+179:      backgroundColor: "transparent",
+186:      strokeColor: seriesColors[index],
+195:    seriesColors,
+199:    backgroundColor,
+---
+325:export const getAllColorsSpecificShade = (index: 0 | 1 | 2 | 3 | 4) => [
+326-  // 2nd row
+327-  COLOR_PALETTE.cyan[index],
+328-  COLOR_PALETTE.blue[index],
+329-  COLOR_PALETTE.violet[index],
+330-  COLOR_PALETTE.grape[index],
+331-  COLOR_PALETTE.pink[index],
+332-
+333-  // 3rd row
+334-  COLOR_PALETTE.green[index],
+335-  COLOR_PALETTE.teal[index],
+336-  COLOR_PALETTE.yellow[index],
+337-  COLOR_PALETTE.orange[index],
+338-  COLOR_PALETTE.red[index],
+339-];
+340-
+341-// -----------------------------------------------------------------------------
+342-// other helpers
+343-// -----------------------------------------------------------------------------
+344-
+345-export const rgbToHex = (r: number, g: number, b: number, a?: number) => {
+346-  // (1 << 24) adds 0x1000000 to ensure the hex string is always 7 chars,
+347-  // then slice(1) removes the leading "1" to get exactly 6 hex digits
+348-  // e.g. rgb(0,0,0) -> 0x1000000 -> "1000000" -> "000000"
+349-  const hex6 = `#${((1 << 24) + (r << 16) + (g << 8) + b)
+350-    .toString(16)
+packages/common/src/colors.ts:188:export const DEFAULT_CHART_COLOR_INDEX = 4;
+packages/common/src/colors.ts-189-
+packages/common/src/colors.ts-190-export const DEFAULT_ELEMENT_STROKE_COLOR_INDEX = 4;
+packages/excalidraw/charts/charts.helpers.ts:5:  DEFAULT_CHART_COLOR_INDEX,
+packages/excalidraw/charts/charts.helpers.ts-6-  FONT_FAMILY,
+packages/excalidraw/charts/charts.helpers.ts-7-  FONT_SIZES,
+--
+packages/excalidraw/charts/charts.helpers.ts:71:const bgColors = getAllColorsSpecificShade(DEFAULT_CHART_COLOR_INDEX);
+packages/excalidraw/charts/charts.helpers.ts-72-
+packages/excalidraw/charts/charts.helpers.ts-73-const getSpreadsheetDimensionCount = (spreadsheet: Spreadsheet) =>

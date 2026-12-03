@@ -1,0 +1,61 @@
+136:export const hitElementItself = ({
+137-  point,
+138-  element,
+139-  threshold,
+140-  elementsMap,
+141-  frameNameBound = null,
+142-  overrideShouldTestInside = false,
+143-}: HitTestArgs) => {
+144-  // Return cached result if the same point and element version is tested again.
+145-  // A cached hit stays valid for any larger threshold, while a cached miss
+146-  // stays valid only for a threshold no larger than the cached one (a larger
+147-  // threshold could turn a miss into a hit).
+148-  // Skipped for container-bound labels — their position can change without
+149-  // their version being bumped (see ElementBounds.getBounds).
+150-  if (
+151-    !isBoundToContainer(element) &&
+152-    cachedPoint &&
+153-    pointsEqual(point, cachedPoint) &&
+154-    (cachedHit ? cachedThreshold <= threshold : cachedThreshold >= threshold) &&
+155-    overrideShouldTestInside === cachedOverrideShouldTestInside &&
+156-    frameNameBoundsEqual(frameNameBound, cachedFrameNameBound)
+157-  ) {
+158-    const derefElement = cachedElement?.deref();
+159-    if (
+160-      derefElement &&
+161-      derefElement.id === element.id &&
+162-      derefElement.version === element.version &&
+163-      derefElement.versionNonce === element.versionNonce
+164-    ) {
+165-      return cachedHit;
+166-    }
+167-  }
+168-
+169-  // Hit test against a frame's name
+170-  const hitFrameName = frameNameBound
+171-    ? isPointWithinBounds(
+172-        pointFrom(frameNameBound.x - threshold, frameNameBound.y - threshold),
+173-        point,
+174-        pointFrom(
+175-          frameNameBound.x + frameNameBound.width + threshold,
+176-          frameNameBound.y + frameNameBound.height + threshold,
+177-        ),
+178-      )
+179-    : false;
+180-
+181-  // Hit test against the extended, rotated bounding box of the element first
+182-  const bounds = getElementBounds(element, elementsMap, true);
+183-  const hitBounds = isPointInRotatedBounds(
+184-    point,
+185-    bounds,
+186-    element.angle,
+187-    // Freedraw bounds follow the centerline points, but the ink extends past them
+188-    isFreeDrawElement(element)
+189-      ? threshold + getFreedrawMaxStrokeRadius(element)
+190-      : threshold,
+191-  );
+192-
+193-  // PERF: Bail out early if the point is not even in the
+194-  // rotated bounding box or not hitting the frame name (saves 99%)
+195-  if (!hitBounds && !hitFrameName) {
+196-    return false;

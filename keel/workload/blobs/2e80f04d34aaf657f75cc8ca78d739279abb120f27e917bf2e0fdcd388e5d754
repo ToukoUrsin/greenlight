@@ -1,0 +1,104 @@
+   × FontPicker > provider search > shows a pending search as such <D>
+     → Unable to find an element with the text: Searching…. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+   ✓ FontPicker > provider search > keeps focus in the popup after a keep-open selection while editing <D>
+   ✓ FontPicker > provider search > shares the result slots between providers <D>
+   ✓ FontPicker > provider search > drops suggestions while another provider matches <D>
+   ✓ FontPicker > provider search > aborts a superseded search <D>
+   ✓ FontPicker > list > leads the available fonts with our own, ahead of a provider's <D>
+   ✓ FontPicker > list > counts a font as the scene's only once an element uses it <D>
+   ✓ FontPicker > list > lists deprecated fonts of ours right below the current ones
+   ✓ FontPicker > list > lists a favorite once, below the scene's fonts <D>
+   ✓ FontPicker > list > scrolls to the highlighted font on open and on keyboard navigation only <D>
+   ✓ FontPicker > list > loading more > appends a provider's fonts on demand, then as the list's end is reached <D>
+   ✓ FontPicker > list > loading more > points at the search once a provider able to search has no more to load <D>
+   ✓ FontPicker > list > loading more > keeps what got loaded, and loading at the list's end, when the picker reopens <D>
+   ✓ FontPicker > list > loading more > lists nothing on a scroll before it was asked for, nor offers it while searching
+   ✓ FontPicker > list > loading more > offers nothing more when a provider has no font beyond the listed ones
+   ✓ FontPicker > list > loading more > offers more also when the scene uses every available font <D>
+   ✓ FontPicker > list > loading more > offers nothing more without a provider able to page <D>
+   ✓ FontPicker > top picks drag & drop > pins a font dragged from the list, replacing the hovered slot <D>
+   ✓ FontPicker > top picks drag & drop > pins a custom font as its preview text, resolving it on select <D>
+   ✓ FontPicker > top picks drag & drop > refuses pinning an already pinned font <D>
+   ✓ FontPicker > top picks drag & drop > reorders picks dragged within the strip <D>
+   ✓ FontPicker > top picks drag & drop > pads a short customized list with unpicked defaults <D>
+   ✓ FontPicker > top picks drag & drop > adds a font dropped on the favorites zone, and removes it the same way <D>
+   ✓ FontPicker > top picks drag & drop > offers no favorites zone unless the host keeps favorites <D>
+   ✓ FontPicker > top picks drag & drop > shows the host's tip in place of its own <D>
+--
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > provider search > shows a pending search as such
+TestingLibraryElementError: Unable to find an element with the text: Searching…. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ ❯ Object.getElementError setupTests.ts:62:21
+     60|   configure({
+     61|     getElementError: (message) => {
+     62|       const error = new Error(message ?? undefined);
+       |                     ^
+     63|       error.name = "TestingLibraryElementError";
+     64|       return error;
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1567:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 178 passed (179)
+   Start at  <T>
+   Duration  <D> (transform <D>, setup <D>, collect <D>, tests <D>, environment <D>, prepare <D>)
+
+packages/excalidraw/components/FontPicker/useFontSearch.ts:84:    let isSearching = false;
+packages/excalidraw/components/FontPicker/useFontSearch.ts:96:        isSearching = true;
+packages/excalidraw/components/FontPicker/useFontSearch.ts:100:    return { results, isSearching };
+packages/excalidraw/components/LibraryMenuItems.tsx:267:  const JSX_whenNotSearching = !IS_SEARCHING && (
+packages/excalidraw/components/LibraryMenuItems.tsx:336:  const JSX_whenSearching = IS_SEARCHING && (
+packages/excalidraw/components/LibraryMenuItems.tsx:447:        {JSX_whenNotSearching}
+packages/excalidraw/components/LibraryMenuItems.tsx:448:        {JSX_whenSearching}
+packages/excalidraw/components/SearchMenu.tsx:92:  const [isSearching, setIsSearching] = useState(false);
+packages/excalidraw/components/SearchMenu.tsx:105:    if (isSearching) {
+packages/excalidraw/components/SearchMenu.tsx:135:    isSearching,
+              kind: "match",
+              fonts: [{ id: "d4e5f6", label: "Brand Serif" }],
+            }),
+          },
+        },
+        "brand",
+      );
+
+      expect(await screen.findByText("Search results")).not.toBeNull();
+      // the offered font is found by its label, and so is the search result
+      expect(rowValues()).toEqual([
+        "test.provider:a1b2c3",
+        "test.provider:d4e5f6",
+      ]);
+      expect(screen.queryByText("a1b2c3")).toBeNull();
+
+      await act(async () => {
+        fireEvent.click(screen.getByText("Brand Serif").closest("button")!);
+      });
+
+      expect(labelResolve).toHaveBeenCalledWith("d4e5f6");
+      expect(window.h.state.currentItemFontFamily).toBe("test.provider:d4e5f6");
+    });
+
+    it("shows a pending search as such", async () => {
+      await openAndSearch(
+        {
+          "test.provider": {
+            icon: <span />,
+            resolve,
+            availableFonts: [],
+            search: () => new Promise(() => {}),
+          },
+        },
+        "rovoto",
+      );
+
+      expect(screen.getByText("Searching…")).not.toBeNull();
+    });
+
+    it("keeps focus in the popup after a keep-open selection while editing", async () => {
+      vi.spyOn(document.fonts, "check").mockReturnValue(false);
+      vi.spyOn(document.fonts, "load").mockResolvedValue([]);
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      // a retry is the selection which keeps the popup open
+      let isOffline = true;

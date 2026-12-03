@@ -1,0 +1,38 @@
+import { actionLoadScene, actionShortcuts } from "../../actions";
+import { getShortcutFromShortcutName } from "../../actions/shortcuts";
+import { useTunnels } from "../../context/tunnels";
+import { useUIAppState } from "../../context/ui-appState";
+import { t, useI18n } from "../../i18n";
+import { useEditorInterface, useExcalidrawActionManager } from "../App.context";
+import { ExcalidrawLogo } from "../ExcalidrawLogo";
+import { HelpIcon, LoadIcon, usersIcon } from "../icons";
+
+import type { JSX } from "react";
+
+const WelcomeScreenMenuItemContent = ({
+  icon,
+  shortcut,
+  children,
+}: {
+  icon?: JSX.Element;
+  shortcut?: string | null;
+  children: React.ReactNode;
+}) => {
+  const editorInterface = useEditorInterface();
+  return (
+    <>
+      <div className="welcome-screen-menu-item__icon">{icon}</div>
+      <div className="welcome-screen-menu-item__text">{children}</div>
+      {shortcut && editorInterface.formFactor === "phone" && (
+        <div className="welcome-screen-menu-item__shortcut">{shortcut}</div>
+      )}
+    </>
+  );
+};
+WelcomeScreenMenuItemContent.displayName = "WelcomeScreenMenuItemContent";
+
+const WelcomeScreenMenuItem = ({
+  onSelect,
+packages/excalidraw/components/welcome-screen/WelcomeScreen.Center.tsx:26:      {shortcut && editorInterface.formFactor === "phone" && (
+excalidraw-app/tests/MobileMenu.test.tsx:31:    expect(h.app.editorInterface.formFactor).toBe("phone");
+packages/excalidraw/types.ts:1262:  ) => EditorInterface["formFactor"];

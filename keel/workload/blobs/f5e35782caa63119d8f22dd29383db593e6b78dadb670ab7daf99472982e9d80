@@ -1,0 +1,43 @@
+    mouse.down(10, -10);
+    mouse.up(20, 10);
+
+    UI.clickTool("rectangle");
+    mouse.down(10, 0);
+    mouse.up(30, 20);
+
+    UI.clickTool("arrow");
+    mouse.click(60, -10);
+    mouse.click(60, 10);
+    mouse.click(40, 10);
+    Keyboard.keyPress(KEYS.ENTER);
+
+    expect(h.elements.filter((element) => !element.isDeleted).length).toBe(3);
+    Keyboard.withModifierKeys({ ctrl: true }, () => {
+      Keyboard.keyPress(KEYS.Z);
+      Keyboard.keyPress(KEYS.Z);
+    });
+    expect(h.elements.filter((element) => !element.isDeleted).length).toBe(2);
+    Keyboard.withModifierKeys({ ctrl: true }, () => {
+      Keyboard.keyPress(KEYS.Z);
+    });
+    expect(h.elements.filter((element) => !element.isDeleted).length).toBe(1);
+    Keyboard.withModifierKeys({ ctrl: true, shift: true }, () => {
+      Keyboard.keyPress(KEYS.Z);
+    });
+    expect(h.elements.filter((element) => !element.isDeleted).length).toBe(2);
+  });
+
+  it("noop interaction after undo shouldn't create history entry", () => {
+    expect(API.getUndoStack().length).toBe(0);
+69:export class Keyboard {
+70-  static withModifierKeys = (modifiers: KeyboardModifiers, cb: () => void) => {
+71-    const prevAltKey = altKey;
+72-    const prevShiftKey = shiftKey;
+--
+113:    Keyboard.keyDown(key, target);
+114:    Keyboard.keyUp(key, target);
+115-  };
+116-
+117-  static codeDown = (code: string) => {
+packages/excalidraw/actions/actionHistory.tsx:86:    event[KEYS.CTRL_OR_CMD] && matchKey(event, KEYS.Z) && !event.shiftKey,
+packages/excalidraw/actions/actionHistory.tsx:129:    (event[KEYS.CTRL_OR_CMD] && event.shiftKey && matchKey(event, KEYS.Z)) ||

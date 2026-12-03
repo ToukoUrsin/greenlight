@@ -1,0 +1,71 @@
+ RUN  v3.0.6 /work/ws/70e61e8ed67e/excalidraw
+ ❯ packages/excalidraw/tests/lasso.test.tsx (17 tests | 17 failed) 17248ms
+   × Basic lasso selection tests > None should be selected 1057ms
+     → not initialized yet
+   × Basic lasso selection tests > Intersects some, does not enclose/intersect the rest 1018ms
+     → not initialized yet
+   × Basic lasso selection tests > Intersects some and encloses some 1013ms
+     → not initialized yet
+   × Basic lasso selection tests > Single linear element 1012ms
+     → not initialized yet
+   × Special cases > Select only frame if its children are also selected 1006ms
+     → not initialized yet
+   × Special cases > Selects group if any group from group is selected 1023ms
+     → not initialized yet
+   × Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection 1010ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > does not treat an element as contained when the lasso cuts through it 1009ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > does not select a container whose label alone is enclosed 1012ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed 1009ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > contains elements without an outline, such as a freedraw dot 1018ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > contains elements whose outline lies exactly on the lasso path 1008ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects only enclosed elements with the default mode ('contain') 1006ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects intersected elements as well in 'overlap' mode 1009ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects nothing in 'contain' mode, as the group isn't complete 1019ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group in 'overlap' mode 1008ms
+     → not initialized yet
+   × Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group once all its members are enclosed 1008ms
+     → not initialized yet
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > None should be selected
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > Intersects some, does not enclose/intersect the rest
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > Intersects some and encloses some
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > Single linear element
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Special cases > Select only frame if its children are also selected
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Special cases > Selects group if any group from group is selected
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects only enclosed elements with the default mode ('contain')
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects intersected elements as well in 'overlap' mode
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > does not treat an element as contained when the lasso cuts through it
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > does not select a container whose label alone is enclosed
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects nothing in 'contain' mode, as the group isn't complete
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group in 'overlap' mode
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group once all its members are enclosed
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains elements without an outline, such as a freedraw dot
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains elements whose outline lies exactly on the lasso path
+Error: not initialized yet
+ ❯ packages/excalidraw/tests/test-utils.ts:96:13
+     94|     const canvas = renderResult.container.querySelector("canvas.static…
+     95|     if (!canvas) {
+     96|       throw new Error("not initialized yet");
+       |             ^
+     97|     }
+     98| 
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+ Test Files  1 failed (1)
+      Tests  17 failed (17)
+   Start at  11:57:33
+   Duration  30.42s (transform 7.24s, setup 589ms, collect 10.82s, tests 17.25s, environment 958ms, prepare 229ms)
+lasso.test.tsx

@@ -1,0 +1,466 @@
+[90mstderr[2m | packages/excalidraw/tests/interactivity.test.tsx[2m > [22m[2minteraction={{ enabled: { tools } }}[2m > [22m[2mpointer input stays inert when the active tool is not enabled
+[22m[39m"custom" tool cannot be activated while the editor is non-interactive (see "interaction.enabled.tools")
+
+[90mstderr[2m | packages/excalidraw/tests/interactivity.test.tsx[2m > [22m[2minteraction={{ enabled: { tools } }}[2m > [22m[2msetActiveTool only activates enabled tools while non-interactive
+[22m[39m"rectangle" tool cannot be activated while the editor is non-interactive (see "interaction.enabled.tools")
+"hand" tool cannot be activated while the editor is non-interactive (see "interaction.enabled.tools")
+
+[90mstderr[2m | packages/excalidraw/tests/interactivity.test.tsx[2m > [22m[2minteraction={{ enabled: { tools } }}[2m > [22m[2minteraction={false} refuses tool switching and keeps the laser inert
+[22m[39m"laser" tool cannot be activated while the editor is non-interactive (see "interaction.enabled.tools")
+
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 13 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22mbrowser zoom prevention (non-interactive)[2m > [22mtoggling enabled.browserZoom at runtime re-attaches listeners
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m368:30[22m[39m
+    [90m366| [39m      [33m/[39m[33m>[39m[33m,[39m
+    [90m367| [39m    )[33m;[39m
+    [90m368| [39m    [34mexpect[39m([34mfiresCtrlWheel[39m())[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                             [31m^[39m
+    [90m369| [39m  })[33m;[39m
+    [90m370| [39m})[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22mtoggling `interaction` at runtime[2m > [22mclears transient state when disabled and re-enables input when re-enabled
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m398:39[22m[39m
+    [90m396| [39m    )[33m;[39m
+    [90m397| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m398| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mviewModeEnabled)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                      [31m^[39m
+    [90m399| [39m    })[33m;[39m
+    [90m400| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mcontextMenu)[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22mtoggling `interaction` at runtime[2m > [22mdeselects when disabled while already in view mode
+[31m[1mAssertionError[22m: expected { id21: true } to deeply equal {}[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- {}[39m
+[31m+ {[39m
+[31m+   "id21": true,[39m
+[31m+ }[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m462:42[22m[39m
+    [90m460| [39m
+    [90m461| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m462| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mselectedElementIds)[33m.[39m[34mtoEqual[39m({})[33m;[39m
+    [90m   | [39m                                         [31m^[39m
+    [90m463| [39m    })[33m;[39m
+    [90m464| [39m  })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22mtoggling `interaction` at runtime[2m > [22msubmits an active text editor when interaction is disabled
+[31m[1mAssertionError[22m: expected { id: 'id22', type: 'text', …(37) } to be null // Object.is equality[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+{
+  "angle": 0,
+  "autoResize": true,
+  "backgroundColor": "transparent",
+  "baseFontSize": null,
+  "boundElements": null,
+  "containerId": null,
+  "created": 1,
+  "customData": undefined,
+  "fillStyle": "solid",
+  "fontFamily": 5,
+  "fontSize": 20,
+  "frameId": null,
+  "groupIds": [],
+  "height": 100,
+  "id": "id22",
+  "index": "a0",
+  "isDeleted": false,
+  "labelPosition": null,
+  "lineHeight": 1.25,
+  "link": null,
+  "locked": false,
+  "opacity": 100,
+  "originalText": "before",
+  "roughness": 1,
+  "roundness": null,
+  "seed": 1,
+  "strokeColor": "#1e1e1e",
+  "strokeStyle": "solid",
+  "strokeWidth": 2,
+  "text": "before",
+  "textAlign": "left",
+  "type": "text",
+  "updated": 1,
+  "version": 2,
+  "versionNonce": 440472412,
+  "verticalAlign": "top",
+  "width": 100,
+  "x": 20,
+  "y": 20,
+}
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m493:42[22m[39m
+    [90m491| [39m
+    [90m492| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m493| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39meditingTextElement)[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m   | [39m                                         [31m^[39m
+    [90m494| [39m      [34mexpect[39m([34mqueryContainer[39m([32m".excalidraw-wysiwyg"[39m))[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m495| [39m    })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22mtoggling `interaction` at runtime[2m > [22mcommits and closes frame-name editing when interaction is disabled
+[31m[1mAssertionError[22m: expected 'id23' to be null // Object.is equality[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+"id23"
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m540:36[22m[39m
+    [90m538| [39m
+    [90m539| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m540| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39meditingFrame)[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m   | [39m                                   [31m^[39m
+    [90m541| [39m      [34mexpect[39m([34mqueryContainer[39m([32m".frame-name input"[39m))[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m542| [39m    })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22mtoggling `interaction` at runtime[2m > [22mclears held-key state before interaction is re-enabled
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m563:57[22m[39m
+    [90m561| [39m      [33m/[39m[33m>[39m[33m,[39m
+    [90m562| [39m    )[33m;[39m
+    [90m563| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m [34mexpect[39m(h[33m.[39mstate[33m.[39mviewModeEnabled)[33m.[39m[34mtoBe[39m([35mtrue[39m))[33m;[39m
+    [90m   | [39m                                                        [31m^[39m
+    [90m564| [39m    [33mKeyboard[39m[33m.[39m[34mkeyUp[39m([32m" "[39m)[33m;[39m
+    [90m565| [39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22mtoggling `interaction` at runtime[2m > [22mcloses native-listener interaction surfaces when disabled
+[31m[1mAssertionError[22m: expected <div …(2)></div> to be null // Object.is equality[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+<div
+  class="excalidraw-eye-dropper-preview"
+  style="top: 0px; left: 0px; background: rgb(0, 0, 0); --eye-dropper-preview-border-color: #fff;"
+/>
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m596:65[22m[39m
+    [90m594| [39m    )[33m;[39m
+    [90m595| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m596| [39m      expect(queryContainer(".excalidraw-eye-dropper-preview")).toBe(n…
+    [90m   | [39m                                                                [31m^[39m
+    [90m597| [39m    })[33m;[39m
+    [90m598| [39m  })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22minteraction={{ enabled: { links } }}[2m > [22mtoggling enabled.links false → true at runtime enables link clicks
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m1094:36[22m[39m
+    [90m1092| [39m      [33m/[39m[33m>[39m[33m,[39m
+    [90m1093| [39m    )[33m;[39m
+    [90m1094| [39m    [34mexpect[39m(h[33m.[39mapp[33m.[39m[34misLinksEnabled[39m())[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                   [31m^[39m
+    [90m1095| [39m    [90m// still non-interactive overall[39m
+    [90m1096| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mviewModeEnabled)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22minteraction={{ enabled: { navigation } }}[2m > [22mcomposes with links
+[31m[1mAssertionError[22m: expected "spy" to be called 1 times, but got 0 times[39m
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m1245:27[22m[39m
+    [90m1243| [39m    mouse[33m.[39m[34mclickAt[39m([34m80[39m[33m,[39m [34m65[39m)[33m;[39m
+    [90m1244| [39m
+    [90m1245| [39m    [34mexpect[39m(onLinkOpenSpy)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                          [31m^[39m
+    [90m1246| [39m    expect(onLinkOpenSpy.mock.calls[0][0]).toMatchObject({ id: rect.id…
+    [90m1247| [39m    windowOpenSpy[33m.[39m[34mmockRestore[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22minteraction={{ enabled: { navigation } }}[2m > [22mtoggling enabled.navigation at runtime re-attaches listeners
+[31m[1mAssertionError[22m: expected 1.1 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 1.1[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m1260:32[22m[39m
+    [90m1258| [39m    [35mconst[39m zoom [33m=[39m h[33m.[39mstate[33m.[39mzoom[33m.[39mvalue[33m;[39m
+    [90m1259| [39m    [34mwheelZoom[39m()[33m;[39m
+    [90m1260| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mzoom[33m.[39mvalue)[33m.[39m[34mtoBe[39m(zoom)[33m;[39m
+    [90m   | [39m                               [31m^[39m
+    [90m1261| [39m
+    [90m1262| [39m    [33mGlobalTestState[39m[33m.[39mrenderResult[33m.[39m[34mrerender[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22minteraction={{ enabled: { tools } }}[2m > [22mactive tool resets to selection when it loses its interaction exception
+[31m[1mAssertionError[22m: expected 'laser' to be 'selection' // Object.is equality[39m
+
+Expected: [32m"selection"[39m
+Received: [31m"laser"[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m1579:37[22m[39m
+    [90m1577| [39m    [90m// exception removed (e.g. presenter → viewer) → neutral default[39m
+    [90m1578| [39m    [34mrerenderWithInteraction[39m([35mfalse[39m)[33m;[39m
+    [90m1579| [39m    [34mexpect[39m(h[33m.[39mstate[33m.[39mactiveTool[33m.[39mtype)[33m.[39m[34mtoBe[39m([32m"selection"[39m)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m1580| [39m    [34mexpect[39m([34mqueryContainer[39m([32m".excalidraw--tools"[39m))[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m1581| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22minteraction={{ enabled: { tools } }}[2m > [22mcontainer gets the excalidraw--tools class only while the active tool is enabled
+[31m[1mAssertionError[22m: expected <div translate="no" …(3)>…(7)</div> to be null // Object.is equality[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+<div
+  class="excalidraw excalidraw-container notranslate excalidraw--view-mode excalidraw--non-interactive excalidraw--tools"
+  style="--ui-pointerEvents: all; --right-sidebar-width: 302px; --zen-mode-transition-duration: 250ms;"
+  tabindex="0"
+  translate="no"
+>
+  <div
+    class="layer-ui__wrapper"
+  >
+    <div
+      class="exc-regions"
+      style="--exc-regions-row-gap: calc(var(--space-factor) * 6);"
+    >
+      <div
+        class="exc-region-columns"
+      >
+        <div
+          class="exc-region-column-left"
+        >
+          <div
+            class="exc-region exc-region-top-left"
+            data-exc-region-floored=""
+            style="--exc-region-floor: 200px;"
+          >
+            <div
+              style="position: relative;"
+            >
+              <div
+                class="exc-region-top-left-content"
+              >
+                <div … />
+              </div>
+            </div>
+          </div>
+          <div
+            class="exc-region exc-region-center-left"
+          >
+            <div
+              class="exc-region-stack"
+            />
+          </div>
+        </div>
+        <div
+          class="exc-region-column-center"
+        >
+          <div
+            class="exc-region-top-center"
+          />
+        </div>
+        <div
+          class="exc-region-column-right"
+        >
+          <div
+            class="exc-region exc-region-top-right zen-mode-transition"
+            data-exc-region-floored=""
+            style="--exc-region-floor: 0px;"
+          >
+            <div
+              class="exc-region-top-right-content"
+            />
+          </div>
+          <div
+            class="exc-region exc-region-center-right"
+          >
+            <div
+              class="exc-region-stack"
+            />
+          </div>
+        </div>
+      </div>
+      <footer
+        class="exc-region-bottom"
+      >
+        <div
+          class="exc-region exc-region-bottom-left"
+        >
+          <div
+            class="exc-region-row"
+          >
+            <div
+              class="exc-region-item exc-region-item--rigid"
+              data-region-item="editor:canvas-actions"
+            >
+              <section
+                aria-labelledby="q_5k90GUsuGgtesSpZM6c-canvasActions-title"
+              >
+                <h2 … />
+              </section>
+            </div>
+          </div>
+        </div>
+        <div
+          class="exc-region-bottom-center"
+        />
+        <div
+          class="exc-region exc-region-bottom-right zen-mode-transition"
+        >
+          <div
+            class="exc-region-row"
+          >
+            <div
+              class="exc-region-item exc-region-item--rigid"
+              data-region-item="editor:help"
+            >
+              <div
+                style="position: relative;"
+              >
+                <div … />
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+      <button
+        class="disable-zen-mode"
+        type="button"
+      >
+        Exit zen mode
+      </button>
+    </div>
+  </div>
+  <div
+    class="excalidraw-textEditorContainer"
+  />
+  <div
+    class="excalidraw-contextMenuContainer"
+  />
+  <div
+    class="excalidraw-eye-dropper-container"
+  />
+  <div
+    class="SVGLayer"
+  >
+    <svg />
+  </div>
+  <div
+    class="excalidraw__canvas-wrapper"
+  >
+    <canvas
+      class="excalidraw__canvas static"
+      height="100"
+      style="width: 200px; height: 100px;"
+      width="200"
+    />
+  </div>
+  <canvas
+    class="excalidraw__canvas interactive"
+    height="100"
+    style="width: 200px; height: 100px; cursor: url(data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2024%2024%22%20stroke-width%3D%221%22%20width%3D%2228%22%20height%3D%2228%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20stroke%3D%22%231b1b1f%22%20fill%3D%22%23fff%22%20d%3D%22m7.868%2011.113%207.773%207.774a2.359%202.359%200%200%200%201.667.691%202.368%202.368%200%200%200%202.357-2.358c0-.625-.248-1.225-.69-1.667L11.201%207.78%209.558%209.469l-1.69%201.643v.001Zm10.273%203.606-3.333%203.333m-3.25-6.583%202%202m-7-7%203%203M3.664%203.625l1%201M2.529%206.922l1.407-.144m5.735-2.932-1.118.866M4.285%209.823l.758-1.194m1.863-6.207-.13%201.408%22%2F%3E%3C%2Fsvg%3E), auto;"
+    width="200"
+  >
+    Drawing canvas
+  </canvas>
+</div>
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m1618:50[22m[39m
+    [90m1616| [39m
+    [90m1617| [39m    [34mrerenderWithInteraction[39m([35mfalse[39m)[33m;[39m
+    [90m1618| [39m    [34mexpect[39m([34mqueryContainer[39m([32m".excalidraw--tools"[39m))[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m   | [39m                                                 [31m^[39m
+    [90m1619| [39m  })[33m;[39m
+    [90m1620| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22minteraction={{ enabled: { tools } }}[2m > [22mdisabling the tool exception mid-stroke ends the trail
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/interactivity.test.tsx:[2m1690:58[22m[39m
+    [90m1688| [39m
+    [90m1689| [39m    [34mrerenderWithInteraction[39m([35mfalse[39m)[33m;[39m
+    [90m1690| [39m    [34mexpect[39m(h[33m.[39mapp[33m.[39mlaserTrails[33m.[39mlocalTrail[33m.[39mhasCurrentTrail)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   | [39m                                                         [31m^[39m
+    [90m1691| [39m
+    [90m1692| [39m    mouse[33m.[39m[34mupAt[39m([34m30[39m[33m,[39m [34m30[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯[22m[39m
+

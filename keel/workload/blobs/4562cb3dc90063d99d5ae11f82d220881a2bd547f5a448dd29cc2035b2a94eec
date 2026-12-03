@@ -1,0 +1,57 @@
+132:export const getBindingGap = (
+133-  // only the stroke width is needed, so the gap can also be computed for a
+134-  // bind target that doesn't exist yet (see `getTextBindingForArrowEndpoint`)
+135-  bindTarget: Pick<ExcalidrawBindableElement, "strokeWidth">,
+136-): number => {
+137-  return BASE_BINDING_GAP + bindTarget.strokeWidth / 2;
+138-};
+139-
+140-export const maxBindingDistance_simple = (
+141-  zoom?: ElementsState["zoom"],
+142-): number => {
+143-  const BASE_BINDING_DISTANCE = Math.max(BASE_BINDING_GAP, 15);
+144-  const zoomValue = zoom?.value && zoom.value < 1 ? zoom.value : 1;
+145-  return clamp(
+146-    // reducing zoom impact so that the diff between binding distance and
+147-    // binding gap is kept to minimum when possible
+148-    BASE_BINDING_DISTANCE / (zoomValue * 1.5),
+149-    BASE_BINDING_DISTANCE,
+150-    BASE_BINDING_DISTANCE * 2,
+151-  );
+152-};
+153-
+154-export const isBindingEnabled = (appState: {
+155-  isBindingEnabled: ElementsState["isBindingEnabled"];
+156-}): boolean => {
+157-  return appState.isBindingEnabled;
+packages/element/src/bounds.ts:1448:export const aabbForElement = (
+packages/element/src/bounds.ts-1449-  element: Readonly<ExcalidrawElement>,
+packages/element/src/bounds.ts-1450-  elementsMap: ElementsMap,
+packages/element/src/bounds.ts-1451-  offset?: [number, number, number, number],
+packages/element/src/bounds.ts-1452-) => {
+packages/element/src/bounds.ts-1453-  const bbox = {
+packages/element/src/bounds.ts-1454-    minX: element.x,
+packages/element/src/bounds.ts-1455-    minY: element.y,
+packages/element/src/bounds.ts-1456-    maxX: element.x + element.width,
+packages/element/src/bounds.ts-1457-    maxY: element.y + element.height,
+packages/element/src/bounds.ts-1458-    midX: element.x + element.width / 2,
+packages/element/src/bounds.ts-1459-    midY: element.y + element.height / 2,
+packages/element/src/bounds.ts-1460-  };
+packages/element/src/bounds.ts-1461-
+packages/element/src/bounds.ts-1462-  const center = elementCenterPoint(element, elementsMap);
+packages/element/src/bounds.ts-1463-  const [topLeftX, topLeftY] = pointRotateRads(
+packages/element/src/bounds.ts-1464-    pointFrom(bbox.minX, bbox.minY),
+packages/element/src/bounds.ts-1465-    center,
+packages/element/src/bounds.ts-1466-    element.angle,
+packages/element/src/bounds.ts-1467-  );
+packages/element/src/bounds.ts-1468-  const [topRightX, topRightY] = pointRotateRads(
+packages/element/src/bounds.ts-1469-    pointFrom(bbox.maxX, bbox.minY),
+packages/element/src/bounds.ts-1470-    center,
+packages/element/src/bounds.ts-1471-    element.angle,
+packages/element/src/bounds.ts-1472-  );
+packages/element/src/bounds.ts-1473-  const [bottomRightX, bottomRightY] = pointRotateRads(
+packages/element/src/bounds.ts-1474-    pointFrom(bbox.maxX, bbox.maxY),
+packages/element/src/bounds.ts-1475-    center,
+packages/element/src/bounds.ts-1476-    element.angle,
+packages/element/src/bounds.ts-1477-  );
+packages/element/src/bounds.ts-1478-  const [bottomLeftX, bottomLeftY] = pointRotateRads(

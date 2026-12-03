@@ -1,0 +1,88 @@
+ RUN  v3.0.6 /work/ws/54624e9ba58a/excalidraw
+ ❯ packages/excalidraw/tests/scene/export.test.ts (44 tests | 3 failed) <D>
+   ✓ exportToSvg > with background color
+   ✓ exportToSvg > with dark mode
+   ✓ exportToSvg > with exportPadding
+   ✓ exportToSvg > with scale
+   ✓ exportToSvg > with exportEmbedScene
+   ✓ exportToSvg > with elements that have a link
+   × exportToSvg > keeps a horizontal arrow with a bound label visible (#11439) <D>
+     → expected null to be 'userSpaceOnUse' // Object.is equality
+   × exportToSvg > cuts the same padded hole around an arrow label as the canvas <D>
+     → expected undefined to be defined
+   × exportToCanvas > does not paint over elements beneath a labeled arrow's label (#11591) <D>
+     → expected false to be true // Object.is equality
+   ✓ exportToCanvas > renders on a CPU-backed canvas
+   ✓ exportToCanvas > draws text with the setting it's measured with
+   ✓ registerFontResolvers > resolves custom fonts in every export, until taken back
+   ✓ registerFontResolvers > doesn't resolve the font of a deleted element
+   ✓ registerFontResolvers > lets a resolver passed to the export win
+   ✓ registerFontResolvers > is shared with another copy of the package in the realm
+   ✓ registerFontResolvers > rejects a provider key the editor wouldn't accept
+   ✓ serializeSvg > serializes a non-breaking space as XML can parse it
+   ✓ export background > exportToSvg paints no background for `false` or a transparent scene background
+   ✓ export background > exportToSvg fills outline arrowheads with the configured background
+   ✓ export background > transparent exports keep filling outline arrowheads with the scene background
+   ✓ export background > JPEG export paints the default background instead of `false`
+   ✓ export inputs > takes only the scene settings from data.appState
+   ✓ export inputs > loads fonts through environment.loadFonts
+   ✓ export inputs > measures text through environment.textMetrics
+   ✓ export inputs > loads fonts into the document it's given (e.g. a popout window's)
+   ✓ export inputs > renders frame decorations per config.frames
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > exports without loading fonts, warning once
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > needs no `FontFace` either, for a local font
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > needs no `FontFace` either, for a font of a provider nobody configured
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > needs no `FontFace` either, for a font a configured resolver supplies
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > embeds a resolved font with no `window`, `document` or `FontFace` at all (i.e. Node)
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > loads fonts into a worker's own font set
+   ✓ exporting frames > exportToCanvas > exporting canvas with a single frame shouldn't crop if not exporting frame directly
+   ✓ exporting frames > exportToCanvas > exporting canvas with a single frame should crop when exporting frame directly
+   ✓ exporting frames > exportToSvg > colors frame names like the editor in the configured theme
+   ✓ exporting frames > exportToSvg > truncates frame names to what fits, down to no name at all
+   ✓ exporting frames > exportToSvg > clips a frame export larger than the frame to the frame
+   ✓ exporting frames > exportToSvg > exporting frame should include overlapping elements, but crop to frame
+   ✓ exporting frames > exportToSvg > should filter non-overlapping elements when exporting a frame
+   ✓ exporting frames > exportToSvg > should export multiple frames when selected, excluding overlapping elements
+   ✓ exporting frames > exportToSvg > should render frame alone when not selected
+   ✓ exporting frames > exportToSvg > should not export frame-overlapping elements belonging to different frame
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToCanvas > does not paint over elements beneath a labeled arrow's label (#11591)
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ packages/excalidraw/tests/scene/export.test.ts:394:7
+    392|           event.type === "clip" && event.props.fillRule === "evenodd",
+    393|       ),
+    394|     ).toBe(true);
+       |       ^
+    395|
+    396|     const holeWidth = label.width + BOUND_TEXT_PADDING * 2;
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > cuts the same padded hole around an arrow label as the canvas
+AssertionError: expected undefined to be defined
+ ❯ packages/excalidraw/tests/scene/export.test.ts:316:18
+    314|       svgElement.querySelectorAll("mask rect"),
+    315|     );
+    316|     expect(hole).toBeDefined();
+       |                  ^
+    317|     const offsetX = Number(visible.getAttribute("width")) - 100 - arro…
+    318|     const offsetY = Number(visible.getAttribute("height")) - 100 - arr…
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > keeps a horizontal arrow with a bound label visible (#11439)
+AssertionError: expected null to be 'userSpaceOnUse' // Object.is equality
+- Expected:
+"userSpaceOnUse"
++ Received:
+null
+ ❯ packages/excalidraw/tests/scene/export.test.ts:272:45
+    270|     const mask = svgElement.querySelector("mask");
+    271|     expect(mask).not.toBeNull();
+    272|     expect(mask?.getAttribute("maskUnits")).toBe("userSpaceOnUse");
+       |                                             ^
+    273|     // a degenerate (objectBoundingBox) region would be zero-area here
+    274|     expect(Number(mask?.getAttribute("width"))).toBeGreaterThan(0);
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 41 passed (44)

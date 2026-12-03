@@ -1,0 +1,49 @@
+71:Error: Snapshot `contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] number of renders 1` mismatched
+84:TestingLibraryElementError: Found multiple elements with tool name: rectangle
+87: ❯ Object.getElementError setupTests.ts:62:21
+89:     61|     getElementError: (message) => {
+90:     62|       const error = new Error(message ?? undefined);
+   ✓ contextMenu element > right-clicking on a group should select whole group
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows 'Group selection' in context menu for multiple selected elements
+Error: Snapshot `contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] number of renders 1` mismatched
+Expected: "2"
+Received: "10"
+ ❯ checkpoint packages/excalidraw/tests/contextmenu.test.tsx:33:47
+     31|
+     32| const checkpoint = (name: string) => {
+     33|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     34|     `[${name}] number of renders`,
+     35|   );
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:77:5
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements
+Error: Snapshot `contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] number of renders 1` mismatched
+Expected: "11"
+Received: "3"
+ ❯ checkpoint packages/excalidraw/tests/contextmenu.test.tsx:33:47
+     31|
+     32| const checkpoint = (name: string) => {
+     33|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     34|     `[${name}] number of renders`,
+     35|   );
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements
+TestingLibraryElementError: Found multiple elements with tool name: rectangle
+Here are the matching elements:
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+ ❯ Object.getElementError setupTests.ts:62:21
+     60|   configure({
+     61|     getElementError: (message) => {
+     62|       const error = new Error(message ?? undefined);
+       |                     ^
+     63|       error.name = "TestingLibraryElementError";
+     64|       return error;
+ ❯ getElementError node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:20:35
+ ❯ getMultipleElementsFoundError node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:23:10
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:55:13
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ Function.clickTool packages/excalidraw/tests/helpers/ui.ts:455:50
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:245:8

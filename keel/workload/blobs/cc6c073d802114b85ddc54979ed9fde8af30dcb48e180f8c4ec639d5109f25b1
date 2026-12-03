@@ -1,0 +1,61 @@
+26:export const mockMermaidToExcalidraw = (opts: {
+27-  parseMermaidToExcalidraw: typeof parseMermaidToExcalidraw;
+28-  mockRef?: boolean;
+29-}) => {
+30-  vi.mock("@excalidraw/mermaid-to-excalidraw", async (importActual) => {
+31-    const module = (await importActual()) as any;
+32-
+33-    return {
+34-      __esModule: true,
+35-      ...module,
+36-    };
+37-  });
+38-  const parseMermaidToExcalidrawSpy = vi.spyOn(
+39-    MermaidToExcalidraw,
+40-    "parseMermaidToExcalidraw",
+41-  );
+42-
+43-  parseMermaidToExcalidrawSpy.mockImplementation(opts.parseMermaidToExcalidraw);
+44-
+45-  if (opts.mockRef) {
+46-    vi.spyOn(React, "useRef").mockReturnValue({
+47-      current: {
+48-        parseMermaidToExcalidraw: parseMermaidToExcalidrawSpy,
+49-      },
+50-    });
+51-  }
+52-};
+53-
+54-/** logged on purpose by tests exercising the font failure paths */
+55-const EXPECTED_FONT_ERRORS = [
+56-  "Failed to resolve custom font", // the resolver rejected
+57-  "Failed to load font", // the font file didn't fetch
+58-  "font search failed", // the provider's search rejected
+59-];
+60-
+61-/**
+62- * Keep the errors above out of the test output, so that a passing run doesn't
+63- * read as a broken one. Scoped to them - anything else (i.e. React's act()
+64- * warning) still surfaces.
+65- *
+66- * Returns the spy, which records the muted calls too, so a test can still
+67- * assert the failure was reported.
+68- */
+69-export const muteExpectedFontErrors = () => {
+70-  const consoleError = console.error;
+71-
+72-  return vi.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
+73-    const [message] = args;
+74-    if (
+75-      typeof message === "string" &&
+76-      EXPECTED_FONT_ERRORS.some((expected) => message.startsWith(expected))
+77-    ) {
+78-      return;
+79-    }
+80-    consoleError(...args);
+81-  });
+82-};
+83-
+84-// Mock for HTMLImageElement (use with `vi.unstubAllGlobals()`)
+85-// as jsdom.resources: "usable" throws an error on image load
+86-export const mockHTMLImageElement = (

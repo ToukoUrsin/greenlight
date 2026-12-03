@@ -1,0 +1,75 @@
+packages/excalidraw/tests/minimap.test.tsx:363:      h.app.viewport["snapBackDebounced"].flush();
+packages/excalidraw/components/App.viewport.ts:314:  isGestureActive: () => boolean;
+packages/excalidraw/components/App.viewport.ts:751:      this.snapBackDebounced.cancel();
+packages/excalidraw/components/App.viewport.ts:800:    this.snapBackDebounced.cancel();
+packages/excalidraw/components/App.viewport.ts:858:      zoomPreConstrained?: boolean;
+packages/excalidraw/components/App.viewport.ts:859:      preserveScrollConstraintsSnapBack?: boolean;
+packages/excalidraw/components/App.viewport.ts:877:    if (!opts?.preserveScrollConstraintsSnapBack) {
+packages/excalidraw/components/App.viewport.ts:893:        !opts?.zoomPreConstrained &&
+packages/excalidraw/components/App.viewport.ts:897:        this.snapBackDebounced();
+packages/excalidraw/components/App.viewport.ts:929:        this.releaseOverscroll();
+packages/excalidraw/components/App.viewport.ts:935:  releaseOverscroll = () => {
+packages/excalidraw/components/App.viewport.ts:939:    this.snapBackDebounced.cancel();
+packages/excalidraw/components/App.viewport.ts:946:      this.dependencies.isGestureActive() ||
+packages/excalidraw/components/App.viewport.ts:962:  private snapBackDebounced = debounce(
+packages/excalidraw/components/App.viewport.ts:975:    this.snapBackDebounced.cancel();
+packages/excalidraw/components/App.tsx:642:    isGestureActive: () => gesture.pointers.size >= 2 || this.pan.isActive(),
+packages/excalidraw/components/App.tsx:4708:      this.viewport.releaseOverscroll();
+packages/excalidraw/components/App.tsx:5908:          zoomPreConstrained: true,
+packages/excalidraw/components/App.tsx:5909:          preserveScrollConstraintsSnapBack: true,
+packages/excalidraw/components/App.tsx:8106:          { zoomPreConstrained: true },
+packages/excalidraw/components/App.pan.ts:252:            app.viewport.releaseOverscroll();
+packages/excalidraw/components/App.wheel.ts:182:        zoomPreConstrained: true,
+packages/excalidraw/components/App.wheel.ts:183:        preserveScrollConstraintsSnapBack: true,
+packages/excalidraw/tests/scrollConstraints.test.tsx:1140:      h.app.viewport["snapBackDebounced"].flush();
+packages/excalidraw/tests/scrollConstraints.test.tsx:1182:      h.app.viewport["snapBackDebounced"].flush();
+70:const waitForAnimationToStop = (key: AnimationKey, maxFrames = 200) => {
+71-  return React.act(
+72-    () =>
+73-      new Promise<void>((resolve) => {
+74-        let remaining = maxFrames;
+75-        const check = () => {
+76-          if (!AnimationController.running(key) || --remaining <= 0) {
+77-            resolve();
+78-          } else {
+79-            requestAnimationFrame(check);
+80-          }
+81-        };
+82-        requestAnimationFrame(check);
+83-      }),
+84-  );
+85-};
+86-
+87-describe("constrainScrollState (pure)", () => {
+88-  it("returns scroll/zoom unchanged when there is no lock", () => {
+89-    const state = makeState({
+90-      scrollX: 123,
+91-      scrollY: -45,
+92-      zoom: { value: getNormalizedZoom(0.5) },
+93-      scrollConstraints: null,
+94-    });
+95-
+--
+561:      await waitForAnimationToStop(h.app.viewport.scrollToContentAnimationKey);
+562-
+563-      expect(
+564-        AnimationController.running(h.app.viewport.scrollToContentAnimationKey),
+565-      ).toBe(false);
+566-      expect(h.app.viewport.isLockedTransitionPending).toBe(false);
+567-      expect(h.state.scrollConstraints).toMatchObject({
+568-        x: rect.x,
+569-        y: rect.y,
+570-        width: rect.width,
+571-        height: rect.height,
+572-        lockScroll: true,
+573-      });
+574-    } finally {
+575-      window.EXCALIDRAW_THROTTLE_RENDER = undefined;
+576-    }
+577-  });
+578-
+579-  it("lets a newer animated lock supersede an older one", async () => {
+580-    await render(<Excalidraw />);
+581-    await waitFor(() => expect(h.state.width).toBe(200));
+582-
+583-    const firstTarget = API.createElement({

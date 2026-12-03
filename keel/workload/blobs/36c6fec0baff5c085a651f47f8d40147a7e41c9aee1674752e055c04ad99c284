@@ -1,0 +1,146 @@
++ Received
+
+- 12
++ 0
+
+ ❯ packages/excalidraw/charts.test.ts:451:20
+    449|         .filter((text): text is string => typeof text === "string");
+    450|
+    451|       expect(bars).toHaveLength(
+       |                    ^
+    452|         parsedSpreadsheet.series[0].values.length *
+    453|           parsedSpreadsheet.series.length,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > makes multi-series bar charts wider than single-series bar charts
+AssertionError: expected 128 to be greater than 128
+ ❯ packages/excalidraw/charts.test.ts:488:44
+    486|         )?.width || 0;
+    487|
+    488|       expect(getXAxisWidth(multiElements)).toBeGreaterThan(
+       |                                            ^
+    489|         getXAxisWidth(singleElements),
+    490|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > wraps grouped bar labels with spaces and still ellipsifies long single words
+AssertionError: expected undefined to be defined
+ ❯ packages/excalidraw/charts.test.ts:555:29
+    553|       );
+    554|
+    555|       expect(longWordLabel).toBeDefined();
+       |                             ^
+    556|       expect(longWordLabel?.text).toContain("...");
+    557|       expect(longWordLabel?.originalText).toBe(longWordLabel?.text);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > keeps single-series bar x-axis labels below axis and avoids neighbor overlap
+AssertionError: expected [] to have a length of 10 but got +0
+
+- Expected
++ Received
+
+- 10
++ 0
+
+ ❯ packages/excalidraw/charts.test.ts:595:26
+    593|       );
+    594|
+    595|       expect(axisLabels).toHaveLength(spreadsheet.labels!.length);
+       |                          ^
+    596|
+    597|       const bounds = axisLabels.map(getRotatedBounds);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > renders one closed polygon line per radar series
+AssertionError: expected [] to have a length of 3 but got +0
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ packages/excalidraw/charts.test.ts:804:30
+    802|       );
+    803|
+    804|       expect(seriesPolygons).toHaveLength(3);
+       |                              ^
+    805|       for (const polygon of seriesPolygons) {
+    806|         expect(polygon.points[0]).toEqual(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > normalizes multi-series radar values with global scale
+TypeError: Cannot read properties of undefined (reading 'points')
+ ❯ packages/excalidraw/charts.test.ts:838:27
+    836|       // On alpha axis, second series is about ~1.9x first series.
+    837|       const alphaRatio =
+    838|         getRadius(series2.points[0]!) / getRadius(series1.points[0]!);
+       |                           ^
+    839|       expect(alphaRatio).toBeCloseTo(76000 / 40000, 1);
+    840|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > uses log normalization for highly skewed single-series radar data
+TypeError: Cannot read properties of undefined (reading 'points')
+ ❯ packages/excalidraw/charts.test.ts:895:45
+    893|         Math.hypot(point[0], point[1]);
+    894|
+    895|       const alphaRadius = getRadius(polygon.points[0]!);
+       |                                             ^
+    896|       const epsilonRadius = getRadius(polygon.points[4]!);
+    897|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > does not render 0/max value labels for radar charts
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/charts.test.ts:920:68
+    918|       );
+    919|
+    920|       expect(textElements.some((element) => element.text === "0")).toB…
+       |                                                                    ^
+    921|       expect(
+    922|         textElements.some(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > wraps long radar axis labels instead of ellipsifying
+AssertionError: expected 0 to be greater than 0
+ ❯ packages/excalidraw/charts.test.ts:963:40
+    961|       );
+    962|
+    963|       expect(wrappedAxisLabels.length).toBeGreaterThan(0);
+       |                                        ^
+    964|       expect(
+    965|         wrappedAxisLabels.every(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > positions radar title with vertical clearance above axis labels
+AssertionError: expected -331.3 to be less than -333
+ ❯ packages/excalidraw/charts.test.ts:1074:40
+    1072|
+    1073|       expect(title).toBeDefined();
+    1074|       expect(title!.y + title!.height).toBeLessThan(topAxisLabelY - 4);
+       |                                        ^
+    1075|     });
+    1076|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  12 failed | 2958 passed | 47 skipped | 1 todo (3018)

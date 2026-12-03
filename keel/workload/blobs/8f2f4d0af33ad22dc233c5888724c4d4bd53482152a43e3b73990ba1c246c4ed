@@ -1,0 +1,36 @@
+19:  startPath(x: number, y: number): void;
+20:  addPointToPath(x: number, y: number): void;
+21-  endPath(): void;
+22-}
+23-
+24-export interface AnimatedTrailOptions {
+25-  fill: (trail: AnimatedTrail) => string;
+26-  stroke?: (trail: AnimatedTrail) => string;
+27-  animateTrail?: boolean;
+28-}
+--
+118:  startPath(x: number, y: number) {
+119-    this.currentTrail = new LaserPointer(this.options);
+120-
+121-    this.currentTrail.addPoint([x, y, performance.now()]);
+122-
+123-    this.update();
+124-  }
+125-
+126:  addPointToPath(x: number, y: number) {
+127-    if (this.currentTrail) {
+128-      this.currentTrail.addPoint([x, y, performance.now()]);
+129-      this.update();
+130-    }
+131-  }
+132-
+133-  endPath() {
+134-    if (this.currentTrail) {
+packages/excalidraw/components/App.selectionTool.ts:379:              this.app.lassoTrail.startPath(
+packages/excalidraw/components/App.tsx:7344:    const elementsToErase = this.eraserTrail.addPointToPath(
+packages/excalidraw/components/App.tsx:7805:          this.lassoTrail.startPath(
+packages/excalidraw/components/App.tsx:7855:      this.laserTrails.startPath(
+packages/excalidraw/components/App.tsx:7891:      this.eraserTrail.startPath(
+packages/excalidraw/components/App.tsx:9077:        this.laserTrails.addPointToPath(pointerCoords.x, pointerCoords.y);
+packages/excalidraw/components/App.tsx:9272:          this.lassoTrail.startPath(
+packages/excalidraw/components/App.tsx:9292:          this.lassoTrail.addPointToPath(

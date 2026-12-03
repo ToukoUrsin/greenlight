@@ -1,0 +1,59 @@
+   [32m✓[39m <Excalidraw/>[2m > [22mTest autoFocus prop[2m > [22mshould not focus when autoFocus is false
+   [32m✓[39m <Excalidraw/>[2m > [22mTest autoFocus prop[2m > [22mshould focus when autoFocus is true
+   [32m✓[39m <Excalidraw/>[2m > [22m<MainMenu/>[2m > [22mshould render main menu with host menu items if passed from host
+   [33m[2m✓[22m[39m <Excalidraw/>[2m > [22m<MainMenu/>[2m > [22mshould update themeToggle text even if MainMenu memoized [33m421[2mms[22m[39m
+   [32m✓[39m <Excalidraw/>[2m > [22m<MainMenu/>[2m > [22mshould show theme toggle when the theme prop and onThemeChange are defined
+   [33m[2m✓[22m[39m <Excalidraw/>[2m > [22m<MainMenu/>[2m > [22mshould call onThemeChange instead of mutating theme when defined [33m316[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/excalidraw.test.tsx[2m > [22m<Excalidraw/>[2m > [22mTest UIOptions prop[2m > [22mTest canvasActions[2m > [22mshould render menu with default items when "UIOPtions" is "undefined"
+[31m[1mError[22m: Snapshot `<Excalidraw/> > Test UIOptions prop > Test canvasActions > should render menu with default items when "UIOPtions" is "undefined" 1` mismatched[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -513,17 +513,21 @@[39m
+[2m            focusable="false"[22m
+[2m            role="img"[22m
+[2m            stroke="currentColor"[22m
+[2m            stroke-linecap="round"[22m
+[2m            stroke-linejoin="round"[22m
+[31m+           stroke-width="1.5"[39m
+[2m            viewBox="0 0 20 20"[22m
+[2m          >[22m
+[32m-           <[7mpath[27m[39m
+[31m+           <[7mg[27m[39m
+[32m-             [7mclip-rule="evenodd"[27m[39m
+[32m- [7m [27m           d="M10 2.5[7mh.328a6.25 6.25 0 0 0 6.6 10.372A7.5 7.5 0 1 1 10 2.493V2.5Z"[27m[39m
+[32m-             stroke="currentColor"[39m
+[31m+             [7mstroke="currentColor"[27m[39m
+[31m+             stroke-linejoin="round"[39m
+[31m+           >[39m
+[31m+             <path[39m
+[31m+            [7m   [27md="M10 [7m1[27m2.5[7ma2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM10 4.167V2.5M14.167 5.833l1.166-1.166M15.833 10H17.5M14.167 14.167l1.166 1.166M10 15.833V17.5M5.833 14.167l-1.166 1.166M5 10H3.333M5.833 5.833 4.667 4.667"[27m[39m
+[31m+             />[39m
+[32m-           [7m/[27m>[39m
+[31m+           [7m</g[27m>[39m
+[2m          </svg>[22m
+[2m        </div>[22m
+[2m        <div[22m
+[2m          class="dropdown-menu-item__text"[22m
+[2m        >[22m
+
+[36m [2m❯[22m packages/excalidraw/tests/excalidraw.test.tsx:[2m147:59[22m[39m
+    [90m145| [39m        [90m//open menu[39m
+    [90m146| [39m        [34mtoggleMenu[39m(container)[33m;[39m
+    [90m147| [39m        expect(queryByTestId(container, "dropdown-menu")).toMatchSnaps…
+    [90m   | [39m                                                          [31m^[39m
+    [90m148| [39m      })[33m;[39m
+    [90m149| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m33 passed[39m[22m[90m (34)[39m
+[2m   Start at [22m 12:19:52
+[2m   Duration [22m 32.48s[2m (transform 11.56s, setup 2.94s, collect 52.20s, tests 13.36s, environment 5.15s, prepare 715ms)[22m

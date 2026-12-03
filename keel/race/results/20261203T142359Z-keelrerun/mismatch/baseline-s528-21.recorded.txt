@@ -1,0 +1,7 @@
+ESLINT_EXIT=0
+TSC_EXIT=0
+ Test Files  161 passed (161)
+      Tests  2970 passed | 47 skipped | 1 todo (3018)
+[1]   Done                    ( timeout 900 npx vitest run 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E "FAIL|Test Files|Tests " | head -20 )
+[2]-  Done                    ( timeout 900 npx tsc 2>&1 | tail -20; echo "TSC_EXIT=${PIPESTATUS[0]}" )
+[3]+  Done                    ( timeout 900 npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/animatedTrail.ts 2>&1 | tail -20; echo "ESLINT_EXIT=$?" )

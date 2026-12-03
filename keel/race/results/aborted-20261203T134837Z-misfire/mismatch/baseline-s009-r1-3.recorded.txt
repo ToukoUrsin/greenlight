@@ -1,0 +1,71 @@
+packages/excalidraw/tests/crossDocument.test.tsx:93:        expect(editor.getAPI()?.getAppState().isLoading).toBe(false),
+packages/excalidraw/tests/crossDocument.test.tsx:264:      await waitFor(() => expect(api!.getAppState().isLoading).toBe(false));
+packages/excalidraw/tests/crossDocument.test.tsx:348:          expect(editor.getAPI()!.getAppState().isLoading).toBe(false),
+packages/excalidraw/tests/history.test.tsx:928:      expect(h.state.isLoading).toBe(false);
+packages/excalidraw/appState.ts:97:    isLoading: false,
+packages/excalidraw/appState.ts:252:  isLoading: { browser: false, export: false, server: false },
+packages/excalidraw/components/LibraryMenu.tsx:148:          isLoading={libraryItemsData.status === "loading"}
+packages/excalidraw/components/PublishLibrary.tsx:545:              isLoading={isSubmitting}
+packages/excalidraw/components/DialogActionButton.tsx:13:  isLoading?: boolean;
+packages/excalidraw/components/DialogActionButton.tsx:23:  isLoading,
+packages/excalidraw/components/DialogActionButton.tsx:37:        <div style={isLoading ? { visibility: "hidden" } : {}}>{children}</div>
+packages/excalidraw/components/DialogActionButton.tsx:39:      <div style={isLoading ? { visibility: "hidden" } : {}}>{label}</div>
+packages/excalidraw/components/DialogActionButton.tsx:40:      {isLoading && (
+packages/excalidraw/components/LayerUI.tsx:823:      {defaultUIEnabled && appState.isLoading && <LoadingMessage delay={250} />}
+packages/excalidraw/types.ts:311:  isLoading: boolean;
+packages/excalidraw/actions/actionExport.tsx:154:  if (opts.app.state.isLoading) {
+packages/excalidraw/actions/actionExport.tsx:156:    await opts.app.onStateChange({ predicate: (state) => !state.isLoading });
+packages/excalidraw/components/IconButton.tsx:33:  isLoading?: boolean;
+packages/excalidraw/components/IconButton.tsx:77:    const [isLoading, setIsLoading] = useState(false);
+packages/excalidraw/components/IconButton.tsx:134:          disabled={isLoading || props.isLoading || !!props.disabled}
+packages/excalidraw/components/IconButton.tsx:148:              {props.isLoading && <Spinner />}
+packages/excalidraw/components/IconButton.tsx:153:              {props["aria-label"]} {isLoading && <Spinner />}
+packages/excalidraw/components/FilledButton.tsx:56:    const [isLoading, setIsLoading] = useState(false);
+packages/excalidraw/components/FilledButton.tsx:81:    const _status = isLoading ? "loading" : status;
+packages/excalidraw/tests/test-utils.ts:107:    if (window.h.state.isLoading) {
+packages/excalidraw/components/LibraryMenuItems.tsx:61:  isLoading,
+packages/excalidraw/components/LibraryMenuItems.tsx:72:  isLoading: boolean;
+packages/excalidraw/components/LibraryMenuItems.tsx:340:        {!isLoading && (
+packages/excalidraw/components/LibraryMenuItems.tsx:434:        {isLoading && (
+packages/excalidraw/components/App.tsx:811:      isLoading: true,
+packages/excalidraw/components/App.tsx:2439:                              !this.state.isLoading &&
+packages/excalidraw/components/App.tsx:3526:        isLoading: opts?.resetLoadingState ? false : state.isLoading,
+packages/excalidraw/components/App.tsx:3557:    if (!this.state.isLoading) {
+packages/excalidraw/components/App.tsx:3558:      this.setState({ isLoading: true });
+packages/excalidraw/components/App.tsx:3619:      isLoading: false,
+packages/excalidraw/components/App.tsx:4267:    if (!this._initialized && !this.state.isLoading) {
+packages/excalidraw/components/App.tsx:4467:    if (!this.state.isLoading) {
+packages/excalidraw/components/App.tsx:10807:              isLoading: false,
+packages/excalidraw/components/App.tsx:10928:            isLoading: false,
+packages/excalidraw/components/App.tsx:10937:          isLoading: false,
+---
+    },
+  });
+
+  await waitFor(() => {
+    const canvas = renderResult.container.querySelector("canvas.static");
+    if (!canvas) {
+      throw new Error("not initialized yet");
+    }
+
+    const interactiveCanvas =
+      renderResult.container.querySelector("canvas.interactive");
+    if (!interactiveCanvas) {
+      throw new Error("not initialized yet");
+    }
+
+    // hack-awaiting app.initialScene() which solves some test race conditions
+    // (later we may switch this with proper event listener)
+    if (window.h.state.isLoading) {
+      throw new Error("still loading");
+    }
+  });
+
+  return renderResult;
+};
+
+// re-export everything
+export * from "@testing-library/react";
+
+// override render method
+export { renderApp as render };

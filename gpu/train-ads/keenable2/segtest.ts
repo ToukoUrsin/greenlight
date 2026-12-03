@@ -1,0 +1,3 @@
+import { isBizName, bizVerdict } from './hunt.ts'; import { CREATOR } from './yt.ts';
+for (const [n,h] of [['Park Street University',''],['TeamHozie Learning Systems',''],['Baasha Salon Furniture',''],['London Street Style',''],['Food Story',''],['Scotty The Donut Maker',''],['Knollwood Pottery',''],['','ldpatisserie'],['','cheesecake.bakery.krakow'],['Mirarosa','patisserie.mirarosa'],['','smokcoffee'],['Fernanda Chocolate','fernandachocolath'],['DW Food','']]) console.log(n, h, isBizName(n, h));
+process.exit(0);

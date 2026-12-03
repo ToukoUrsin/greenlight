@@ -1,0 +1,91 @@
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    "gen:google-fonts": "node scripts/buildGoogleFontsCatalog.mjs",
+    "locales-coverage": "node scripts/build-locales-coverage.js",
+    "locales-coverage:description": "node scripts/locales-coverage-description.js",
+    "prepare": "husky install",
+    "prettier": "prettier \"**/*.{css,scss,json,md,html,yml}\" --ignore-path=.eslintignore",
+    "release": "node scripts/release.js",
+    "release:test": "node scripts/release.js --tag=test",
+    "release:next": "node scripts/release.js --tag=next",
+    "release:latest": "node scripts/release.js --tag=latest",
+    "rm:build": "rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist"
+  }
+}
+@babel
+chai
+dotenv
+esbuild
+esbuild-sass-plugin
+eslint
+eslint-config-prettier
+eslint-config-react-app
+eslint-plugin-import
+eslint-plugin-prettier
+eslint
+eslint-config-prettier
+tsc
+vitest
+./vitest.config.mts
+./setupTests.ts
+./tsconfig.json
+./vercel.json
+./public/_headers
+./public/favicon-16x16.png
+./public/sidebar-comments-promo-dark.jpg
+./public/maskable_icon_x192.png
+./public/favicon.ico
+./public/Virgil.woff2
+./public/Cascadia.woff2
+./public/android-chrome-192x192.png
+./public/sidebar-presentation-promo-light.jpg
+./public/maskable_icon_x512.png
+./public/og-image-3.png
+./public/service-worker.js
+./public/sidebar-comments-promo-light.jpg
+./public/android-chrome-512x512.png
+./public/favicon.svg
+./public/sidebar-presentation-promo-dark.jpg
+./scripts/updateChangelog.js
+./scripts/buildPackage.js
+./scripts/locales-coverage-description.js
+./scripts/buildWasm.js
+./scripts/ensure-pnpm-publish.js
+./scripts/buildUtils.js
+./scripts/buildGoogleFontsCatalog.mjs
+./scripts/release.js
+./scripts/buildBase.js
+./scripts/build-version.js
+./scripts/build-locales-coverage.js
+./scripts/buildDocs.js
+./public/screenshots/virtual-whiteboard.png
+./public/screenshots/wireframe.png
+./public/screenshots/export.png
+./public/screenshots/illustration.png
+./public/screenshots/collaboration.png
+./public/screenshots/shapes.png
+./scripts/woff2/woff2-vite-plugins.js
+./scripts/woff2/woff2-esbuild-plugins.js
+./scripts/wasm/woff2.wasm
+./scripts/wasm/hb-subset.wasm
+./scripts/stats/post.mjs
+./scripts/stats/bundle-stats-plugin.mts
+./scripts/stats/perf.mjs
+./scripts/stats/vite.config.mts
+./public/apple-touch-icon.png
+./public/robots.txt
+./public/favicon-32x32.png
+./.husky/_/.gitignore

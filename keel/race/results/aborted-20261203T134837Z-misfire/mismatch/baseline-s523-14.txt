@@ -1,0 +1,35 @@
+454:  static clickTool = (toolName: ToolType | "lock") => {
+455-    fireEvent.click(GlobalTestState.renderResult.getByToolName(toolName));
+456-  };
+457-
+458-  /** clicks a tool that lives in the extra-tools dropdown, opening it first */
+459-  static clickExtraTool = (toolName: ToolType) => {
+460-    fireEvent.click(
+461-      document.querySelector(".App-toolbar__extra-tools-trigger")!,
+462-    );
+463:    UI.clickTool(toolName);
+464-  };
+465-
+466-  static clickLabeledElement = (label: string) => {
+467-    const element = document.querySelector(`[aria-label='${label}']`);
+468-    if (!element) {
+469-      throw new Error(`No labeled element found: ${label}`);
+470-    }
+471-    fireEvent.click(element);
+--
+529:    UI.clickTool(type);
+----
+packages/excalidraw/components/MobileToolbar.tsx:185:        data-testid="toolbar-rectangle"
+packages/excalidraw/components/MobileToolbar.tsx:208:        data-testid="toolbar-arrow"
+packages/excalidraw/components/MobileToolbar.tsx:267:              data-testid="toolbar-text"
+packages/excalidraw/components/MobileToolbar.tsx:279:              data-testid="toolbar-image"
+packages/excalidraw/components/MobileToolbar.tsx:290:            data-testid="toolbar-stickynote"
+packages/excalidraw/components/MobileToolbar.tsx:302:              data-testid="toolbar-frame"
+packages/excalidraw/components/MobileToolbar.tsx:312:            data-testid="toolbar-embeddable"
+packages/excalidraw/components/MobileToolbar.tsx:322:            data-testid="toolbar-autoshape"
+packages/excalidraw/components/MobileToolbar.tsx:331:            data-testid="toolbar-laser"
+packages/excalidraw/components/MobileToolbar.tsx:341:            data-testid="toolbar-bucketfill"
+packages/excalidraw/components/ConvertElementTypePopup.tsx:349:            data-testid={`toolbar-${type}`}
+packages/excalidraw/components/ToolPopover.tsx:101:            data-testid={`toolbar-${type}`}
+packages/excalidraw/components/Toolbar.tsx:149:            data-testid={`toolbar-${type}`}
+packages/excalidraw/components/Tools.tsx:292:        data-testid={`toolbar-${type}`}

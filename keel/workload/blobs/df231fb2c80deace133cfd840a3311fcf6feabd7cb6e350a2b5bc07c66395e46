@@ -1,0 +1,66 @@
+132-    );
+133-  }
+134-};
+135-
+136-const originalGetBoundingClientRect =
+137:  global.window.HTMLDivElement.prototype.getBoundingClientRect;
+138-
+139-export const mockBoundingClientRect = (
+140-  {
+141-    top = 0,
+142-    left = 0,
+143-    bottom = 0,
+144-    right = 0,
+145-    width = 1920,
+146-    height = 1080,
+147-    x = 0,
+148-    y = 0,
+149-    toJSON = () => {},
+150-  } = {
+151-    top: 10,
+152-    left: 20,
+--
+156-    x: 10,
+157-    y: 20,
+158-    height: 100,
+159-  },
+160-) => {
+161:  // override getBoundingClientRect as by default it will always return all values as 0 even if customized in html
+162:  global.window.HTMLDivElement.prototype.getBoundingClientRect = () => ({
+163-    top,
+164-    left,
+165-    bottom,
+166-    right,
+167-    width,
+168-    height,
+169-    x,
+170-    y,
+171-    toJSON,
+172-  });
+173-};
+174-
+175-export const withExcalidrawDimensions = async (
+176-  dimensions: { width: number; height: number },
+177-  cb: () => void,
+--
+192-    h.app.refresh();
+193-  });
+194-};
+195-
+196-export const restoreOriginalGetBoundingClientRect = () => {
+197:  global.window.HTMLDivElement.prototype.getBoundingClientRect =
+198-    originalGetBoundingClientRect;
+199-};
+200-
+201-export const assertSelectedElements = (
+202-  ...elements: (
+203-    | (ExcalidrawElement["id"] | ExcalidrawElement)[]
+204-    | ExcalidrawElement["id"]
+205-    | ExcalidrawElement
+206-  )[]
+207-) => {
+208-  const { h } = window;
+209-  const selectedElementIds = getSelectedElements(
+210-    h.app.getSceneElements(),
+211-    h.state,
+212-  ).map((el) => el.id);

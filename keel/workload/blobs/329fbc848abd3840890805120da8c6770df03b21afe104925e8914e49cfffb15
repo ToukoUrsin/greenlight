@@ -1,0 +1,123 @@
+packages/element/src/collision.ts:794:const intersectRectanguloidWithLineSegment = (
+packages/element/src/collision.ts-795-  element: ExcalidrawRectanguloidElement,
+packages/element/src/collision.ts-796-  elementsMap: ElementsMap,
+packages/element/src/collision.ts-797-  segment: LineSegment<GlobalPoint>,
+packages/element/src/collision.ts-798-  offset: number = 0,
+packages/element/src/collision.ts-799-  onlyFirst = false,
+packages/element/src/collision.ts-800-): GlobalPoint[] => {
+packages/element/src/collision.ts-801-  const center = elementCenterPoint(element, elementsMap);
+packages/element/src/collision.ts-802-  // To emulate a rotated rectangle we rotate the point in the inverse angle
+packages/element/src/collision.ts-803-  // instead. It's all the same distance-wise.
+packages/element/src/collision.ts-804-  const rotatedA = pointRotateRads<GlobalPoint>(
+packages/element/src/collision.ts-805-    segment[0],
+packages/element/src/collision.ts-806-    center,
+packages/element/src/collision.ts-807-    -element.angle as Radians,
+packages/element/src/collision.ts-808-  );
+packages/element/src/collision.ts-809-  const rotatedB = pointRotateRads<GlobalPoint>(
+packages/element/src/collision.ts-810-    segment[1],
+packages/element/src/collision.ts-811-    center,
+packages/element/src/collision.ts-812-    -element.angle as Radians,
+packages/element/src/collision.ts-813-  );
+packages/element/src/collision.ts-814-  const rotatedIntersector = lineSegment(rotatedA, rotatedB);
+packages/element/src/collision.ts-815-
+packages/element/src/collision.ts-816-  // Get the element's building components we can test against
+packages/element/src/collision.ts-817-  const [sides, corners] = deconstructRectanguloidElement(element, offset);
+packages/element/src/collision.ts-818-
+packages/element/src/collision.ts-819-  const intersections: GlobalPoint[] = [];
+packages/element/src/collision.ts-820-
+packages/element/src/collision.ts-821-  lineIntersections(
+packages/element/src/collision.ts-822-    sides,
+packages/element/src/collision.ts-823-    rotatedIntersector,
+packages/element/src/collision.ts-824-    intersections,
+packages/element/src/collision.ts-825-    center,
+packages/element/src/collision.ts-826-    element.angle,
+packages/element/src/collision.ts-827-    onlyFirst,
+packages/element/src/collision.ts-828-  );
+packages/element/src/collision.ts-829-
+packages/element/src/collision.ts-830-  if (onlyFirst && intersections.length > 0) {
+packages/element/src/collision.ts-831-    return intersections;
+packages/element/src/collision.ts-832-  }
+packages/element/src/collision.ts-833-
+packages/element/src/collision.ts-834-  curveIntersections(
+packages/element/src/bounds.ts:1521:export const doBoundsIntersect = (
+packages/element/src/bounds.ts-1522-  bounds1: Bounds | null,
+packages/element/src/bounds.ts-1523-  bounds2: Bounds | null,
+packages/element/src/bounds.ts-1524-): boolean => {
+packages/element/src/bounds.ts-1525-  if (bounds1 == null || bounds2 == null) {
+packages/element/src/bounds.ts-1526-    return false;
+packages/element/src/bounds.ts-1527-  }
+packages/element/src/bounds.ts-1528-
+packages/element/src/bounds.ts-1529-  const [minX1, minY1, maxX1, maxY1] = bounds1;
+packages/element/src/bounds.ts-1530-  const [minX2, minY2, maxX2, maxY2] = bounds2;
+packages/element/src/bounds.ts-1531-
+packages/element/src/bounds.ts-1532-  return minX1 < maxX2 && maxX1 > minX2 && minY1 < maxY2 && maxY1 > minY2;
+packages/element/src/bounds.ts-1533-};
+packages/element/src/bounds.ts-1534-
+packages/element/src/bounds.ts-1535-export const boundsContainBounds = (outerBounds: Bounds, innerBounds: Bounds) =>
+packages/element/src/bounds.ts-1536-  [
+packages/element/src/bounds.ts-1537-    pointFrom<GlobalPoint>(innerBounds[0], innerBounds[1]),
+packages/element/src/bounds.ts-1538-    pointFrom<GlobalPoint>(innerBounds[0], innerBounds[3]),
+packages/element/src/bounds.ts-1539-    pointFrom<GlobalPoint>(innerBounds[2], innerBounds[1]),
+packages/element/src/bounds.ts-1540-    pointFrom<GlobalPoint>(innerBounds[2], innerBounds[3]),
+packages/element/src/bounds.ts-1541-  ].every((point) => pointInsideBoundsInclusive(point, outerBounds));
+packages/element/src/bounds.ts-1542-
+packages/element/src/bounds.ts-1543-/**
+packages/element/src/bounds.ts-1544- * High level helper to get elements overlapping a bounding box.
+packages/element/src/bounds.ts-1545- * It can be used to get elements overlapping a selection box, for example.
+packages/element/src/bounds.ts-1546- *
+packages/element/src/bounds.ts-1547- */
+packages/element/src/bounds.ts-1548-export const elementsOverlappingBBox = <T extends ExcalidrawElement>({
+packages/element/src/bounds.ts-1549-  elements,
+packages/element/src/bounds.ts-1550-  elementsMap,
+packages/element/src/bounds.ts-1551-  bounds,
+packages/element/src/bounds.ts-1552-  type,
+packages/element/src/bounds.ts-1553-  excludeElementsInFrames,
+packages/element/src/bounds.ts-1554-  shouldIgnoreElementFromSelection,
+packages/element/src/bounds.ts-1555-  includeStroke = true,
+packages/element/src/bounds.ts-1556-}: {
+packages/element/src/bounds.ts-1557-  elements: readonly T[];
+packages/element/src/bounds.ts-1558-  elementsMap?: ElementsMap;
+packages/element/src/bounds.ts-1559-  bounds: Bounds | ExcalidrawElement;
+packages/element/src/bounds.ts-1560-  /**
+packages/element/src/bounds.ts-1561-   * - overlap: elements overlapping or inside bounds
+packages/element/src/collision.ts:794:const intersectRectanguloidWithLineSegment = (
+packages/element/src/collision.ts-795-  element: ExcalidrawRectanguloidElement,
+packages/element/src/collision.ts-796-  elementsMap: ElementsMap,
+packages/element/src/collision.ts-797-  segment: LineSegment<GlobalPoint>,
+packages/element/src/collision.ts-798-  offset: number = 0,
+packages/element/src/collision.ts-799-  onlyFirst = false,
+packages/element/src/collision.ts-800-): GlobalPoint[] => {
+packages/element/src/collision.ts-801-  const center = elementCenterPoint(element, elementsMap);
+packages/element/src/collision.ts-802-  // To emulate a rotated rectangle we rotate the point in the inverse angle
+packages/element/src/collision.ts-803-  // instead. It's all the same distance-wise.
+packages/element/src/collision.ts-804-  const rotatedA = pointRotateRads<GlobalPoint>(
+packages/element/src/collision.ts-805-    segment[0],
+packages/element/src/collision.ts-806-    center,
+packages/element/src/collision.ts-807-    -element.angle as Radians,
+packages/element/src/collision.ts-808-  );
+packages/element/src/collision.ts-809-  const rotatedB = pointRotateRads<GlobalPoint>(
+packages/element/src/collision.ts-810-    segment[1],
+packages/element/src/collision.ts-811-    center,
+packages/element/src/collision.ts-812-    -element.angle as Radians,
+packages/element/src/collision.ts-813-  );
+packages/element/src/collision.ts-814-  const rotatedIntersector = lineSegment(rotatedA, rotatedB);
+packages/element/src/collision.ts-815-
+packages/element/src/collision.ts-816-  // Get the element's building components we can test against
+packages/element/src/collision.ts-817-  const [sides, corners] = deconstructRectanguloidElement(element, offset);
+packages/element/src/collision.ts-818-
+packages/element/src/collision.ts-819-  const intersections: GlobalPoint[] = [];
+packages/element/src/collision.ts-820-
+packages/element/src/collision.ts-821-  lineIntersections(
+packages/element/src/collision.ts-822-    sides,
+packages/element/src/collision.ts-823-    rotatedIntersector,
+packages/element/src/collision.ts-824-    intersections,
+packages/element/src/collision.ts-825-    center,
+packages/element/src/collision.ts-826-    element.angle,
+packages/element/src/collision.ts-827-    onlyFirst,
+packages/element/src/collision.ts-828-  );
+packages/element/src/collision.ts-829-
+packages/element/src/collision.ts-830-  if (onlyFirst && intersections.length > 0) {
+packages/element/src/collision.ts-831-    return intersections;
+packages/element/src/collision.ts-832-  }
+packages/element/src/collision.ts-833-
+packages/element/src/collision.ts-834-  curveIntersections(

@@ -1,0 +1,195 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>keel race</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0b0d10;--card:#14181e;--fg:#f2f4f7;--dim:#8a94a3;--line:#252b34;
+ --cold:#ef5b5b;--memo:#4ea1ff;--warm:#35d399;--native:#f5c542;--resume:#b48cff;--err:#6b7280}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);
+ font:18px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+header{padding:14px 28px 4px;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+h1{font-size:34px;margin:0;letter-spacing:-.5px}h1 b{color:var(--warm)}
+#run{color:var(--dim);font-size:17px}
+.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--dim);font-size:16px}
+button,select,input{background:#1d232c;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:16px}
+button.on{border-color:var(--warm);color:var(--warm)}
+#verdict{padding:2px 28px 10px;font-size:30px;font-weight:600;min-height:46px}
+#verdict .x{color:var(--warm);font-size:40px}
+#bar{height:4px;background:var(--line);margin:0 28px 10px;border-radius:2px;overflow:hidden}#bar i{display:block;height:100%;background:var(--warm);width:0}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 28px 14px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.col h2{margin:0;font-size:30px}.col .sub{color:var(--dim);font-size:16px;margin:2px 0 10px;min-height:20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px}
+.k{color:var(--dim);font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.v{font-size:40px;font-weight:700;line-height:1.05}
+.v small{font-size:20px;color:var(--dim);font-weight:500}
+.ok{color:var(--warm)}.bad{color:var(--cold)}
+.pills{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}.pill{padding:3px 10px;border-radius:999px;font-size:16px;background:#1d232c;border-left:6px solid #9aa4b2}
+.strip{margin-top:10px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;height:96px;overflow:hidden;border-top:1px solid var(--line);padding-top:8px}
+.d{width:12px;height:12px;border-radius:2px;background:#9aa4b2}
+.cold{background:var(--cold);border-color:var(--cold)}.memo,.memo-file,.memo-state{background:var(--memo);border-color:var(--memo)}.warm-clone,.warm-proc,.warm{background:var(--warm);border-color:var(--warm)}
+.native{background:var(--native);border-color:var(--native)}.traced,.miss{background:#ff9f43;border-color:#ff9f43}.resume{background:var(--resume);border-color:var(--resume)}.error{background:var(--err);border-color:var(--err)}
+.pill.cold,.pill.memo,.pill.memo-file,.pill.memo-state,.pill.warm-proc,.pill.warm-clone,.pill.native,.pill.resume,.pill.error,.pill.traced{background:#1d232c}
+.d.mm{outline:2px solid #fff}.strip.sm .d{width:6px;height:6px;border-radius:1px}.strip.sm{gap:2px}.strip.sm .d.mm{outline:1px solid #fff}
+.agents{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
+.ag{height:18px;background:#1d232c;border-radius:3px;position:relative;overflow:hidden}.ag i{position:absolute;left:0;top:0;bottom:0;background:#3a4350}
+.ag.done i{background:var(--warm)}.ag.run i{background:#4ea1ff}.ag span{position:relative;font-size:11px;color:#cfd6df;padding-left:3px}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 28px 18px}
+.legend{padding:0 28px 10px;color:var(--dim);font-size:15px;display:flex;gap:18px;flex-wrap:wrap}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.empty{color:var(--dim);font-size:22px;padding:24px 0}
+#tbl{display:none;position:fixed;inset:20px;background:#0b0d10f2;border:1px solid var(--line);border-radius:14px;padding:24px 32px;overflow:auto;z-index:9}
+#tbl pre{color:var(--fg);font:15px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+#edit input{width:100%;margin:3px 0}#edit .row{display:grid;grid-template-columns:3fr 1fr;gap:8px}
+#er table{width:100%;border-collapse:collapse;margin-top:8px;font-size:17px}#er td,#er th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+#er .big{font-size:24px;font-weight:700}
+#old{color:var(--dim);font:14px ui-monospace,Menlo,monospace;white-space:pre;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+.tab{display:none}.tab.on{display:block}
+#tabs{display:flex;gap:6px}#tabs button.on{border-color:var(--warm);color:var(--warm)}
+#claimsBody table,#liveBody table{width:100%;border-collapse:collapse;font-size:14px}#claimsBody td,#claimsBody th,#liveBody td,#liveBody th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#claimsBody{max-height:70vh;overflow:auto}.vwin{color:var(--warm);font-weight:700}.vloss{color:var(--cold);font-weight:700}.vinfo{color:var(--dim)}
+</style></head><body>
+<header><h1><b>keel</b> race: the same agent sessions, run twice</h1><div id="run"></div><nav id="tabs"><button data-t="race" class="on">race</button><button data-t="edit">your edit</button><button data-t="stack">stack + claims</button><button data-t="live" id="tabLive">live agents</button></nav>
+<div class="ctl"><button id="bLive">live</button><select id="selRun"></select><button id="bPlay">replay</button><span id="spd"></span></div></header>
+<div class="tab on" id="tab-race"><div id="verdict"></div><div id="bar"><i></i></div>
+<main>
+ <section class="col" id="baseline"><h2>Baseline</h2><div class="sub">Boat parallel-agents recipe: one sandbox per agent, every tool call cold</div><div class="body"></div></section>
+ <section class="col" id="keel"><h2>keel</h2><div class="sub">one tool-call computer: memo, native lint, warm tsc, selected tests, clones</div><div class="body"></div></section>
+</main>
+<div class="legend">
+ <span><i class="cold"></i>cold</span><span><i class="memo"></i>memo</span><span><i class="warm"></i>warm</span><span><i class="native"></i>native</span>
+ <span><i class="resume"></i>resume / clone</span><span><i class="error"></i>error</span>
+ <span>square = one tool call · white ring = keel output differs from baseline · bars = agents (blue running, green done) · t = numbers table</span>
+</div></div>
+<div class="tab" id="tab-stack"><div class="bottom" style="grid-template-columns:minmax(0,1fr)">
+ <section class="col" id="stackSec"><h2 style="font-size:24px">How keel answers a tool call</h2><img id="stackImg" alt="keel stack (docs/stack.svg)" style="width:100%;max-height:62vh;object-fit:contain;background:#fff;border-radius:8px;display:none"><svg id="stackInline" viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" role="img" aria-label="keel stack">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a94a3"/></marker></defs>
+<g font-size="15" fill="#f2f4f7">
+<rect x="10" y="135" width="120" height="56" rx="10" fill="#1d232c" stroke="#3a4350"/><text x="70" y="160" text-anchor="middle">agent</text><text x="70" y="179" text-anchor="middle" fill="#8a94a3" font-size="13">tool call</text>
+<rect x="170" y="135" width="130" height="56" rx="10" fill="#1d232c" stroke="#35d399"/><text x="235" y="160" text-anchor="middle">keel router</text><text x="235" y="179" text-anchor="middle" fill="#8a94a3" font-size="13">Exec API, delta</text>
+<line x1="130" y1="163" x2="168" y2="163" stroke="#8a94a3" stroke-width="2" marker-end="url(#ar)"/>
+<g font-size="14">
+<rect x="350" y="8" width="232" height="38" rx="8" fill="#14243a" stroke="#4ea1ff"/><text x="362" y="32">fleet memo (content-addressed)</text>
+<rect x="350" y="54" width="232" height="38" rx="8" fill="#2a2614" stroke="#f5c542"/><text x="362" y="78">native lint (per-file units)</text>
+<rect x="350" y="100" width="232" height="38" rx="8" fill="#132a22" stroke="#35d399"/><text x="362" y="124">warm tsc (incremental)</text>
+<rect x="350" y="146" width="232" height="38" rx="8" fill="#132a22" stroke="#35d399"/><text x="362" y="170">selected tests (coverage)</text>
+<rect x="350" y="192" width="232" height="38" rx="8" fill="#1f1a2e" stroke="#b48cff"/><text x="362" y="216">zygote clones (celld)</text>
+<rect x="350" y="238" width="232" height="38" rx="8" fill="#1f1a2e" stroke="#b48cff"/><text x="362" y="262">resume</text>
+<rect x="350" y="284" width="232" height="38" rx="8" fill="#2a1717" stroke="#ef5b5b"/><text x="362" y="308">cold run (+ async trace)</text>
+</g>
+<path d="M300,163 C325,163 325,27 348,27" fill="none" stroke="#8a94a3" stroke-width="1.5" marker-end="url(#ar)"/><path d="M300,163 C325,163 325,73 348,73" fill="none" stroke="#8a94a3" stroke-width="1.5" marker-end="url(#ar)"/><path d="M300,163 C325,163 325,119 348,119" fill="none" stroke="#8a94a3" stroke-width="1.5" marker-end="url(#ar)"/><path d="M300,163 C325,163 325,165 348,165" fill="none" stroke="#8a94a3" stroke-width="1.5" marker-end="url(#ar)"/><path d="M300,163 C325,163 325,211 348,211" fill="none" stroke="#8a94a3" stroke-width="1.5" marker-end="url(#ar)"/><path d="M300,163 C325,163 325,257 348,257" fill="none" stroke="#8a94a3" stroke-width="1.5" marker-end="url(#ar)"/><path d="M300,163 C325,163 325,303 348,303" fill="none" stroke="#8a94a3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="618" y="110" width="136" height="106" rx="10" fill="#1d232c" stroke="#3a4350"/><text x="686" y="140" text-anchor="middle">Boat sandboxes</text>
+<text x="686" y="162" text-anchor="middle" fill="#8a94a3" font-size="13">large x N</text><text x="686" y="181" text-anchor="middle" fill="#8a94a3" font-size="13">shared store</text><text x="686" y="200" text-anchor="middle" fill="#8a94a3" font-size="13">overlay per agent</text>
+<path d="M582,27 C590,27 585,163 608,163" fill="none" stroke="#3a4350" stroke-width="1.2"/><path d="M582,73 C590,73 585,163 608,163" fill="none" stroke="#3a4350" stroke-width="1.2"/><path d="M582,119 C590,119 585,163 608,163" fill="none" stroke="#3a4350" stroke-width="1.2"/><path d="M582,165 C590,165 585,163 608,163" fill="none" stroke="#3a4350" stroke-width="1.2"/><path d="M582,211 C590,211 585,163 608,163" fill="none" stroke="#3a4350" stroke-width="1.2"/><path d="M582,257 C590,257 585,163 608,163" fill="none" stroke="#3a4350" stroke-width="1.2"/><path d="M582,303 C590,303 585,163 608,163" fill="none" stroke="#3a4350" stroke-width="1.2"/>
+</g></svg></section>
+ <section class="col" id="claims"><h2 style="font-size:24px">Claims, wins and losses</h2><div class="sub">every number read from a result file (claims/table.md, built by claims/build.py)</div><div id="claimsBody" class="empty">loading...</div></section>
+</div></div>
+<div class="tab" id="tab-edit"><div class="bottom" style="grid-template-columns:minmax(0,1fr)">
+ <section class="col" id="edit"><h2 style="font-size:24px">Your edit</h2>
+  <div class="sub">change one line of excalidraw; typecheck, lint and the file's tests run on keel and cold, side by side</div>
+  <div class="row"><input id="ePath" value="packages/math/src/point.ts" placeholder="file path"><input id="eLine" type="number" value="80" min="1"></div>
+  <div id="old"></div>
+  <input id="eText" placeholder="new text for that line">
+  <div class="row" style="grid-template-columns:auto auto 1fr;align-items:center;gap:12px;margin:4px 0">
+   <label><select id="eStyle"><option value="plain">plain commands (pnpm test:typecheck ...)</option><option value="agent">as agents write them (cd, timeout, 2>&amp;1 | tail)</option></select></label>
+   <label style="color:var(--dim);font-size:16px"><input type="checkbox" id="eSuite" style="width:auto"> + full test suite (cold ~3 min)</label>
+   <input id="eCustom" placeholder="optional: any other command, runs on both (e.g. npx tsc --noEmit -p packages/math)">
+  </div>
+  <button id="eGo">run on keel and cold</button> <span id="eMsg" style="color:var(--dim)"></span>
+  <div id="er"></div>
+ </section>
+</div></div>
+<div class="tab" id="tab-live"><div class="bottom" style="grid-template-columns:minmax(0,1fr)"><section class="col"><h2 style="font-size:24px">Live agents: real Claude Code agents on keel-shell vs plain sandboxes</h2><div class="sub">live/runs/&lt;run&gt;: same task, same model, one arm on keel, one on a plain sandbox per agent (owner: live)</div><div id="liveBody" class="empty">loading...</div></section></div></div>
+<div id="tbl"><pre></pre></div>
+<script>
+const $=s=>document.querySelector(s);
+const f1=x=>x==null?"–":(x>=100?x.toFixed(0):x.toFixed(1));
+const usd=x=>x==null?"–":"$"+(x<1?x.toFixed(4):x.toFixed(2));
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+let MODE=window.OFFLINE?"replay":"live", RD=window.OFFLINE||null, T0=0, SPEED=15, TABLE="";
+const qs=new URLSearchParams(location.search);
+function render(id,s,extra){
+  const el=$("#"+id+" .body");
+  if(!s){el.innerHTML='<div class="empty">'+(extra||"not running in this race")+'</div>';return}
+  const isBase=id==="baseline";
+  const mm=isBase?null:(s.cross_compared!=null?(s.cross_bad??s.cross_mismatch):null);
+  const idn=isBase?'<div><div class="k">output check</div><div class="v" style="font-size:30px;padding-top:10px">reference</div></div>':
+   '<div><div class="k">identical to baseline</div><div class="v">'+(s.cross_compared?(s.cross_compared-(s.cross_mismatch||0)):"–")+'<small> / '+(s.cross_compared||0)+'</small></div><div class="k" style="text-transform:none">'+(mm==null?"":'<span class="'+(mm?"bad":"ok")+'">'+mm+' verdict diffs</span>'+(s.cross_explained?' · '+s.cross_explained+' explained (ls metadata, stream order)':''))+'</div></div>';
+  el.innerHTML='<div class="grid">'+
+   '<div><div class="k">agents done</div><div class="v">'+s.sessions_done+'<small> / '+(s.sessions_total??"?")+'</small></div></div>'+
+   '<div><div class="k">tool calls</div><div class="v">'+s.calls+(s.errors?'<small class="bad"> '+s.errors+' err</small>':'')+'</div></div>'+
+   '<div><div class="k">tool-wait</div><div class="v">'+f1(s.wait_s)+'<small> s</small></div></div>'+
+   '<div><div class="k">dollars</div><div class="v">'+usd(s.usd)+'</div><div class="k" style="text-transform:none">'+esc(s.machines)+'</div></div>'+
+   '</div><div class="grid" style="grid-template-columns:1fr 3fr;margin-top:6px">'+idn+
+   '<div><div class="k">calls by how</div><div class="pills">'+Object.entries(s.hows).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span class="pill '+esc(k)+'">'+esc(k)+' '+v+'</span>').join("")+'</div></div></div>'+
+   '<div class="agents">'+(s.agents||[]).map(a=>'<div class="ag '+a[4]+'" title="'+esc(a[0]+": "+a[1]+"/"+(a[2]||"?")+" calls, "+a[3]+" s")+'"><i style="width:'+(a[2]?Math.min(100,100*a[1]/a[2]):0)+'%"></i><span>'+esc(a[0].slice(-4))+'</span></div>').join("")+'</div>'+
+   '<div class="strip'+(s.dots.length>300?' sm':'')+'">'+s.dots.map(d=>'<div class="d '+esc(d[0])+(d[3]===false?' mm':'')+'"></div>').join("")+'</div>'+(extra?'<div class="k" style="text-transform:none;margin-top:6px">'+extra+'</div>':'');
+}
+function show(j){
+  const b=j.baseline,k=j.keel;
+  $("#run").textContent=(MODE==="replay"?"replay of ":"live · ")+"run "+j.run+(b&&b.sessions_total?" · N="+b.sessions_total:"");
+  let kx="";
+  if(MODE==="live"){ if(j.keeld&&!j.keeld.error){kx="keeld /stats: "+esc(JSON.stringify(j.keeld.by_how||{}).slice(0,160))} else if(j.keeld_url) kx="keeld down"; }
+  render("baseline",b);render("keel",k,k?kx:("keel side not in this run"));
+  if(b&&k&&k.cross_compared){
+    const r=k.common_base_wait_s/Math.max(k.common_keel_wait_s,0.001);
+    $("#verdict").innerHTML=(r>=1?'agents waited <span class="x">'+r.toFixed(1)+'×</span> less on keel':
+      'keel is <span class="x" style="color:var(--cold)">'+(1/r).toFixed(1)+'×</span> slower here (negative result)')+
+      (b.usd&&k.usd?(b.usd>=k.usd?' · <span class="x">'+(b.usd/k.usd).toFixed(1)+'×</span> cheaper':' · <span class="x" style="color:var(--cold)">'+(k.usd/b.usd).toFixed(1)+'×</span> more $'):'')+
+      '<span style="font-size:18px;color:var(--dim)"> · on the same '+k.cross_compared+' calls</span>';
+  } else $("#verdict").textContent=b?"baseline: "+b.calls+" tool calls, "+f1(b.wait_s)+" s of agent wait":"";
+}
+async function api(p){const r=await fetch(p,{credentials:"same-origin"});if(!r.ok)throw new Error(p+" "+r.status);return r.json()}
+async function tickLive(){ if(MODE!=="live")return; try{show(await api("/api/state"));$("#bar i").style.width="0"}catch(e){$("#verdict").textContent="dashboard: "+e} }
+function tickReplay(){
+  if(MODE!=="replay"||!RD)return;
+  const el=(performance.now()-T0)/1000*SPEED, f=Math.min(RD.frames.length-1,Math.floor(el/RD.span_s*(RD.frames.length-1)));
+  show(RD.frames[Math.max(0,f)]);$("#bar i").style.width=(100*f/(RD.frames.length-1))+"%";
+  $("#spd").textContent=SPEED.toFixed(0)+"× · "+f1(Math.min(el,RD.span_s))+" / "+f1(RD.span_s)+" s";
+}
+async function play(run){
+  MODE="replay";$("#bPlay").classList.add("on");$("#bLive").classList.remove("on");
+  if(!window.OFFLINE){ $("#verdict").textContent="loading "+run+" ..."; RD=await api("/api/frames?run="+encodeURIComponent(run)+"&n="+(qs.get("frames")||150)); }
+  TABLE=RD.table; SPEED=+(qs.get("speed")||Math.max(20,Math.min(40,RD.span_s/60))); T0=performance.now();
+}
+$("#bLive").onclick=()=>{MODE="live";$("#bLive").classList.add("on");$("#bPlay").classList.remove("on");$("#spd").textContent="";tickLive()};
+$("#bPlay").onclick=()=>play($("#selRun").value);
+document.addEventListener("keydown",async e=>{if(e.target.tagName==="INPUT")return;if(e.key!=="t")return;const t=$("#tbl");
+  if(t.style.display==="block"){t.style.display="none";return}
+  $("#tbl pre").textContent=(MODE==="replay"&&RD)?RD.table:(await (await fetch("/api/table",{credentials:"same-origin"})).text()||"(no table yet: the run is still going)");t.style.display="block"});
+async function lineHint(){ if(window.OFFLINE)return; try{const j=await api("/api/line?path="+encodeURIComponent($("#ePath").value)+"&line="+$("#eLine").value);
+  $("#old").textContent="line now: "+(j.line??"")+(j.test_file?"   (tests: "+j.test_file+")":"   (no test file found: typecheck + lint)"); if(!$("#eText").value)$("#eText").value=j.line||"";}catch(e){$("#old").textContent=String(e)} }
+$("#ePath").onchange=lineHint;$("#eLine").onchange=lineHint;
+let JOB=null;
+$("#eGo").onclick=async()=>{
+  $("#eMsg").textContent="running...";
+  const r=await fetch("/api/edit",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:$("#ePath").value,line:+$("#eLine").value,text:$("#eText").value,style:$("#eStyle").value,suite:$("#eSuite").checked,custom:$("#eCustom").value})});
+  const j=await r.json(); if(j.error){$("#eMsg").textContent=j.error;return} JOB=j.id; pollEdit();
+};
+async function pollEdit(){ if(!JOB)return; const j=await api("/api/edit/"+JOB); const R=j.results;
+  const tools=(j.tools||["typecheck","lint","test"]).filter(t=>R["keel/"+t]);
+  const cell=x=>!x?"–":x.state==="running"?'<span style="color:var(--dim)">running...</span>':x.state==="error"?'<span class="bad">error</span>':'<span class="big">'+f1(x.ms/1000)+' s</span> <span class="pill '+esc(x.how)+'">'+esc(x.how)+'</span> exit '+x.exit;
+  $("#er").innerHTML='<table><tr><th></th><th>keel</th><th>plain Boat sandbox (cold)</th><th>keel faster</th><th>same output</th></tr>'+tools.map(t=>{const a=R["keel/"+t],b=R["baseline/"+t];
+    return '<tr><td>'+t+'<div style="color:var(--dim);font:12px ui-monospace,monospace;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(a.cmd||"")+'">'+esc(a.cmd||"")+'</div></td><td>'+cell(a)+'</td><td>'+cell(b)+'</td><td>'+(a.ms&&b.ms&&a.state==="done"&&b.state==="done"?'<span class="big '+(b.ms>=a.ms?'ok':'bad')+'">'+(b.ms>=a.ms?(b.ms/a.ms).toFixed(b.ms/a.ms>=10?0:1)+'×':'0.'+Math.round(10*b.ms/a.ms)+'×')+'</span>':'–')+'</td><td>'+(a.identical==null?"–":(a.identical?'<span class="ok">identical</span>':'<span class="bad">differs</span>'))+'</td></tr>'}).join("")+'</table>'+
+    '<pre style="color:var(--dim);font-size:12px;max-height:110px;overflow:auto">'+esc((R["keel/typecheck"]&&R["keel/typecheck"].tail)||"")+'</pre>';
+  const done=Object.values(R).every(x=>x.state!=="running"); $("#eMsg").textContent=done?"done":"running... "+f1((Date.now()/1000-j.t0))+" s";
+  if(!done)setTimeout(pollEdit,1000);
+}
+function tab(t){document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.id==="tab-"+t));document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  $(".ctl").style.visibility=t==="race"?"visible":"hidden"; if(t==="stack")loadClaims(); if(t==="live")loadLive(); if(t==="edit")lineHint();}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function mdTable(md){const rows=md.split("\n").filter(l=>/^\|/.test(l)&&!/^\|[-| ]+\|$/.test(l)); if(!rows.length)return "<div class=empty>no claims yet</div>";
+  const cells=l=>l.replace(/^\||\|$/g,"").split(/(?<!\\)\|/).map(c=>c.trim()); const hd=cells(rows[0]); const keep=["id","claim","baseline","keel","unit","ratio","verdict"].map(k=>hd.indexOf(k)).filter(i=>i>=0);
+  return "<table><tr>"+keep.map(i=>"<th>"+esc(hd[i])+"</th>").join("")+"</tr>"+rows.slice(1).map(r=>{const c=cells(r);return "<tr>"+keep.map(i=>{let v=(c[i]||"").replace(/\*\*/g,"").replace(/`/g,"");const cls=hd[i]==="verdict"?(/win/.test(v)?"vwin":/loss|no gain/.test(v)?"vloss":"vinfo"):"";return "<td class='"+cls+"'>"+esc(v)+"</td>"}).join("")+"</tr>"}).join("")+"</table>"}
+function loadStack(){ const im=$("#stackImg"); if(im.dataset.done)return; im.dataset.done=1; im.onload=()=>{im.style.display="block";$("#stackInline").style.display="none"};
+  im.src=window.OFFLINE?(window.STACK?"data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(window.STACK))):""):"/api/stack.svg"; }
+async function loadClaims(){ loadStack(); try{ const md=window.OFFLINE?(window.CLAIMS||""):await (await fetch("/api/claims",{credentials:"same-origin"})).text(); $("#claimsBody").className=""; $("#claimsBody").innerHTML=mdTable(md);}catch(e){$("#claimsBody").textContent=String(e)} }
+async function loadLive(){ try{ const L=window.OFFLINE?(window.LIVE||[]):await api("/api/live"); if(!L.length){$("#liveBody").textContent="no live-agent run recorded yet";return}
+  $("#liveBody").className=""; $("#liveBody").innerHTML=L.map(r=>"<h3>"+esc(r.run)+"</h3>"+(r.table?"<pre style='white-space:pre-wrap;font-size:14px'>"+esc(r.table)+"</pre>":"<pre style='font-size:13px'>"+esc(JSON.stringify(r.summary,null,1)).slice(0,4000)+"</pre>")).join("");}catch(e){$("#liveBody").textContent=String(e)} }
+(async()=>{
+  if(window.OFFLINE){ $("#bLive").style.display="none";$("#selRun").style.display="none";$("#edit").innerHTML='<h2 style="font-size:24px">Your edit</h2><div class="empty">live only (this page is an offline replay; recorded result: point.ts:80, typecheck 0.11 s vs 13.8 s cold, lint 1.7 s vs 54.6 s, test 1.2 s vs 1.9 s, all identical)</div>'; play(); }
+  else { try{const rs=await api("/api/runs");$("#selRun").innerHTML=rs.filter(r=>r.keel).sort((a,b)=>(b.n||0)-(a.n||0)||(a.run<b.run?1:-1)).map(r=>'<option value="'+esc(r.run)+'">'+esc(r.run)+' (N='+r.n+')</option>').join("");
+           const dflt=qs.get("replay")||(qs.get("live")?null:(rs.find(r=>r.demo)||{}).run);
+           if(dflt){$("#selRun").value=dflt;play(dflt)} else {$("#bLive").classList.add("on");tickLive()} if(qs.get("tab"))tab(qs.get("tab")); lineHint();}catch(e){$("#verdict").textContent=String(e)} }
+  setInterval(tickLive,1000);setInterval(tickReplay,200);
+})();
+</script></body></html>

@@ -1,0 +1,43 @@
+2093:  it("contains an element whose frame-clipped part is enclosed", () => {
+2094-    act(() => {
+2095-      h.elements = [
+2096-        API.createElement({
+2097-          type: "frame",
+2098-          id: "frame",
+2099-          x: 0,
+2100-          y: 0,
+2101-          width: 200,
+2102-          height: 200,
+2103-        }),
+2104-        // NOTE: overflows the frame to the right, so only the x = 150 to 200
+2105-        // part of it is visible
+2106-        API.createElement({
+2107-          type: "rectangle",
+2108-          id: "overflowing",
+2109-          x: 150,
+2110-          y: 50,
+2111-          width: 100,
+2112-          height: 50,
+2113-          frameId: "frame",
+2114-        }),
+2115-      ];
+2116-    });
+2117-
+2118-    // NOTE: wraps the visible part of the rectangle, while its right edge cuts
+2119-    // through the clipped-away part of it
+2120-    const LASSO: GlobalPoint[] = (
+2121-      [
+2122-        [140, 40],
+2123-        [210, 40],
+2124-        [210, 110],
+2125-        [140, 110],
+2126-        [140, 40],
+2127-      ] as [number, number][]
+2128-    ).map(([x, y]) => pointFrom<GlobalPoint>(x, y));
+2129-
+2130-    expect(h.state.boxSelectionMode).toBe("contain");
+2131-
+2132-    drawLasso(LASSO);
+2133-
+---
+packages/excalidraw/lasso/index.ts:105:      // remove all children of selected frames

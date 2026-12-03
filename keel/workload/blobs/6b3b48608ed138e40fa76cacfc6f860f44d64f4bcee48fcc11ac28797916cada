@@ -1,0 +1,45 @@
+packages/element/src/bounds.ts:1521:export const doBoundsIntersect = (
+packages/element/src/bounds.ts-1522-  bounds1: Bounds | null,
+packages/element/src/bounds.ts-1523-  bounds2: Bounds | null,
+packages/element/src/bounds.ts-1524-): boolean => {
+packages/element/src/bounds.ts-1525-  if (bounds1 == null || bounds2 == null) {
+packages/element/src/bounds.ts-1526-    return false;
+packages/element/src/bounds.ts-1527-  }
+packages/element/src/bounds.ts-1528-
+packages/element/src/bounds.ts-1529-  const [minX1, minY1, maxX1, maxY1] = bounds1;
+packages/element/src/bounds.ts-1530-  const [minX2, minY2, maxX2, maxY2] = bounds2;
+packages/element/src/bounds.ts-1531-
+packages/element/src/bounds.ts-1532-  return minX1 < maxX2 && maxX1 > minX2 && minY1 < maxY2 && maxY1 > minY2;
+packages/element/src/bounds.ts-1533-};
+packages/element/src/bounds.ts-1534-
+packages/element/src/bounds.ts-1535-export const boundsContainBounds = (outerBounds: Bounds, innerBounds: Bounds) =>
+packages/element/src/bounds.ts:1448:export const aabbForElement = (
+packages/element/src/bounds.ts-1449-  element: Readonly<ExcalidrawElement>,
+packages/element/src/bounds.ts-1450-  elementsMap: ElementsMap,
+packages/element/src/bounds.ts-1451-  offset?: [number, number, number, number],
+packages/element/src/bounds.ts-1452-) => {
+packages/element/src/bounds.ts-1453-  const bbox = {
+packages/element/src/bounds.ts-1454-    minX: element.x,
+packages/element/src/bounds.ts-1455-    minY: element.y,
+packages/element/src/bounds.ts-1456-    maxX: element.x + element.width,
+packages/element/src/bounds.ts-1457-    maxY: element.y + element.height,
+packages/element/src/bounds.ts-1458-    midX: element.x + element.width / 2,
+--
+packages/element/src/bounds.ts:1504:export const pointInsideBounds = <P extends GlobalPoint | LocalPoint>(
+packages/element/src/bounds.ts-1505-  p: P,
+packages/element/src/bounds.ts-1506-  bounds: Bounds,
+packages/element/src/bounds.ts-1507-): boolean =>
+packages/element/src/bounds.ts-1508-  p[0] > bounds[0] && p[0] < bounds[2] && p[1] > bounds[1] && p[1] < bounds[3];
+packages/element/src/bounds.ts-1509-
+packages/element/src/bounds.ts-1510-// TODO make pointInsideBounds inclusive and remove this function once we
+packages/element/src/bounds.ts-1511-// test nothing is breaking
+packages/element/src/bounds.ts:1512:export const pointInsideBoundsInclusive = <P extends GlobalPoint | LocalPoint>(
+packages/element/src/bounds.ts-1513-  p: P,
+packages/element/src/bounds.ts-1514-  bounds: Bounds,
+packages/element/src/bounds.ts-1515-): boolean =>
+packages/element/src/bounds.ts-1516-  p[0] >= bounds[0] &&
+packages/element/src/bounds.ts-1517-  p[0] <= bounds[2] &&
+packages/element/src/bounds.ts-1518-  p[1] >= bounds[1] &&
+packages/element/src/bounds.ts-1519-  p[1] <= bounds[3];
+packages/element/src/bounds.ts-1520-
+packages/element/src/bounds.ts-1521-export const doBoundsIntersect = (

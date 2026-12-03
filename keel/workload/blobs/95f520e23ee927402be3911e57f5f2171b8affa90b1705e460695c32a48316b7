@@ -1,0 +1,146 @@
+@@ -21,10 +21,10 @@
+    "strokeStyle": "solid",
+    "strokeWidth": 2,
+    "type": "rectangle",
+    "updated": 1,
+    "version": 5,
+-   "versionNonce": 23633383,
++   "versionNonce": 1505387817,
+    "width": 30,
+    "x": 30,
+    "y": 20,
+  }
+
+ ❯ packages/excalidraw/tests/move.test.tsx:214:16
+ ❯ packages/excalidraw/tests/move.test.tsx:214:53
+    212|     expect([h.elements[1].x, h.elements[1].y]).toEqual([-10, 60]);
+    213|
+    214|     h.elements.forEach((element) => expect(element).toMatchSnapshot());
+       |                                                     ^
+    215|   });
+    216| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/41]⎯
+
+ FAIL  packages/excalidraw/tests/onDuplicate.test.tsx > props.onDuplicate data > duplicate action
+AssertionError: expected [ [ 'id89', 'id92' ], …(1) ] to deeply equal [ [ 'id92', 'id89' ], …(1) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "id92",
+      "id89",
++     "id92",
+    ],
+    [
++     "id90",
+      "id93",
+-     "id90",
+    ],
+  ]
+
+ ❯ packages/excalidraw/tests/onDuplicate.test.tsx:512:38
+    510|       [text.id, textDuplicate.id],
+    511|     ]);
+    512|     expect([...duplicateIdToOrigId]).toEqual([
+       |                                      ^
+    513|       [containerDuplicate.id, container.id],
+    514|       [textDuplicate.id, text.id],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/41]⎯
+
+ FAIL  packages/excalidraw/tests/element/duplicate.test.tsx > group-related duplication > alt-duplicating within group away outside frame
+AssertionError: expected [ { id: 'id53' }, …(3) ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
++ [
+    {
+      "id": "id53",
+    },
+    {
+      "frameId": "id53",
+      "id": "id54",
+    },
+    {
+      "frameId": "id53",
+      "id": "id55",
+    },
+    {
+      "frameId": null,
+-     "groupIds": [],
++     "groupIds": [
++       "group1",
++     ],
+      "id": "id57",
+      Symbol(__test__originalId__): "id55",
+    },
+  ]
+
+ ❯ Module.assertElements packages/excalidraw/tests/test-utils.ts:377:32
+    375|   }
+    376|
+    377|   expect(mappedActualElements).toEqual(
+       |                                ^
+    378|     expect.arrayContaining(expectedElementsWithIds),
+    379|   );
+ ❯ packages/excalidraw/tests/element/duplicate.test.tsx:536:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/41]⎯
+
+  Snapshots  9 failed
+             44 obsolete
+             ↳ packages/excalidraw/tests/contextmenu.test.tsx
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] appState 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 0 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 1 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] number of elements 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] redo stack 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] undo stack 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] appState 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 0 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 1 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] number of elements 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] redo stack 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] undo stack 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 0 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 1 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] number of elements 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] redo stack 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] undo stack 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] appState 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 0 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 1 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] number of elements 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] redo stack 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] undo stack 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] appState 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 0 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 1 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] number of elements 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] redo stack 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] undo stack 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] appState 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 0 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 1 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] number of elements 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] redo stack 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] undo stack 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] appState 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 0 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 1 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] number of elements 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] redo stack 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] undo stack 1
+             ↳ packages/excalidraw/tests/move.test.tsx
+               · duplicate element on move when ALT is clicked > rectangle 6
+             ↳ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx
+               · Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1
+               · Test <MermaidToExcalidraw/> > should show error in preview when mermaid library throws error 1
+
+ Test Files  20 failed | 141 passed (161)
+      Tests  35 failed | 2935 passed | 47 skipped | 1 todo (3018)

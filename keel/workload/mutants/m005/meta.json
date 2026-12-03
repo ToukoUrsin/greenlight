@@ -1,0 +1,26 @@
+{
+ "id": "m005",
+ "file": "packages/history/src/storeSnapshot.ts",
+ "line": 96,
+ "op": "eq-flip",
+ "description": "eq-flip at packages/history/src/storeSnapshot.ts:96: 'if (prevSnapshot.elements.get(nextElement.id) !== nextElement) {' -> 'if (prevSnapshot.elements.get(nextElement.id) === nextElement) {'",
+ "package": "history",
+ "orig_line": "      if (prevSnapshot.elements.get(nextElement.id) !== nextElement) {",
+ "new_line": "      if (prevSnapshot.elements.get(nextElement.id) === nextElement) {",
+ "failing_tests": [
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker lets a font be undone which was picked after a font repair landed on its preview"
+ ],
+ "tests_run": [
+  "packages/excalidraw/actions/actionDeleteSelected.test.tsx",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+  "packages/excalidraw/actions/actionElementLock.test.tsx",
+  "packages/excalidraw/actions/actionFlip.test.tsx",
+  "packages/excalidraw/actions/actionProperties.test.tsx",
+  "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/actionStyles.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 20.2,
+ "miner_tsc_s": 11.8
+}

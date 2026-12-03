@@ -1,0 +1,89 @@
+packages/excalidraw/tests/helpers/ui.ts:70:  static withModifierKeys = (modifiers: KeyboardModifiers, cb: () => void) => {
+packages/excalidraw/tests/helpers/ui.ts-71-    const prevAltKey = altKey;
+packages/excalidraw/tests/helpers/ui.ts-72-    const prevShiftKey = shiftKey;
+packages/excalidraw/tests/helpers/ui.ts-73-    const prevCtrlKey = ctrlKey;
+packages/excalidraw/tests/helpers/ui.ts-74-
+packages/excalidraw/tests/helpers/ui.ts-75-    altKey = !!modifiers.alt;
+packages/excalidraw/tests/helpers/ui.ts-76-    shiftKey = !!modifiers.shift;
+packages/excalidraw/tests/helpers/ui.ts-77-    ctrlKey = !!modifiers.ctrl;
+packages/excalidraw/tests/helpers/ui.ts-78-
+packages/excalidraw/tests/helpers/ui.ts-79-    try {
+packages/excalidraw/tests/helpers/ui.ts-80-      cb();
+packages/excalidraw/tests/helpers/ui.ts-81-    } finally {
+packages/excalidraw/tests/helpers/ui.ts-82-      altKey = prevAltKey;
+packages/excalidraw/tests/helpers/ui.ts-83-      shiftKey = prevShiftKey;
+packages/excalidraw/tests/helpers/ui.ts-84-      ctrlKey = prevCtrlKey;
+packages/excalidraw/tests/helpers/ui.ts-85-    }
+packages/excalidraw/tests/helpers/ui.ts-86-  };
+packages/excalidraw/tests/helpers/ui.ts-87-
+packages/excalidraw/tests/helpers/ui.ts-88-  static keyDown = (
+packages/excalidraw/tests/helpers/ui.ts-89-    key: string,
+packages/excalidraw/tests/helpers/ui.ts-90-    target: HTMLElement | Document | Window = document,
+packages/excalidraw/tests/helpers/ui.ts-91-  ) => {
+packages/excalidraw/tests/helpers/ui.ts-92-    fireEvent.keyDown(target, {
+packages/excalidraw/tests/helpers/ui.ts-93-      key,
+packages/excalidraw/tests/helpers/ui.ts-94-      ctrlKey,
+packages/excalidraw/tests/helpers/ui.ts-95-      shiftKey,
+--
+packages/excalidraw/tests/helpers/ui.ts:141:    Keyboard.withModifierKeys({ ctrl: true }, () => {
+packages/excalidraw/tests/helpers/ui.ts-142-      Keyboard.keyPress("z");
+packages/excalidraw/tests/helpers/ui.ts-143-    });
+packages/excalidraw/tests/helpers/ui.ts-144-  };
+packages/excalidraw/tests/helpers/ui.ts-145-
+packages/excalidraw/tests/helpers/ui.ts-146-  static redo = () => {
+packages/excalidraw/tests/helpers/ui.ts:147:    Keyboard.withModifierKeys({ ctrl: true, shift: true }, () => {
+packages/excalidraw/tests/helpers/ui.ts-148-      Keyboard.keyPress("z");
+packages/excalidraw/tests/helpers/ui.ts-149-    });
+packages/excalidraw/tests/helpers/ui.ts-150-  };
+packages/excalidraw/tests/helpers/ui.ts-151-
+packages/excalidraw/tests/helpers/ui.ts-152-  static exitTextEditor = (textarea: HTMLTextAreaElement) => {
+packages/excalidraw/tests/helpers/ui.ts-153-    fireEvent.keyDown(textarea, { key: KEYS.ESCAPE });
+packages/excalidraw/tests/helpers/ui.ts-154-  };
+packages/excalidraw/tests/helpers/ui.ts-155-}
+packages/excalidraw/tests/helpers/ui.ts-156-
+packages/excalidraw/tests/helpers/ui.ts-157-const getElementPointForSelection = (
+packages/excalidraw/tests/helpers/ui.ts-158-  element: ExcalidrawElement,
+packages/excalidraw/tests/helpers/ui.ts-159-  elementsMap: ElementsMap,
+packages/excalidraw/tests/helpers/ui.ts-160-): GlobalPoint => {
+packages/excalidraw/tests/helpers/ui.ts-161-  const { x, y, width, angle } = element;
+packages/excalidraw/tests/helpers/ui.ts-162-  const target = pointFrom<GlobalPoint>(
+packages/excalidraw/tests/helpers/ui.ts-163-    x +
+packages/excalidraw/tests/helpers/ui.ts-164-      (isLinearElement(element) || isFreeDrawElement(element) ? 0 : width / 2),
+packages/excalidraw/tests/helpers/ui.ts-165-    y,
+packages/excalidraw/tests/helpers/ui.ts-166-  );
+packages/excalidraw/tests/helpers/ui.ts-167-  let center: GlobalPoint;
+packages/excalidraw/tests/helpers/ui.ts-168-
+packages/excalidraw/tests/helpers/ui.ts-169-  if (isLinearElement(element)) {
+packages/excalidraw/tests/helpers/ui.ts-170-    const bounds = getElementPointsCoords(element, element.points);
+packages/excalidraw/tests/helpers/ui.ts-171-    center = pointFrom(
+packages/excalidraw/tests/helpers/ui.ts-172-      (bounds[0] + bounds[2]) / 2,
+--
+packages/excalidraw/tests/helpers/ui.ts:309:    Keyboard.withModifierKeys({ shift: true }, () => {
+packages/excalidraw/tests/helpers/ui.ts-310-      elements = Array.isArray(elements) ? elements : [elements];
+packages/excalidraw/tests/helpers/ui.ts-311-      elements.forEach((element) => {
+packages/excalidraw/tests/helpers/ui.ts-312-        this.reset();
+packages/excalidraw/tests/helpers/ui.ts-313-        this.click(
+packages/excalidraw/tests/helpers/ui.ts-314-          ...getElementPointForSelection(
+packages/excalidraw/tests/helpers/ui.ts-315-            element,
+packages/excalidraw/tests/helpers/ui.ts-316-            h.app.scene.getElementsMapIncludingDeleted(),
+packages/excalidraw/tests/helpers/ui.ts-317-          ),
+packages/excalidraw/tests/helpers/ui.ts-318-        );
+packages/excalidraw/tests/helpers/ui.ts-319-      });
+packages/excalidraw/tests/helpers/ui.ts-320-    });
+packages/excalidraw/tests/helpers/ui.ts-321-
+packages/excalidraw/tests/helpers/ui.ts-322-    this.reset();
+packages/excalidraw/tests/helpers/ui.ts-323-  }
+packages/excalidraw/tests/helpers/ui.ts-324-
+packages/excalidraw/tests/helpers/ui.ts-325-  clickOn(element: ExcalidrawElement) {
+packages/excalidraw/tests/helpers/ui.ts-326-    this.reset();
+packages/excalidraw/tests/helpers/ui.ts-327-    this.click(
+packages/excalidraw/tests/helpers/ui.ts-328-      ...getElementPointForSelection(
+62:let ctrlKey = false;
+73:    const prevCtrlKey = ctrlKey;
+77:    ctrlKey = !!modifiers.ctrl;
+84:      ctrlKey = prevCtrlKey;
+94:      ctrlKey,
+106:      ctrlKey,
+120:      ctrlKey,
+129:      ctrlKey,
+225:      ctrlKey,

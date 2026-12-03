@@ -1,0 +1,28 @@
+[
+ {
+  "case": "lint to /tmp then tail",
+  "step": 0,
+  "cmd": "timeout 900000 pnpm test:code >/tmp/lint.log 2>&1; echo \"lint exit $?\"",
+  "how": "memo-file",
+  "ms": 2660,
+  "cold_ms": 116387,
+  "exit": 0,
+  "cold_exit": 0,
+  "identical": true,
+  "pipe": "pnpm test:code",
+  "machine": 1
+ },
+ {
+  "case": "lint to /tmp then tail",
+  "step": 1,
+  "cmd": "tail -8 /tmp/lint.log",
+  "how": "cold",
+  "ms": 18,
+  "cold_ms": 19,
+  "exit": 0,
+  "cold_exit": 0,
+  "identical": true,
+  "pipe": null,
+  "machine": 1
+ }
+]

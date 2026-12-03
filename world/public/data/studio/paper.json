@@ -1,0 +1,244 @@
+{
+  "generatedAt": "2026-12-03T15:18:47.207Z",
+  "pdf": "paper/paper.pdf",
+  "pdfMtime": "2026-12-03T15:15:51.377Z",
+  "pages": 36,
+  "title": "Learning What Sells: Fine-Tuning Video Generation Models on Advertiser-Revealed Ad Performance",
+  "titleShort": "Learning What Sells",
+  "authors": [
+    "Touko Ursin",
+    "Henri Palonen",
+    "Veikka Silvekoski"
+  ],
+  "affiliation": "Greenlight",
+  "abstract": "A small business can now make a video ad with a video model in minutes. Whether the ad sells is a different question, and video models are not tuned for it.",
+  "abstractFull": "A small business can now make a video ad with a video model in minutes. Whether the ad sells is a different question, and video models are not tuned for it. We use a signal that is public for every advertiser: how long they kept paying to show an ad. From the Meta Ad Library we collect 10,828 video ads of 958 small brands found through café, bakery, coffee and shop searches. An ad shown for 30 days or more is a performer (5,083 ads); an ad stopped within 7 days is a non-performer (1,889). We compare ads of the same brand. There, format and offer predict a long run, and the picture hardly does: dynamic-creative ads are 17.2 percentage points [10.1, 24.1] more likely to be performers, and ads with a price in the text 13.9 points [−23.0, −4.8] less. The look of a single shot ranks a brand's performer above its non-performer 53% of the time [50, 57]. We then show that a slider adapter trained on labelled real clips is exactly offline DiffusionNFT, and what follows for training on outcomes. We fine-tune LTX-2.3 (22B) on these outcomes on Verda cloud GPUs (four NVIDIA B200 and four RTX PRO 6000 on five machines, 20.6 GPU-hours, USD 123) with seven methods and random-label controls. No adapter passes its gate: the best one moves an outcome critic by +0.003 (standard error 0.002) on 24 held-out product shots. We measure why. The outcome signal is in what a shot shows (critic AUC 0.607 from frames, 0.631 from the shot's description) and not in how it moves (0.50), and a photo-to-video path fixes what the shot shows. So the signal belongs in choosing the shot. In a first test on 12 held-out photos, the camera moves that a description-only critic preferred before generation scored 0.011 (standard error 0.004) above the move it liked least; both critics were fitted on the same outcomes, and the gain over the default move is within noise. Our evaluation needs neither sales nor a language-model judge, and we report the null results.",
+  "findings": [
+    {
+      "big": "+17.2",
+      "text": "points more likely to be performers: ads in dynamic-creative format",
+      "quote": "dynamic-creative ads are 17.2 percentage points [10.1, 24.1] more likely to be performers",
+      "verbatim": false,
+      "source": "paper/paper.pdf page 1, abstract (pdftotext -bbox)",
+      "rects": [
+        {
+          "x": 0.6886,
+          "y": 0.501,
+          "w": 0.1231,
+          "h": 0.0138
+        },
+        {
+          "x": 0.1882,
+          "y": 0.5181,
+          "w": 0.516,
+          "h": 0.0138
+        }
+      ],
+      "figRow": {
+        "label": "Dynamic creative (DCO) format",
+        "y": 0.0382,
+        "h": 0.0249,
+        "source": "paper/figs/forest_within.pdf (its own text, pdftotext -bbox)"
+      }
+    },
+    {
+      "big": null,
+      "text": "The look of a single shot ranks a brand's performer above its non-performer 53% of the time [50, 57]",
+      "quote": "The look of a single shot ranks a brand's performer above its non-performer 53% of the time [50, 57]",
+      "verbatim": true,
+      "source": "paper/paper.pdf page 1, abstract (pdftotext -bbox)",
+      "rects": [
+        {
+          "x": 0.5248,
+          "y": 0.5352,
+          "w": 0.287,
+          "h": 0.0138
+        },
+        {
+          "x": 0.1882,
+          "y": 0.5523,
+          "w": 0.4304,
+          "h": 0.0138
+        }
+      ]
+    }
+  ],
+  "page1": {
+    "img": "./media/studio/paper/page1-1680.png",
+    "w": 1299,
+    "h": 1680,
+    "source": "paper/paper.pdf page 1 (pdftoppm, 1680 px tall)"
+  },
+  "figure": {
+    "img": "./media/studio/paper/figure-forest_within.png",
+    "w": 2000,
+    "h": 2216,
+    "number": null,
+    "caption": "Within-brand change in P(performer), 192 brands with both labels. Blue: q < 0.05 and the interval excludes zero; grey: no detectable effect.",
+    "captionFull": "Within-brand change in P(performer), 192 brands with both labels. Blue: q < 0.05 and the interval excludes zero; grey: no detectable effect.",
+    "page": null,
+    "source": "paper/figs/forest_within.pdf (paper/ONE-PAGER.md names it as the one figure; caption from paper/sections/analysis.tex)"
+  },
+  "spread": [
+    {
+      "label": "fig:qual-choice",
+      "number": "Figure 1",
+      "page": 3,
+      "img": "./media/studio/paper/spread-qual_choice.jpg",
+      "w": 1321,
+      "h": 1238,
+      "caption": "Choosing the shot with the outcome critic, base model, no fine-tuning. Same product photo and seed in each column; frame at 2.4\\,s. Top: the camera move the text critic ranks lowest (handheld). Bottom: the move it ranks…",
+      "source": "paper/figs/ads/qual_choice.jpg (placed in paper/sections/intro.tex with \\label{fig:qual-choice})"
+    },
+    {
+      "label": "fig:pipeline",
+      "number": "Figure 2",
+      "page": 4,
+      "img": "./media/studio/paper/spread-pipeline.png",
+      "w": 1283,
+      "h": 581,
+      "caption": "The system. Real ads and their outcomes (1–3) feed two uses of the same signal. Orange: fine-tuning the video model on Verda cloud GPUs (4a; Table ), judged by a gate that uses no language model (5a). Blue: critics…",
+      "source": "gpu/train-ads/figs/pipeline.png (placed in paper/sections/intro.tex with \\label{fig:pipeline})"
+    }
+  ],
+  "proof": {
+    "up": 10,
+    "of": 12,
+    "what": "Shot-choice test on the base LTX-2.3 model: same product photo and seed, handheld camera (the move the text critic ranks lowest) against the move chosen by the outcome critic. Score = frame critic P(performer), fitted on real ads labelled by run time. No fine-tuned weights in these clips. Clips are 704x1280, 24 fps, 3.04 s.",
+    "limits": "Against the default push-in the gain is +0.0055 (se 0.0052), 8 of 12: not beyond noise. Both critics come from the same real ads. 12 photos, one seed. In the coffee-bag hand clip the printed labels smear.",
+    "source": "/bulk3/runs/arctichack/learn/ads-round2-policy/proof/slide.json headline (/bulk3/runs/arctichack/learn/ads-round2-policy/result.json test1_hand_and_daylight_vs_handheld)"
+  },
+  "pipeline": {
+    "steps": [
+      {
+        "n": "1",
+        "title": "Find real ads",
+        "col": 0,
+        "row": 0,
+        "source": "gpu/train-ads/figs_slide.py box \"Find real ads\" (number 1: the same box in gpu/train-ads/figs.py pipeline_fig)"
+      },
+      {
+        "n": "2",
+        "title": "Label by outcome",
+        "col": 1,
+        "row": 0,
+        "source": "gpu/train-ads/figs_slide.py box \"Label by outcome\" (number 2: the same box in gpu/train-ads/figs.py pipeline_fig)"
+      },
+      {
+        "n": "3",
+        "title": "Cut into shots",
+        "col": 2,
+        "row": 0,
+        "source": "gpu/train-ads/figs_slide.py box \"Cut into shots\" (number 3: the same box in gpu/train-ads/figs.py pipeline_fig)"
+      },
+      {
+        "n": "4a",
+        "title": "Fine-tune on Verda",
+        "col": 3,
+        "row": 0,
+        "source": "gpu/train-ads/figs_slide.py box \"Fine-tune on Verda\"; numbers: /bulk3/runs/arctichack/learn/ads-round1/machines.json totals (gpus, gpu_hours_rented)",
+        "mark": true,
+        "sub": "8 GPUs\n20.6 GPU-hours"
+      },
+      {
+        "n": "5a",
+        "title": "Test against base",
+        "col": 3,
+        "row": 1,
+        "source": "gpu/train-ads/figs_slide.py box \"Test against base\" (number 5a: the same box in gpu/train-ads/figs.py pipeline_fig); \"none passed yet\": its body \"20 candidates: none passes / the base model is served\"",
+        "sub": "none passed yet"
+      },
+      {
+        "n": "4b",
+        "title": "Train the scorers",
+        "col": 2,
+        "row": 1,
+        "source": "gpu/train-ads/figs_slide.py box \"Train the scorers\" (number 4b: the same box in gpu/train-ads/figs.py pipeline_fig)"
+      },
+      {
+        "n": "5b",
+        "title": "Pick the shot",
+        "col": 1,
+        "row": 1,
+        "source": "gpu/train-ads/figs_slide.py box \"Pick the shot\" (number 5b: the same box in gpu/train-ads/figs.py pipeline_fig)"
+      },
+      {
+        "n": "6",
+        "title": "Our own ads",
+        "col": 0,
+        "row": 1,
+        "source": "gpu/train-ads/figs_slide.py box \"Our own ads\" (number 6: the same box in gpu/train-ads/figs.py pipeline_fig); \"none yet\": its body \"(none yet)\"",
+        "sub": "none yet"
+      }
+    ],
+    "arrows": [
+      {
+        "from": "1",
+        "to": "2",
+        "dashed": false
+      },
+      {
+        "from": "2",
+        "to": "3",
+        "dashed": false
+      },
+      {
+        "from": "3",
+        "to": "4a",
+        "dashed": false
+      },
+      {
+        "from": "4a",
+        "to": "5a",
+        "dashed": false
+      },
+      {
+        "from": "3",
+        "to": "4b",
+        "dashed": false
+      },
+      {
+        "from": "4b",
+        "to": "5a",
+        "dashed": true
+      },
+      {
+        "from": "4b",
+        "to": "5b",
+        "dashed": false
+      },
+      {
+        "from": "5b",
+        "to": "6",
+        "dashed": false
+      },
+      {
+        "from": "6",
+        "to": "1",
+        "dashed": true
+      }
+    ],
+    "gpus": [
+      {
+        "type": "1x B200 180GB",
+        "machines": 4
+      },
+      {
+        "type": "4x RTX PRO 6000 96GB",
+        "machines": 1
+      }
+    ],
+    "source": "names: gpu/train-ads/figs_slide.py (figs/pipeline_slide.png); steps: gpu/train-ads/figs.py (the script that draws figs/pipeline.png); arrows: paper/sections (tikz figure with \\label{fig:pipeline}), \\draw[arr]; machines: /bulk3/runs/arctichack/learn/ads-round1/machines.json"
+  },
+  "source": {
+    "title": "paper/paper.tex, checked against page 1 of paper/paper.pdf",
+    "abstract": "paper/sections/abstract.tex (same words as page 1 of paper/paper.pdf)",
+    "findings": "paper/paper.pdf page 1, abstract (pdftotext -bbox)",
+    "pages": "pdfinfo paper/paper.pdf",
+    "figure": "paper/ONE-PAGER.md, paper/sections/*.tex"
+  },
+  "gaps": [
+    "the abstract no longer has one of the two within-brand sentences; showing its own clauses instead",
+    "figure caption not found in the text of paper.pdf (figure may not be placed in this build)"
+  ]
+}

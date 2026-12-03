@@ -1,0 +1,9 @@
+import { it } from "vitest";
+import { renderSpreadsheet } from "./index";
+it("dbg", () => {
+  const ss = { title: "T", labels: ["A","B","C"], series: [{title:"S1",values:[1,2,3]},{title:"S2",values:[2,3,4]}] };
+  const els = renderSpreadsheet("bar", ss as any, 0, 0)!;
+  console.log("BAR", els.map((e: any) => [e.type, e.strokeWidth, e.opacity, e.roundness, e.backgroundColor, e.width|0, e.height|0].join(",")).join("\n"));
+  const r = renderSpreadsheet("radar", { title:"M", labels:["a","b","c","d","e"], series:[{title:"A",values:[1,2,3,4,5]}] } as any, 0, 0)!;
+  console.log("RADAR", r.map((e: any) => [e.type, e.polygon, e.strokeWidth].join(",")).join("\n"));
+});

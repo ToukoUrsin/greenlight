@@ -1,0 +1,43 @@
+packages/common/src/points.ts:22:export const rescalePoints = <Point extends GlobalPoint | LocalPoint>(
+packages/element/src/resizeElements.ts:283:export const rescalePointsInElement = (
+        element,
+        textElement,
+        scene.getNonDeletedElementsMap(),
+      );
+      scene.mutateElement(textElement, {
+        angle,
+        x,
+        y,
+      });
+    }
+  }
+};
+
+export const rescalePointsInElement = (
+  element: NonDeletedExcalidrawElement,
+  width: number,
+  height: number,
+  normalizePoints: boolean,
+) =>
+  isLinearElement(element) || isFreeDrawElement(element)
+    ? {
+        points: rescalePoints(
+          0,
+          width,
+          rescalePoints(1, height, element.points, normalizePoints),
+          normalizePoints,
+        ),
+      }
+    : {};
+
+export const measureFontSizeFromWidth = (
+  element: NonDeleted<ExcalidrawTextElement>,
+  elementsMap: ElementsMap,
+  nextWidth: number,
+): { size: number } | null => {
+  // We only use width to scale font on resize
+  let width = element.width;
+
+  const hasContainer = isBoundToContainer(element);
+  if (hasContainer) {
+    const container = getContainerElement(element, elementsMap);

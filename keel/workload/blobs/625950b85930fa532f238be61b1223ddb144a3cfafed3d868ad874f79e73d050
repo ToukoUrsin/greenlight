@@ -1,0 +1,69 @@
+import React from "react";
+import { vi } from "vitest";
+
+import { reseed } from "@excalidraw/common";
+
+import { Excalidraw } from "../index";
+import * as StaticScene from "../renderer/staticScene";
+import { render, queryByTestId, unmountComponent } from "../tests/test-utils";
+
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+
+describe("Test <App/>", () => {
+  beforeEach(async () => {
+    unmountComponent();
+    localStorage.clear();
+    renderStaticScene.mockClear();
+    reseed(7);
+  });
+
+  it("should show error modal when using brave and measureText API is not working", async () => {
+    (global.navigator as any).brave = {
+      isBrave: {
+        name: "isBrave",
+      },
+    };
+
+    const originalContext = global.HTMLCanvasElement.prototype.getContext("2d");
+    //@ts-ignore
+    global.HTMLCanvasElement.prototype.getContext = (contextId) => {
+      return {
+        ...originalContext,
+        measureText: () => ({
+          width: 0,
+        }),
+      };
+    };
+
+    await render(<Excalidraw />);
+    expect(
+      queryByTestId(
+        document.querySelector(".excalidraw-modal-container")!,
+        "brave-measure-text-error",
+      ),
+    ).toMatchSnapshot();
+  });
+});
+packages/excalidraw/clients.ts:184:      context.font = "600 12px sans-serif"; // font has to be set before context.measureText()
+packages/excalidraw/clients.ts:190:      const measure = context.measureText(username);
+packages/common/src/editorInterface.ts:62:export const isBrave = () => (ua as any)?.brave?.isBrave?.name === "isBrave";
+packages/element/src/newElement.ts:34:import { normalizeText, measureText } from "./textMeasurements";
+packages/element/src/newElement.ts:358:  const metrics = measureText(
+packages/element/src/newElement.ts:411:  let { width: nextWidth, height: nextHeight } = measureText(
+packages/element/src/newElement.ts:434:    const prevMetrics = measureText(
+packages/element/src/newElement.ts:566:      measureText(text, font, textElement.lineHeight, renderEnvironment).width >
+packages/element/src/textMeasurements.ts:17:export const measureText = (
+packages/element/src/textMeasurements.ts:46:      measureText(DUMMY_TEXT.split("").join("\n"), font, lineHeight, env)
+packages/element/src/textMeasurements.ts:59:  return measureText("", font, lineHeight, env).width + BOUND_TEXT_PADDING * 2;
+packages/element/src/textMeasurements.ts:163:    const metrics = context.measureText(text);
+packages/element/src/textMeasurements.ts:166:    // since in test env the canvas measureText algo
+packages/element/src/stickyNote.ts:28:import { measureText } from "./textMeasurements";
+packages/element/src/stickyNote.ts:718:      ...measureText(text, font, lineHeight, renderEnvironment),
+packages/element/src/stickyNote.ts:727:        ...measureText(
+packages/element/src/resizeElements.ts:47:  measureText,
+packages/element/src/resizeElements.ts:396:    const metrics = measureText(
+packages/element/src/transform.ts:64:import { measureText, normalizeText } from "./textMeasurements";
+packages/element/src/transform.ts:761:        const metrics = measureText(
+packages/element/src/textElement.ts:27:import { measureText } from "./textMeasurements";
+packages/element/src/textElement.ts:112:  const metrics = measureText(
+packages/element/src/textElement.ts:215:      const metrics = measureText(

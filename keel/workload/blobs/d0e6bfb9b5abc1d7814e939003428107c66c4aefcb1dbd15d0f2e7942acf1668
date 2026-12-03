@@ -1,0 +1,110 @@
+packages/common/debug.ts
+packages/excalidraw/renderer/interactiveScene.ts
+packages/excalidraw/components/regions/RegionItems.tsx
+packages/excalidraw/data/blob.ts
+packages/excalidraw/subset/woff2/woff2-bindings.ts
+packages/element/src/textElement.ts
+packages/math/tests/polygon.test.ts
+packages/math/src/angle.ts
+packages/excalidraw/types.ts
+packages/excalidraw/tests/tooltip.test.tsx
+packages/excalidraw/tests/clipboard.test.tsx
+packages/excalidraw/tests/lasso.test.tsx
+packages/excalidraw/tests/selection.test.tsx
+packages/excalidraw/tests/renderEnvironmentLabels.test.tsx
+packages/excalidraw/tests/interactivity.test.tsx
+packages/excalidraw/components/LibraryMenu.tsx
+packages/excalidraw/components/App.text.ts
+packages/excalidraw/components/Sidebar/Sidebar.tsx
+packages/excalidraw/components/hoc/withInternalFallback.tsx
+packages/excalidraw/tests/wrap.test.tsx
+packages/excalidraw/wysiwyg/textWysiwyg.tsx
+packages/element/src/convertToShape.ts
+packages/excalidraw/tests/helpers/ui.ts
+packages/element/src/duplicate.ts
+packages/excalidraw/tests/element/textElement.test.ts
+packages/excalidraw/tests/element/resize.test.tsx
+packages/excalidraw/tests/element/linearElementEditor.test.tsx
+packages/excalidraw/tests/element/binding.test.tsx
+packages/excalidraw/renderer/staticSvgScene.ts
+packages/excalidraw/actions/actionBoundText.tsx
+import React from "react";
+
+import { COLOR_PALETTE, KEYS, arrayToMap } from "@excalidraw/common";
+import { LinearElementEditor, newElementWith } from "@excalidraw/element";
+import { pointFrom } from "@excalidraw/math";
+
+import { CaptureUpdateAction } from "@excalidraw/history";
+
+import type {
+  ExcalidrawArrowElement,
+  ExcalidrawElement,
+  ExcalidrawTextElement,
+  NonDeleted,
+} from "@excalidraw/element/types";
+
+import { actionWrapSelectionInFrame } from "../actions/actionFrame";
+import {
+  actionChangeFontSize,
+  actionChangeStrokeColor,
+} from "../actions/actionProperties";
+import { Excalidraw } from "../index";
+
+import { API } from "./helpers/api";
+import { Keyboard, Pointer } from "./helpers/ui";
+import { act, render } from "./test-utils";
+
+const { h } = window;
+
+const getElement = <T extends ExcalidrawElement>(id: string) =>
+  h.app.scene.getElementsMapIncludingDeleted().get(id) as T;
+
+const selectedIds = () =>
+  Object.keys(h.state.selectedElementIds).filter(
+    (id) => h.state.selectedElementIds[id],
+  );
+
+const pressW = () => Keyboard.keyPress(KEYS.W);
+
+const mouse = new Pointer("mouse");
+
+const dragBy = (element: ExcalidrawElement, dx: number, dy: number) => {
+  const x = element.x + element.width / 2;
+  const y = element.y + element.height / 2;
+  mouse.reset();
+  mouse.downAt(x, y);
+  mouse.moveTo(x + dx, y + dy);
+  mouse.upAt(x + dx, y + dy);
+};
+
+const createLabeled = (
+  type: "rectangle" | "diamond",
+  id: string,
+  boundElements: ExcalidrawElement["boundElements"] = [
+    { type: "text", id: `${id}-label` },
+  ],
+) => {
+  const container = API.createElement({
+    type,
+    id,
+    y: 0,
+    width: 200,
+    height: 100,
+    boundElements,
+  });
+  const label = API.createElement({
+    type: "text",
+    id: `${id}-label`,
+    x: 50,
+    y: 40,
+    text: id,
+    containerId: id,
+    frameId: container.frameId,
+    textAlign: "center",
+    verticalAlign: "middle",
+  });
+  return [container, label] as const;
+};
+
+/**
+ * wraps a text in a new container and unwraps it again, removing the

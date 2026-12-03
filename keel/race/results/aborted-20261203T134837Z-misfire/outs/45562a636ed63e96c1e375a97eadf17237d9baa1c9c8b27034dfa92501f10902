@@ -1,0 +1,108 @@
+    const elementType = queryByTestId(elementStats!, "stats-element-type");
+    expect(elementType).toBeDefined();
+    expect(elementType?.lastChild?.nodeValue).toBe(t("element.rectangle"));
+
+    // properties
+    ["X", "Y", "W", "H", "A"].forEach((label) => () => {
+      expect(
+        stats!.querySelector?.(`.drag-input-container[data-testid="${label}"]`),
+      ).toBeDefined();
+    });
+  });
+
+  it("should be able to edit all properties for a general element", () => {
+    const rectangle = h.elements[0];
+    const initialX = rectangle.x;
+    const initialY = rectangle.y;
+
+    testInputProperty(rectangle, "width", "W", 200, 100);
+    testInputProperty(rectangle, "height", "H", 100, 200);
+    testInputProperty(rectangle, "x", "X", initialX, 230);
+    testInputProperty(rectangle, "y", "Y", initialY, 220);
+    testInputProperty(rectangle, "angle", "A", 0, 45);
+  });
+
+  it("should keep only two decimal places", () => {
+    const rectangle = h.elements[0];
+    const rectangleId = rectangle.id;
+
+    const input = UI.queryStatsProperty("W")?.querySelector(
+      ".drag-input",
+    ) as HTMLInputElement;
+    expect(input).toBeDefined();
+    expect(input.value).toBe(rectangle.width.toString());
+    UI.updateInput(input, "123.123");
+    expect(h.elements.length).toBe(1);
+    expect(rectangle.id).toBe(rectangleId);
+    expect(input.value).toBe("123.12");
+    expect(rectangle.width).toBe(123.12);
+
+    UI.updateInput(input, "88.98766");
+    expect(input.value).toBe("88.99");
+    expect(rectangle.width).toBe(88.99);
+  });
+
+  it("should reject non-finite values", () => {
+    const rectangle = h.elements[0];
+
+    const input = UI.queryStatsProperty("W")?.querySelector(
+      ".drag-input",
+    ) as HTMLInputElement;
+    expect(input).toBeDefined();
+----
+packages/excalidraw/components/Stats/Angle.tsx:65:      Math.round(radiansToDegrees(origElement.angle) * 100) / 100;
+packages/excalidraw/components/Stats/Angle.tsx:66:    const changeInDegrees = Math.round(accumulatedChange);
+packages/excalidraw/components/Stats/Angle.tsx:96:      value={Math.round((radiansToDegrees(element.angle) % 360) * 100) / 100}
+packages/excalidraw/components/Stats/Dimension.tsx:1:import { clamp, round } from "@excalidraw/math";
+packages/excalidraw/components/Stats/Dimension.tsx:231:          nextWidth = Math.round(nextWidth);
+packages/excalidraw/components/Stats/Dimension.tsx:240:          nextHeight = Math.round(nextHeight);
+packages/excalidraw/components/Stats/Dimension.tsx:246:          nextHeight = Math.round((nextWidth / aspectRatio) * 100) / 100;
+packages/excalidraw/components/Stats/Dimension.tsx:248:          nextWidth = Math.round(nextHeight * aspectRatio * 100) / 100;
+packages/excalidraw/components/Stats/Dimension.tsx:326:  let value = round(property === "width" ? element.width : element.height, 2);
+packages/excalidraw/components/Stats/Dimension.tsx:338:      value = round(element.crop.width * ratio, 2);
+packages/excalidraw/components/Stats/Dimension.tsx:342:      value = round(element.crop.height * ratio, 2);
+packages/excalidraw/components/Stats/DragInput.tsx:133:    // don't survive the JSON round-trip on save)
+packages/excalidraw/components/Stats/DragInput.tsx:139:    const rounded = Number(parsed.toFixed(3));
+packages/excalidraw/components/Stats/DragInput.tsx:147:    if (isNaN(original) || Math.abs(rounded - original) >= SMALLEST_DELTA) {
+packages/excalidraw/components/Stats/DragInput.tsx:166:        nextValue: rounded,
+packages/excalidraw/components/Stats/FontSize.tsx:57:      nextFontSize = Math.max(Math.round(nextValue), MIN_FONT_SIZE);
+packages/excalidraw/components/Stats/FontSize.tsx:59:      const originalFontSize = Math.round(
+packages/excalidraw/components/Stats/FontSize.tsx:62:      const changeInFontSize = Math.round(accumulatedChange);
+packages/excalidraw/components/Stats/FontSize.tsx:102:        Math.round(
+packages/excalidraw/components/Stats/index.tsx:1:import { round } from "@excalidraw/math";
+packages/excalidraw/components/Stats/index.tsx:164:            width: Math.round(boundingBox[2]) - Math.round(boundingBox[0]),
+packages/excalidraw/components/Stats/index.tsx:165:            height: Math.round(boundingBox[3]) - Math.round(boundingBox[1]),
+packages/excalidraw/components/Stats/index.tsx:286:                            <div>{round(unCroppedDimension.width, 2)}</div>
+packages/excalidraw/components/Stats/index.tsx:295:                            <div>{round(unCroppedDimension.height, 2)}</div>
+packages/excalidraw/components/Stats/MultiAngle.tsx:78:      Math.round(radiansToDegrees(originalElement.angle) * 100) / 100;
+packages/excalidraw/components/Stats/MultiAngle.tsx:79:    const changeInDegrees = Math.round(accumulatedChange);
+packages/excalidraw/components/Stats/MultiAngle.tsx:112:    (el) => Math.round((radiansToDegrees(el.angle) % 360) * 100) / 100,
+packages/excalidraw/components/Stats/MultiDimension.tsx:165:    nextHeight = Math.round((nextWidth / aspectRatio) * 100) / 100;
+packages/excalidraw/components/Stats/MultiDimension.tsx:167:    nextWidth = Math.round(nextHeight * aspectRatio * 100) / 100;
+packages/excalidraw/components/Stats/MultiDimension.tsx:259:              nextWidth = Math.round(nextWidth);
+packages/excalidraw/components/Stats/MultiDimension.tsx:271:              nextHeight = Math.round(nextHeight);
+packages/excalidraw/components/Stats/MultiDimension.tsx:342:          nextWidth = Math.round(nextWidth);
+packages/excalidraw/components/Stats/MultiDimension.tsx:351:          nextHeight = Math.round(nextHeight);
+packages/excalidraw/components/Stats/MultiDimension.tsx:385:            nextWidth = Math.round(nextWidth);
+packages/excalidraw/components/Stats/MultiDimension.tsx:394:            nextHeight = Math.round(nextHeight);
+packages/excalidraw/components/Stats/MultiDimension.tsx:489:            Math.round((property === "width" ? x2 - x1 : y2 - y1) * 100) / 100
+packages/excalidraw/components/Stats/MultiDimension.tsx:495:          Math.round(
+packages/excalidraw/components/Stats/MultiDimension.tsx:504:    new Set(sizes).size === 1 ? Math.round(sizes[0] * 100) / 100 : "Mixed";
+packages/excalidraw/components/Stats/MultiFontSize.tsx:84:    nextFontSize = Math.max(Math.round(nextValue), MIN_FONT_SIZE);
+packages/excalidraw/components/Stats/MultiFontSize.tsx:108:      const originalFontSize = Math.round(
+Angle.tsx
+CanvasGrid.tsx
+Collapsible.tsx
+Dimension.tsx
+DragInput.scss
+DragInput.tsx
+FontSize.tsx
+index.tsx
+MultiAngle.tsx
+MultiDimension.tsx
+MultiFontSize.tsx
+MultiPosition.tsx
+Position.tsx
+Stats.scss
+stats.test.tsx
+utils.ts

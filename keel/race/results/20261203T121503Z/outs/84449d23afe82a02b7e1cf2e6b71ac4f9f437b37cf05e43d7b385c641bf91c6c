@@ -1,0 +1,58 @@
+    // tablet-sized editor paints the full toolbar, and switches to the
+    // compact one on some later render. (Skipped where the container has no
+    // layout, e.g. when hidden, or in jsdom.)
+    if (this.excalidrawContainerRef.current?.offsetWidth) {
+      this.refreshEditorInterface();
+      this.setState({});
+    }
+
+    if (isTestEnv() || isDevEnv()) {
+      const setState = this.setState.bind(this);
+      Object.defineProperties(window.h, {
+        state: {
+          configurable: true,
+          get: () => {
+            return this.state;
+          },
+        },
+        setState: {
+          configurable: true,
+          value: (...args: Parameters<typeof setState>) => {
+            return this.setState(...args);
+          },
+        },
+        app: {
+          configurable: true,
+          value: this,
+---
+  }
+}
+
+export const createTestHook = () => {
+  if (isTestEnv() || isDevEnv()) {
+    window.h = window.h || ({} as Window["h"]);
+
+    Object.defineProperties(window.h, {
+      elements: {
+        configurable: true,
+        get() {
+          return this.app?.scene.getElementsIncludingDeleted();
+        },
+        set(elements: ExcalidrawElement[]) {
+          return this.app?.scene.replaceAllElements(
+            syncInvalidIndices(elements),
+          );
+        },
+      },
+      scene: {
+        configurable: true,
+        get() {
+          return this.app?.scene;
+        },
+      },
+    });
+  }
+};
+
+createTestHook();
+export default App;

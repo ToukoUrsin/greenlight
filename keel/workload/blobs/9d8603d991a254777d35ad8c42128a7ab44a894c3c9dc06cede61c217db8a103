@@ -1,0 +1,87 @@
+    }
+
+    const { elementId } = linearElementEditor;
+    const element = LinearElementEditor.getElement(elementId, elementsMap);
+
+    if (!element) {
+      return ret;
+    }
+
+    const segmentMidpoint = LinearElementEditor.getSegmentMidpointHitCoords(
+      linearElementEditor,
+      scenePointer,
+      appState,
+      elementsMap,
+    );
+    const point = pointFrom<GlobalPoint>(scenePointer.x, scenePointer.y);
+    let segmentMidpointIndex = null;
+
+    if (segmentMidpoint) {
+      segmentMidpointIndex = LinearElementEditor.getSegmentMidPointIndex(
+        linearElementEditor,
+        appState,
+        segmentMidpoint,
+        elementsMap,
+      );
+    } else if (event.altKey && appState.selectedLinearElement?.isEditing) {
+      if (linearElementEditor.lastUncommittedPoint == null) {
+        scene.mutateElement(element, {
+          points: [
+            ...element.points,
+            LinearElementEditor.createPointAt(
+              element,
+              elementsMap,
+              scenePointer.x,
+              scenePointer.y,
+              event[KEYS.CTRL_OR_CMD] ? null : app.getEffectiveGridSize(),
+            ),
+          ],
+        });
+        ret.didAddPoint = true;
+      }
+      store.scheduleCapture();
+      ret.linearElementEditor = {
+        ...linearElementEditor,
+        initialState: {
+          prevSelectedPointsIndices: linearElementEditor.selectedPointsIndices,
+          lastClickedPoint: -1,
+          origin: point,
+          segmentMidpoint: {
+            value: segmentMidpoint,
+            index: segmentMidpointIndex,
+            added: false,
+          },
+          arrowStartIsInside:
+            !!app.state.newElement &&
+            (app.state.bindMode === "inside" || app.state.bindMode === "skip"),
+913:  static getSegmentMidpointHitCoords = (
+914-    linearElementEditor: LinearElementEditor,
+915-    scenePointer: { x: number; y: number },
+916-    appState: Pick<ElementsState, "selectedLinearElement" | "zoom">,
+917-    elementsMap: ElementsMap,
+918-  ): GlobalPoint | null => {
+919-    const { elementId } = linearElementEditor;
+920-    const element = LinearElementEditor.getElement(elementId, elementsMap);
+921-    if (!element) {
+922-      return null;
+923-    }
+924-    const clickedPointIndex = LinearElementEditor.getPointIndexUnderCursor(
+925-      element,
+926-      elementsMap,
+927-      appState.zoom,
+928-      scenePointer.x,
+929-      scenePointer.y,
+930-    );
+931-    if (!isElbowArrow(element) && clickedPointIndex >= 0) {
+932-      return null;
+933-    }
+934-    const points = LinearElementEditor.getPointsGlobalCoordinates(
+935-      element,
+936-      elementsMap,
+937-    );
+938-    if (
+939-      points.length >= 3 &&
+940-      !appState.selectedLinearElement?.isEditing &&
+941-      !isElbowArrow(element)
+942-    ) {
+943-      return null;

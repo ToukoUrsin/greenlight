@@ -1,0 +1,57 @@
+packages/excalidraw/clipboard.ts:203:  await copyTextToSystemClipboard(
+packages/excalidraw/clipboard.ts:587:export const copyTextToSystemClipboard = async <
+packages/excalidraw/actions/actionExport.tsx:298:                ? t("toast.fileSavedToFilename").replace(
+packages/excalidraw/actions/actionExport.tsx:302:                : t("toast.fileSaved"),
+packages/excalidraw/actions/actionExport.tsx:356:          toast: { message: t("toast.fileSaved"), duration: 3000 },
+packages/excalidraw/actions/actionElementLink.ts:9:import { copyTextToSystemClipboard } from "../clipboard";
+packages/excalidraw/actions/actionElementLink.ts:32:          await copyTextToSystemClipboard(
+packages/excalidraw/actions/actionClipboard.tsx:9:  copyTextToSystemClipboard,
+packages/excalidraw/actions/actionClipboard.tsx:150:        "clipboard-svg",
+packages/excalidraw/actions/actionClipboard.tsx:273:      copyTextToSystemClipboard(getTextFromElements(selectedElements));
+packages/excalidraw/scene/types.ts:129:  | "clipboard-svg"
+packages/excalidraw/scene/export.ts:74:  copyTextToSystemClipboard,
+packages/excalidraw/scene/export.ts:1436:    await copyTextToSystemClipboard(serializeSvg(svg));
+packages/excalidraw/components/App.tsx:305:  copyTextToSystemClipboard,
+packages/excalidraw/components/App.tsx:340:import { fileOpen } from "../data/filesystem";
+packages/excalidraw/components/App.tsx:2941:      copyTextToSystemClipboard(element.customData.generationData.html);
+packages/excalidraw/components/App.tsx:10532:      const imageFiles = await fileOpen({
+packages/excalidraw/components/LibraryMenuHeaderContent.tsx:7:import { fileOpen } from "../data/filesystem";
+packages/excalidraw/components/LibraryMenuHeaderContent.tsx:161:        libraryItems: fileOpen({
+packages/excalidraw/components/ShareableLinkDialog.tsx:3:import { copyTextToSystemClipboard } from "../clipboard";
+packages/excalidraw/components/ShareableLinkDialog.tsx:33:      await copyTextToSystemClipboard(link);
+packages/excalidraw/data/filesystem.ts:2:  fileOpen as _fileOpen,
+packages/excalidraw/data/filesystem.ts:3:  fileSave as _fileSave,
+packages/excalidraw/data/filesystem.ts:5:} from "browser-fs-access";
+packages/excalidraw/data/filesystem.ts:13:export const fileOpen = async <M extends boolean | undefined = false>(opts: {
+packages/excalidraw/data/filesystem.ts:34:  const files = await _fileOpen({
+packages/excalidraw/data/filesystem.ts:49:export const fileSave = (
+packages/excalidraw/data/filesystem.ts:62:  return _fileSave(
+packages/excalidraw/data/blob.ts:12:import { supported as nativeFileSystemSupported } from "browser-fs-access";
+packages/excalidraw/data/index.ts:28:  copyTextToSystemClipboard,
+137:  if (type === "svg" || type === "clipboard-svg") {
+138-    const svgPromise = exportScene({
+139-      type: "svg",
+140-      data: {
+141-        elements,
+142-        appState,
+143-        files,
+144-      },
+145-      config: {
+146-        ...config,
+147-        embedScene: appState.exportEmbedScene && type === "svg",
+148-        environment: renderEnvironment,
+149-      },
+--
+169:    } else if (type === "clipboard-svg") {
+170-      const svg = await svgPromise.then(serializeSvg);
+171-      try {
+172-        await copyTextToSystemClipboard(svg);
+173-      } catch (e) {
+174-        throw new Error(t("errors.copyToSystemClipboardFailed"));
+175-      }
+176-      return;
+177-    }
+178-  }
+179-
+180-  const tempCanvas = exportScene({
+181-    type: "canvas",

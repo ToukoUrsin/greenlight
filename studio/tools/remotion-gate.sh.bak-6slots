@@ -1,0 +1,17 @@
+#!/bin/bash
+# Greenlight gate (director, 3.12.2026 14:50 EET; Touko: box under load 80).
+# At most 6 "remotion still/render/bundle" at once on this machine, all at nice 10. Others wait their turn (up to 10 min).
+REAL="$(dirname "$(readlink -f "$0")")/../scaffold/node_modules/@remotion/cli/remotion-cli.js"
+case "$1" in
+  still|render|bundle)
+    for try in $(seq 1 600); do
+      for i in 1 2 3 4 5 6; do
+        exec 9>"/tmp/greenlight-remotion-slot-$i"
+        if flock -n 9; then exec nice -n 10 node "$REAL" "$@"; fi
+      done
+      sleep 1
+    done
+    exec 9>&-
+    ;;
+esac
+exec nice -n 10 node "$REAL" "$@"

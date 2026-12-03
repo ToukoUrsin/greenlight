@@ -1,0 +1,86 @@
+packages/excalidraw/types.ts
+packages/excalidraw/components/App.drawshape.ts
+packages/excalidraw/actions/actionHistory.tsx
+packages/excalidraw/actions/actionFinalize.tsx
+packages/excalidraw/components/shapeActionPredicates.ts
+packages/excalidraw/components/App.tsx
+import * as common from "@excalidraw/common";
+
+import { getTargetElements, isArrowElement } from "@excalidraw/element";
+
+import type { ExcalidrawTextElement } from "@excalidraw/element/types";
+
+import { Excalidraw } from "../index";
+
+import { actionFinalize } from "../actions";
+import { getShapeActionPredicates } from "../components/shapeActionPredicates";
+
+import { API } from "./helpers/api";
+import { Keyboard, Pointer } from "./helpers/ui";
+import { getTextEditor, updateTextEditor } from "./queries/dom";
+import { act, fireEvent, render, waitFor } from "./test-utils";
+import { GlobalTestState } from "./test-utils";
+
+const { h } = window;
+
+const mouse = new Pointer("mouse");
+
+const sketch = (points: [number, number][]) => {
+  const [startX, startY] = points[0];
+
+  mouse.downAt(startX, startY);
+  act(() => {
+    for (const [x, y] of points.slice(1)) {
+      h.app.drawShape.trail.addPointToPath(x, y);
+    }
+  });
+  const [endX, endY] = points[points.length - 1];
+  mouse.upAt(endX, endY);
+};
+
+/** a closed, roughly rectangular path */
+const rectanglePath = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): [number, number][] => {
+  const points: [number, number][] = [];
+  const step = 10;
+  for (let i = x; i <= x + width; i += step) {
+    points.push([i, y]);
+  }
+  for (let i = y; i <= y + height; i += step) {
+    points.push([x + width, i]);
+  }
+  for (let i = x + width; i >= x; i -= step) {
+    points.push([i, y + height]);
+  }
+  for (let i = y + height; i >= y; i -= step) {
+    points.push([x, i]);
+  }
+  points.push([x, y]);
+  return points;
+};
+
+const seg = (
+  from: [number, number],
+  to: [number, number],
+  steps: number,
+): [number, number][] => {
+  const points: [number, number][] = [];
+  for (let i = 0; i <= steps; i++) {
+    points.push([
+      from[0] + ((to[0] - from[0]) * i) / steps,
+      from[1] + ((to[1] - from[1]) * i) / steps,
+    ]);
+  }
+  return points;
+};
+
+/** a V-headed arrow: the shaft, then both head arms drawn back from the tip */
+const arrowPath = (
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,

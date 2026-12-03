@@ -1,0 +1,168 @@
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:136:    const { results: searchResults, isSearching } = useFontSearch({
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:170:      searchResults,
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:506:      t("fontList.searchResults"),
+packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1440:      expect(await screen.findByText("Search results")).not.toBeNull();
+packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1538:      expect(await screen.findByText("Search results")).not.toBeNull();
+packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1567:      expect(screen.getByText("Searching…")).not.toBeNull();
+packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1657:      await screen.findByText("Search results");
+packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1687:      await screen.findByText("Search results");
+packages/excalidraw/locales/en.json:223:      "inputPlaceholder": "Search library",
+packages/excalidraw/locales/en.json:759:    "searchResults": "Search results",
+packages/excalidraw/locales/en.json:763:    "searching": "Searching…",
+packages/excalidraw/locales/en.json:786:      "placeholder": "Search menus, commands, and discover hidden gems",
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:217:  searchResults: readonly ProviderSearchResult[];
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:232:  searchResults,
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:277:        searchResults.flatMap(({ providerId, fonts }) =>
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:283:    [searchResults],
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:473:        searchResults
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:507:    }, [filteredFontDescriptors, searchResults, getCustomFontStatus, getIcon]);
+import clsx from "clsx";
+import React, {
+  useMemo,
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+  type KeyboardEventHandler,
+} from "react";
+
+import { isCustomFontFamily, KEYS } from "@excalidraw/common";
+
+import type { FontFamily } from "@excalidraw/common";
+
+import { useStableCallback } from "../../hooks/useStableCallback";
+import { useSyncExternalStore } from "../../hooks/useSyncExternalStore";
+import { t } from "../../i18n";
+import {
+  useApp,
+  useAppProps,
+  useExcalidrawContainer,
+  useExcalidrawSetAppState,
+  useStylesPanelMode,
+} from "../App.context";
+import { PropertiesPopover } from "../PropertiesPopover";
+import { QuickSearch } from "../QuickSearch";
+import { ScrollableList } from "../ScrollableList";
+import { TopPicksTip } from "../TopPicksDnD/TopPicksTip";
+import { TopPicksDnDOutline } from "../TopPicksDnD/topPicksDnD";
+import DropdownMenuGroup from "../dropdownMenu/DropdownMenuGroup";
+import { DragDropIcon } from "../icons";
+
+import { useFontPickerDnD } from "./fontTopPicksDnD";
+import { fontPickerKeyHandler } from "./keyboardNavHandlers";
+import { FontPickerListItem } from "./FontPickerListItem";
+import { useFontCatalog, type FontDescriptor } from "./useFontCatalog";
+import {
+  useFontResolution,
+  type FontSelectionOptions,
+} from "./useFontResolution";
+import { useFontSearch } from "./useFontSearch";
+import { useMoreFonts } from "./useMoreFonts";
+import { useVisibleFontRegistration } from "./useVisibleFontRegistration";
+
+export type { FontSelectionOptions } from "./useFontResolution";
+export type { FontDescriptor } from "./useFontCatalog";
+
+interface FontPickerListProps {
+  selectedFontFamily: FontFamily | null;
+  hoveredFontFamily: FontFamily | null;
+  onSelect: (value: FontFamily, options?: FontSelectionOptions) => void;
+  onHover: (value: FontFamily) => void;
+  onLeave: () => void;
+  onOpen: () => void;
+  onClose: () => void;
+  /** present only while the top picks are customized */
+  onResetTopPicks?: () => void;
+}
+
+/** how close (px) to the end of the list the next batch of fonts loads */
+const LOAD_MORE_DISTANCE = 40;
+
+export const FontPickerList = React.memo(
+  ({
+    selectedFontFamily,
+    hoveredFontFamily,
+    onSelect,
+    onHover,
+    onLeave,
+    onOpen,
+    onClose,
+    onResetTopPicks,
+  }: FontPickerListProps) => {
+    const { container } = useExcalidrawContainer();
+    const app = useApp();
+    const setAppState = useExcalidrawSetAppState();
+    const fonts = app.fonts.instance;
+    const { showDeprecatedFonts, fontProviders, fontPickerTip, fontFavorites } =
+      useAppProps();
+    const stylesPanelMode = useStylesPanelMode();
+    const hasFontProviders = useMemo(
+      () => !!Object.keys(fontProviders ?? {}).length,
+      [fontProviders],
+    );
+    const favoriteFamilies = useMemo(
+      () =>
+        new Set(
+          (fontFavorites?.fonts ?? []).filter(
+            (fontFamily) =>
+              typeof fontFamily === "number" || typeof fontFamily === "string",
+          ),
+        ),
+      [fontFavorites?.fonts],
+    );
+    // present only when the top picks are customizable
+    const dnd = useFontPickerDnD();
+
+    const [localHoveredFontFamily, setLocalHoveredFontFamily] =
+      useState<FontFamily | null>(null);
+    // useSyncExternalStore rather than subscribe-in-effect: an emit landing
+    // between this render's snapshot and the effect's subscription would
+    // otherwise be lost until the *next* emit. Both getters return
+    // identity-stable maps that only change on an announcement (the lone
+    // unannounced reassignment - the registry's lazy built-in init - runs on
+    // first access, before any subscriber exists), as the contract requires
+    const failedResolutions = useSyncExternalStore(
+      useCallback(
+        (onStoreChange: () => void) =>
+          fonts.onFailedResolutionsChangeEmitter.on(onStoreChange),
+        [fonts],
+      ),
+      () => fonts.failedResolutions,
+    );
+    const registeredFonts = useSyncExternalStore(
+      useCallback(
+        (onStoreChange: () => void) =>
+          fonts.onRegisteredFontsChangeEmitter.on(onStoreChange),
+        [fonts],
+      ),
+      () => fonts.registered,
+    );
+    const {
+      inputRef,
+      searchTerm,
+      resolvingFamily,
+      selectFontFamily,
+      onSearchChange,
+      cancelResolution,
+    } = useFontResolution({
+      fonts,
+      registeredFonts,
+      failedResolutions,
+      isEditingText: !!app.state.editingTextElement,
+      onSelect,
+    });
+    const { results: searchResults, isSearching } = useFontSearch({
+      fonts,
+      fontProviders,
+      searchTerm,
+    });
+    const listedFamiliesRef = useRef<ReadonlySet<FontFamily>>(new Set());
+    const {
+      moreFonts,
+      hasMore: hasMoreFonts,
+      isAtEnd: isAtMoreFontsEnd,
+      isLoading: isLoadingMoreFonts,
+      isActive: isLoadingMoreOnScroll,
+      loadMore: loadMoreFonts,
+    } = useMoreFonts({ fonts, fontProviders, listedFamiliesRef });
+    const {

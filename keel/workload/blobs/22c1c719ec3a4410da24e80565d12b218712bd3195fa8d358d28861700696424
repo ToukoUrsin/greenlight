@@ -1,0 +1,200 @@
+     1	import { arrayToMap } from "@excalidraw/common";
+     2	
+     3	import {
+     4	  validateOrderKey,
+     5	  generateNKeysBetween,
+     6	} from "@excalidraw/fractional-indexing";
+     7	
+     8	import { mutateElement, newElementWith } from "./mutateElement";
+     9	import { getBoundTextElementId } from "./boundText";
+    10	import { hasBoundTextElement } from "./typeChecks";
+    11	
+    12	import { isNonDeletedElement } from "./sceneElements";
+    13	
+    14	import type {
+    15	  ElementsMap,
+    16	  ExcalidrawElement,
+    17	  FractionalIndex,
+    18	  Ordered,
+    19	  OrderedExcalidrawElement,
+    20	  SceneElementsMap,
+    21	} from "./types";
+    22	
+    23	export class InvalidFractionalIndexError extends Error {
+    24	  public code = "ELEMENT_HAS_INVALID_INDEX" as const;
+    25	}
+    26	
+    27	/**
+    28	 * Envisioned relation between array order and fractional indices:
+    29	 *
+    30	 * 1) Array (or array-like ordered data structure) should be used as a cache of elements order, hiding the internal fractional indices implementation.
+    31	 * - it's undesirable to perform reorder for each related operation, therefore it's necessary to cache the order defined by fractional indices into an ordered data structure
+    32	 * - it's easy enough to define the order of the elements from the outside (boundaries), without worrying about the underlying structure of fractional indices (especially for the host apps)
+    33	 * - it's necessary to always keep the array support for backwards compatibility (restore) - old scenes, old libraries, supporting multiple excalidraw versions etc.
+    34	 * - it's necessary to always keep the fractional indices in sync with the array order
+    35	 * - elements with invalid indices should be detected and synced, without altering the already valid indices
+    36	 *
+    37	 * 2) Fractional indices should be used to reorder the elements, whenever the cached order is expected to be invalidated.
+    38	 * - as the fractional indices are encoded as part of the elements, it opens up possibilities for incremental-like APIs
+    39	 * - re-order based on fractional indices should be part of (multiplayer) operations such as reconciliation & undo/redo
+    40	 * - technically all the z-index actions could perform also re-order based on fractional indices,but in current state it would not bring much benefits,
+    41	 *   as it's faster & more efficient to perform re-order based on array manipulation and later synchronisation of moved indices with the array order
+    42	 */
+    43	
+    44	/**
+    45	 * Ensure that all elements have valid fractional indices.
+    46	 *
+    47	 * @throws `InvalidFractionalIndexError` if invalid index is detected.
+    48	 */
+    49	export const validateFractionalIndices = (
+    50	  elements: readonly ExcalidrawElement[],
+    51	  {
+    52	    shouldThrow = false,
+    53	    includeBoundTextValidation = false,
+    54	    ignoreLogs,
+    55	    reconciliationContext,
+    56	  }: {
+    57	    shouldThrow: boolean;
+    58	    includeBoundTextValidation: boolean;
+    59	    ignoreLogs?: true;
+    60	    reconciliationContext?: {
+    61	      localElements: ReadonlyArray<ExcalidrawElement>;
+    62	      remoteElements: ReadonlyArray<ExcalidrawElement>;
+    63	    };
+    64	  },
+    65	) => {
+    66	  const errorMessages = [];
+    67	  const stringifyElement = (element: ExcalidrawElement | void) =>
+    68	    `${element?.index}:${element?.id}:${element?.type}:${element?.isDeleted}:${element?.version}:${element?.versionNonce}`;
+    69	
+    70	  const elementsMap = includeBoundTextValidation ? arrayToMap(elements) : null;
+    71	
+    72	  const indices = elements.map((x) => x.index);
+    73	  for (const [i, index] of indices.entries()) {
+    74	    const predecessorIndex = indices[i - 1];
+    75	    const successorIndex = indices[i + 1];
+    76	
+    77	    if (!isValidFractionalIndex(index, predecessorIndex, successorIndex)) {
+    78	      errorMessages.push(
+    79	        `Fractional indices invariant has been compromised: "${stringifyElement(
+    80	          elements[i - 1],
+    81	        )}", "${stringifyElement(elements[i])}", "${stringifyElement(
+    82	          elements[i + 1],
+    83	        )}"`,
+    84	      );
+    85	    }
+    86	
+    87	    // disabled by default, as we don't fix it
+    88	    if (
+    89	      includeBoundTextValidation &&
+    90	      elementsMap &&
+    91	      hasBoundTextElement(elements[i]) &&
+    92	      isNonDeletedElement(elements[i])
+    93	    ) {
+    94	      const container = elements[i];
+    95	      const boundTextElementId = getBoundTextElementId(container);
+    96	      const text = boundTextElementId
+    97	        ? elementsMap.get(boundTextElementId)
+    98	        : null;
+    99	
+   100	      if (
+   101	        text &&
+   102	        isNonDeletedElement(text) &&
+   103	        text.index! <= container.index!
+   104	      ) {
+   105	        errorMessages.push(
+   106	          `Fractional indices invariant for bound elements has been compromised: "${stringifyElement(
+   107	            text,
+   108	          )}", "${stringifyElement(container)}"`,
+   109	        );
+   110	      }
+   111	    }
+   112	  }
+   113	
+   114	  if (errorMessages.length) {
+   115	    const error = new InvalidFractionalIndexError();
+   116	    const additionalContext = [];
+   117	
+   118	    if (reconciliationContext) {
+   119	      additionalContext.push("Additional reconciliation context:");
+   120	      additionalContext.push(
+   121	        reconciliationContext.localElements.map((x) => stringifyElement(x)),
+   122	      );
+   123	      additionalContext.push(
+   124	        reconciliationContext.remoteElements.map((x) => stringifyElement(x)),
+   125	      );
+   126	    }
+   127	
+   128	    if (!ignoreLogs) {
+   129	      // report just once and with the stacktrace
+   130	      console.error(
+   131	        errorMessages.join("\n\n"),
+   132	        error.stack,
+   133	        elements.map((x) => stringifyElement(x)),
+   134	        ...additionalContext,
+   135	      );
+   136	    }
+   137	
+   138	    if (shouldThrow) {
+   139	      // if enabled, gather all the errors first, throw once
+   140	      throw error;
+   141	    }
+   142	  }
+   143	};
+   144	
+   145	/**
+   146	 * Order the elements based on the fractional indices.
+   147	 * - when fractional indices are identical, break the tie based on the element id
+   148	 * - when there is no fractional index in one of the elements, respect the order of the array
+   149	 */
+   150	export const orderByFractionalIndex = (
+   151	  elements: OrderedExcalidrawElement[],
+   152	) => {
+   153	  return elements.sort((a, b) => {
+   154	    // in case the indices are not the defined at runtime
+   155	    if (isOrderedElement(a) && isOrderedElement(b)) {
+   156	      if (a.index < b.index) {
+   157	        return -1;
+   158	      } else if (a.index > b.index) {
+   159	        return 1;
+   160	      }
+   161	
+   162	      // break ties based on the element id
+   163	      return a.id < b.id ? -1 : 1;
+   164	    }
+   165	
+   166	    // defensively keep the array order
+   167	    return 1;
+   168	  });
+   169	};
+   170	
+   171	/**
+   172	 * Synchronizes invalid fractional indices of moved elements with the array order by mutating passed elements.
+   173	 * If the synchronization fails or the result is invalid, it fallbacks to `syncInvalidIndices`.
+   174	 */
+   175	export const syncMovedIndices = (
+   176	  elements: readonly ExcalidrawElement[],
+   177	  movedElements: ElementsMap,
+   178	): OrderedExcalidrawElement[] => {
+   179	  try {
+   180	    const elementsMap = arrayToMap(elements);
+   181	    const indicesGroups = getMovedIndicesGroups(elements, movedElements);
+   182	
+   183	    // try generatating indices, throws on invalid movedElements
+   184	    const elementsUpdates = generateIndices(elements, indicesGroups);
+   185	    const elementsCandidates = elements.map((x) => {
+   186	      const elementUpdates = elementsUpdates.get(x);
+   187	
+   188	      if (elementUpdates) {
+   189	        return { ...x, index: elementUpdates.index };
+   190	      }
+   191	
+   192	      return x;
+   193	    });
+   194	
+   195	    // ensure next indices are valid before mutation, throws on invalid ones
+   196	    validateFractionalIndices(
+   197	      elementsCandidates,
+   198	      // we don't autofix invalid bound text indices, hence don't include it in the validation
+   199	      {
+   200	        includeBoundTextValidation: false,

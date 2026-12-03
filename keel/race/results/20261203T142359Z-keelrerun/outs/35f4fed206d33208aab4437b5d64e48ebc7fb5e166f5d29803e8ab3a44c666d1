@@ -1,0 +1,23 @@
+714:  private elementRenderOverrides: ElementRenderOverrides = new Map();
+715:  /** offsets of `elementRenderOverrides`; keeps its identity while they don't change */
+716:  private elementRenderOffsets: ElementRenderOffsets = new Map();
+717:  private renderOverridesUpdatePending = false;
+720:    elementRenderOverrides: this.elementRenderOverrides,
+725:    overrides: ElementRenderOverrides | null = this.elementRenderOverrides,
+728:      elementRenderOverrides: overrides ?? undefined,
+2128:        f.id === this.state.editingFrame ? null : this.elementRenderOverrides,
+2582:                              this.elementRenderOffsets.size
+2587:                                    this.elementRenderOffsets,
+3521:      this.elementRenderOverrides = new Map();
+3522:      this.elementRenderOffsets = new Map();
+3890:    this.elementRenderOverrides = new Map();
+3891:    this.elementRenderOffsets = new Map();
+4252:    const renderOverridesUpdatePending = this.renderOverridesUpdatePending;
+4253:    this.renderOverridesUpdatePending = false;
+4257:      renderOverridesUpdatePending &&
+4965:    if (!nextOverrides.size && !this.elementRenderOverrides.size) {
+4968:    this.elementRenderOverrides = nextOverrides;
+4969:    this.elementRenderOffsets = getElementRenderOffsets(
+4970:      this.elementRenderOverrides,
+4971:      this.elementRenderOffsets,
+4973:    this.renderOverridesUpdatePending = true;

@@ -1,0 +1,33 @@
+3060- FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows 'Group selection' in context menu for multiple selected elements
+3107- FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements
+3156- FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > selecting 'Copy styles' in context menu copies styles
+3207- FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > selecting 'Paste styles' in context menu pastes styles
+3260- FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > selecting 'Delete' in context menu deletes element
+----
+----
+21:import { actionFlipHorizontal, actionFlipVertical } from "../actions";
+217:const checkHorizontalFlip = async (toleranceInPx: number = 0.00001) => {
+219:  API.executeAction(actionFlipHorizontal);
+224:const checkTwoPointsLineHorizontalFlip = async () => {
+226:  API.executeAction(actionFlipHorizontal);
+      expect(API.getSelectedElements()[0].type).toEqual("image");
+      expect(h.app.files.fileId).toBeDefined();
+    });
+    await checkHorizontalFlip();
+    expect((h.elements[0] as ExcalidrawImageElement).scale).toEqual([-1, 1]);
+    expect(h.elements[0].angle).toBeCloseTo(0);
+  });
+
+  it("flips an unrotated image vertically correctly", async () => {
+    //paste image
+    await createImage();
+    await waitFor(() => {
+      expect((h.elements[0] as ExcalidrawImageElement).scale).toEqual([1, 1]);
+      expect(API.getSelectedElements().length).toBeGreaterThan(0);
+      expect(API.getSelectedElements()[0].type).toEqual("image");
+      expect(h.app.files.fileId).toBeDefined();
+    });
+
+    await checkVerticalFlip();
+    expect((h.elements[0] as ExcalidrawImageElement).scale).toEqual([1, -1]);
+    expect(h.elements[0].angle).toBeCloseTo(0);

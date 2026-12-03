@@ -1,0 +1,50 @@
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > ignores outline portions hidden behind an opaque element on top
+AssertionError: expected 6399.2 to be greater than 9000
+ ❯ packages/excalidraw/tests/element/bucketFill.test.ts:482:45
+    480|     // the whole visible owner fills (~10000); the hidden outline does…
+    481|     // out the ~6400 L-shape it would if it were visible
+    482|     expect(polygonArea(result.scenePoints)).toBeGreaterThan(9000);
+       |                                             ^
+    483|   });
+    484|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > fills a loop formed by a single self-crossing open polyline
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/element/bucketFill.test.ts:841:23
+    839|     });
+    840|
+    841|     expect(result.ok).toBe(true);
+       |                       ^
+    842|     if (!result.ok) {
+    843|       return;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > does not re-enumerate dense segment pairs in every spatial cell
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > an opaque prior fill hides strokes beneath it from new fills
+AssertionError: expected 4999.125012501249 to be close to 10000, received difference is 5000.874987498751, but expected 50
+ ❯ packages/excalidraw/tests/element/bucketFill.test.ts:1617:45
+    1615|     }
+    1616|     // the whole rect, not the top half the buried line would carve out
+    1617|     expect(polygonArea(result.scenePoints)).toBeCloseTo(10000, -2);
+       |                                             ^
+    1618|     expect(result.boundaryElementIds).not.toContain(buried.id);
+    1619|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  4 failed | 58 passed (62)

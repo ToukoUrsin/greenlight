@@ -1,0 +1,47 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/data/restore.test.ts > repairing bindings > should repair bound arrow label order and fractional index
+
+ FAIL  packages/excalidraw/tests/data/restore.test.ts > repairing bindings > should repair bound rectangle label order and fractional index
+AssertionError: expected [ 'label', 'container' ] to deeply equal [ 'container', 'label' ]
+
+- Expected
++ Received
+
+  [
+-   "container",
+    "label",
++   "container",
+  ]
+
+ ❯ packages/excalidraw/tests/data/restore.test.ts:1424:61
+    1422|       );
+    1423|
+    1424|       expect(restoredElements.map((element) => element.id)).toEqual([
+       |                                                             ^
+    1425|         container.id,
+    1426|         label.id,
+
+ FAIL  packages/excalidraw/tests/element/sortElements.test.ts > normalizeElementsOrder > sort bound-text elements
+AssertionError: expected [ 'boundText', 'container' ] to deeply equal [ 'container', 'boundText' ]
+
+- Expected
++ Received
+
+  [
+-   "container",
+    "boundText",
++   "container",
+  ]
+
+ ❯ assertOrder packages/excalidraw/tests/element/sortElements.test.ts:13:23
+     11| ) => {
+     12|   const actualOrder = elements.map((element) => element.id);
+     13|   expect(actualOrder).toEqual(expectedOrder);
+       |                       ^
+     14| };
+     15|
+ ❯ packages/excalidraw/tests/element/sortElements.test.ts:46:5
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 77 passed | 2 skipped (82)

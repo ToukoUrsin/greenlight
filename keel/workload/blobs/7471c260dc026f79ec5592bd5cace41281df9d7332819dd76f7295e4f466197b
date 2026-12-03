@@ -1,0 +1,31 @@
+      offsetX,
+      offsetY,
+      otherUpdates,
+      {
+        isDragging: Array.from(pointUpdates.values()).some((t) => t.isDragging),
+        isBindingEnabled: options?.isBindingEnabled,
+        isMidpointSnappingEnabled: options?.isMidpointSnappingEnabled,
+        startInside: options?.startInside,
+        endInside: options?.endInside,
+      },
+    );
+  }
+
+  static shouldAddMidpoint(
+    linearElementEditor: LinearElementEditor,
+    pointerCoords: PointerCoords,
+    appState: Pick<ElementsState, "selectedLinearElement" | "zoom">,
+    elementsMap: ElementsMap,
+  ) {
+    const element = LinearElementEditor.getElement(
+      linearElementEditor.elementId,
+      elementsMap,
+    );
+
+    // Elbow arrows don't allow midpoints
+    if (element && isElbowArrow(element)) {
+      return false;
+packages/element/src/linearElementEditor.ts:1813:  static shouldAddMidpoint(
+packages/element/src/linearElementEditor.ts:1858:  static addMidpoint(
+packages/excalidraw/components/App.tsx:9138:          LinearElementEditor.shouldAddMidpoint(
+packages/excalidraw/components/App.tsx:9145:          const ret = LinearElementEditor.addMidpoint(

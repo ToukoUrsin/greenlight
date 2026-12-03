@@ -1,0 +1,120 @@
+62:let ctrlKey = false;
+63-
+64-export type KeyboardModifiers = {
+65-  alt?: boolean;
+66-  shift?: boolean;
+67:  ctrl?: boolean;
+68-};
+69-export class Keyboard {
+70:  static withModifierKeys = (modifiers: KeyboardModifiers, cb: () => void) => {
+71-    const prevAltKey = altKey;
+72-    const prevShiftKey = shiftKey;
+73:    const prevCtrlKey = ctrlKey;
+74-
+75-    altKey = !!modifiers.alt;
+76-    shiftKey = !!modifiers.shift;
+77:    ctrlKey = !!modifiers.ctrl;
+78-
+79-    try {
+80-      cb();
+81-    } finally {
+82-      altKey = prevAltKey;
+83-      shiftKey = prevShiftKey;
+84:      ctrlKey = prevCtrlKey;
+85-    }
+86-  };
+87-
+88:  static keyDown = (
+89-    key: string,
+90-    target: HTMLElement | Document | Window = document,
+91-  ) => {
+92:    fireEvent.keyDown(target, {
+93-      key,
+94:      ctrlKey,
+95-      shiftKey,
+96-      altKey,
+97-    });
+98-  };
+99-
+100-  static keyUp = (
+--
+106:      ctrlKey,
+107-      shiftKey,
+108-      altKey,
+109-    });
+110-  };
+111-
+112-  static keyPress = (key: string, target?: HTMLElement | Document | Window) => {
+113:    Keyboard.keyDown(key, target);
+114-    Keyboard.keyUp(key, target);
+115-  };
+116-
+117:  static codeDown = (code: string) => {
+118:    fireEvent.keyDown(document, {
+119-      code,
+120:      ctrlKey,
+121-      shiftKey,
+122-      altKey,
+123-    });
+124-  };
+125-
+126-  static codeUp = (code: string) => {
+--
+129:      ctrlKey,
+130-      shiftKey,
+131-      altKey,
+132-    });
+133-  };
+134-
+135-  static codePress = (code: string) => {
+136:    Keyboard.codeDown(code);
+137-    Keyboard.codeUp(code);
+138-  };
+139-
+140-  static undo = () => {
+141:    Keyboard.withModifierKeys({ ctrl: true }, () => {
+142-      Keyboard.keyPress("z");
+143-    });
+144-  };
+145-
+146-  static redo = () => {
+147:    Keyboard.withModifierKeys({ ctrl: true, shift: true }, () => {
+148-      Keyboard.keyPress("z");
+149-    });
+150-  };
+151-
+152-  static exitTextEditor = (textarea: HTMLTextAreaElement) => {
+153:    fireEvent.keyDown(textarea, { key: KEYS.ESCAPE });
+154-  };
+155-}
+156-
+157-const getElementPointForSelection = (
+158-  element: ExcalidrawElement,
+159-  elementsMap: ElementsMap,
+--
+225:      ctrlKey,
+226-    };
+227-  }
+228-
+229-  // incremental (moving by deltas)
+230-  // ---------------------------------------------------------------------------
+231-
+--
+309:    Keyboard.withModifierKeys({ shift: true }, () => {
+310-      elements = Array.isArray(elements) ? elements : [elements];
+311-      elements.forEach((element) => {
+312-        this.reset();
+313-        this.click(
+314-          ...getElementPointForSelection(
+315-            element,
+--
+397:  Keyboard.withModifierKeys(keyboardModifiers, () => {
+398-    mouse.reset();
+399-    mouse.down(clientX, clientY);
+400-    mouse.move(mouseMove[0], mouseMove[1]);
+401-    mouse.up();
+402-  });
+403-};
+--
+665:    Keyboard.withModifierKeys({ ctrl: true }, () => {
+666-      Keyboard.keyPress(KEYS.G);

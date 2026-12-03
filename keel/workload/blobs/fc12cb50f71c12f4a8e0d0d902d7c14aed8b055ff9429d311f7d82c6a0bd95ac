@@ -1,0 +1,55 @@
+  static ungroup(elements: ExcalidrawElement[]) {
+    mouse.select(elements);
+    Keyboard.withModifierKeys({ ctrl: true, shift: true }, () => {
+      Keyboard.keyPress(KEYS.G);
+    });
+  }
+
+  static queryContextMenu = () => {
+    return GlobalTestState.renderResult.container.querySelector(
+      ".context-menu",
+    ) as HTMLElement | null;
+  };
+
+  static queryStats = () => {
+    return GlobalTestState.renderResult.container.querySelector(
+      ".exc-stats",
+    ) as HTMLElement | null;
+  };
+
+  static queryStatsProperty = (label: string) => {
+    const elementStats = UI.queryStats()?.querySelector("#elementStats");
+
+    expect(elementStats).not.toBeNull();
+
+    if (elementStats) {
+      return (
+        elementStats?.querySelector(
+          `.exc-stats__row .drag-input-container[data-testid="${label}"]`,
+        ) || null
+      );
+    }
+
+    return null;
+  };
+}
+683:  static queryStats = () => {
+684-    return GlobalTestState.renderResult.container.querySelector(
+685-      ".exc-stats",
+686-    ) as HTMLElement | null;
+687-  };
+688-
+689-  static queryStatsProperty = (label: string) => {
+690:    const elementStats = UI.queryStats()?.querySelector("#elementStats");
+691-
+692-    expect(elementStats).not.toBeNull();
+693-
+694-    if (elementStats) {
+695-      return (
+696-        elementStats?.querySelector(
+packages/excalidraw/components/Stats/index.tsx:204:            open={!!(appState.stats.panels & STATS_PANELS.generalStats)}
+packages/excalidraw/components/Stats/index.tsx:210:                    panels: state.stats.panels ^ STATS_PANELS.generalStats,
+packages/excalidraw/components/Stats/index.tsx:250:              id="elementStats"
+packages/excalidraw/components/Stats/index.tsx:258:                  !!(appState.stats.panels & STATS_PANELS.elementProperties)
+packages/excalidraw/components/Stats/index.tsx:266:                          state.stats.panels ^ STATS_PANELS.elementProperties,
+packages/excalidraw/components/Stats/index.tsx:444:      prev.appState.stats.panels === next.appState.stats.panels &&

@@ -1,0 +1,130 @@
+  const boundTextSegments = boundTextElement
+    ? elementsSegments.get(boundTextElement.id)
+    : null;
+
+  const segments = boundTextSegments?.length
+    ? [...elementSegments, ...boundTextSegments]
+    : elementSegments;
+
+  return clipBounds ? clipSegmentsToBounds(segments, clipBounds) : segments;
+};
+
+const clipSegmentsToBounds = (
+  segments: LineSegment<GlobalPoint>[],
+  bounds: Bounds,
+): LineSegment<GlobalPoint>[] => {
+  const [minX, minY, maxX, maxY] = bounds;
+  const clipped: LineSegment<GlobalPoint>[] = [];
+
+  for (const [[x1, y1], [x2, y2]] of segments) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    let t0 = 0;
+    let t1 = 1;
+    let inside = true;
+
+    // clip the segment against each of the four edges in turn, narrowing down
+    // the [t0, t1] portion of it which lies inside the bounds
+    for (const [p, q] of [
+      [-dx, x1 - minX],
+      [dx, maxX - x1],
+      [-dy, y1 - minY],
+      [dy, maxY - y1],
+    ]) {
+      if (p === 0) {
+        // parallel to this edge: either entirely inside or entirely outside
+        if (q < 0) {
+          inside = false;
+          break;
+        }
+        continue;
+      }
+
+      const t = q / p;
+      if (p < 0) {
+        if (t > t1) {
+          inside = false;
+          break;
+        }
+        t0 = Math.max(t0, t);
+      } else {
+        if (t < t0) {
+          inside = false;
+          break;
+        }
+        t1 = Math.min(t1, t);
+      }
+    }
+
+    if (inside) {
+      clipped.push(
+        lineSegment(
+          pointFrom<GlobalPoint>(x1 + t0 * dx, y1 + t0 * dy),
+          pointFrom<GlobalPoint>(x1 + t1 * dx, y1 + t1 * dy),
+        ),
+      );
+    }
+  }
+
+  return clipped;
+};
+
+/**
+ * In "contain" mode a group is only selected if every one of its members is,
+ * mirroring marquee selection.
+ *
+ * NOTE: currently we only support top-level group handling since we don't
+ * support box selecting while editing the group/subgroup
+ */
+const excludeIncompleteGroups = (
+  selectedElementIds: ExcalidrawElement["id"][],
+  elementsMap: ElementsMap,
+): ExcalidrawElement["id"][] => {
+  if (!selectedElementIds.some((id) => elementsMap.get(id)?.groupIds.length)) {
+    return selectedElementIds;
+  }
+
+  const groups = new Map<string, ExcalidrawElement["id"][]>();
+
+  for (const element of elementsMap.values()) {
+    const groupId = element.groupIds.at(-1);
+
+    // ignored elements such as bound text and locked elements must not
+    // affect group selection
+    if (!groupId || element.locked || isBoundToContainer(element)) {
+      continue;
+    }
+
+    const group = groups.get(groupId);
+    if (group) {
+      group.push(element.id);
+    } else {
+      groups.set(groupId, [element.id]);
+    }
+  }
+
+  if (!groups.size) {
+    return selectedElementIds;
+  }
+
+  const selected = new Set(selectedElementIds);
+
+  return selectedElementIds.filter((id) => {
+    const groupId = elementsMap.get(id)?.groupIds.at(-1);
+    const group = groupId ? groups.get(groupId) : null;
+
+    return !group || group.every((memberId) => selected.has(memberId));
+  });
+};
+
+const enclosureTest = (
+  lassoPolygon: Polygon<GlobalPoint>,
+  segments: LineSegment<GlobalPoint>[],
+  elementBounds: Bounds,
+  mode: BoxSelectionMode,
+): boolean => {
+  const quantifier = mode === "contain" ? "every" : "some";
+
+  const includesPoint = (point: GlobalPoint) =>
+    polygonIncludesPointNonZero(point, lassoPolygon) ||
+    (mode === "contain" && isPointOnPolygon(point, lassoPolygon));

@@ -1,0 +1,88 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/bucketFill.test.tsx > bucket fill tool > re-clicking with a changed color restyles the existing fill
+AssertionError: expected '#ffc9c9' to be '#ffec99' // Object.is equality
+
+Expected: "#ffec99"
+Received: "#ffc9c9"
+
+ ❯ packages/excalidraw/tests/bucketFill.test.tsx:347:42
+    345|     );
+    346|     expect(afterUndo).toHaveLength(1);
+    347|     expect(afterUndo[0].backgroundColor).toBe("#ffec99");
+       |                                          ^
+    348|   });
+    349|
+
+ FAIL  packages/excalidraw/tests/bucketFill.test.tsx > bucket fill tool > undo removes the generated fill in one step
+AssertionError: expected { id: 'id130', type: 'line', …(32) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "angle": 0,
+  "backgroundColor": "#ffec99",
+  "boundElements": null,
+  "created": 1,
+  "customData": undefined,
+  "endArrowhead": null,
+  "endBinding": null,
+  "fillStyle": "solid",
+  "frameId": null,
+  "groupIds": [],
+  "height": 100,
+  "id": "id130",
+  "index": "Zz",
+  "isDeleted": false,
+  "link": null,
+  "locked": false,
+  "opacity": 100,
+  "points": [
+    [
+      0,
+      0,
+    ],
+    [
+      119.98,
+      0,
+    ],
+    [
+      119.99,
+      99.99,
+    ],
+    [
+      0,
+      100,
+    ],
+    [
+      0,
+      0,
+    ],
+  ],
+  "polygon": true,
+  "roughness": 0,
+  "roundness": null,
+  "seed": 1465217744,
+  "startArrowhead": null,
+  "startBinding": null,
+  "strokeColor": "transparent",
+  "strokeStyle": "solid",
+  "strokeWidth": 1,
+  "type": "line",
+  "updated": 1,
+  "version": 2,
+  "versionNonce": 151773744,
+  "width": 119.99,
+  "x": 20.01,
+  "y": 20,
+}
+
+ ❯ packages/excalidraw/tests/bucketFill.test.tsx:828:7
+    826|     expect(
+    827|       h.elements.find((el) => el.id === fill.id && !el.isDeleted),
+    828|     ).toBeUndefined();
+       |       ^
+    829|     // the owner rectangle survives
+    830|     expect(

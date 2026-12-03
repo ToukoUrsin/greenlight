@@ -1,0 +1,93 @@
+// React contexts the editor provides, and the hooks components use to read them.
+// Kept out of App.tsx so components can use them without importing the editor.
+
+import React, { useContext } from "react";
+import {
+  createUserAgentDescriptor,
+  deriveStylesPanelMode,
+  type EditorInterface,
+} from "@excalidraw/common";
+
+import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
+
+import { getDefaultAppState } from "../appState";
+
+import type { ActionManager } from "../actions/manager";
+
+import type {
+  AppClassProperties,
+  AppProps,
+  AppState,
+  ExcalidrawImperativeAPI,
+} from "../types";
+
+export const AppContext = React.createContext<AppClassProperties>(null!);
+
+export const AppPropsContext = React.createContext<AppProps>(null!);
+
+export const editorInterfaceContextInitialValue: EditorInterface = {
+  formFactor: "desktop",
+  desktopUIMode: "full",
+  userAgent: createUserAgentDescriptor(
+    typeof navigator !== "undefined" ? navigator.userAgent : "",
+  ),
+  isTouchScreen: false,
+  canFitSidebar: false,
+  isLandscape: true,
+};
+
+export const EditorInterfaceContext = React.createContext<EditorInterface>(
+  editorInterfaceContextInitialValue,
+);
+
+export const ExcalidrawContainerContext = React.createContext<{
+  container: HTMLDivElement | null;
+  id: string | null;
+}>({ container: null, id: null });
+
+export const ExcalidrawElementsContext = React.createContext<
+  readonly NonDeletedExcalidrawElement[]
+>([]);
+
+export const ExcalidrawAppStateContext = React.createContext<AppState>({
+  ...getDefaultAppState(),
+  width: 0,
+  height: 0,
+  offsetLeft: 0,
+  offsetTop: 0,
+});
+
+export const ExcalidrawSetAppStateContext = React.createContext<
+  React.Component<any, AppState>["setState"]
+>(() => {
+  console.warn("Uninitialized ExcalidrawSetAppStateContext context!");
+});
+
+export const ExcalidrawActionManagerContext =
+  React.createContext<ActionManager>(null!);
+
+export const ExcalidrawAPIContext =
+  React.createContext<ExcalidrawImperativeAPI | null>(null);
+
+export const ExcalidrawAPISetContext = React.createContext<
+  ((api: ExcalidrawImperativeAPI | null) => void) | null
+>(null);
+
+export const useApp = () => useContext(AppContext);
+
+export const useAppProps = () => useContext(AppPropsContext);
+
+export const useEditorInterface = () =>
+80:export const useEditorInterface = () =>
+81-  useContext<EditorInterface>(EditorInterfaceContext);
+82-
+83-export const useStylesPanelMode = () =>
+84:  deriveStylesPanelMode(useEditorInterface());
+85-
+86-export const useExcalidrawContainer = () =>
+87-  useContext(ExcalidrawContainerContext);
+88-
+89-export const useExcalidrawElements = () =>
+90-  useContext(ExcalidrawElementsContext);
+91-
+92-export const useExcalidrawAppState = () =>

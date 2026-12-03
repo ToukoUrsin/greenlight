@@ -1,0 +1,32 @@
+{
+ "id": "m080",
+ "file": "packages/element/src/elbowArrow.ts",
+ "line": 1373,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/element/src/elbowArrow.ts:1373: '? getBindingGap(hoveredEndElement) * 6' -> '? getBindingGap(hoveredEndElement) / 6'",
+ "package": "element",
+ "orig_line": "            ? getBindingGap(hoveredEndElement) * 6",
+ "new_line": "            ? getBindingGap(hoveredEndElement) / 6",
+ "failing_tests": [
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui retargeting a bound end drops the arrow from the original element when dropped on the canvas",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui retargeting a bound end moves the arrow from the original element to the one its end is dropped on without Alt",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui retargeting a bound end moves the arrow from the original element to the one dropped in",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow ui retargeting a bound end keeps the arrow on the original element when dragged back onto it",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners doesn't put the arrowhead on a leg too short for it",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners routes again to fit an arrowhead added to a short leg",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow routes with one or two corners connects elements with a single corner when a fixed segment lines up with the start"
+ ],
+ "tests_run": [
+  "packages/element/src/__tests__/transform.test.ts",
+  "packages/excalidraw/actions/actionFlip.test.tsx",
+  "packages/excalidraw/tests/arrowBinding.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+  "packages/excalidraw/tests/element/flowchart.test.ts",
+  "packages/excalidraw/tests/element/flowchart.test.tsx",
+  "packages/excalidraw/tests/element/frame.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 16.4,
+ "miner_tsc_s": 12.4
+}

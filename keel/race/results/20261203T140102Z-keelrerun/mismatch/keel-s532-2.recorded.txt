@@ -1,0 +1,111 @@
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    "gen:google-fonts": "node scripts/buildGoogleFontsCatalog.mjs",
+    "locales-coverage": "node scripts/build-locales-coverage.js",
+    "locales-coverage:description": "node scripts/locales-coverage-description.js",
+    "prepare": "husky install",
+    "prettier": "prettier \"**/*.{css,scss,json,md,html,yml}\" --ignore-path=.eslintignore",
+    "release": "node scripts/release.js",
+    "release:test": "node scripts/release.js --tag=test",
+    "release:next": "node scripts/release.js --tag=next",
+    "release:latest": "node scripts/release.js --tag=latest",
+    "rm:build": "rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist"
+  }
+}
+@babel
+chai
+dotenv
+esbuild
+esbuild-sass-plugin
+eslint
+eslint-config-prettier
+eslint-config-react-app
+eslint-plugin-import
+eslint-plugin-prettier
+app_constants.ts
+app-jotai.ts
+app-language
+app_routes.ts
+App.tsx
+bug-issue-template.js
+collab
+components
+CustomStats.tsx
+data
+debugCollaborators.ts
+ExcalidrawPlusIframeExport.tsx
+global.d.ts
+index.html
+index.scss
+index.tsx
+node_modules
+package.json
+sentry.ts
+share
+tests
+useHandleAppTheme.ts
+vite.config.mts
+vite-env.d.ts
+./pnpm-lock.yaml
+.<ROOT>/vitest.config.mts
+.<ROOT>/tsconfig.json
+./vercel.json
+./pnpm-workspace.yaml
+.<ROOT>/setupTests.ts
+.<ROOT>/packages/eslintrc.base.json
+.<ROOT>/public/_headers
+.<ROOT>/public/favicon-16x16.png
+.<ROOT>/public/Assistant-Regular.woff2
+.<ROOT>/public/sidebar-comments-promo-dark.jpg
+.<ROOT>/public/maskable_icon_x192.png
+.<ROOT>/public/favicon.ico
+.<ROOT>/public/Virgil.woff2
+.<ROOT>/public/404.html
+.<ROOT>/public/favicon.svg
+.<ROOT>/public/sidebar-presentation-promo-dark.jpg
+.<ROOT>/scripts/updateChangelog.js
+.<ROOT>/scripts/buildPackage.js
+.<ROOT>/scripts/locales-coverage-description.js
+.<ROOT>/scripts/buildWasm.js
+.<ROOT>/scripts/ensure-pnpm-publish.js
+.<ROOT>/scripts/buildUtils.js
+.<ROOT>/scripts/buildGoogleFontsCatalog.mjs
+.<ROOT>/scripts/release.js
+.<ROOT>/scripts/buildBase.js
+.<ROOT>/scripts/build-version.js
+.<ROOT>/scripts/build-locales-coverage.js
+.<ROOT>/scripts/buildDocs.js
+.<ROOT>/packages<ROOT>/package.json
+.<ROOT>/packages/laser-pointer/global.d.ts
+.<ROOT>/packages/laser-pointer/LICENSE
+.<ROOT>/packages<ROOT>/tsconfig.json
+.<ROOT>/packages/laser-pointer/README.md
+.<ROOT>/packages<ROOT>/tsconfig.json
+.<ROOT>/packages<ROOT>/package.json
+.<ROOT>/packages/math/global.d.ts
+.<ROOT>/packages<ROOT>/tsconfig.json
+.<ROOT>/packages/math/README.md
+.<ROOT>/packages/excalidraw/analytics.ts
+.<ROOT>/packages/excalidraw/mermaid.test.ts
+.<ROOT>/packages/excalidraw/.size-limit.json
+.<ROOT>/packages<ROOT>/package.json
+.<ROOT>/packages/excalidraw/textAutoResizeHandle.ts
+.<ROOT>/packages/excalidraw/pwacompat.d.ts
+.<ROOT>/packages/excalidraw/animatedTrail.ts
+.<ROOT>/packages/excalidraw/reactUtils.ts
+.<ROOT>/packages/excalidraw/laserTrails.ts
+.<ROOT>/packages/excalidraw/drawShapeTrail.ts
+.<ROOT>/packages/excalidraw/.gitignore

@@ -1,0 +1,62 @@
+packages/math/src/utils.ts:1:export const PRECISION = 10e-5;
+1548:export const elementsOverlappingBBox = <T extends ExcalidrawElement>({
+1549-  elements,
+1550-  elementsMap,
+1551-  bounds,
+1552-  type,
+1553-  excludeElementsInFrames,
+1554-  shouldIgnoreElementFromSelection,
+1555-  includeStroke = true,
+1556-}: {
+1557-  elements: readonly T[];
+1558-  elementsMap?: ElementsMap;
+1559-  bounds: Bounds | ExcalidrawElement;
+1560-  /**
+1561-   * - overlap: elements overlapping or inside bounds
+1562-   * - contain: elements inside bounds
+1563-   **/
+1564-  type: "contain" | "overlap";
+1565-  excludeElementsInFrames?: boolean;
+1566-  shouldIgnoreElementFromSelection?: (element: T) => boolean;
+1567-  /** whether elements extend by their stroke, as they render */
+1568-  includeStroke?: boolean;
+1569-}) => {
+1570-  if (!elementsMap) {
+1571-    elementsMap = arrayToMap(elements) as ElementsMap;
+1572-  }
+1573-  const selectionBounds = isExcalidrawElement(bounds)
+1574-    ? getElementBounds(bounds, elementsMap)
+1575-    : bounds;
+1576-  const [selectionX1, selectionY1, selectionX2, selectionY2] = selectionBounds;
+1577-  const selectionEdges = [
+1578-    lineSegment<GlobalPoint>(
+1579-      pointFrom(selectionX1, selectionY1),
+1580-      pointFrom(selectionX2, selectionY1),
+1581-    ),
+1582-    lineSegment<GlobalPoint>(
+1583-      pointFrom(selectionX2, selectionY1),
+1584-      pointFrom(selectionX2, selectionY2),
+1585-    ),
+1586-    lineSegment<GlobalPoint>(
+1587-      pointFrom(selectionX2, selectionY2),
+1588-      pointFrom(selectionX1, selectionY2),
+1589-    ),
+1590-    lineSegment<GlobalPoint>(
+1591-      pointFrom(selectionX1, selectionY2),
+1592-      pointFrom(selectionX1, selectionY1),
+1593-    ),
+1594-  ];
+1595-
+1596-  const framesInSelection = excludeElementsInFrames
+1597-    ? new Set<ExcalidrawElement["id"]>()
+1598-    : null;
+1599-  const groups: Record<string, T[]> = {};
+1600-  const elementsInSelection: Set<T> = new Set();
+1601-
+1602-  for (const element of elements) {
+1603-    if (shouldIgnoreElementFromSelection?.(element)) {
+1604-      continue;
+1605-    }
+1606-
+1607-    // Track only selectable top-level group members, so ignored elements such
+1608-    // as bound text and locked elements don't affect group selection.

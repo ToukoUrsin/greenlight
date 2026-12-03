@@ -1,0 +1,844 @@
+843 packages/element/src/convertToShape.ts
+     1	import {
+     2	  ELEMENT_PENDING_DRAW_SHAPE_OPACITY,
+     3	  getStrokeWidthByKey,
+     4	  ROUNDNESS,
+     5	} from "@excalidraw/common";
+     6	import {
+     7	  convexHull,
+     8	  distanceToLineSegment,
+     9	  elongation,
+    10	  kurtosis,
+    11	  lineSegment,
+    12	  orientPrincipalAxes,
+    13	  pointFrom,
+    14	  polygonArea,
+    15	  principalAxes,
+    16	  principalCoords,
+    17	  skewness,
+    18	} from "@excalidraw/math";
+    19
+    20	import type { LocalPoint, GlobalPoint, Radians } from "@excalidraw/math";
+    21	import type { Bounds } from "@excalidraw/common";
+    22
+    23	import { newArrowElement, newElement, newLinearElement } from "./newElement";
+    24	import { getBoundsFromPoints, getElementAbsoluteCoords } from "./bounds";
+    25
+    26	import { getFrameLikeElements } from "./frame";
+    27	import {
+    28	  isLinearElement,
+    29	  isLineElement,
+    30	  isUsingAdaptiveRadius,
+    31	} from "./typeChecks";
+    32	import { LinearElementEditor } from "./linearElementEditor";
+    33
+    34	import type {
+    35	  ExcalidrawArrowElement,
+    36	  ExcalidrawDiamondElement,
+    37	  ExcalidrawElement,
+    38	  ExcalidrawEllipseElement,
+    39	  ExcalidrawFreeDrawElement,
+    40	  ExcalidrawFrameLikeElement,
+    41	  ExcalidrawRectangleElement,
+    42	  ElementsMap,
+    43	  ExcalidrawNonSelectionElement,
+    44	  NonDeletedExcalidrawElement,
+    45	  NonDeleted,
+    46	  ExcalidrawLineElement,
+    47	} from "./types";
+    48	import type { Scene } from "./Scene";
+    49	import type { ElementsState } from "./types";
+    50
+    51	declare global {
+    52	  interface Window {
+    53	    LAST_POINTS?: readonly GlobalPoint[];
+    54	  }
+    55	}
+    56
+    57	// A moment-based shape recognizer.
+    58	//
+    59	// NOTE: Rectangle vs. diamond is deliberately *not* rotation invariant. A 45
+    60	// rectangle = diamond.
+    61
+    62	type NonDeletedRecognizedShapeElement = NonDeleted<
+    63	  | ExcalidrawRectangleElement
+    64	  | ExcalidrawEllipseElement
+    65	  | ExcalidrawDiamondElement
+    66	  | ExcalidrawArrowElement
+    67	  | ExcalidrawLineElement
+    68	  | ExcalidrawFreeDrawElement
+    69	>;
+    70
+    71	type Shape = NonDeletedRecognizedShapeElement["type"];
+    72
+    73	interface ShapeRecognitionResult<P extends LocalPoint | GlobalPoint> {
+    74	  // The type of the recognized shape, or "freedraw" if no good match was found
+    75	  type: Shape;
+    76
+    77	  // The original input points (not simplified)
+    78	  points: readonly P[];
+    79
+    80	  // Bounding box of the original input points, used for positioning the
+    81	  // converted shape
+    82	  boundingBox: Bounds;
+    83	}
+    84
+    85	// Number of points every stroke is resampled to before feature extraction.
+    86	const RESAMPLE_N = 64;
+    87
+    88	// Minimum apparent (on-screen) size of a stroke's larger bounding-box
+    89	// dimension, in pixels, for recognition to run — below this the stroke reads
+    90	// as an accidental scribble. Compared against `sceneSize * zoom` so the same
+    91	// physical gesture behaves the same at every zoom level.
+    92	//
+    93	// Maximum not required. Runtime is O(point count), points come in at roughly
+    94	// one per frame.
+    95	const RECOGNITION_MIN_SCREEN_SIZE = 25;
+    96
+    97	// A stroke whose endpoints are farther apart than this fraction of its own
+    98	// path length is treated as open (a line or an arrow) rather than closed (a
+    99	// rectangle, diamond or ellipse).
+   100	const CLOSED_GAP_MAX_RATIO = 0.15;
+   101
+   102	// Maximum elongation for an open stroke to count as straight.
+   103	const LINEAR_MAX_ELONGATION = 0.25;
+   104
+   105	// Fraction of the start→tip distance around the tip inside which an arrowhead
+   106	// may live: points there are exempt from the shaft straightness check.
+   107	const ARROWHEAD_ZONE_RATIO = 0.5;
+   108
+   109	// Maximum distance any point outside the arrowhead zone may stray from the
+   110	// start→tip chord, as a fraction of the chord length. Loose enough for a lazy
+   111	// bow or a small squiggle, tight enough to reject elbows, arcs and sawtooths
+   112	// that only *statistically* look straight (their point-cloud elongation
+   113	// passes, their geometry doesn't).
+   114	const LINEAR_MAX_SHAFT_DEVIATION = 0.15;
+   115
+   116	// Minimum |skew| along the major axis for an open, straight stroke to be an
+   117	// arrow rather than a plain line. Arrowhead add "mass" -> skews that way.
+   118	const ARROW_MIN_SKEW = 0.3;
+   119
+   120	// Maximum feature-space distance to a shape prototype, in units of the
+   121	// per-feature tolerances in CLOSED_SHAPE_PROTOTYPES. Beyond this the stroke is
+   122	// not enough like any known shape and stays freedraw.
+   123	const CLOSED_SHAPE_MAX_DISTANCE = 1.5;
+   124
+   125	// Half-width, in resampled points, of the chord window used to measure local
+   126	// turning along the stroke. Wide enough to smooth pen wobble, narrow enough
+   127	// that adjacent corners of a small quadrilateral stay separate peaks.
+   128	const TURN_WINDOW = 3;
+   129
+   130	// =============================================================================
+   131	// Feature extraction
+   132	// =============================================================================
+   133
+   134	// Resample `pts` to exactly `n` evenly-spaced points along the stroke path.
+   135	function resample<P extends LocalPoint | GlobalPoint>(
+   136	  pts: readonly P[],
+   137	  n: number,
+   138	): P[] {
+   139	  let totalLen = 0;
+   140	  for (let i = 1; i < pts.length; i++) {
+   141	    totalLen += Math.hypot(
+   142	      pts[i][0] - pts[i - 1][0],
+   143	      pts[i][1] - pts[i - 1][1],
+   144	    );
+   145	  }
+   146
+   147	  const interval = totalLen / (n - 1);
+   148	  let accumulated = 0;
+   149	  const result: P[] = [pts[0]];
+   150	  let prev = pts[0];
+   151
+   152	  for (let i = 1; i < pts.length; i++) {
+   153	    const curr = pts[i];
+   154	    const segLen = Math.hypot(curr[0] - prev[0], curr[1] - prev[1]);
+   155	    if (accumulated + segLen >= interval) {
+   156	      // Insert interpolated points within this segment
+   157	      let remaining = interval - accumulated;
+   158	      while (remaining <= segLen + 1e-10) {
+   159	        const t = remaining / segLen;
+   160	        const newPt: P = [
+   161	          prev[0] + t * (curr[0] - prev[0]),
+   162	          prev[1] + t * (curr[1] - prev[1]),
+   163	        ] as P;
+   164	        result.push(newPt);
+   165	        if (result.length === n) {
+   166	          return result;
+   167	        }
+   168	        prev = newPt;
+   169	        accumulated = 0;
+   170	        remaining += interval;
+   171	      }
+   172	      accumulated = segLen - (remaining - interval);
+   173	    } else {
+   174	      accumulated += segLen;
+   175	    }
+   176	    prev = curr;
+   177	  }
+   178
+   179	  // Fill any remaining slots with the last point (rounding errors)
+   180	  while (result.length < n) {
+   181	    result.push(pts[pts.length - 1]);
+   182	  }
+   183	  return result;
+   184	}
+   185
+   186	// Statistical description of a stroke, in terms that don't depend on where,
+   187	// how big, or (except where noted) how rotated it was drawn.
+   188	interface StrokeFeatures {
+   189	  // Straight-line distance between the endpoints over the stroke's own path
+   190	  // length. ~0 when the stroke returns to its start.
+   191	  gapRatio: number;
+   192
+   193	  // Point cloud elongation along the major axis.
+   194	  elongation: number;
+   195
+   196	  // Skew of the points projected onto the major axis. Signed so that it is
+   197	  // <= 0 by construction.
+   198	  majorSkew: number;
+   199
+   200	  // Convex hull area over axis-aligned bounding box area, in the screen
+   201	  // frame: ~1 for a rectangle, ~PI/4 for an ellipse, ~1/2 for a diamond.
+   202	  hullFillRatio: number;
+   203
+   204	  // Share of the stroke's total turning concentrated in its 4 strongest
+   205	  // corner loci: ~1 for any quadrilateral — however tapered or slanted, all
+   206	  // turning happens at the corners — vs. ~0.5 for an ellipse, whose turning
+   207	  // is spread along the whole outline. This is what tells a sloppy,
+   208	  // trapezoid-ish rectangle (hull fill ≈ PI/4, same as an ellipse's) from an
+   209	  // actual ellipse: sharp corners.
+   210	  cornerTurnShare: number;
+   211
+   212	  // kurtosis along x times kurtosis along y, in the screen frame. The two
+   213	  // factors each vary with the aspect ratio, but their product barely does:
+   214	  // ~1.83 for any rectangle, 2.25 for any ellipse, 3.24 for any diamond.
+   215	  kurtosisProduct: number;
+   216
+   217	  // How far the stroke strays from the straight chord between its start and
+   218	  // its farthest point ("tip"), as a fraction of that chord's length — points
+   219	  // within ARROWHEAD_ZONE_RATIO of the tip are exempt, so an arrowhead
+   220	  // doesn't count as straying. ~0 for a line or arrow however wobbly, large
+   221	  // for elbows, arcs and sawtooths, whose point-cloud statistics alone can
+   222	  // still look line-like.
+   223	  shaftDeviationRatio: number;
+   224	}
+   225
+   226	// See StrokeFeatures.shaftDeviationRatio.
+   227	function shaftDeviationRatio<P extends LocalPoint | GlobalPoint>(
+   228	  pts: readonly P[],
+   229	): number {
+   230	  const start = pts[0];
+   231	  let tip = start;
+   232	  let tipDistance = 0;
+   233	  for (const point of pts) {
+   234	    const distance = Math.hypot(point[0] - start[0], point[1] - start[1]);
+   235	    if (distance > tipDistance) {
+   236	      tipDistance = distance;
+   237	      tip = point;
+   238	    }
+   239	  }
+   240	  if (tipDistance === 0) {
+   241	    return 0;
+   242	  }
+   243
+   244	  const chord = lineSegment(start, tip);
+   245	  let maxDeviation = 0;
+   246	  for (const point of pts) {
+   247	    const tipDist = Math.hypot(point[0] - tip[0], point[1] - tip[1]);
+   248	    if (tipDist <= ARROWHEAD_ZONE_RATIO * tipDistance) {
+   249	      continue;
+   250	    }
+   251	    maxDeviation = Math.max(maxDeviation, distanceToLineSegment(point, chord));
+   252	  }
+   253	  return maxDeviation / tipDistance;
+   254	}
+   255
+   256	// The turn angle at every resampled point, measured between the incoming and
+   257	// outgoing chords `TURN_WINDOW` points away. The stroke is deliberately NOT
+   258	// treated as a closed loop: wrapping around would let the closure artifacts of
+   259	// a hand-drawn outline (overshooting or undershooting the starting point)
+   260	// fabricate a sharp corner that was never drawn.
+   261	function windowedTurns<P extends LocalPoint | GlobalPoint>(
+   262	  pts: readonly P[],
+   263	): number[] {
+   264	  const turns: number[] = [];
+   265	  for (let i = TURN_WINDOW; i < pts.length - TURN_WINDOW; i++) {
+   266	    const [ax, ay] = pts[i - TURN_WINDOW];
+   267	    const [bx, by] = pts[i];
+   268	    const [cx, cy] = pts[i + TURN_WINDOW];
+   269	    const v1x = bx - ax;
+   270	    const v1y = by - ay;
+   271	    const v2x = cx - bx;
+   272	    const v2y = cy - by;
+   273	    turns.push(
+   274	      Math.abs(Math.atan2(v1x * v2y - v1y * v2x, v1x * v2x + v1y * v2y)),
+   275	    );
+   276	  }
+   277	  return turns;
+   278	}
+   279
+   280	// See StrokeFeatures.cornerTurnShare. Greedily picks the 4 strongest turn
+   281	// peaks, each absorbing its ±TURN_WINDOW neighborhood so one physical corner
+   282	// (whose turn smears across the window) counts once.
+   283	function cornerTurnShare<P extends LocalPoint | GlobalPoint>(
+   284	  pts: readonly P[],
+   285	): number {
+   286	  const turns = windowedTurns(pts);
+   287	  const total = turns.reduce((sum, turn) => sum + turn, 0);
+   288	  if (total === 0) {
+   289	    return 0;
+   290	  }
+   291
+   292	  const taken = new Array<boolean>(turns.length).fill(false);
+   293	  let top4 = 0;
+   294	  for (let corner = 0; corner < 4; corner++) {
+   295	    let peak = -1;
+   296	    let peakTurn = 0;
+   297	    for (let i = 0; i < turns.length; i++) {
+   298	      if (!taken[i] && turns[i] > peakTurn) {
+   299	        peakTurn = turns[i];
+   300	        peak = i;
+   301	      }
+   302	    }
+   303	    if (peak < 0) {
+   304	      break;
+   305	    }
+   306	    for (let i = peak - TURN_WINDOW; i <= peak + TURN_WINDOW; i++) {
+   307	      if (i >= 0 && i < turns.length && !taken[i]) {
+   308	        top4 += turns[i];
+   309	        taken[i] = true;
+   310	      }
+   311	    }
+   312	  }
+   313	  return top4 / total;
+   314	}
+   315
+   316	function extractFeatures<P extends LocalPoint | GlobalPoint>(
+   317	  points: readonly P[],
+   318	): StrokeFeatures {
+   319	  // Resample first: features are moments of the point set, so they would
+   320	  // otherwise be biased by pointer speed, which crowds samples wherever the
+   321	  // user drew slowly.
+   322	  const pts = resample(points, RESAMPLE_N);
+   323
+   324	  let pathLength = 0;
+   325	  for (let i = 1; i < pts.length; i++) {
+   326	    pathLength += Math.hypot(
+   327	      pts[i][0] - pts[i - 1][0],
+   328	      pts[i][1] - pts[i - 1][1],
+   329	    );
+   330	  }
+   331	  const gap = Math.hypot(
+   332	    pts[pts.length - 1][0] - pts[0][0],
+   333	    pts[pts.length - 1][1] - pts[0][1],
+   334	  );
+   335
+   336	  const axes = orientPrincipalAxes(pts, principalAxes(pts));
+   337	  const majorProjection = principalCoords(pts, axes).map(([u]) => u);
+   338
+   339	  const hull = convexHull(pts);
+   340	  const [minX, minY, maxX, maxY] = getBoundsFromPoints(pts);
+   341	  const boxArea = (maxX - minX) * (maxY - minY);
+   342
+   343	  return {
+   344	    gapRatio: pathLength > 0 ? gap / pathLength : 0,
+   345	    elongation: elongation(axes),
+   346	    majorSkew: skewness(majorProjection),
+   347	    hullFillRatio: boxArea > 0 ? polygonArea(hull) / boxArea : 0,
+   348	    cornerTurnShare: cornerTurnShare(pts),
+   349	    kurtosisProduct:
+   350	      kurtosis(pts.map(([x]) => x)) * kurtosis(pts.map(([, y]) => y)),
+   351	    shaftDeviationRatio: shaftDeviationRatio(pts),
+   352	  };
+   353	}
+   354
+   355	// =============================================================================
+   356	// Classification
+   357	// =============================================================================
+   358
+   359	const CLOSED_SHAPE_PROTOTYPES: readonly {
+   360	  type: Shape;
+   361	  hullFillRatio: number;
+   362	  cornerTurnShare: number;
+   363	  kurtosisProduct: number;
+   364	}[] = [
+   365	  {
+   366	    type: "rectangle",
+   367	    hullFillRatio: 1,
+   368	    cornerTurnShare: 0.95,
+   369	    kurtosisProduct: 1.83,
+   370	  },
+   371	  {
+   372	    type: "diamond",
+   373	    hullFillRatio: 0.5,
+   374	    cornerTurnShare: 0.95,
+   375	    kurtosisProduct: 3.24,
+   376	  },
+   377	  {
+   378	    type: "ellipse",
+   379	    hullFillRatio: Math.PI / 4,
+   380	    cornerTurnShare: 0.55,
+   381	    kurtosisProduct: 2.25,
+   382	  },
+   383	];
+   384
+   385	// Hull fill no longer has to separate rectangles from ellipses on its own
+   386	// (cornerTurnShare carries that), so it can afford the slack that lets a
+   387	// tapered, hand-drawn quadrilateral (fill ≈ 0.8) still read as a rectangle.
+   388	const HULL_FILL_RATIO_TOLERANCE = 0.2;
+   389	const CORNER_TURN_SHARE_TOLERANCE = 0.2;
+   390	const KURTOSIS_PRODUCT_TOLERANCE = 0.7;
+   391
+   392	// Pick the closed shape whose prototype the stroke's features sit closest to,
+   393	// or freedraw when even the nearest one is too far away.
+   394	function classifyClosedStroke(features: StrokeFeatures): Shape {
+   395	  let best: Shape = "freedraw";
+   396	  let bestDistance = CLOSED_SHAPE_MAX_DISTANCE;
+   397
+   398	  for (const prototype of CLOSED_SHAPE_PROTOTYPES) {
+   399	    const distance = Math.hypot(
+   400	      (features.hullFillRatio - prototype.hullFillRatio) /
+   401	        HULL_FILL_RATIO_TOLERANCE,
+   402	      (features.cornerTurnShare - prototype.cornerTurnShare) /
+   403	        CORNER_TURN_SHARE_TOLERANCE,
+   404	      (features.kurtosisProduct - prototype.kurtosisProduct) /
+   405	        KURTOSIS_PRODUCT_TOLERANCE,
+   406	    );
+   407
+   408	    if (distance < bestDistance) {
+   409	      bestDistance = distance;
+   410	      best = prototype.type;
+   411	    }
+   412	  }
+   413
+   414	  return best;
+   415	}
+   416
+   417	// An open stroke is a line or an arrow, provided it is straight enough; the
+   418	// arrowhead is what makes the point distribution lopsided.
+   419	function classifyOpenStroke(features: StrokeFeatures): Shape {
+   420	  if (
+   421	    features.elongation > LINEAR_MAX_ELONGATION ||
+   422	    features.shaftDeviationRatio > LINEAR_MAX_SHAFT_DEVIATION
+   423	  ) {
+   424	    return "freedraw";
+   425	  }
+   426	  return Math.abs(features.majorSkew) >= ARROW_MIN_SKEW ? "arrow" : "line";
+   427	}
+   428
+   429	function classify(features: StrokeFeatures): Shape {
+   430	  return features.gapRatio > CLOSED_GAP_MAX_RATIO
+   431	    ? classifyOpenStroke(features)
+   432	    : classifyClosedStroke(features);
+   433	}
+   434
+   435	// Arrow endpoint selection
+   436
+   437	// When an arrow is recognized, the original input's last point may not
+   438	// correspond to the actual arrow tip. The tip must lie on the bounding-box
+   439	// perimeter and is the perimeter point farthest from the start (first input
+   440	// point). We find the closest original input point to that ideal tip.
+   441	function getArrowEndpoint<P extends LocalPoint | GlobalPoint>(
+   442	  points: readonly P[],
+   443	  boundingBox: Bounds,
+   444	  startPoint: P,
+   445	): P {
+   446	  const [minX, minY, maxX, maxY] = boundingBox;
+   447	  const w = maxX - minX;
+   448	  const h = maxY - minY;
+   449
+   450	  // Degenerate bounding box – fall back to last point
+   451	  if (w === 0 && h === 0) {
+   452	    return points[points.length - 1];
+   453	  }
+   454
+   455	  // Perimeter corners / edge points to check (4 corners + 4 edge midpoints
+   456	  // give good coverage of the perimeter).
+   457	  const perimeterPoints: LocalPoint[] = [
+   458	    pointFrom(minX, minY),
+   459	    pointFrom((minX + maxX) / 2, minY),
+   460	    pointFrom(maxX, minY),
+   461	    pointFrom(maxX, (minY + maxY) / 2),
+   462	    pointFrom(maxX, maxY),
+   463	    pointFrom((minX + maxX) / 2, maxY),
+   464	    pointFrom(minX, maxY),
+   465	    pointFrom(minX, (minY + maxY) / 2),
+   466	  ];
+   467
+   468	  // Ideal endpoint = perimeter point farthest from start.
+   469	  let idealDist = -1;
+   470	  let idealEndpoint: LocalPoint = pointFrom(maxX, maxY);
+   471	  for (const pp of perimeterPoints) {
+   472	    const d = Math.hypot(pp[0] - startPoint[0], pp[1] - startPoint[1]);
+   473	    if (d > idealDist) {
+   474	      idealDist = d;
+   475	      idealEndpoint = pp;
+   476	    }
+   477	  }
+   478
+   479	  // Find the original input point closest to the ideal endpoint.
+   480	  let bestDist = Infinity;
+   481	  let bestPoint: P = points[points.length - 1];
+   482	  for (const pt of points) {
+   483	    const d = Math.hypot(pt[0] - idealEndpoint[0], pt[1] - idealEndpoint[1]);
+   484	    if (d < bestDist) {
+   485	      bestDist = d;
+   486	      bestPoint = pt;
+   487	    }
+   488	  }
+   489	  return bestPoint;
+   490	}
+   491
+   492	// =============================================================================
+   493	// Public API
+   494	// =============================================================================
+   495
+   496	// Recognizes common shapes from free-draw input points
+   497	export const recognizeShape = <P extends LocalPoint | GlobalPoint>(
+   498	  points: P[],
+   499	  previousElement: ExcalidrawElement | null,
+   500	  zoom: number = 1,
+   501	): ShapeRecognitionResult<P> => {
+   502	  // DEBUG (will be removed lated)
+   503	  if (typeof window !== "undefined") {
+   504	    window.LAST_POINTS = points.map(([x, y]) => pointFrom<GlobalPoint>(x, y));
+   505	  }
+   506
+   507	  const boundingBox = getBoundsFromPoints(points);
+   508
+   509	  const [minX, minY, maxX, maxY] = boundingBox;
+   510	  const maxDim = Math.max(maxX - minX, maxY - minY);
+   511	  if (points.length < 3 || maxDim * zoom < RECOGNITION_MIN_SCREEN_SIZE) {
+   512	    return { type: "freedraw", points, boundingBox };
+   513	  }
+   514
+   515	  const recognized = classify(extractFeatures(points));
+   516	  const type =
+   517	    previousElement?.type === "arrow" && recognized !== "arrow"
+   518	      ? "freedraw"
+   519	      : recognized;
+   520
+   521	  return { type, points, boundingBox };
+   522	};
+   523
+   524	// Converts a freedraw element to the detected shape.
+   525	//
+   526	// `frames` lets callers pass the scene's cached frame-like elements (e.g.
+   527	// scene.getNonDeletedFramesLikes()) to avoid spreading and re-filtering the
+   528	// whole element map on every invocation; when omitted it is derived from
+   529	// `elementsMap`.
+   530	export const convertToShape = (
+   531	  points: GlobalPoint[],
+   532	  appState: Pick<
+   533	    ElementsState,
+   534	    | "zoom"
+   535	    | "currentItemRoundness"
+   536	    | "currentItemRoughness"
+   537	    | "currentItemBackgroundColor"
+   538	    | "currentItemStrokeColor"
+   539	    | "currentItemFillStyle"
+   540	    | "currentItemOpacity"
+   541	    | "currentItemStrokeStyle"
+   542	    | "currentItemStrokeWidthKey"
+   543	    | "currentItemStartArrowhead"
+   544	    | "currentItemEndArrowhead"
+   545	  >,
+   546	  elementsMap: ElementsMap,
+   547	  previousElement: ExcalidrawElement | null,
+   548	  frames?: readonly ExcalidrawFrameLikeElement[],
+   549	): NonDeletedRecognizedShapeElement | undefined => {
+   550	  const recognizedShape = recognizeShape(
+   551	    points,
+   552	    previousElement,
+   553	    appState.zoom.value,
+   554	  );
+   555
+   556	  const boundingBox = recognizedShape.boundingBox;
+   557	  const [minX, minY, maxX, maxY] = boundingBox;
+   558
+   559	  const frameLikeElements =
+   560	    frames ?? getFrameLikeElements([...elementsMap.values()]);
+   561	  const frameId =
+   562	    frameLikeElements.find((frame) => {
+   563	      const [fx1, fy1, fx2, fy2] = getElementAbsoluteCoords(frame, elementsMap);
+   564	      return fx1 <= minX && fy1 <= minY && fx2 >= maxX && fy2 >= maxY;
+   565	    })?.id ?? null;
+   566
+   567	  const roundness =
+   568	    appState.currentItemRoundness === "round"
+   569	      ? {
+   570	          type: isUsingAdaptiveRadius(recognizedShape.type)
+   571	            ? ROUNDNESS.ADAPTIVE_RADIUS
+   572	            : ROUNDNESS.PROPORTIONAL_RADIUS,
+   573	        }
+   574	      : null;
+   575
+   576	  switch (recognizedShape.type) {
+   577	    case "rectangle":
+   578	    case "diamond":
+   579	    case "ellipse": {
+   580	      return newElement({
+   581	        type: recognizedShape.type,
+   582	        x: recognizedShape.boundingBox[0],
+   583	        y: recognizedShape.boundingBox[1],
+   584	        width: recognizedShape.boundingBox[2] - recognizedShape.boundingBox[0],
+   585	        height: recognizedShape.boundingBox[3] - recognizedShape.boundingBox[1],
+   586	        groupIds: [],
+   587	        angle: 0 as Radians,
+   588	        frameId,
+   589	        roundness,
+   590	        roughness: appState.currentItemRoughness,
+   591	        backgroundColor: appState.currentItemBackgroundColor,
+   592	        strokeColor: appState.currentItemStrokeColor,
+   593	        fillStyle: appState.currentItemFillStyle,
+   594	        opacity: appState.currentItemOpacity,
+   595	        strokeStyle: appState.currentItemStrokeStyle,
+   596	        strokeWidth: getStrokeWidthByKey(
+   597	          recognizedShape.type,
+   598	          appState.currentItemStrokeWidthKey,
+   599	        ),
+   600	      }) as NonDeletedRecognizedShapeElement;
+   601	    }
+   602	    case "arrow": {
+   603	      const [arrowX, arrowY] = recognizedShape.points[0];
+   604
+   605	      const [globalEndX, globalEndY] = getArrowEndpoint(
+   606	        recognizedShape.points,
+   607	        recognizedShape.boundingBox,
+   608	        recognizedShape.points[0],
+   609	      );
+   610	      const endPoint: LocalPoint = pointFrom<LocalPoint>(
+   611	        globalEndX - arrowX,
+   612	        globalEndY - arrowY,
+   613	      );
+   614	      const arrowLen = Math.hypot(
+   615	        globalEndX - recognizedShape.points[0][0],
+   616	        globalEndY - recognizedShape.points[0][1],
+   617	      );
+   618	      if (arrowLen < 60) {
+   619	        const tempElement = newLinearElement({
+   620	          type: "line",
+   621	          x: arrowX,
+   622	          y: arrowY,
+   623	          points: [
+   624	            pointFrom<LocalPoint>(
+   625	              recognizedShape.points[0][0] - arrowX,
+   626	              recognizedShape.points[0][1] - arrowY,
+   627	            ),
+   628	            endPoint,
+   629	          ],
+   630	          groupIds: [],
+   631	          frameId,
+   632	          locked: false,
+   633	          angle: 0 as Radians,
+   634	          roundness,
+   635	          roughness: appState.currentItemRoughness,
+   636	          backgroundColor: appState.currentItemBackgroundColor,
+   637	          strokeColor: appState.currentItemStrokeColor,
+   638	          fillStyle: appState.currentItemFillStyle,
+   639	          opacity: appState.currentItemOpacity,
+   640	          strokeStyle: appState.currentItemStrokeStyle,
+   641	          strokeWidth: getStrokeWidthByKey(
+   642	            recognizedShape.type,
+   643	            appState.currentItemStrokeWidthKey,
+   644	          ),
+   645	        });
+   646
+   647	        const normalized =
+   648	          LinearElementEditor.getNormalizeElementPointsAndCoords(tempElement);
+   649
+   650	        return newLinearElement({
+   651	          ...tempElement,
+   652	          ...normalized,
+   653	        }) as NonDeletedRecognizedShapeElement;
+   654	      }
+   655	      const tempElement = newArrowElement({
+   656	        type: "arrow",
+   657	        x: arrowX,
+   658	        y: arrowY,
+   659	        startArrowhead: appState.currentItemStartArrowhead,
+   660	        endArrowhead: appState.currentItemEndArrowhead,
+   661	        points: [
+   662	          pointFrom<LocalPoint>(
+   663	            recognizedShape.points[0][0] - arrowX,
+   664	            recognizedShape.points[0][1] - arrowY,
+   665	          ),
+   666	          endPoint,
+   667	        ],
+   668	        groupIds: [],
+   669	        frameId,
+   670	        locked: false,
+   671	        angle: 0 as Radians,
+   672	        roundness,
+   673	        roughness: appState.currentItemRoughness,
+   674	        backgroundColor: appState.currentItemBackgroundColor,
+   675	        strokeColor: appState.currentItemStrokeColor,
+   676	        fillStyle: appState.currentItemFillStyle,
+   677	        opacity: appState.currentItemOpacity,
+   678	        strokeStyle: appState.currentItemStrokeStyle,
+   679	        strokeWidth: getStrokeWidthByKey(
+   680	          recognizedShape.type,
+   681	          appState.currentItemStrokeWidthKey,
+   682	        ),
+   683	      });
+   684
+   685	      const normalized =
+   686	        LinearElementEditor.getNormalizeElementPointsAndCoords(tempElement);
+   687
+   688	      return newArrowElement({
+   689	        ...tempElement,
+   690	        ...normalized,
+   691	      });
+   692	    }
+   693	    case "line": {
+   694	      const [lineX, lineY] = recognizedShape.points[0];
+   695	      const endPoint =
+   696	        recognizedShape.points[recognizedShape.points.length - 1];
+   697	      const tempElement = newLinearElement({
+   698	        type: recognizedShape.type,
+   699	        x: lineX,
+   700	        y: lineY,
+   701	        points: [
+   702	          pointFrom<LocalPoint>(
+   703	            recognizedShape.points[0][0] - lineX,
+   704	            recognizedShape.points[0][1] - lineY,
+   705	          ),
+   706	          pointFrom<LocalPoint>(endPoint[0] - lineX, endPoint[1] - lineY),
+   707	        ],
+   708	        groupIds: [],
+   709	        frameId,
+   710	        locked: false,
+   711	        angle: 0 as Radians,
+   712	        roundness,
+   713	        roughness: appState.currentItemRoughness,
+   714	        backgroundColor: appState.currentItemBackgroundColor,
+   715	        strokeColor: appState.currentItemStrokeColor,
+   716	        fillStyle: appState.currentItemFillStyle,
+   717	        opacity: appState.currentItemOpacity,
+   718	        strokeStyle: appState.currentItemStrokeStyle,
+   719	        strokeWidth: getStrokeWidthByKey(
+   720	          recognizedShape.type,
+   721	          appState.currentItemStrokeWidthKey,
+   722	        ),
+   723	      });
+   724
+   725	      const normalized =
+   726	        LinearElementEditor.getNormalizeElementPointsAndCoords(tempElement);
+   727
+   728	      return newLinearElement({
+   729	        ...tempElement,
+   730	        ...normalized,
+   731	      }) as NonDeletedRecognizedShapeElement;
+   732	    }
+   733	  }
+   734
+   735	  return undefined;
+   736	};
+   737
+   738	// Whether two drawShape preview elements are visually identical, so a redundant
+   739	// preview recompute on pointermove can skip setState (avoiding a no-op React
+   740	// re-render and roughjs shape regeneration).
+   741	const isDrawShapePreviewEqual = (
+   742	  a: NonDeletedExcalidrawElement | null,
+   743	  b: NonDeletedExcalidrawElement,
+   744	): boolean => {
+   745	  if (
+   746	    !a ||
+   747	    a.type !== b.type ||
+   748	    a.x !== b.x ||
+   749	    a.y !== b.y ||
+   750	    a.width !== b.width ||
+   751	    a.height !== b.height ||
+   752	    a.angle !== b.angle
+   753	  ) {
+   754	    return false;
+   755	  }
+   756	  if (isLinearElement(a) && isLinearElement(b)) {
+   757	    if (a.points.length !== b.points.length) {
+   758	      return false;
+   759	    }
+   760	    for (let i = 0; i < a.points.length; i++) {
+   761	      if (
+   762	        a.points[i][0] !== b.points[i][0] ||
+   763	        a.points[i][1] !== b.points[i][1]
+   764	      ) {
+   765	        return false;
+   766	      }
+   767	    }
+   768	  }
+   769	  return true;
+   770	};
+   771
+   772	// Append to the trail and recompute the shape preview. This runs inside
+   773	// withBatchedUpdatesThrottled (throttleRAF), so it fires at most once per
+   774	// animation frame regardless of raw pointermove rate.
+   775	/** What live shape recognition needs from the editor. */
+   776	export type ShapeRecognitionHost = {
+   777	  state: Parameters<typeof convertToShape>[1] &
+   778	    Pick<ElementsState, "activeTool" | "newElement">;
+   779	  scene: Pick<Scene, "getNonDeletedElementsMap" | "getNonDeletedFramesLikes">;
+   780	  drawShape: {
+   781	    trail: {
+   782	      addPointToPath(x: number, y: number): void;
+   783	      getCurrentPoints(): GlobalPoint[];
+   784	    };
+   785	  };
+   786	  setState(state: Pick<ElementsState, "newElement">): void;
+   787	};
+   788
+   789	export const convertToShapeHandlePointerMoveFromPointerDown = (
+   790	  app: ShapeRecognitionHost,
+   791	  pointerCoords: { x: number; y: number },
+   792	) => {
+   793	  if (app.state.activeTool.type === "autoshape") {
+   794	    app.drawShape.trail.addPointToPath(pointerCoords.x, pointerCoords.y);
+   795
+   796	    const drawShapeTrailPoints = app.drawShape.trail.getCurrentPoints();
+   797	    // note: size gate inside recognizeShape
+   798	    if (drawShapeTrailPoints.length >= 3) {
+   799	      const shapePreview = convertToShape(
+   800	        drawShapeTrailPoints,
+   801	        app.state,
+   802	        app.scene.getNonDeletedElementsMap(),
+   803	        app.state.newElement,
+   804	        app.scene.getNonDeletedFramesLikes(),
+   805	      ) as ExcalidrawNonSelectionElement | undefined;
+   806
+   807	      // Lines get no live preview — nearly every stroke reads as a line at
+   808	      // some early point, so previewing them is mostly flicker. Releasing
+   809	      // still commits the line: finalize() re-recognizes from the trail when
+   810	      // no preview exists.
+   811	      if (shapePreview && !isLineElement(shapePreview)) {
+   812	        const prevPreview = app.state.newElement;
+   813	        const nextPreview = {
+   814	          ...shapePreview,
+   815	          // Keep a stable id across the gesture while the recognized type
+   816	          // is unchanged, so the preview element's identity doesn't churn
+   817	          // frame to frame.
+   818	          id:
+   819	            prevPreview?.type === shapePreview.type
+   820	              ? prevPreview.id
+   821	              : shapePreview.id,
+   822	          created:
+   823	            prevPreview?.type === shapePreview.type
+   824	              ? prevPreview.created
+   825	              : shapePreview.created,
+   826	          seed: 1,
+   827	          opacity: ELEMENT_PENDING_DRAW_SHAPE_OPACITY,
+   828	          isDeleted: false as const,
+   829	        } as NonDeletedRecognizedShapeElement;
+   830
+   831	        if (!isDrawShapePreviewEqual(prevPreview, nextPreview)) {
+   832	          app.setState({ newElement: nextPreview });
+   833	        }
+   834	      } else if (app.state.newElement !== null) {
+   835	        app.setState({ newElement: null });
+   836	      }
+   837	    }
+   838
+   839	    return true;
+   840	  }
+   841
+   842	  return false;
+   843	};

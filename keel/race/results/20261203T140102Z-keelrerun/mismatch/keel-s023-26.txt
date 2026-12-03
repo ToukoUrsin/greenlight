@@ -1,0 +1,29 @@
+----
+3230:  private maybeHandlePageScrollKeyDown = (
+3231-    event: KeyboardEvent | React.KeyboardEvent,
+3232-  ): boolean => {
+3233-    if (event.key !== KEYS.PAGE_UP && event.key !== KEYS.PAGE_DOWN) {
+3234-      return false;
+3235-    }
+3236-    let offset =
+3237-      (event.shiftKey ? this.state.width : this.state.height) /
+3238-      this.state.zoom.value;
+3239-    if (event.key === KEYS.PAGE_DOWN) {
+3240-      offset = -offset;
+3241-    }
+3242-    if (event.shiftKey) {
+3243-      this.viewport.translate((state) => ({
+3244-        scrollX: state.scrollX + offset,
+3245-      }));
+3246-    } else {
+3247-      this.viewport.translate((state) => ({
+3248-        scrollY: state.scrollY + offset,
+3249-      }));
+3250-    }
+3251-    return true;
+3252-  };
+3253-
+3254-  private preventBrowserZoomKeyDown = (event: KeyboardEvent) => {
+3255-    if (
+
+grep: packages/excalidraw/flowchart.ts: No such file or directory

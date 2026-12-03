@@ -1,0 +1,135 @@
+   ✓ Test internal component fallback rendering > should render only one menu per excalidraw instance (two custom menus scenario) <D>
+   ✓ Test internal component fallback rendering > should render only one menu per excalidraw instance (two default menus scenario) <D>
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+   ✓ Test LanguageList > rerenders UI on language change <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+   ✓ element locking > should not show unlockAllElements action in contextMenu if no elements locked <D>
+   ✓ element locking > should unlock all elements and select them when using unlockAllElements action in contextMenu <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+   ✓ Toast > should give a toast shown again its full duration <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+   ✓ UserList > retains the local dropdown when the same account has multiple clients <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+   ✓ Test <DropdownMenu/> > closes on Escape <D>
+   ✓ Test <DropdownMenu/> > closes main menu on outside pointer and touch events after reopening <D>
+   ✓ Test <DropdownMenu/> > closes more tools on outside pointer and touch events after reopening <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+   ✓ appState > drag&drop file doesn't reset non-persisted appState <D>
+   ✓ appState > changing fontSize with text tool selected (no element created yet) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+   ✓ convert element type keeps bound arrows attached > elbowed=false: rectangle -> diamond <D>
+   ✓ convert element type keeps bound arrows attached > elbowed=false: rectangle -> ellipse <D>
+   ✓ convert element type keeps bound arrows attached > elbowed=true: rectangle -> diamond <D>
+   ✓ convert element type keeps bound arrows attached > elbowed=true: rectangle -> ellipse <D>
+   ✓ convert element type keeps bound arrows attached > elbowed=true: diamond -> rectangle <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+   ✓ convert element type > recalculates roundness type when switching between generic shapes <D>
+   ✓ convert element type > Escape only closes the popup, keeping the selection and not editing <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+   ✓ embeddables > autoplays a Google Drive video on first activation only <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+   ✓ freedraw mode action > applies currentItemStrokeVariability to newly drawn freedraw elements <D>
+   ✓ freedraw mode action > toggling the radio updates both the selected element and the default <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+   ✓ unselected bound arrow updates when rotating its target element <D>
+   ✓ unselected bound arrows update when rotating their target elements <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+stderr | excalidraw-app/tests/firebase.test.ts
+Error JSON parsing firebase config. Supplied value: undefined
+
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > creates no IntersectionObserver without font providers
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st spy call:
+
+    Array []
+
+Number of calls: 1
+
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:181:31
+    179|       await screen.findByText("Excalifont");
+    180|
+    181|       expect(constructed).not.toHaveBeenCalled();
+       |                               ^
+    182|     } finally {
+    183|       global.IntersectionObserver = originalIntersectionObserver;
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > list > loading more > keeps what got loaded, and loading at the list's end, when the picker reopens
+TestingLibraryElementError: Unable to find an element with the text: Available fonts. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ ❯ waitForWrapper node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules<ROOT>/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1940:22
+    1938|         );
+    1939|         fireEvent.click(screen.getByTestId("font-family-show-fonts"));
+    1940|         await screen.findByText("Available fonts");
+       |                      ^
+    1941|
+    1942|         expect(getGroupFamilies("Available fonts").slice(-2)).toEqual([
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > registers a visible available font before previewing it
+AssertionError: expected "spy" to be called 1 times, but got 0 times
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:626:53
+    624|       fireEvent.click(queryByTestId("font-family-show-fonts")!);
+    625|       const fontButton = (await screen.findByText("Kings")).closest("b…
+    626|       await waitFor(() => expect(deferred.resolver).toHaveBeenCalledTi…
+       |                                                     ^
+    627|       fireEvent.mouseMove(fontButton);
+    628|       expect(API.getElement(text).fontFamily).toBe(initialFontFamily);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > shows the retry state when registering a visible font fails
+AssertionError: expected "spy" to be called 1 times, but got 0 times
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:663:43
+    661|       await screen.findByText("BrokenVisible");
+    662|
+    663|       await waitFor(() => expect(resolve).toHaveBeenCalledTimes(1));
+       |                                           ^
+    664|       await waitFor(() =>
+    665|         expect(screen.getByText("BrokenVisible").closest("button")).to…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/components/Stats/stats.test.tsx > binding with linear elements > should remain bound to linear element on small position change
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  2 failed | 159 passed (161)
+      Tests  5 failed | 2965 passed | 47 skipped | 1 todo (3018)

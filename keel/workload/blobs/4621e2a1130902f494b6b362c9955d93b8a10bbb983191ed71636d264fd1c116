@@ -1,0 +1,23 @@
+export const createTestHook = () => {
+  if (isTestEnv() || isDevEnv()) {
+    window.h = window.h || ({} as Window["h"]);
+
+    Object.defineProperties(window.h, {
+      elements: {
+        configurable: true,
+        get() {
+          return this.app?.scene.getElementsIncludingDeleted();
+        },
+        set(elements: ExcalidrawElement[]) {
+          return this.app?.scene.replaceAllElements(
+            syncInvalidIndices(elements),
+          );
+        },
+      },
+      scene: {
+        configurable: true,
+        get() {
+          return this.app?.scene;
+        },
+      },
+    });

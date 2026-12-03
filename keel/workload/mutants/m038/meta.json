@@ -1,0 +1,20 @@
+{
+ "id": "m038",
+ "file": "packages/excalidraw/charts/charts.radar.ts",
+ "line": 62,
+ "op": "swapped-args",
+ "description": "swapped-args at packages/excalidraw/charts/charts.radar.ts:62: 'const seriesColors = getSeriesColors(series.length, colorOffset);' -> 'const seriesColors = getSeriesColors(colorOffset, series.length);'",
+ "package": "excalidraw",
+ "orig_line": "  const seriesColors = getSeriesColors(series.length, colorOffset);",
+ "new_line": "  const seriesColors = getSeriesColors(colorOffset, series.length);",
+ "failing_tests": [
+  "packages/excalidraw/charts.test.ts > charts renderSpreadsheet spreads radar series colors across palette to avoid similar adjacent colors"
+ ],
+ "tests_run": [
+  "packages/excalidraw/charts.test.ts",
+  "packages/excalidraw/tests/clipboard.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 9.6,
+ "miner_tsc_s": 12.5
+}

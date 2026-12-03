@@ -1,0 +1,48 @@
+ RUN  v3.0.6 /work/ws/96f41beea496/excalidraw
+
+stderr | packages/excalidraw/tests/lasso.test.tsx > Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection
+<<< WARNING: test "Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection" does not wrap some state update in act() >>>
+
+ ❯ packages/excalidraw/tests/excalidraw.test.tsx (31 tests | 1 failed) 2476ms
+   × <Excalidraw/> > Test gridModeEnabled prop > should show grid mode in context menu when gridModeEnabled is "undefined" 74ms
+     → Unable to fire a "click" event - please provide a DOM element.
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx (17 tests | 1 failed) 2961ms
+   × contextMenu element > shows context menu for canvas 211ms
+     → expected null not to be null
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows context menu for canvas
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:104:13
+    102|       expect(
+    103|         contextMenu?.querySelector(`li[data-testid="${shortcutName}"]`…
+    104|       ).not.toBeNull();
+       |             ^
+    105|     });
+    106|   });
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:101:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/excalidraw/tests/excalidraw.test.tsx > <Excalidraw/> > Test gridModeEnabled prop > should show grid mode in context menu when gridModeEnabled is "undefined"
+Error: Unable to fire a "click" event - please provide a DOM element.
+ ❯ createEvent node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/events.js:27:11
+ ❯ createEvent.<computed> [as click] node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/events.js:106:38
+ ❯ fireEvent.<computed> [as click] node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/events.js:110:68
+ ❯ fireEvent.<computed> [as click] node_modules/.pnpm/@testing-library+react@16.2.0_@testing-library+dom@10.4.0_@types+react-dom@19.0.4_@type_5aef3ee8b2555a079c2b9ce844db8ed7/node_modules/@testing-library/react/dist/fire-event.js:15:52
+ ❯ packages/excalidraw/tests/excalidraw.test.tsx:115:17
+    113|       });
+    114|       const contextMenu = document.querySelector(".context-menu");
+    115|       fireEvent.click(queryByText(contextMenu as HTMLElement, "Toggle …
+       |                 ^
+    116|       expect(h.state.gridModeEnabled).toBe(true);
+    117|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  2 failed | 117 passed (119)
+   Start at  12:40:12
+   Duration  8.76s (transform 4.18s, setup 1.09s, collect 19.29s, tests 8.53s, environment 1.33s, prepare 336ms)

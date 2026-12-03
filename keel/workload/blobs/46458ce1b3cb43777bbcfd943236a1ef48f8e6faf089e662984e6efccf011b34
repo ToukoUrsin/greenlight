@@ -1,0 +1,61 @@
+.:
+total 32
+drwxrwxrwx  4 user user 4096 Dec  3 12:33 .
+drwxrwxrwx 19 user user 4096 Dec  3 13:05 ..
+drwxrwxrwx  2 user user 4096 Dec  3 12:33 harfbuzz
+-rw-rw-rw-  1 user user 4148 Dec  3 12:33 subset-main.ts
+-rw-rw-rw-  1 user user 2867 Dec  3 12:33 subset-shared.chunk.ts
+-rw-rw-rw-  1 user user 1363 Dec  3 12:33 subset-worker.chunk.ts
+drwxrwxrwx  2 user user 4096 Dec  3 13:05 woff2
+
+woff2:
+total 1096
+drwxrwxrwx 2 user user   4096 Dec  3 13:05 .
+drwxrwxrwx 4 user user   4096 Dec  3 12:33 ..
+-rw-rw-rw- 1 user user 131816 Dec  3 13:05 woff2-bindings.ts
+-rw-rw-rw- 1 user user   2672 Dec  3 12:33 woff2-loader.ts
+-rw-rw-rw- 1 user user 972017 Dec  3 12:33 woff2-wasm.ts
+        "the stack size can no longer be determined at runtime",
+      );
+    }
+    let INITIAL_TOTAL_MEMORY = Module.TOTAL_MEMORY || 16777216;
+    if (!Object.getOwnPropertyDescriptor(Module, "TOTAL_MEMORY")) {
+      Object.defineProperty(Module, "TOTAL_MEMORY", {
+        configurable: true,
+        get() {
+          abort(
+            "Module.TOTAL_MEMORY has been replaced with plain INITIAL_TOTAL_MEMORY",
+          );
+        },
+      });
+    }
+    assert(
+      INITIAL_TOTAL_MEMORY >= TOTAL_STACK,
+      `TOTAL_MEMORY should be larger than TOTAL_STACK, was ${INITIAL_TOTAL_MEMORY}! (TOTAL_STACK=${TOTAL_STACK})`,
+    );
+    assert(
+      typeof Int32Array !== "undefined" &&
+        typeof Float64Array !== "undefined" &&
+        Int32Array.prototype.subarray === undefined &&
+        Int32Array.prototype.set !== undefined,
+      "JS engine does not provide full typed array support",
+    );
+    if (Module.wasmMemory) {
+      wasmMemory = Module.wasmMemory;
+    } else {
+      wasmMemory = new WebAssembly.Memory({
+        initial: INITIAL_TOTAL_MEMORY / WASM_PAGE_SIZE,
+      });
+631-        },
+632-      });
+633-    }
+634-    assert(
+635-      INITIAL_TOTAL_MEMORY >= TOTAL_STACK,
+636-      `TOTAL_MEMORY should be larger than TOTAL_STACK, was ${INITIAL_TOTAL_MEMORY}! (TOTAL_STACK=${TOTAL_STACK})`,
+637-    );
+638-    assert(
+639-      typeof Int32Array !== "undefined" &&
+640-        typeof Float64Array !== "undefined" &&
+641-        Int32Array.prototype.subarray === undefined &&
+642-        Int32Array.prototype.set !== undefined,
+643:      "JS engine does not provide full typed array support",

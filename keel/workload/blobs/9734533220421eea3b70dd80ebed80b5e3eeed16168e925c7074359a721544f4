@@ -1,0 +1,33 @@
+    expect(selectedIds()).toEqual(["overflowing"]);
+  });
+
+  it("contains elements without an outline, such as a freedraw dot", () => {
+    act(() => {
+      h.elements = [
+        API.createElement({
+          type: "freedraw",
+          id: "dot",
+          x: 100,
+          y: 100,
+          width: 0,
+          height: 0,
+          points: [pointFrom<LocalPoint>(0, 0)],
+        }),
+      ];
+    });
+---
+packages/excalidraw/tests/lasso.test.tsx
+packages/excalidraw/tests/element/elbowArrow.test.tsx
+packages/excalidraw/renderer/staticScene.ts
+packages/excalidraw/renderer/renderNewElementScene.ts
+packages/element/src/bucketFill.ts
+packages/excalidraw/tests/selection.test.tsx
+packages/excalidraw/scene/export.ts
+packages/element/src/bounds.ts
+packages/excalidraw/tests/element/bucketFill.test.ts
+packages/excalidraw/tests/scene/export.test.ts
+packages/excalidraw/lasso/utils.ts
+packages/excalidraw/components/App.tsx
+packages/excalidraw/wysiwyg/textWysiwyg.test.tsx
+packages/element/src/frame.ts
+packages/element/src/collision.ts

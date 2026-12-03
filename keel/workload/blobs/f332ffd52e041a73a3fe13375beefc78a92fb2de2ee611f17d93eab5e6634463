@@ -1,0 +1,41 @@
+162:  it("send back", () => {
+163-    assertZindex({
+164-      elements: [
+165-        { id: "A" },
+166-        { id: "B", isDeleted: true },
+167-        { id: "C", isDeleted: true },
+168-        { id: "D", isSelected: true },
+169-      ],
+170-      operations: [
+171-        [actionSendBackward, ["D", "A", "B", "C"]],
+172-        // noop
+173-        [actionSendBackward, ["D", "A", "B", "C"]],
+174-      ],
+175-    });
+176-
+177-    assertZindex({
+178-      elements: [
+179-        { id: "A", isSelected: true },
+180-        { id: "B", isSelected: true },
+181-        { id: "C", isSelected: true },
+182-      ],
+183-      operations: [
+184-        // noop
+185-        [actionSendBackward, ["A", "B", "C"]],
+186-      ],
+187-    });
+188-
+189-    assertZindex({
+190-      elements: [
+191-        { id: "A", isDeleted: true },
+192-        { id: "B" },
+193-        { id: "C", isDeleted: true },
+194-        { id: "D", isSelected: true },
+195-      ],
+196-      operations: [[actionSendBackward, ["A", "D", "B", "C"]]],
+197-    });
+198-
+199-    assertZindex({
+200-      elements: [
+201-        { id: "A" },
+202-        { id: "B", isDeleted: true },

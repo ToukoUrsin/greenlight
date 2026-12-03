@@ -1,0 +1,44 @@
+        API.createElement({
+          type: "freedraw",
+          id: "dot",
+          x: 100,
+          y: 100,
+          width: 0,
+          height: 0,
+          points: [pointFrom<LocalPoint>(0, 0)],
+        }),
+      ];
+    });
+
+    const LASSO: GlobalPoint[] = (
+      [
+        [80, 80],
+        [120, 80],
+        [120, 120],
+        [80, 120],
+        [80, 80],
+      ] as [number, number][]
+    ).map(([x, y]) => pointFrom<GlobalPoint>(x, y));
+
+    expect(h.state.boxSelectionMode).toBe("contain");
+
+    drawLasso(LASSO);
+
+    expect(selectedIds()).toEqual(["dot"]);
+  });
+
+  it("contains elements whose outline lies exactly on the lasso path", () => {
+    act(() => {
+1863:  const drawLasso = (points: GlobalPoint[]) => {
+1864-    act(() => {
+1865-      h.app.lassoTrail.startPath(points[0][0], points[0][1]);
+1866-      points
+1867-        .slice(1)
+1868-        .forEach(([x, y]) => h.app.lassoTrail.addPointToPath(x, y));
+1869-      h.app.lassoTrail.endPath();
+1870-    });
+1871-  };
+1872-
+1873-  const selectedIds = () => Object.keys(h.state.selectedElementIds).sort();
+1874-
+1875-  describe("lasso enclosing one element and cutting through another", () => {

@@ -1,0 +1,23 @@
+81:    const hasFontProviders = useMemo(
+288:      enabled: hasFontProviders,
+      ) {
+        promotedHoverRef.current = localHoveredFontFamily;
+        onHover(localHoveredFontFamily);
+      }
+    }, [localHoveredFontFamily, hoveredFontFamily, onHover, registeredFonts]);
+
+    const {
+      setScrollContainerRef: setRegistrationScrollContainerRef,
+      setFontItemRef,
+    } = useVisibleFontRegistration({
+      fonts,
+      registeredFonts,
+      failedResolutions,
+      enabled: hasFontProviders,
+    });
+    const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+    const setScrollContainerRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        scrollContainerRef.current = node;
+        setRegistrationScrollContainerRef(node);
+      },

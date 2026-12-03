@@ -1,0 +1,156 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    272|     expect(mask?.getAttribute("maskUnits")).toBe("userSpaceOnUse");
+       |                                             ^
+    273|     // a degenerate (objectBoundingBox) region would be zero-area here
+    274|     expect(Number(mask?.getAttribute("width"))).toBeGreaterThan(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[156/201]⎯
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > cuts the same padded hole around an arrow label as the canvas
+AssertionError: expected undefined to be defined
+ ❯ packages/excalidraw/tests/scene/export.test.ts:316:18
+    314|       svgElement.querySelectorAll("mask rect"),
+    315|     );
+    316|     expect(hole).toBeDefined();
+       |                  ^
+    317|     const offsetX = Number(visible.getAttribute("width")) - 100 - arro…
+    318|     const offsetY = Number(visible.getAttribute("height")) - 100 - arr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[157/201]⎯
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToCanvas > does not paint over elements beneath a labeled arrow's label (#11591)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/scene/export.test.ts:394:7
+    392|           event.type === "clip" && event.props.fillRule === "evenodd",
+    393|       ),
+    394|     ).toBe(true);
+       |       ^
+    395|
+    396|     const holeWidth = label.width + BOUND_TEXT_PADDING * 2;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[158/201]⎯
+
+  Snapshots  23 failed
+             98 obsolete
+             ↳ packages/element/src/__tests__/transform.test.ts
+               · Test Transform > Test arrow bindings > should bind arrows to shapes when start / end provided without ids 3
+               · Test Transform > Test arrow bindings > should bind arrows to shapes when start / end provided without ids 4
+               · Test Transform > should transform the elements correctly when linear elements have single point 12
+             ↳ packages/excalidraw/tests/element/linearElementEditor.test.tsx
+               · Test Linear Elements > Test bound text element > should bind text to arrow when clicked on arrow and enter pressed 1
+               · Test Linear Elements > Test bound text element > should bind text to arrow when double clicked 1
+               · Test Linear Elements > Test bound text element > should resize and position the bound text and bounding box correctly when 3 pointer arrow element resized 6
+               · Test Linear Elements > Test bound text element > should resize and position the bound text correctly when 2 pointer linear element resized 5
+             ↳ packages/excalidraw/tests/contextmenu.test.tsx
+               · contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] appState 1
+               · contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] element 0 1
+               · contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] number of elements 1
+               · contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] redo stack 1
+               · contextMenu element > selecting 'Add to library' in context menu adds element to library > [end of test] undo stack 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] appState 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 0 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] element 1 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] number of elements 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] redo stack 1
+               · contextMenu element > selecting 'Bring forward' in context menu brings element forward > [end of test] undo stack 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] appState 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 0 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] element 1 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] number of elements 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] redo stack 1
+               · contextMenu element > selecting 'Bring to front' in context menu brings element to front > [end of test] undo stack 1
+               · contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] appState 1
+               · contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] element 0 1
+               · contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] number of elements 1
+               · contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] redo stack 1
+               · contextMenu element > selecting 'Copy styles' in context menu copies styles > [end of test] undo stack 1
+               · contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] appState 1
+               · contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] element 0 1
+               · contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] number of elements 1
+               · contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] redo stack 1
+               · contextMenu element > selecting 'Delete' in context menu deletes element > [end of test] undo stack 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] appState 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 0 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] element 1 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] number of elements 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] redo stack 1
+               · contextMenu element > selecting 'Duplicate' in context menu duplicates element > [end of test] undo stack 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] appState 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 0 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] element 1 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] number of elements 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] redo stack 1
+               · contextMenu element > selecting 'Group selection' in context menu groups selected elements > [end of test] undo stack 1
+               · contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] appState 1
+               · contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] element 0 1
+               · contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] element 1 1
+               · contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] number of elements 1
+               · contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] redo stack 1
+               · contextMenu element > selecting 'Paste styles' in context menu pastes styles > [end of test] undo stack 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] appState 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 0 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] element 1 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] number of elements 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] redo stack 1
+               · contextMenu element > selecting 'Send backward' in context menu sends element backward > [end of test] undo stack 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] appState 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 0 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] element 1 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] number of elements 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] redo stack 1
+               · contextMenu element > selecting 'Send to back' in context menu sends element to back > [end of test] undo stack 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] appState 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 0 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] element 1 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] number of elements 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] redo stack 1
+               · contextMenu element > selecting 'Ungroup selection' in context menu ungroups selected group > [end of test] undo stack 1
+               · contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] appState 1
+               · contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] element 0 1
+               · contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] element 1 1
+               · contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] number of elements 1
+               · contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] redo stack 1
+               · contextMenu element > shows 'Group selection' in context menu for multiple selected elements > [end of test] undo stack 1
+               · contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] appState 1
+               · contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] element 0 1
+               · contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] element 1 1
+               · contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] number of elements 1
+               · contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] redo stack 1
+               · contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] undo stack 1
+               · contextMenu element > shows context menu for canvas > [end of test] appState 1
+               · contextMenu element > shows context menu for canvas > [end of test] number of elements 1
+               · contextMenu element > shows context menu for canvas > [end of test] redo stack 1
+               · contextMenu element > shows context menu for canvas > [end of test] undo stack 1
+               · contextMenu element > shows context menu for element > [end of test] appState 2
+               · contextMenu element > shows context menu for element > [end of test] element 0 1
+               · contextMenu element > shows context menu for element > [end of test] element 0 2
+               · contextMenu element > shows context menu for element > [end of test] element 1 1
+               · contextMenu element > shows context menu for element > [end of test] number of elements 1
+               · contextMenu element > shows context menu for element > [end of test] number of elements 2
+               · contextMenu element > shows context menu for element > [end of test] redo stack 1
+               · contextMenu element > shows context menu for element > [end of test] redo stack 2
+               · contextMenu element > shows context menu for element > [end of test] undo stack 1
+               · contextMenu element > shows context menu for element > [end of test] undo stack 2
+             ↳ packages/excalidraw/tests/move.test.tsx
+               · move element > rectangle 5
+             ↳ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx
+               · Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1
+
+ Test Files  56 failed | 105 passed (161)
+      Tests  184 failed | 2786 passed | 47 skipped | 1 todo (3018)

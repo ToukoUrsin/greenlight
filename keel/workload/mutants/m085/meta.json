@@ -1,0 +1,20 @@
+{
+ "id": "m085",
+ "file": "packages/excalidraw/wysiwyg/textWysiwyg.tsx",
+ "line": 809,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/excalidraw/wysiwyg/textWysiwyg.tsx:809: 'scrollX: state.scrollX + panX / state.zoom.value,' -> 'scrollX: state.scrollX - panX / state.zoom.value,'",
+ "package": "excalidraw",
+ "orig_line": "          scrollX: state.scrollX + panX / state.zoom.value,",
+ "new_line": "          scrollX: state.scrollX - panX / state.zoom.value,",
+ "failing_tests": [
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg Test container-unbound text next to the side panels (desktop) should pan the canvas while typing only once the caret is under the stats panel",
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg Test container-unbound text next to the side panels (desktop) should find the caret in a bidirectional line where the browser lays it out"
+ ],
+ "tests_run": [
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 28.0,
+ "miner_tsc_s": 12.7
+}

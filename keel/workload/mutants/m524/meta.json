@@ -1,0 +1,26 @@
+{
+ "id": "m524",
+ "file": "packages/excalidraw/data/reconcile.ts",
+ "line": 45,
+ "op": "wrong-return",
+ "description": "wrong-return at packages/excalidraw/data/reconcile.ts:45: 'return false;' -> 'return true;'",
+ "package": "excalidraw",
+ "orig_line": "  return false;",
+ "new_line": "  return true;",
+ "failing_tests": [
+  "packages/excalidraw/tests/created.test.tsx > element creation timestamps preserves the remote creation timestamp and revision during reconciliation",
+  "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it a collaborator editing the same text shows their edits until the first keystroke",
+  "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it a collaborator editing the same text keeps the draft while typing, and the submit writes it on top",
+  "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it a collaborator editing the same text shows their edits while the window is away, until the next keystroke",
+  "packages/excalidraw/tests/data/reconcile.test.ts > elements reconciliation reconcileElements()",
+  "packages/excalidraw/tests/data/reconcile.test.ts > elements reconciliation takes a newer remote copy of the text being edited"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/data/reconcile.test.ts",
+  "packages/excalidraw/tests/created.test.tsx",
+  "packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 7.8,
+ "miner_tsc_s": 12.7
+}

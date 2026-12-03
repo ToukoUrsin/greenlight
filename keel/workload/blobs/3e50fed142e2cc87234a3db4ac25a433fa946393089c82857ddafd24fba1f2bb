@@ -1,0 +1,51 @@
+22-
+23-import type { GlobalPoint } from "@excalidraw/math";
+24-
+25-import { getBindingGap, normalizeFixedPoint } from "./binding";
+26-import {
+27-  HEADING_DOWN,
+28-  HEADING_LEFT,
+29-  HEADING_RIGHT,
+30-  HEADING_UP,
+31-  compareHeading,
+32-} from "./heading";
+33-import { LinearElementEditor } from "./linearElementEditor";
+34:import { getTextAnchorRatios } from "./newElement";
+35-import { isArrowElement, isElbowArrow } from "./typeChecks";
+36-
+37-import type { Heading } from "./heading";
+38-import type {
+39-  ElementsMap,
+40-  ExcalidrawArrowElement,
+41-  ExcalidrawTextElement,
+42-  FixedPoint,
+43-  NonDeleted,
+44-  NonDeletedExcalidrawElement,
+45-  TextAlign,
+46-  VerticalAlign,
+47-} from "./types";
+48-import type { ElementsState } from "./types";
+49-
+50-export type ArrowEndpoint = {
+51-  arrow: NonDeleted<ExcalidrawArrowElement>;
+52-  startOrEnd: "start" | "end";
+--
+269-
+270-    return (
+271-      isArrowElement(arrow) &&
+272-      (arrow.startBinding?.elementId === text.id ||
+273-        arrow.endBinding?.elementId === text.id)
+274-    );
+275-  });
+276-
+277-/** the anchor a text bound to an arrow endpoint grows away from */
+278-export const getEndpointBoundTextDragAnchor = (
+279-  newElement: ExcalidrawTextElement,
+280-) => {
+281:  const anchorRatio = getTextAnchorRatios(newElement).x;
+282-
+283-  return {
+284-    anchorRatio,
+285-    anchorX: newElement.x + newElement.width / anchorRatio,
+286-  };
+287-};

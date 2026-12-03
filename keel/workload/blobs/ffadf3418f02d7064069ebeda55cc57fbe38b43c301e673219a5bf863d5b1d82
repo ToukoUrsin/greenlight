@@ -1,0 +1,50 @@
+97:  clearSelectionIfNotUsingSelection = (): void => {
+98-    if (!isSelectionLikeTool(this.app.state.activeTool.type)) {
+99-      this.app.selection.clear();
+100-    }
+101-  };
+102-
+103-  /**
+104-   * @returns whether the pointer event has been completely handled
+105-   */
+106:  handleSelectionOnPointerDown = (
+107-    event: React.PointerEvent<HTMLElement>,
+108-    pointerDownState: PointerDownState,
+109-  ): boolean => {
+110-    if (isSelectionLikeTool(this.app.state.activeTool.type)) {
+111-      if (this.app.duplicate.hitEditedElement(pointerDownState)) {
+112-        return false;
+113-      }
+114-
+115-      const elementsMap = this.app.scene.getNonDeletedElementsMap();
+116-      const selectedElements = this.app.scene.getSelectedElements(
+117-        this.app.state,
+118-      );
+119-
+120-      const transformHandle = this.getTransformHandleAt(
+121-        selectedElements,
+122-        pointerDownState.origin.x,
+123-        pointerDownState.origin.y,
+124-        event.pointerType,
+125-      );
+126-      if (transformHandle) {
+127-        // (in the crop editor, the handles crop the image rather than resize it)
+128-        if (transformHandle.element && !this.app.state.croppingElementId) {
+129-          this.app.setState({ resizingElement: transformHandle.element });
+130-        }
+131-        pointerDownState.resize.handleType =
+132-          transformHandle.transformHandleType;
+133-      }
+134-      if (pointerDownState.resize.handleType) {
+135-        pointerDownState.resize.isResizing = true;
+136-        pointerDownState.resize.offset = tupleToCoors(
+137-          getResizeOffsetXY(
+138-            pointerDownState.resize.handleType,
+139-            selectedElements,
+140-            elementsMap,
+141-            pointerDownState.origin.x,
+142-            pointerDownState.origin.y,
+143-          ),
+144-        );
+145-        if (
+146-          selectedElements.length === 1 &&

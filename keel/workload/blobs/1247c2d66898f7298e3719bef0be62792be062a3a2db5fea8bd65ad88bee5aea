@@ -1,0 +1,30 @@
+5978:        threshold: this.getElementHitThreshold(elementWithHighestZIndex) / 2,
+5979-        elementsMap: this.scene.getNonDeletedElementsMap(),
+5980-        frameNameBound: isFrameLikeElement(elementWithHighestZIndex)
+5981-          ? this.frameNameBoundsCache.get(elementWithHighestZIndex)
+5982-          : null,
+5983-      })
+5984-        ? elementWithHighestZIndex
+5985-        : allHitElements[allHitElements.length - 2];
+5986-    }
+5987-    if (allHitElements.length === 1) {
+5988-      return allHitElements[0];
+5989-    }
+5990-
+5991-    return null;
+5992-  }
+5993-
+5994-  // NOTE: Hot path for hit testing, so avoid unnecessary computations
+5995-  getElementsAtPosition(
+5996-    x: number,
+5997-    y: number,
+5998-    opts?: {
+--
+6061:  getElementHitThreshold(element: ExcalidrawElement) {
+6062-    return Math.max(
+6063-      element.strokeWidth / 2 + 0.1,
+6064-      // NOTE: Here be dragons. Do not go under the 0.63 multiplier unless you're
+6065-      // willing to test extensively. The hit testing starts to become unreliable
+6066-      // due to FP imprecision under 0.63 in high zoom levels.
+6067-      0.85 * (DEFAULT_COLLISION_THRESHOLD / this.state.zoom.value),
+6068-    );

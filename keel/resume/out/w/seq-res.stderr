@@ -1,0 +1,29 @@
+$ tsc
+$ pnpm prettier --list-different
+$ prettier "**/*.{css,scss,json,md,html,yml}" --ignore-path=.eslintignore --list-different
+$ vitest --watch=false --maxWorkers=1 --no-file-parallelism packages/math packages/common packages/element packages/utils packages/excalidraw/actions packages/excalidraw/components
+stderr | packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > top picks drag & drop > adds a font dropped on the favorites zone, and removes it the same way
+[33m<<< WARNING: test "FontPicker > top picks drag & drop > adds a font dropped on the favorites zone, and removes it the same way" does not wrap some state update in act() >>>[0m
+
+stderr | packages/element/src/__tests__/transform.test.ts > Test Transform > Test arrow bindings > should bind arrows to existing elements if ids are correct
+No element for end binding with id rect-11 found
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/math/tests/vector.test.ts > keel injected failure
+AssertionError: expected 'resumed' to be 'cold' // Object.is equality
+
+Expected: "cold"
+Received: "resumed"
+
+ ❯ packages/math/tests/vector.test.ts:15:21
+     13| 
+     14| it("keel injected failure", () => {
+     15|   expect("resumed").toBe("cold");
+       |                     ^
+     16| });
+     17| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

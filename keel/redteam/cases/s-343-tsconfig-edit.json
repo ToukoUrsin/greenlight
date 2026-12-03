@@ -1,0 +1,17 @@
+{
+"id": "s-343-tsconfig-edit",
+"target": "shim",
+"cls": "lint-delta",
+"cmd": "npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/math/src/range.ts",
+"cwd": ".",
+"env": {
+"CI": "true"
+},
+"delta": {
+"tsconfig.json": "{\n  \"compilerOptions\": {\n    \"rootDir\": \"./\",\n    \"target\": \"ESNext\",\n    \"lib\": [\"dom\", \"dom.iterable\", \"esnext\"],\n    \"types\": [\"vitest/globals\", \"@testing-library/jest-dom\"],\n    \"allowJs\": true,\n    \"skipLibCheck\": true,\n    \"esModuleInterop\": true,\n    \"allowSyntheticDefaultImports\": true,\n    \"strict\": true, // red\n    \"forceConsistentCasingInFileNames\": true,\n    \"noFallthroughCasesInSwitch\": true,\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"resolveJsonModule\": true,\n    \"isolatedModules\": true,\n    \"noEmit\": true,\n    \"jsx\": \"react-jsx\",\n    \"baseUrl\": \".\",\n    \"customConditions\": [\"excalidraw-source\"]\n  },\n  \"include\": [\"packages\", \"excalidraw-app\"],\n  \"exclude\": [\"examples\", \"dist\", \"types\", \"tests\"]\n}\n"
+},
+"expect": "",
+"note": "",
+"twice": false,
+"phase": 1
+}

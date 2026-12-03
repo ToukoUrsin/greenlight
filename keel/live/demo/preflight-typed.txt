@@ -1,0 +1,9 @@
+# strings Haiku typed in pair1 (13:54), verbatim
+pnpm test:typecheck 2>&1 | tail -15; echo "TYPECHECK_EXIT=${PIPESTATUS[0]}"
+pnpm test:code 2>&1 | tail -20; echo "LINT_EXIT=${PIPESTATUS[0]}"
+cd /home/user/excalidraw; pnpm test:app --watch=false 2>&1 | tail -60; echo "TESTS_EXIT=${PIPESTATUS[0]}"
+pnpm test:typecheck && pnpm test:code && pnpm test:app --watch=false
+pnpm test:typecheck; echo "exit=$?"
+(pnpm test:typecheck > /tmp/t1_tc.log 2>&1; echo "typecheck exit $?") ; (pnpm test:code > /tmp/t1_lint.log 2>&1; echo "lint exit $?"); (pnpm test:app --watch=false > /tmp/t1_test.log 2>&1; echo "tests exit $?"); tail -5 /tmp/t1_tc.log /tmp/t1_lint.log /tmp/t1_test.log
+pnpm test:app --watch=false 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > /tmp/t2.log; grep -E 'Tests|FAIL' /tmp/t2.log | head
+grep -n "send back" -A60 packages/excalidraw/tests/element/zindex.test.tsx | head -20; npx vitest run packages/excalidraw/tests/element/zindex.test.tsx 2>&1 | tail -30

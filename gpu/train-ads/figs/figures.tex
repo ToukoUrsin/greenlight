@@ -1,0 +1,66 @@
+% Figures of the ads-train lane, written by gpu/train-ads/figs.py from the round files (numbers are never typed by hand).
+% Use from paper/: copy the folder once (cp -r gpu/train-ads/figs paper/figs/ads) and \input{figs/ads/figures} or paste single blocks.
+% Every block is a normal figure environment; \adsfig is the folder as seen from paper.tex.
+\providecommand{\adsfig}{figs/ads}
+
+% --- teaser / qualitative, the one positive result ---
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\adsfig/qual_choice.jpg}
+\caption{Choosing the shot with the outcome critic, base model, no fine-tuning. Same product photo and seed in each column; frame at 2.4\,s. Top: the camera move the text critic ranks lowest (handheld). Bottom: the move it ranks highest for that photo. Numbers are the frame critic's $P(\text{performer})$ after generation. Shown are the four of twelve held-out photos with the largest gain; over all twelve the chosen moves score $+0.011$ (s.e.\ $0.004$) above handheld, ten of twelve up. In the rightmost column the printed labels degrade when the hand moves the product: the critic does not see that, the fidelity check does.}
+\label{fig:qual-choice}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\adsfig/pipeline.pdf}
+\caption{The loop. Real ads and their outcomes (1--3) feed two uses of the same signal: fine-tuning the video model (4a), judged by a gate that uses no language model (5a), and critics fitted on outcomes (4b) that choose the shot before generation (5b). Dashed: the gate's critic comes from 4b; our own ads' sales outcomes join the signal when they exist.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.8\linewidth]{\adsfig/data.pdf}
+\caption{Round 2 training data after screening.}
+\label{fig:ads-data}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\linewidth]{\adsfig/signal_where.pdf}
+\caption{Where the outcome signal is. Classifiers fitted on 1{,}146 real ad clips of 328 brands, evaluated on brands never seen in fitting. What a shot shows separates performers from non-performers a little; how it moves does not. An image-to-video adapter can only change the motion.}
+\label{fig:signal-where}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\adsfig/gate.pdf}
+\caption{The gate. Change in the outcome critic's $P(\text{performer})$ against the base model for every candidate, same input and seed. No candidate separates from zero or from the controls; the dashed line is the gap between real performers and real non-performers on the same critic.}
+\label{fig:gate}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\adsfig/qual_lora.jpg}
+\caption{Base LTX-2.3 (top) against the slider LoRA trained on real ad outcomes (bottom), same photo, prompt and seed. The LoRA changes the camera move: it pushes in less and keeps the whole product in frame (left), and pulls back less (right). The gate does not measure this as a gain ($+0.003$, s.e.\ $0.002$).}
+\label{fig:qual-lora}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.85\linewidth]{\adsfig/preference.pdf}
+\caption{Held-out preference test. For each clip of 40 unseen brands: how much a LoRA lowers the training loss against the base; AUC of that score between performers and non-performers.}
+\label{fig:preference}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\adsfig/policy.pdf}
+\caption{Shot-choice test, prediction written before generation. (a) Frame critic after generation for each move against handheld, the move the text critic ranked lowest; in brackets the text critic's score before generation. (b) Per photo.}
+\label{fig:policy}
+\end{figure}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.7\linewidth]{\adsfig/loss.pdf}
+\caption{Round 1 training loss (LTX-2.3 22B, LoRA rank 32), mean of the last 50 steps. Performer, non-performer and random-label runs are indistinguishable.}
+\label{fig:loss}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{\adsfig/caption.pdf}
+\caption{A second outcome critic on the round-3 data: 92,855 labelled short videos that 5,203 small businesses posted themselves, each labelled against the same account's median views. (a) Share of labelled videos that are the account's hits, by video length. (b) AUC inside accounts unseen in fitting (3,341 accounts with both labels; logistic regression on caption words, video length and simple counts; no frames, no language model). Organic views, not ads and not sales.}
+\label{fig:caption}
+\end{figure}

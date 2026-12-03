@@ -1,0 +1,74 @@
+793:    // (`handleForcedToolChange` keeps it in sync from then on)
+3311:    // componentDidUpdate lifecycle, then submit whichever text-editing session
+3469:  private handleForcedToolChange = (
+4251:  componentDidUpdate(prevProps: AppProps, prevState: AppState) {
+4274:    this.handleForcedToolChange(prevProps, prevState);
+5703:  setActiveTool = (
+6158:  private handleCanvasDoubleClick = (
+6402:  private handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+6801:  private handleCanvasPointerMove = (
+7495:  private handleCanvasPointerDown = (
+7928:  private handleCanvasPointerCancel = (
+7935:  private handleCanvasPointerUp = (
+10997:  private handleCanvasContextMenu = (
+    this.flowchart.handleKeyEvent(event);
+  });
+
+  setActiveTool = (
+    tool: ({ type: ToolType } | { type: "custom"; customType: string }) & {
+      locked?: boolean;
+      fromSelection?: boolean;
+    },
+    opts: {
+      keepSelection?: boolean;
+      /**
+       * When `true`, re-activating an already-active toggle tool (see
+       * `TOGGLE_TOOLS`) switches back to the previously active tool.
+       * Activation is idempotent by default; toggle tools always record the
+       * previously active tool regardless (so ESC and the next `toggle`
+       * activation can switch back to it).
+       */
+      toggle?: boolean;
+    } = {},
+  ) => {
+    const { keepSelection = false } = opts;
+
+    if (!this.isToolSupported(tool.type)) {
+      console.warn(
+        this.isInteractionEnabled()
+          ? `"${tool.type}" tool is disabled via "UIOptions.canvasActions.tools.${tool.type}"`
+          : `"${tool.type}" tool cannot be activated while the editor is non-interactive (see "interaction.enabled.tools")`,
+      );
+      return;
+    }
+
+    if (
+      this.props.activeTool &&
+      !this.isSameForcedTool(this.props.activeTool, tool)
+    ) {
+      console.warn(
+        `"${tool.type}" tool activation ignored — the active tool is controlled by the host via "props.activeTool"`,
+      );
+      return;
+    }
+
+    if (this.drawShape.hasPendingGesture()) {
+      // switching tools mid-sketch (e.g. paste resets to the selection tool)
+      // must not strand the gesture — commit it through the finalize funnel
+      // while the drawShape tool is still active
+      this.actionManager.executeAction(actionFinalize);
+    }
+
+    const isToggleTool = TOGGLE_TOOLS.includes(tool.type);
+    const toggle = opts.toggle === true && isToggleTool;
+
+    const nextActiveTool =
+      toggle && this.state.activeTool.type === tool.type
+        ? // toggle back to the tool that was active before this one
+          updateActiveTool(this.state, {
+            ...(this.state.activeTool.lastActiveTool || {
+              type: this.state.preferredSelectionTool.type,
+            }),
+            lastActiveTool: null,
+          })
+        : isToggleTool && this.state.activeTool.type !== tool.type

@@ -1,0 +1,111 @@
+                // back to the size it had before the previews, so that it
+                // doesn't keep the largest one's
+                const update = getFontPreviewRevert(
+                  container,
+                  cachedContainer,
+                  FONT_PREVIEW_CONTAINER_KEYS,
+                );
+                if (update) {
+                  app.scene.mutateElement(container, update);
+                }
+              }
+
+              if (!skipFontFaceCheck) {
+                uniqueChars = new Set([
+                  ...uniqueChars,
+                  ...Array.from(newElement.originalText),
+                ]);
+              }
+
+              elementContainerMapping.set(newElement, container);
+
+              return newElement;
+            }
+
+            return oldElement;
+          },
+          true,
+        ),
+      });
+
+      if (!hasFontMetrics) {
+        // switched before the family resolved - the line height and the
+        // dimensions come out right only once it has
+        app.fonts.repairTextOnFontLoad(
+          Array.from(elementContainerMapping.keys()),
+        );
+      }
+
+      // size is irrelevant, but necessary
+      const fontString = `10px ${getFontFamilyString({
+        fontFamily: nextFontFamily,
+      })}`;
+      // a family committed with no text selected still needs loading - an
+      // empty string makes `check` pass vacuously, so probe with a glyph
+      const chars = Array.from(uniqueChars.values()).join() || " ";
+      const fontFaceSet = (app.props.ownerDocument ?? document).fonts;
+
+      if (!currentHoveredFontFamily) {
+        // picking a font again is how one whose file failed to download is
+        // retried - its faces would fail the load below for good otherwise
+        app.fonts.instance.retryFailedFontFaces(nextFontFamily);
+      }
+
+      // WARN: `check()` can only be trusted when it says "unloaded" - Chrome
+      // reports any family whose name matches an *installed* system font as
+      // loaded, even with its web faces unloaded (i.e. anyone with Excalifont
+      // installed). A pass still gets the synchronous redraw below, but the
+      // faces get loaded regardless, repairing it if `check()` was wrong
+      const isLoaded =
+        skipFontFaceCheck || fontFaceSet.check(fontString, chars);
+      const loadedFacesBefore =
+        isLoaded && !skipFontFaceCheck
+          ? new Set(
+              Array.from(fontFaceSet).filter(
+                (fontFace) => fontFace.status === "loaded",
+              ),
+            )
+          : null;
+
+      if (isLoaded) {
+        // we either skip the check (have at least one font face loaded) or do the check and find out all the font faces have loaded
+        for (const [element, container] of elementContainerMapping) {
+          // trigger synchronous redraw
+          redrawTextBoundingBox(
+            element,
+            container,
+            app.scene,
+            app.renderEnvironment,
+          );
+        }
+      }
+
+      if (!skipFontFaceCheck) {
+        // load all font faces for the given chars and redraw elements once our font faces loaded
+        fontFaceSet
+          .load(fontString, chars)
+          .then((fontFaces) => {
+            // `check()` was right - the synchronous redraw above measured
+            // with the real faces already
+            if (
+              loadedFacesBefore &&
+              fontFaces.every((fontFace) => loadedFacesBefore.has(fontFace))
+            ) {
+              return;
+            }
+
+            if (elementContainerMapping.size) {
+              const redraw = () => {
+                for (const [element, container] of elementContainerMapping) {
+                  // use latest element state to ensure we don't have closure over an old instance in order to avoid possible race conditions (i.e. font faces load out-of-order while rapidly switching fonts)
+                  const latestElement = app.scene.getElement(element.id);
+                  const latestContainer = container
+                    ? app.scene.getElement(container.id)
+                    : null;
+
+                  if (
+                    latestElement &&
+                    isTextElement(latestElement) &&
+                    latestElement.fontFamily === nextFontFamily
+                  ) {
+                    // trigger async redraw

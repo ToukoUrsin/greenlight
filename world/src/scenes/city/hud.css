@@ -1,0 +1,23 @@
+/* The white cards over the 3D city (hud.tsx). Look: world/src/tokens.css --l-*; Touko 16:07 EET 3.12.2026. Owner: lane city. */
+.ch-root { perspective: var(--l-persp, 1800px); perspective-origin: 50% 42%; position: absolute; inset: 0; pointer-events: none; z-index: 4; color: var(--l-ink, #0B0B0C); font-family: var(--l-body, 'Inter', system-ui, sans-serif); }
+/* the slab of the light look (tokens.css, Touko 16:36: "make the decks a bit like 3d"): left of the screen, so it turns towards the centre */
+.ch-card { --ty: var(--l-tilt, 7deg); --tx: var(--l-pitch, 2deg); zoom: var(--ch-z, 1); position: absolute; left: 120px; top: 96px; padding: 40px 48px 44px; background: var(--l-bg, #fff); border-radius: var(--l-radius, 16px); box-shadow: var(--l-shadow-2), var(--l-edge); transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform;
+  animation: ch-card-in var(--l-in, 900ms cubic-bezier(.2,.8,.2,1)) both, ch-drift 9s ease-in-out .9s infinite alternate; }
+.ch-card.out { animation: ch-card-out .25s ease-in both; }
+.ch-nums { transform: translateZ(var(--l-z2, 36px)); transform-style: preserve-3d; }
+.ch-card > *, .ch-nums > * { animation: ch-in .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+.ch-card > .ch-nums { animation: none; }
+.ch-card h1 { margin: 0; font: 600 76px/1.05 var(--l-title, 'Inter Tight', system-ui, sans-serif); letter-spacing: -.035em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ch-card p { margin: 14px 0 0; font: 400 24px/1.3 var(--l-body, 'Inter', system-ui, sans-serif); color: var(--l-ink-2, #5B5F67); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ch-nums { display: flex; gap: 64px; margin-top: 40px; }
+.ch-num { display: flex; flex-direction: column; }
+.ch-num b { display: block; font: 600 128px/.95 var(--l-title, 'Inter Tight', system-ui, sans-serif); letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ch-num span { margin-top: 12px; font: 400 20px/1.2 var(--l-body, 'Inter', system-ui, sans-serif); color: var(--l-ink-2, #5B5F67); white-space: nowrap; }
+.ch-city h1 { font-size: 96px; }
+/* the legend of the ads beat: the same ink play mark as the pins of the businesses that have a video ad (pins.ts) */
+.ch-mark { display: inline-block; position: relative; width: 22px; height: 22px; margin-right: 9px; vertical-align: -4px; border-radius: 50%; background: var(--l-ink, #0B0B0C); }
+.ch-mark::after { content: ''; position: absolute; left: 8.5px; top: 6px; border: 5px solid transparent; border-left: 8px solid #fff; border-right: 0; }
+@keyframes ch-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+@keyframes ch-card-in { from { opacity: 0; transform: rotateY(calc(var(--ty) * 2)) rotateX(calc(var(--tx) * 2)) translateZ(-60px); } to { opacity: 1; transform: rotateY(var(--ty)) rotateX(var(--tx)); } }
+@keyframes ch-drift { from { transform: rotateY(var(--ty)) rotateX(var(--tx)); } to { transform: rotateY(calc(var(--ty) * .86)) rotateX(calc(var(--tx) * 1.5)); } }
+@keyframes ch-card-out { from { opacity: 1; transform: rotateY(var(--ty)) rotateX(var(--tx)); } to { opacity: 0; transform: rotateY(var(--ty)) rotateX(var(--tx)) translateY(-10px); } }

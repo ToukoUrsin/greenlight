@@ -1,0 +1,85 @@
+packages/excalidraw/data/index.ts:104:export const exportCanvas = async (
+packages/excalidraw/data/index.ts-105-  type: Omit<ExportType, "backend">,
+packages/excalidraw/data/index.ts-106-  elements: ExportedElements,
+packages/excalidraw/data/index.ts-107-  appState: AppState,
+packages/excalidraw/data/index.ts-108-  files: BinaryFiles,
+packages/excalidraw/data/index.ts-109-  {
+packages/excalidraw/data/index.ts-110-    exportPadding = DEFAULT_EXPORT_PADDING,
+packages/excalidraw/data/index.ts-111-    name = appState.name || DEFAULT_FILENAME,
+packages/excalidraw/data/index.ts-112-    fileHandle = null,
+packages/excalidraw/data/index.ts-113-    exportingFrame = null,
+packages/excalidraw/data/index.ts-114-    renderEnvironment,
+packages/excalidraw/data/index.ts-115-    fontResolvers,
+packages/excalidraw/data/index.ts-116-  }: {
+packages/excalidraw/data/index.ts-117-    exportPadding?: number;
+packages/excalidraw/data/index.ts-118-    /** filename, if applicable */
+packages/excalidraw/data/index.ts-119-    name?: string;
+packages/excalidraw/data/index.ts-120-    fileHandle?: FileSystemFileHandle | null;
+packages/excalidraw/data/index.ts-121-    exportingFrame: NonDeleted<ExcalidrawFrameLikeElement> | null;
+packages/excalidraw/data/index.ts-122-    renderEnvironment?: RenderEnvironment;
+packages/excalidraw/data/index.ts-123-    fontResolvers?: FontResolvers;
+packages/excalidraw/data/index.ts-124-  },
+packages/excalidraw/data/index.ts-125-) => {
+packages/excalidraw/data/index.ts-126-  if (elements.length === 0) {
+packages/excalidraw/data/index.ts-127-    throw new Error(t("alerts.cannotExportEmptyCanvas"));
+packages/excalidraw/data/index.ts-128-  }
+packages/excalidraw/data/index.ts-129-
+packages/excalidraw/data/index.ts-130-  const config = {
+packages/excalidraw/data/index.ts-131-    ...getExportConfigFromAppState(appState),
+packages/excalidraw/data/index.ts-132-    padding: exportPadding,
+packages/excalidraw/data/index.ts-133-    exportingFrame,
+packages/excalidraw/data/index.ts-134-    fontResolvers,
+packages/excalidraw/data/index.ts-135-  };
+packages/excalidraw/data/index.ts-136-
+packages/excalidraw/data/index.ts-137-  if (type === "svg" || type === "clipboard-svg") {
+packages/excalidraw/data/index.ts-138-    const svgPromise = exportScene({
+packages/excalidraw/data/index.ts-139-      type: "svg",
+packages/excalidraw/data/index.ts-140-      data: {
+packages/excalidraw/data/index.ts-141-        elements,
+packages/excalidraw/data/index.ts-142-        appState,
+packages/excalidraw/data/index.ts-143-        files,
+packages/excalidraw/data/index.ts-144-      },
+packages/excalidraw/data/index.ts-145-      config: {
+packages/excalidraw/data/index.ts-146-        ...config,
+packages/excalidraw/data/index.ts-147-        embedScene: appState.exportEmbedScene && type === "svg",
+packages/excalidraw/data/index.ts-148-        environment: renderEnvironment,
+packages/excalidraw/data/index.ts-149-      },
+packages/excalidraw/data/index.ts-150-    });
+packages/excalidraw/data/index.ts-151-
+packages/excalidraw/data/index.ts-152-    if (type !== "svg") {
+packages/excalidraw/data/index.ts-153-      return fileSave(
+packages/excalidraw/data/index.ts-154-        svgPromise.then((svg) => {
+packages/excalidraw/data/index.ts-155-          // adding SVG preamble so that older software parse the SVG file
+packages/excalidraw/data/index.ts-156-          // properly
+packages/excalidraw/data/index.ts-157-          return new Blob([SVG_DOCUMENT_PREAMBLE + serializeSvg(svg)], {
+packages/excalidraw/data/index.ts-158-            type: MIME_TYPES.svg,
+packages/excalidraw/data/index.ts-159-          });
+packages/excalidraw/data/index.ts-160-        }),
+packages/excalidraw/data/index.ts-161-        {
+packages/excalidraw/data/index.ts-162-          description: "Export to SVG",
+packages/excalidraw/data/index.ts-163-          name,
+packages/excalidraw/data/index.ts-164-          extension: appState.exportEmbedScene ? "excalidraw.svg" : "svg",
+----
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md
+Dockerfile
+LICENSE
+README.md
+crowdin.yml
+dev-docs
+docker-compose.yml
+examples
+excalidraw-app
+firebase-project
+node_modules
+package.json
+packages
+pnpm-lock.yaml
+pnpm-workspace.yaml
+public
+scripts
+setupTests.ts
+tsconfig.json
+vercel.json
+vitest.config.mts

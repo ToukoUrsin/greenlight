@@ -1,0 +1,146 @@
+     79|
+     80|       const { title, labels, series } = (
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > tryParseCells > Uses the second column as the label if it is not a number
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/charts.test.ts:111:25
+    109|       const result = tryParseCells(spreadsheet);
+    110|
+    111|       expect(result.ok).toBe(true);
+       |                         ^
+    112|
+    113|       const { title, labels, series } = (
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  packages/excalidraw/charts.test.ts > charts > tryParseCells > treats the first column as labels if both columns are numbers
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/charts.test.ts:144:25
+    142|       const result = tryParseCells(spreadsheet);
+    143|
+    144|       expect(result.ok).toBe(true);
+       |                         ^
+    145|
+    146|       const { title, labels, series } = (
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  packages/excalidraw/tests/charts.test.tsx > tryParseSpreadsheet > works for numbers with comma in them
+Error: Snapshot `tryParseSpreadsheet > works for numbers with comma in them 1` mismatched
+
+- Expected
++ Received
+
+  {
+-   "data": {
+-     "labels": [
+-       "Week 1",
+-       "Week 2",
+-       "Week 3",
+-     ],
+-     "series": [
+-       {
+-         "title": "Users",
+-         "values": [
+-           814,
+-           10301,
+-           4264,
+-         ],
+-       },
+-     ],
+-     "title": "Users",
+-   },
+-   "ok": true,
++   "ok": false,
++   "reason": "Value is not numeric",
+  }
+
+ ❯ packages/excalidraw/tests/charts.test.tsx:11:20
+      9| Week 3${"\t"}4,264`,
+     10|     );
+     11|     expect(result).toMatchSnapshot();
+       |                    ^
+     12|   });
+     13|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  packages/excalidraw/tests/charts.test.tsx > tryParseSpreadsheet > prefers tab over comma/semicolon when tabs produce multiple columns
+AssertionError: expected { ok: false, …(1) } to deeply equal { ok: true, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "data": {
+-     "labels": [
+-       "A",
+-       "B",
+-     ],
+-     "series": [
+-       {
+-         "title": "Value",
+-         "values": [
+-           10,
+-           20,
+-         ],
+-       },
+-     ],
+-     "title": "Value",
+-   },
+-   "ok": true,
++   "ok": false,
++   "reason": "Value is not numeric",
+  }
+
+ ❯ packages/excalidraw/tests/charts.test.tsx:155:20
+    153|     );
+    154|
+    155|     expect(result).toEqual({
+       |                    ^
+    156|       ok: true,
+    157|       data: {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  packages/excalidraw/tests/clipboard.test.tsx > paste routing > should open the charts dialog for a pasted spreadsheet
+AssertionError: expected undefined to be 'charts' // Object.is equality
+
+- Expected:
+"charts"
+
++ Received:
+undefined
+
+ ❯ packages/excalidraw/tests/clipboard.test.tsx:1268:40
+    1266|     pasteWithCtrlCmdV("time\tvalue\n1\t10\n2\t20\n3\t30");
+    1267|     await waitFor(() => {
+    1268|       expect(h.state.openDialog?.name).toBe("charts");
+       |                                        ^
+    1269|     });
+    1270|     expect(h.elements.length).toBe(0);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+  Snapshots  1 failed
+ Test Files  3 failed | 158 passed (161)
+      Tests  6 failed | 2964 passed | 47 skipped | 1 todo (3018)

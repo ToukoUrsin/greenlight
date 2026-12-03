@@ -1,0 +1,41 @@
+244:  it("shows 'Ungroup selection' in context menu for group inside selected elements", () => {
+245-    UI.clickTool("rectangle");
+246-    mouse.down(10, 10);
+247-    mouse.up(10, 10);
+248-
+249-    UI.clickTool("rectangle");
+250-    mouse.down(12, -10);
+251-    mouse.up(10, 10);
+252-
+253-    mouse.reset();
+254-    mouse.click(10, 10);
+255-    Keyboard.withModifierKeys({ shift: true }, () => {
+256-      mouse.click(22, 0);
+257-    });
+258-
+259-    Keyboard.withModifierKeys({ ctrl: true }, () => {
+260-      Keyboard.keyPress(KEYS.G);
+261-    });
+262-
+263-    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+264-      button: 2,
+265-      clientX: 3,
+266-      clientY: 3,
+267-    });
+268-
+269-    const contextMenu = UI.queryContextMenu();
+270-    const contextMenuOptions =
+271-      contextMenu?.querySelectorAll(".context-menu li");
+272-    const expectedContextMenuItems: ActionName[] = [
+273-      "cut",
+274-      "copy",
+275-      "paste",
+276-      "wrapSelectionInFrame",
+277-      "copyStyles",
+278-      "pasteStyles",
+279-      "deleteSelectedElements",
+280-      "copyElementLink",
+281-      "ungroup",
+282-      "addToLibrary",
+283-      "flipHorizontal",
+284-      "flipVertical",

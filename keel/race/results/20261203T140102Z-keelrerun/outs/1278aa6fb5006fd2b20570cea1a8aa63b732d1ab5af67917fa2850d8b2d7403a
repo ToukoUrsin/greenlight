@@ -1,0 +1,32 @@
+29:      if (element.groupIds.includes(groupId)) {
+74:  element.groupIds
+103:    let groupIds = element.groupIds;
+105:      const indexOfEditingGroup = groupIds.indexOf(appState.editingGroupId);
+107:        groupIds = groupIds.slice(0, indexOfEditingGroup);
+110:    if (groupIds.length > 0) {
+111:      const groupId = groupIds[groupIds.length - 1];
+136:    editingGroupId: element.groupIds.length ? element.groupIds[0] : null,
+145:  element.groupIds.includes(groupId);
+167:) => element.groupIds.find((groupId) => selectedGroupIds[groupId]);
+170:  prevGroupIds: ExcalidrawElement["groupIds"],
+175:  const groupIds = [...prevGroupIds];
+177:    ? groupIds.indexOf(editingGroupId)
+180:    positionOfEditingGroupId > -1 ? positionOfEditingGroupId : groupIds.length;
+181:  groupIds.splice(positionToInsert, 0, newGroupId);
+182:  return groupIds;
+186:  groupIds: ExcalidrawElement["groupIds"],
+188:) => groupIds.filter((groupId) => !selectedGroupIds[groupId]);
+199:      element.groupIds.length === 0
+201:        : element.groupIds[element.groupIds.length - 1];
+226:    for (const groupId of element.groupIds ?? []) {
+237:  const allGroups = elements.flatMap((element) => element.groupIds);
+252:  return element.groupIds.length > 0;
+256:  groupIds: ExcalidrawElement["groupIds"],
+260:  const copy = [...groupIds];
+262:    ? groupIds.indexOf(editingGroupId)
+265:    positionOfEditingGroupId > -1 ? positionOfEditingGroupId : groupIds.length;
+305:        ? element.groupIds.indexOf(selectedGroupId) - 1
+306:        : element.groupIds.indexOf(selectedGroupId);
+312:          : `${element.groupIds[keyIndex]}_group`;
+----
+packages/element/src/groups.ts:125:export const editGroupForSelectedElement = <

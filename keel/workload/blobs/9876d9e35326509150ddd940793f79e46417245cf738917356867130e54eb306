@@ -1,0 +1,65 @@
+    });
+    const contextMenu = document.querySelector(".context-menu");
+    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+      button: 2,
+      clientX: midpoint[0],
+      clientY: midpoint[1],
+    });
+
+    expect(() =>
+      fireEvent.click(queryByText(contextMenu as HTMLElement, "Edit arrow")!),
+    ).not.toThrow();
+
+    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+    expect(h.state.selectedLinearElement?.elementId).toEqual(updatedArrow.id);
+  });
+
+  it("should enter line editor via enter (line)", () => {
+    createTwoPointerLinearElement("line");
+    expect(h.state.selectedLinearElement?.isEditing).toBe(false);
+
+    mouse.clickAt(midpoint[0], midpoint[1]);
+    Keyboard.keyPress(KEYS.ENTER);
+    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+    expect(h.state.selectedLinearElement?.elementId).toEqual(h.elements[0].id);
+  });
+
+  beforeEach(async () => {
+    unmountComponent();
+    localStorage.clear();
+    renderInteractiveScene.mockClear();
+    renderStaticScene.mockClear();
+    reseed(7);
+    const comp = await render(<Excalidraw handleKeyboardGlobally={true} />);
+    h.state.width = 1000;
+    h.state.height = 1000;
+    container = comp.container;
+    interactiveCanvas = container.querySelector("canvas.interactive")!;
+  });
+
+  const p1 = pointFrom<GlobalPoint>(20, 20);
+  const p2 = pointFrom<GlobalPoint>(60, 20);
+  const midpoint = pointCenter<GlobalPoint>(p1, p2);
+  const delta = 50;
+  const mouse = new Pointer("mouse");
+
+  const createTwoPointerLinearElement = (
+    type: ExcalidrawLinearElement["type"],
+    roundness: ExcalidrawElement["roundness"] = null,
+    roughness: ExcalidrawLinearElement["roughness"] = 0,
+  ) => {
+    const line = API.createElement({
+      x: p1[0],
+      y: p1[1],
+      width: p2[0] - p1[0],
+      height: 0,
+      type,
+      roughness,
+      points: [pointFrom(0, 0), pointFrom(p2[0] - p1[0], p2[1] - p1[1])],
+      roundness,
+    });
+    API.setElements([line]);
+
+    mouse.clickAt(p1[0], p1[1]);
+    return line;
+  };

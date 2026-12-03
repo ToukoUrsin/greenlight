@@ -1,0 +1,27 @@
+ RUN  v3.0.6 /work/ws/cb010ecbb5af/excalidraw
+ ✓ packages/excalidraw/tests/element/zindex.test.tsx (20 tests) <D>
+ ❯ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests | 1 failed) <D>
+   × Test <DropdownMenu/> > closes on Escape <D>
+     → expected 'canvas' to be null // Object.is equality
+   ✓ Test <DropdownMenu/> > closes main menu on outside pointer and touch events after reopening
+   ✓ Test <DropdownMenu/> > closes more tools on outside pointer and touch events after reopening
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx > Test <DropdownMenu/> > closes on Escape
+AssertionError: expected 'canvas' to be null // Object.is equality
+- Expected:
+null
++ Received:
+"canvas"
+ ❯ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx:25:39
+     23|     await waitFor(() => {
+     24|       Keyboard.keyDown(KEYS.ESCAPE);
+     25|       expect(window.h.state.openMenu).toBe(null);
+       |                                       ^
+     26|     });
+     27|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 22 passed (23)

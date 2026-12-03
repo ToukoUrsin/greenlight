@@ -1,0 +1,103 @@
+        batchedData.refreshCache?.(
+          batchedData.currentHoveredFontFamily ?? null,
+        );
+
+        // a refresh deferred while a hover preview was live (see
+        // `refreshCachedElements`) runs now that it cleared: the hover-leave
+        // reset just restored pre-load geometry, so redraw with the (by now
+        // loaded) faces first, then re-snapshot
+        if (
+          pendingRefreshRef.current &&
+          batchedData.currentHoveredFontFamily === null
+        ) {
+          pendingRefreshRef.current = false;
+
+          if (cachedElementsRef.current.size) {
+            // keep the repair out of the next action's undo delta. NOT via
+            // `runSceneRepair`: a hover-clear can't coincide with a gesture,
+            // and the re-snapshot below must follow synchronously
+            app.fonts.instance.onBeforeSceneMutation();
+
+            for (const id of cachedElementsRef.current.keys()) {
+              const element = app.scene.getElement(id);
+              if (element && isTextElement(element)) {
+                redrawTextBoundingBox(
+                  element,
+                  app.scene.getContainerElement(element),
+                  app.scene,
+                  app.renderEnvironment,
+                );
+              }
+            }
+          }
+
+          refreshCachedElements(null);
+        }
+
+        // reset the data after we've used the data
+        setBatchedData({});
+      }
+      // call update only on internal state changes
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [batchedData]);
+
+    useEffect(() => {
+      isUnmounted.current = false;
+
+      return () => {
+        isUnmounted.current = true;
+      };
+    }, []);
+
+----
+                  app.state,
+                  {
+                    includeBoundTextElement: true,
+                  },
+                );
+
+                for (const element of selectedElements) {
+                  cachedElementsRef.current.set(
+                    element.id,
+                    newElementWith(element, {}, true),
+                  );
+                }
+              }
+
+              setBatchedData((data) => ({
+                ...data,
+                openPopup: "fontFamily",
+              }));
+            } else {
+              setBatchedData(getResetData());
+
+              // Refocus text editor when font picker closes if we were editing text
+              if (
+                getStylesPanelInfo(app).isCompact &&
+                app.state.editingTextElement
+              ) {
+                restoreCaretPosition(null, app.ownerDocument); // Just refocus without saved position
+              }
+            }
+          }}
+        />
+      </>
+    );
+  },
+});
+
+export const actionChangeTextAlign = register<TextAlign>({
+  name: "changeTextAlign",
+  label: "Change text alignment",
+  trackEvent: false,
+  perform: (elements, appState, value, app) => {
+    return {
+      elements: changeProperty(
+        elements,
+        appState,
+        (oldElement) => {
+          if (isTextElement(oldElement)) {
+            const newElement: ExcalidrawTextElement = newElementWith(
+              oldElement,
+              { textAlign: value },
+            );

@@ -1,0 +1,77 @@
+const getGlobalPoint = (
+  arrow: ExcalidrawElbowArrowElement,
+  startOrEnd: "start" | "end",
+  fixedPointRatio: [number, number] | undefined | null,
+  initialPoint: GlobalPoint,
+  zoom: ElementsState["zoom"],
+  element?: ExcalidrawBindableElement | null,
+  elementsMap?: ElementsMap,
+  isDragging?: boolean,
+  isBindingEnabled = true,
+  isMidpointSnappingEnabled = true,
+): GlobalPoint => {
+  if (isDragging) {
+    if (isBindingEnabled && element && elementsMap) {
+      return bindPointToSnapToElementOutline(
+        arrow,
+        element,
+        startOrEnd,
+        elementsMap,
+        zoom,
+        undefined,
+        isMidpointSnappingEnabled,
+      );
+    }
+
+    return initialPoint;
+  }
+
+  if (element) {
+    return getGlobalFixedPointForBindableElement(
+      fixedPointRatio || [0, 0],
+      element,
+      elementsMap ?? arrayToMap([element]),
+    );
+  }
+
+  return initialPoint;
+};
+
+const getBindPointHeading = (
+  p: GlobalPoint,
+  otherPoint: GlobalPoint,
+  hoveredElement: ExcalidrawBindableElement | null | undefined,
+  elementsMap: ElementsMap,
+  zoom?: ElementsState["zoom"],
+): Heading =>
+  getHeadingForElbowArrowSnap(
+    p,
+    otherPoint,
+    hoveredElement,
+    hoveredElement &&
+      aabbForElement(
+        hoveredElement,
+        elementsMap,
+        Array(4).fill(distanceToElement(hoveredElement, elementsMap, p)) as [
+          number,
+          number,
+          number,
+          number,
+        ],
+      ),
+    p,
+    elementsMap,
+    zoom,
+  );
+
+const getHoveredElement = (
+  origPoint: GlobalPoint,
+  elementsMap: NonDeletedSceneElementsMap,
+  elements: readonly Ordered<NonDeletedExcalidrawElement>[],
+  zoom: ElementsState["zoom"],
+) => {
+  return getHoveredElementForBinding(origPoint, elements, elementsMap, zoom);
+};
+
+const gridAddressesEqual = (a: GridAddress, b: GridAddress): boolean =>
+  a[0] === b[0] && a[1] === b[1];

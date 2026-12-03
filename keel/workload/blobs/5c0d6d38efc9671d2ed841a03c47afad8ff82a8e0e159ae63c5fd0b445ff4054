@@ -1,0 +1,75 @@
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it > a collaborator editing the same text > shows their edits while the window is away, until the next keystroke
+AssertionError: expected 'hello A' to be 'hello AB' // Object.is equality
+
+Expected: "hello AB"
+Received: "hello A"
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx:135:28
+    133|
+    134|       remoteEdit("hello AB");
+    135|       expect(editor.value).toBe("hello AB");
+       |                            ^
+    136|       remoteEdit("hello ABB");
+    137|       expect(editor.value).toBe("hello ABB");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  packages/excalidraw/tests/data/reconcile.test.ts > elements reconciliation > reconcileElements()
+AssertionError: remote reconciliation: expected [ 'A', 'B', 'C' ] to deeply equal [ 'B', 'A', 'C' ]
+
+- Expected
++ Received
+
+  [
+-   "B",
+    "A",
++   "B",
+    "C",
+  ]
+
+ ❯ test packages/excalidraw/tests/data/reconcile.test.ts:91:10
+     89|     new Set([...reconciledIndices]).size,
+     90|   ); // expect no duplicated indices
+     91|   assert.deepEqual(
+       |          ^
+     92|     reconciledIds,
+     93|     target.map((uid) => {
+ ❯ packages/excalidraw/tests/data/reconcile.test.ts:156:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  packages/excalidraw/tests/data/reconcile.test.ts > elements reconciliation > takes a newer remote copy of the text being edited
+AssertionError: expected [ { id: 'A', version: 2, …(3) } ] to deeply equal [ { id: 'A', version: 3, …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "id": "A",
+      "index": "a0",
+      "updated": 1,
+-     "version": 3,
+-     "versionNonce": 608566851,
++     "version": 2,
++     "versionNonce": 216091299,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/data/reconcile.test.ts:317:24
+    315|       { editingTextElement: local } as unknown as AppState,
+    316|     );
+    317|     expect(reconciled).toEqual([remote]);
+       |                        ^
+    318|     expect(reconciled[0]).not.toBe(local);
+    319|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+ Test Files  4 failed | 157 passed (161)
+      Tests  7 failed | 2963 passed | 47 skipped | 1 todo (3018)

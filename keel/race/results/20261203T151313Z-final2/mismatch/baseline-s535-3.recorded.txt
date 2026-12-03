@@ -1,0 +1,109 @@
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/src/appEventBus.test.ts (4 tests) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/element/tests/sizeHelpers.test.ts (7 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/TTDDialog/common.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Trans.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/hoc/withInternalFallback.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/mermaid.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/distribute.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/groups.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/element/typeChecks.test.ts (5 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/eyeDropper.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > drag-sizing > does not let the drag run back over the arrow
+AssertionError: expected Infinity to be close to 306, received difference is Infinity, but expected 0.5
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:546:22
+    544|       // treated as no drag at all — the text keeps autogrowing
+    545|       expect(text.autoResize).toBe(true);
+    546|       expect(text.x).toBeCloseTo(306, 0);
+       |                      ^
+    547|     });
+    548|
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > drag-sizing > keeps a centred text centred on the anchor
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:532:31
+    530|
+    531|       const text = getText();
+    532|       expect(text.autoResize).toBe(false);
+       |                               ^
+    533|       expect(text.textAlign).toBe("center");
+    534|       expect(text.x + text.width / 2).toBeCloseTo(300, 0);
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > drag-sizing > leaves the arrow endpoint where it was
+AssertionError: expected Infinity to be close to 300, received difference is Infinity, but expected 0.05
+ ❯ expectPointsClose packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:75:21
+     73|   expected: readonly [number, number],
+     74| ) => {
+     75|   expect(actual[0]).toBeCloseTo(expected[0], 1);
+       |                     ^
+     76|   expect(actual[1]).toBeCloseTo(expected[1], 1);
+     77| };
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:630:7
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > drag-sizing > sets a fixed width without moving the anchor (left-bound)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:507:31
+    505|
+    506|       const text = getText();
+    507|       expect(text.autoResize).toBe(false);
+       |                               ^
+    508|       expect(text.textAlign).toBe("left");
+    509|       // left edge is the anchor and must be untouched by the drag
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  4 failed | 2966 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

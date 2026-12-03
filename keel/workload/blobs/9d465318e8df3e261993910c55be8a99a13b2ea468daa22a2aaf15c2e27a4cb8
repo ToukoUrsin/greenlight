@@ -1,0 +1,76 @@
+          ? frameToolIcon
+          : embeddableToolSelected
+          ? EmbedIcon
+          : isFullStylesPanel && drawShapeToolSelected
+          ? drawShapeToolIcon
+          : laserToolSelected && !app.props.isCollaborating
+          ? laserPointerToolIcon
+          : lassoToolSelected
+          ? LassoIcon
+          : bucketFillToolSelected
+          ? bucketFillIcon
+          : DotsIcon}
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content
+        onClickOutside={() => setIsExtraToolsMenuOpen(false)}
+        onSelect={() => setIsExtraToolsMenuOpen(false)}
+        className="App-toolbar__extra-tools-dropdown"
+      >
+        {foldedTools.map((type) => (
+          <DropdownMenu.Item
+            key={type}
+            onSelect={() => {
+              if (app.state.activeTool.type !== type) {
+                trackEvent("toolbar", type, "ui");
+                app.setActiveTool({ type });
+              }
+            }}
+            icon={<>{TOOLS[type].icon}</>}
+            shortcut={getToolLetter(type) || TOOLS[type].numericKey}
+            data-testid={`toolbar-${type}`}
+            selected={activeTool.type === type}
+            disabled={isToolButtonDisabled(app, type)}
+          >
+            {t(`toolBar.${type}`)}
+          </DropdownMenu.Item>
+        ))}
+        {foldedTools.length > 0 && <DropdownMenu.Separator />}
+        {UIOptions.tools?.image !== false && (
+          <DropdownMenu.Item
+            onSelect={() => app.setActiveTool({ type: "image" })}
+            icon={ImageIcon}
+----
+    activeTool,
+    hideKeyBinding,
+    hideShortcut,
+  }: ToolButtonComponentProps) => {
+    const label = capitalizeString(t(`toolBar.${type}`));
+    const shortcut = hideShortcut ? null : getToolShortcut(shortcutType);
+
+    return (
+      <IconButton
+        className={clsx({ fillable: config.fillable })}
+        type="toggle"
+        icon={config.icon}
+        checked={activeTool.type === type}
+        disabled={isToolButtonDisabled(app, type)}
+        title={shortcut ? `${label} — ${shortcut}` : label}
+        keyBindingLabel={
+          hideKeyBinding || hideShortcut
+            ? undefined
+            : getToolLetter(shortcutType) || TOOLS[shortcutType].numericKey
+        }
+        aria-label={label}
+        aria-keyshortcuts={shortcut ?? undefined}
+        data-testid={`toolbar-${type}`}
+        onPointerDown={(event) => {
+          // a draggable tool can be dragged out onto the canvas; a press that
+          // stays put is still a click (`onSelect`)
+          app.toolDrag.handleButtonPointerDown(type, event.nativeEvent);
+        }}
+        onSelect={({ pointerType }) => {
+          if (!app.state.penDetected && pointerType === "pen") {
+            app.togglePenMode(true);
+----
+packages/excalidraw/components/MobileMenu.tsx:12:import { MobileToolbar } from "./MobileToolbar";
+packages/excalidraw/components/MobileMenu.tsx:128:    return <MobileToolbar app={app} setAppState={setAppState} />;

@@ -1,0 +1,61 @@
+156:export function ellipseSegmentInterceptPoints<
+157-  Point extends GlobalPoint | LocalPoint,
+158->(e: Readonly<Ellipse<Point>>, s: Readonly<LineSegment<Point>>): Point[] {
+159-  const rx = e.halfWidth;
+160-  const ry = e.halfHeight;
+161-
+162-  const dir = vectorFromPoint(s[1], s[0]);
+163-  const diff = vector(s[0][0] - e.center[0], s[0][1] - e.center[1]);
+164-  const mDir = vector(dir[0] / (rx * rx), dir[1] / (ry * ry));
+165-  const mDiff = vector(diff[0] / (rx * rx), diff[1] / (ry * ry));
+166-
+167-  const a = vectorDot(dir, mDir);
+168-  const b = vectorDot(dir, mDiff);
+169-  const c = vectorDot(diff, mDiff) - 1.0;
+170-  const d = b * b - a * c;
+171-
+172-  const intersections: Point[] = [];
+173-
+174-  if (d > 0) {
+175-    const t_a = (-b - Math.sqrt(d)) / a;
+176-    const t_b = (-b + Math.sqrt(d)) / a;
+177-
+178-    if (0 <= t_a && t_a <= 1) {
+179-      intersections.push(
+180-        pointFrom(
+181-          s[0][0] + (s[1][0] - s[0][0]) * t_a,
+182-          s[0][1] + (s[1][1] - s[0][1]) * t_a,
+183-        ),
+184-      );
+185-    }
+186-
+187-    if (0 <= t_b && t_b <= 1) {
+188-      intersections.push(
+189-        pointFrom(
+190-          s[0][0] + (s[1][0] - s[0][0]) * t_b,
+191-          s[0][1] + (s[1][1] - s[0][1]) * t_b,
+192-        ),
+193-      );
+194-    }
+195-  } else if (d === 0) {
+196-    const t = -b / a;
+197-    if (0 <= t && t <= 1) {
+198-      intersections.push(
+199-        pointFrom(
+200-          s[0][0] + (s[1][0] - s[0][0]) * t,
+201-          s[0][1] + (s[1][1] - s[0][1]) * t,
+202-        ),
+203-      );
+204-    }
+205-  }
+206-
+207-  return intersections;
+208-}
+209-
+210-export function ellipseLineIntersectionPoints<
+211-  Point extends GlobalPoint | LocalPoint,
+212->(
+213-  { center, halfWidth, halfHeight }: Ellipse<Point>,
+214-  [g, h]: Line<Point>,
+215-): Point[] {
+216-  const [cx, cy] = center;

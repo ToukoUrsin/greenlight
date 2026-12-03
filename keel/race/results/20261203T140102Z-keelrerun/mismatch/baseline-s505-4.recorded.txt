@@ -1,0 +1,48 @@
+ RUN  v3.0.6 /bulk2/runs/arctichack/wl/ws/s505-1549acd9/excalidraw
+
+ ❯ packages/math/tests/polygon.test.ts (11 tests | 2 failed) <D>
+   ✓ polygonArea > measures a polygon, whichever way it winds
+   ✓ polygonArea > ignores a repeated closing vertex
+   ✓ polygonArea > reports the winding direction in the sign
+   ✓ convexHull > drops the points inside the hull
+   ✓ convexHull > drops collinear points
+   ✓ convexHull > wraps a point cloud whatever order it arrives in
+   ✓ convexHull > returns degenerate input as-is
+   × simplifyConvexPolygon > keeps the corners of a polygon and drops the wobble along its sides <D>
+     → expected [ [ -0.2, 5 ], [ +0, +0 ], …(6) ] to have a length of 4 but got 8
+   × simplifyConvexPolygon > spreads an ellipse's turn over many corners <D>
+     → expected 64 to be less than or equal to 15
+   ✓ simplifyConvexPolygon > does not depend on where the hull happens to start
+   ✓ simplifyConvexPolygon > returns degenerate input as-is
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/math/tests/polygon.test.ts > simplifyConvexPolygon > keeps the corners of a polygon and drops the wobble along its sides
+AssertionError: expected [ [ -0.2, 5 ], [ +0, +0 ], …(6) ] to have a length of 4 but got 8
+
+- Expected
++ Received
+
+- 4
++ 8
+
+ ❯ packages/math/tests/polygon.test.ts:88:65
+     86|     ]);
+     87|
+     88|     expect(simplifyConvexPolygon(wobbly, (25 * Math.PI) / 180)).toHave…
+       |                                                                 ^
+     89|   });
+     90|
+
+ FAIL  packages/math/tests/polygon.test.ts > simplifyConvexPolygon > spreads an ellipse's turn over many corners
+AssertionError: expected 64 to be less than or equal to 15
+ ❯ packages/math/tests/polygon.test.ts:99:28
+     97|     // A full turn is 360°, emitted in ~25° steps.
+     98|     expect(corners.length).toBeGreaterThan(10);
+     99|     expect(corners.length).toBeLessThanOrEqual(15);
+       |                            ^
+    100|   });
+    101|
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)

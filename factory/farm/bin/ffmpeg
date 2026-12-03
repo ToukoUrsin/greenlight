@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# farm lane: drop-in "ffmpeg": encodes (libx264/libx265/libvpx/prores) run on the farm, everything else (probes, null outputs, pipes) stays local.
+case " $* " in *" -f null "*|*" pipe:"*|*" - ") exec /usr/bin/ffmpeg "$@";; esac
+case " $* " in *libx264*|*libx265*|*libvpx*|*prores*) GL_FARM_QUIET=1 exec bun /home/ubuntu/work/arctichack/factory/farm.ts ffmpeg -- "$@";; esac
+exec /usr/bin/ffmpeg "$@"

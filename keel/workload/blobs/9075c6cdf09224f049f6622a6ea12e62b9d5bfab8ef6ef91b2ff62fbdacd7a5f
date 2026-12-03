@@ -1,0 +1,84 @@
+  return pointFrom((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+}
+
+/**
+ * Calculate the distance between two points.
+ *
+ * @param a First point
+ * @param b Second point
+ * @returns The euclidean distance between the two points.
+ */
+export function pointDistance<P extends LocalPoint | GlobalPoint>(
+  a: P,
+  b: P,
+): number {
+  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+}
+
+/**
+ * Calculate the squared distance between two points.
+ *
+ * Note: Use this if you only compare distances, it saves a square root.
+----
+  );
+  const holes = islandCandidates.filter(
+    (hole) =>
+      !islandCandidates.some(
+        (other) =>
+          other !== hole &&
+          polygonIncludesPointNonZero(hole.ring[0], other.ring),
+      ),
+  );
+
+  return { face: selected, holes };
+};
+
+// -----------------------------------------------------------------------------
+// simplification
+// -----------------------------------------------------------------------------
+
+const dedupeConsecutive = (pts: GlobalPoint[], eps: number): GlobalPoint[] => {
+  const out: GlobalPoint[] = [];
+  for (const p of pts) {
+    if (out.length !== 0 || pointDistance(out[out.length - 1], p) >= eps) {
+      out.push(p);
+    }
+  }
+  while (out.length > 1 && pointDistance(out[0], out[out.length - 1]) < eps) {
+    out.pop();
+  }
+  return out;
+};
+
+const removeCollinear = (
+----
+packages/math/src/curve.ts:253:    const d = pointDistance(p, bezierEquation(c, step / maxSteps));
+packages/math/src/curve.ts:263:    pointDistance(p, bezierEquation(c, t)),
+packages/math/src/curve.ts:297:  return pointDistance(p, curveClosestPoint(c, p, tolerance));
+packages/math/src/segment.ts:123:  return pointDistance(
+packages/math/src/ellipse.ts:149:  return pointDistance(pointFromVector(translatedPoint), pointFrom(minX, minY));
+packages/excalidraw/viewport.ts:384:    const distance = pointDistance(
+packages/element/src/arrowEndpointText.ts:111:        pointDistance(scenePointer, point) * zoom.value <
+packages/excalidraw/components/App.arrowText.ts:213:      pointDistance(
+packages/element/src/bucketFill.ts:227:  pointDistance(s[0], s[1]);
+packages/element/src/bucketFill.ts:289:    return pointDistance(p, a);
+packages/element/src/bucketFill.ts:459:        pointDistance(pointAtParam(a, b, t0), pointAtParam(a, b, t1)) >= eps,
+packages/element/src/bucketFill.ts:491:            if (pointDistance(this.nodes[idx], p) <= this.eps) {
+packages/element/src/bucketFill.ts:907:    if (pointDistance(store.nodes[u], store.nodes[v]) < eps) {
+packages/element/src/bucketFill.ts:1035:        const distance = pointDistance(p, store.nodes[n]);
+packages/element/src/bucketFill.ts:1320:    if (out.length !== 0 || pointDistance(out[out.length - 1], p) >= eps) {
+packages/element/src/bucketFill.ts:1324:  while (out.length > 1 && pointDistance(out[0], out[out.length - 1]) < eps) {
+packages/element/src/bucketFill.ts:1405:      const distance = pointDistance(ring[i], oriented[j]);
+packages/element/src/bucketFill.ts:1548:        if (pointDistance(first, last) >= options.snapEpsilon) {
+packages/excalidraw/components/App.tsx:1541:    const draggedDistance = pointDistance(
+packages/excalidraw/components/App.tsx:4529:      const distance = pointDistance(
+packages/excalidraw/components/App.tsx:6151:      pointDistance(
+packages/excalidraw/components/App.tsx:6458:    const draggedDistance = pointDistance(
+packages/excalidraw/components/App.tsx:7011:          pointDistance(
+packages/excalidraw/components/App.tsx:7052:        pointDistance(
+packages/excalidraw/components/App.tsx:8543:        pointDistance(
+packages/excalidraw/components/App.tsx:9750:          pointDistance(
+packages/excalidraw/components/App.tsx:10117:        const draggedDistance = pointDistance(
+packages/excalidraw/renderer/interactiveScene.ts:488:            pointDistance(a, pointerCoords) <= pointDistance(b, pointerCoords)
+packages/excalidraw/renderer/interactiveScene.ts:493:          closest && pointDistance(closest, pointerCoords) <= threshold * 2
+packages/element/src/arrows/focus.ts:75:      pointDistance(focusPoint, associatedArrowPoint) <

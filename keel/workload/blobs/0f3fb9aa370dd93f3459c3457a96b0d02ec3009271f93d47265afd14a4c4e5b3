@@ -1,0 +1,71 @@
+40:export const mutateElement = <TElement extends Mutable<ExcalidrawElement>>(
+41-  element: TElement,
+42-  elementsMap: ElementsMap,
+43-  updates: ElementUpdate<TElement>,
+44-  options?: {
+45-    isDragging?: boolean;
+46-    isBindingEnabled?: boolean;
+47-    isMidpointSnappingEnabled?: boolean;
+48-    startInside?: boolean;
+49-    endInside?: boolean;
+50-  },
+51-) => {
+52-  let didChange = false;
+53-
+54-  // casting to any because can't use `in` operator
+55-  // (see https://github.com/microsoft/TypeScript/issues/21732)
+56-  const { points, fixedSegments, fileId } = updates as any;
+57-
+58-  if (
+59-    isElbowArrow(element) &&
+60-    (Object.keys(updates).length === 0 || // normalization case
+61-      typeof points !== "undefined" || // repositioning
+62-      typeof fixedSegments !== "undefined") // segment fixing
+63-  ) {
+64-    updates = {
+65-      ...updates,
+66-      angle: 0 as Radians,
+67-      ...updateElbowArrowPoints(
+68-        {
+69-          ...(element as ExcalidrawElbowArrowElement),
+70-          x: updates.x ?? element.x,
+71-          y: updates.y ?? element.y,
+72-        },
+73-        elementsMap as NonDeletedSceneElementsMap,
+74-        updates as ElementUpdate<ExcalidrawElbowArrowElement>,
+75-        options,
+76-      ),
+77-    };
+78-  } else if (typeof points !== "undefined") {
+79-    updates = { ...getSizeFromPoints(points), ...updates };
+80-  }
+81-
+82-  for (const key in updates) {
+83-    const value = (updates as any)[key];
+84-    if (typeof value !== "undefined") {
+85-      if (
+86-        (element as any)[key] === value &&
+87-        // if object, always update because its attrs could have changed
+88-        // (except for specific keys we handle below)
+89-        (typeof value !== "object" ||
+90-          value === null ||
+91-          key === "groupIds" ||
+92-          key === "scale")
+93-      ) {
+94-        continue;
+95-      }
+96-
+97-      if (key === "scale") {
+98-        const prevScale = (element as any)[key];
+99-        const nextScale = value;
+100-        if (prevScale[0] === nextScale[0] && prevScale[1] === nextScale[1]) {
+101-          continue;
+102-        }
+103-      } else if (key === "points") {
+104-        const prevPoints = (element as any)[key];
+105-        const nextPoints = value;
+106-        if (prevPoints.length === nextPoints.length) {
+107-          let didChangePoints = false;
+108-          let index = prevPoints.length;
+109-          while (--index) {
+110-            const prevPoint = prevPoints[index];

@@ -1,0 +1,8 @@
+# on target C (bx_4m3nbwv3, 8 cores) after "remote_fork.py fill --only mem" (memory complete in the local cache): clones restore with
+# Firecracker's file backend over the cache (shared page cache). Lines: fill; true x64 serial; true x64 at 8; node x32 at 8 (file backend);
+# node x32 at 8 with --no-local (userfaultfd handler per clone, pages copied from the cache)
+{"object":"benchp/mem","size":1073741824,"pages_had":262144,"fetched_bytes":0,"rx_bytes":0,"zero_bytes":0,"ms":5.0,"mb_per_s_logical":0.0,"raw":0}
+{"summary": true, "tpl": "benchp", "n": 64, "parallel": 1, "ok": 64, "wall_ms": 1228.5, "setup_ms": 0.2, "total_ms_p50": 18.46, "total_ms_max": 23.31, "total_ms_min": 16.8, "clones_per_s": 52.1, "rx_bytes": 0}
+{"summary": true, "tpl": "benchp", "n": 64, "parallel": 8, "ok": 64, "wall_ms": 533.9, "setup_ms": 0.1, "total_ms_p50": 63.56, "total_ms_max": 96.02, "total_ms_min": 37.84, "clones_per_s": 119.9, "rx_bytes": 0}
+{"summary": true, "tpl": "benchp", "n": 32, "parallel": 8, "ok": 32, "wall_ms": 1774.2, "setup_ms": 0.0, "total_ms_p50": 436.02, "total_ms_max": 460.03, "total_ms_min": 407.68, "clones_per_s": 18.0, "rx_bytes": 0}
+{"summary": true, "tpl": "benchp", "n": 32, "parallel": 8, "ok": 32, "wall_ms": 1677.1, "setup_ms": 0.2, "total_ms_p50": 397.28, "total_ms_max": 503.16, "total_ms_min": 316.59, "clones_per_s": 19.1, "rx_bytes": 0}

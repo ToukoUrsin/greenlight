@@ -1,0 +1,61 @@
+434:  describe("Test arrow bindings", () => {
+435-    it("should bind arrows to shapes when start / end provided without ids", () => {
+436-      const elements = [
+437-        {
+438-          type: "arrow",
+439-          x: 255,
+440-          y: 239,
+441-          label: {
+442-            text: "HELLO WORLD!!",
+443-          },
+444-          start: {
+445-            type: "rectangle",
+446-          },
+447-          end: {
+448-            type: "ellipse",
+449-          },
+450-        },
+451-      ];
+452-      const excalidrawElements = convertToExcalidrawElements(
+453-        elements as ExcalidrawElementSkeleton[],
+454-        opts,
+455-      );
+456-
+457-      expect(excalidrawElements.length).toBe(4);
+458-      const [arrow, text, rectangle, ellipse] = excalidrawElements;
+459-      // placed where binding puts bound arrows: off the shape by the gap
+460-      expect(arrow.y).toBeCloseTo(239, 1);
+461-      expect(arrow).toMatchObject({
+462-        type: "arrow",
+463-        x: 261,
+464-        boundElements: [{ id: text.id, type: "text" }],
+465-        startBinding: {
+466-          elementId: rectangle.id,
+467-        },
+468-        endBinding: {
+469-          elementId: ellipse.id,
+470-        },
+471-      });
+472-
+473-      // centered on the arrow as placed
+474-      expect(text.x).toBeCloseTo(240, 1);
+475-      expect(text.y).toBeCloseTo(226.5, 1);
+476-      expect(text).toMatchObject({
+477-        type: "text",
+478-        text: "HELLO WORLD!!",
+479-        containerId: arrow.id,
+480-      });
+481-
+482-      expect(rectangle).toMatchObject({
+483-        x: 155,
+484-        y: 189,
+485-        type: "rectangle",
+486-        boundElements: [
+487-          {
+488-            id: arrow.id,
+489-            type: "arrow",
+490-          },
+491-        ],
+492-      });
+493-
+494-      expect(ellipse).toMatchObject({

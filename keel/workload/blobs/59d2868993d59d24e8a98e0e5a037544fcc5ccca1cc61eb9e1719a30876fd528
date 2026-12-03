@@ -1,0 +1,334 @@
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:2:  getMermaidDiagramType,
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidAutoFix.ts:542:    const type = getMermaidDiagramType(sourceText);
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:5:  getMermaidDiagramType,
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:287:describe("getMermaidDiagramType", () => {
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:290:      getMermaidDiagramType(`---
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:299:    expect(getMermaidDiagramType("graph LR\n  A --> B")).toBe("flowchart");
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:300:    expect(getMermaidDiagramType("stateDiagram-v2\n  [*] --> A")).toBe("state");
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidError.test.ts:301:    expect(getMermaidDiagramType('pie\n  "A": 1')).toBeNull();
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:72:export const getMermaidDiagramType = (
+<ROOT>/packages/excalidraw/components/TTDDialog/utils/mermaidError.ts:195:  const type = sourceText ? getMermaidDiagramType(sourceText) : null;
+---
+     1	const MERMAID_SYNTAX_ERROR_LINE = /(?:Parse|Lexical) error on line (\d+)[.:]/i;
+     2	const MERMAID_INACTIVE_PARTICIPANT_ERROR =
+     3	  /Trying to inactivate an inactive participant \((.+)\)/i;
+     4	const MERMAID_CARET_LINE = /^\s*-+\^\s*$/;
+     5	// Mermaid: "No diagram type detected matching given configuration for text:
+     6	// ...", Pele: "No diagram type detected for the given text."
+     7	const MERMAID_UNKNOWN_DIAGRAM_ERROR = /No diagram type detected/i;
+     8	// Chrome, Firefox and Safari messages respectively
+     9	const MODULE_LOAD_ERROR =
+    10	  /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i;
+    11
+    12	/** a lazy-loaded chunk (e.g. one of Pele's diagram chunks) failed to load */
+    13	export const isModuleLoadError = (error: unknown) =>
+    14	  error instanceof Error && MODULE_LOAD_ERROR.test(error.message);
+    15
+    16	export const isMermaidParseSyntaxError = (message: string) =>
+    17	  MERMAID_SYNTAX_ERROR_LINE.test(message);
+    18
+    19	/** the definition doesn't start with a (known) diagram type */
+    20	export const isMermaidUnknownDiagramError = (message: string) =>
+    21	  MERMAID_UNKNOWN_DIAGRAM_ERROR.test(message);
+    22
+    23	export const isMermaidAutoFixableError = (message: string) =>
+    24	  isMermaidParseSyntaxError(message) ||
+    25	  MERMAID_INACTIVE_PARTICIPANT_ERROR.test(message) ||
+    26	  isMermaidUnknownDiagramError(message);
+    27
+    28	export type MermaidDiagramType =
+    29	  | "flowchart"
+    30	  | "sequence"
+    31	  | "class"
+    32	  | "state"
+    33	  | "er";
+    34
+    35	const MERMAID_DIAGRAM_TYPES: Record<string, MermaidDiagramType> = {
+    36	  flowchart: "flowchart",
+    37	  graph: "flowchart",
+    38	  sequencediagram: "sequence",
+    39	  classdiagram: "class",
+    40	  "classdiagram-v2": "class",
+    41	  statediagram: "state",
+    42	  "statediagram-v2": "state",
+    43	  erdiagram: "er",
+    44	};
+    45
+    46	/**
+    47	 * Index of the line that declares the diagram type: the first one that isn't
+    48	 * empty, a comment, a directive (`%%{...}%%`) or front matter (`---` block).
+    49	 */
+    50	export const getMermaidHeaderLineIndex = (sourceText: string) => {
+    51	  const lines = sourceText.split(/\r?\n/);
+    52	  let index = 0;
+    53	  const isSkipped = (line: string) => !line.trim() || /^\s*%%/.test(line);
+    54	  while (index < lines.length && isSkipped(lines[index])) {
+    55	    index++;
+    56	  }
+    57	  if (lines[index]?.trim() === "---") {
+    58	    const end = lines.findIndex(
+    59	      (line, lineIndex) => lineIndex > index || line.trim() === "---",
+    60	    );
+    61	    if (end !== -1) {
+    62	      index = end + 1;
+    63	      while (index < lines.length && isSkipped(lines[index])) {
+    64	        index++;
+    65	      }
+    66	    }
+    67	  }
+    68	  return index < lines.length ? index : null;
+    69	};
+    70
+    71	/** The diagram type the definition declares (of those Excalidraw converts). */
+    72	export const getMermaidDiagramType = (
+    73	  sourceText: string,
+    74	): MermaidDiagramType | null => {
+    75	  const headerIndex = getMermaidHeaderLineIndex(sourceText);
+    76	  if (headerIndex === null) {
+    77	    return null;
+    78	  }
+    79	  const keyword = sourceText
+    80	    .split(/\r?\n/)
+    81	    [headerIndex].trim()
+    82	    .split(/\s/)[0]
+    83	    .toLowerCase();
+    84	  return MERMAID_DIAGRAM_TYPES[keyword] ?? null;
+    85	};
+    86
+    87	export const isMermaidCaretLine = (line: string) =>
+    88	  MERMAID_CARET_LINE.test(line);
+    89
+    90	export const getMermaidInactiveParticipant = (
+    91	  message: string,
+    92	): string | null => {
+    93	  const match = message.match(MERMAID_INACTIVE_PARTICIPANT_ERROR);
+    94	  if (!match?.[1]) {
+    95	    return null;
+    96	  }
+    97	  return match[1].trim();
+    98	};
+    99
+   100	const escapeRegExp = (value: string) =>
+   101	  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+   102
+   103	const getInactiveParticipantLineNumber = (
+   104	  message: string,
+   105	  sourceText: string,
+   106	): number | null => {
+   107	  const participant = getMermaidInactiveParticipant(message);
+   108	  if (!participant) {
+   109	    return null;
+   110	  }
+   111
+   112	  const deactivatePattern = new RegExp(
+   113	    `^\\s*deactivate\\s+${escapeRegExp(participant)}(?:\\s+%%.*)?\\s*$`,
+   114	  );
+   115	  const lines = sourceText.split(/\r?\n/);
+   116	  for (let index = lines.length - 1; index >= 0; index--) {
+   117	    if (deactivatePattern.test(lines[index])) {
+   118	      return index + 1;
+   119	    }
+   120	  }
+   121	  return null;
+   122	};
+   123
+   124	export const getMermaidErrorLineNumber = (
+   125	  message: string,
+   126	  sourceText?: string,
+   127	): number | null => {
+   128	  const match = message.match(MERMAID_SYNTAX_ERROR_LINE);
+   129	  if (!match) {
+   130	    if (!sourceText) {
+   131	      return null;
+   132	    }
+   133	    if (isMermaidUnknownDiagramError(message)) {
+   134	      const headerIndex = getMermaidHeaderLineIndex(sourceText);
+   135	      return headerIndex === null ? null : headerIndex + 1;
+   136	    }
+   137	    return getInactiveParticipantLineNumber(message, sourceText);
+   138	  }
+   139	  // Pele reports errors on the source line (counting front matter, comments
+   140	  // and blank lines), and errors past the end on the last line
+   141	  return Number.parseInt(match[1], 10);
+   142	};
+   143
+   144	const countMatches = (text: string, re: RegExp) =>
+   145	  (text.match(re) || []).length;
+   146
+   147	// Blocks closed by `end`
+   148	const MERMAID_END_BLOCK_OPENERS: Partial<Record<MermaidDiagramType, RegExp>> = {
+   149	  flowchart: /^\s*subgraph\b/,
+   150	  sequence: /^\s*(?:loop|alt|opt|par|par_over|critical|break|rect|box)\b/,
+   151	};
+   152
+   153	/** A line closing a block that `end`s */
+   154	export const MERMAID_END_LINE = /^\s*end\s*$/;
+   155
+   156	/** What's missing when a block opened by a line ending with `{` isn't closed */
+   157	const MERMAID_UNCLOSED_BRACE_BLOCKS: Partial<
+   158	  Record<MermaidDiagramType, string>
+   159	> = {
+   160	  class: "A class body is missing its closing `}`.",
+   161	  state: "A composite state is missing its closing `}`.",
+   162	  er: "An entity's attributes are missing their closing `}`.",
+   163	};
+   164
+   165	export const getMermaidEndBlockOpener = (type: MermaidDiagramType | null) =>
+   166	  type ? MERMAID_END_BLOCK_OPENERS[type] ?? null : null;
+   167
+   168	// How the definitions of the diagram types Excalidraw converts start
+   169	const KNOWN_DIAGRAM_TYPES =
+   170	  "`flowchart TD`, `sequenceDiagram`, `classDiagram`, `stateDiagram-v2` or `erDiagram`";
+   171
+   172	export const getMermaidSyntaxErrorGuidance = (
+   173	  message: string,
+   174	  sourceText?: string,
+   175	): { summary: string; likelyCauses: string[] } | null => {
+   176	  if (isMermaidUnknownDiagramError(message)) {
+   177	    return {
+   178	      summary: "Unknown diagram type.",
+   179	      likelyCauses: [
+   180	        `The first line must name the diagram type, e.g. ${KNOWN_DIAGRAM_TYPES}.`,
+   181	      ],
+   182	    };
+   183	  }
+   184
+   185	  if (!isMermaidParseSyntaxError(message)) {
+   186	    return null;
+   187	  }
+   188
+   189	  const errorLine = getMermaidErrorLineNumber(message, sourceText);
+   190	  const summary = errorLine
+   191	    ? `Syntax error near line ${errorLine}.`
+   192	    : "Syntax error in Mermaid diagram.";
+   193
+   194	  const likelyCauses: string[] = [];
+   195	  const type = sourceText ? getMermaidDiagramType(sourceText) : null;
+   196
+   197	  if (sourceText) {
+   198	    const openBrackets = countMatches(sourceText, /\[/g);
+   199	    const closeBrackets = countMatches(sourceText, /\]/g);
+   200	    if (openBrackets !== closeBrackets) {
+   201	      likelyCauses.push(
+   202	        type === "flowchart"
+   203	          ? "Unbalanced square brackets in a node label."
+   204	          : "Unbalanced square brackets.",
+   205	      );
+   206	    }
+   207
+   208	    const openParens = countMatches(sourceText, /\(/g);
+   209	    const closeParens = countMatches(sourceText, /\)/g);
+   210	    if (openParens !== closeParens) {
+   211	      likelyCauses.push(
+   212	        type === "flowchart"
+   213	          ? "Unbalanced parentheses in a node shape."
+   214	          : "Unbalanced parentheses.",
+   215	      );
+   216	    }
+   217
+   218	    const openBraces = countMatches(sourceText, /\{/g);
+   219	    const closeBraces = countMatches(sourceText, /\}/g);
+   220	    if (openBraces !== closeBraces) {
+   221	      const unclosedBlock = type && MERMAID_UNCLOSED_BRACE_BLOCKS[type];
+   222	      likelyCauses.push(
+   223	        type === "flowchart"
+   224	          ? "Unbalanced braces in a decision node."
+   225	          : unclosedBlock && openBraces > closeBraces
+   226	          ? unclosedBlock
+   227	          : "Unbalanced braces.",
+   228	      );
+   229	    }
+   230
+   231	    const opener = getMermaidEndBlockOpener(type);
+   232	    if (opener) {
+   233	      const lines = sourceText.split(/\r?\n/);
+   234	      const openerCount = lines.filter((line) => opener.test(line)).length;
+   235	      const endCount = lines.filter((line) =>
+   236	        MERMAID_END_LINE.test(line),
+   237	      ).length;
+   238	      if (openerCount > endCount) {
+   239	        likelyCauses.push("A block is missing an `end` statement.");
+   240	      }
+   241	    }
+   242	  }
+   243
+   244	  const header = sourceText
+   245	    ? sourceText.split(/\r?\n/)[getMermaidHeaderLineIndex(sourceText) ?? 0]
+   246	    : "";
+   247	  // e.g. `sequenceDiagram LR`, `classDiagram direction LR`
+   248	  const headerRest = header.match(/^\s*\S+\s+(?!%%)(.+?)\s*$/)?.[1];
+   249	  if (
+   250	    type === "sequence" &&
+   251	    (headerRest || /^\s*direction\b/m.test(sourceText ?? ""))
+   252	  ) {
+   253	    likelyCauses.push("Sequence diagrams have no `direction`.");
+   254	  }
+   255	  if (
+   256	    headerRest &&
+   257	    ((type === "class" && /^(?:direction\s+)?\S+$/.test(headerRest)) ||
+   258	      ((type === "state" || type === "er") && /^direction\b/.test(headerRest)))
+   259	  ) {
+   260	    likelyCauses.push(
+   261	      "The diagram's direction goes on the next line, as a `direction` statement: e.g. `direction LR`.",
+   262	    );
+   263	  }
+   264	  if (sourceText && type === "flowchart") {
+   265	    const lines = sourceText.split(/\r?\n/);
+   266	    const header = lines[getMermaidHeaderLineIndex(sourceText) ?? 0];
+   267	    const headerDirection = header.match(
+   268	      /^\s*(?:flowchart|graph)\s+(\S+)/,
+   269	    )?.[1];
+   270	    if (headerDirection && !/^(?:TB|TD|BT|RL|LR)$/.test(headerDirection)) {
+   271	      likelyCauses.push(
+   272	        "The flowchart's direction must be `TB` (or `TD`), `BT`, `RL` or `LR`.",
+   273	      );
+   274	    }
+   275	    if (
+   276	      lines.some((line) => {
+   277	        const direction = line.match(/^\s*direction\s+(\S+)\s*$/)?.[1];
+   278	        return direction && !/^(?:TB|BT|RL|LR)$/.test(direction);
+   279	      })
+   280	    ) {
+   281	      likelyCauses.push(
+   282	        "A subgraph's `direction` must be `TB`, `BT`, `RL` or `LR`.",
+   283	      );
+   284	    }
+   285	  }
+   286
+   287	  if (/got '(?:PS|PE|SQS|SQE|DIAMOND_START|DIAMOND_STOP)'/.test(message)) {
+   288	    likelyCauses.push(
+   289	      'A label contains brackets or parentheses: wrap it in double quotes, e.g. `A["Label (detail)"]`.',
+   290	    );
+   291	  } else if (/got 'NODE_STRING'/.test(message)) {
+   292	    likelyCauses.push(
+   293	      "An extra character/token may appear after a node or label definition.",
+   294	    );
+   295	  }
+   296
+   297	  if (/got 'end'/.test(message)) {
+   298	    likelyCauses.push(
+   299	      "`end` is a reserved word: capitalize it (e.g. `End`) to use it as a node.",
+   300	    );
+   301	  }
+   302
+   303	  if (likelyCauses.length === 0) {
+   304	    likelyCauses.push(
+   305	      "A node or edge line is malformed (missing/extra delimiters).",
+   306	    );
+   307	    likelyCauses.push("A block (`subgraph`, `class`, etc.) may be incomplete.");
+   308	  }
+   309
+   310	  return {
+   311	    summary,
+   312	    likelyCauses: [...new Set(likelyCauses)],
+   313	  };
+   314	};
+   315
+   316	/** The parse error, without the tokens it expected */
+   317	export const formatMermaidParseErrorMessage = (message: string) => {
+   318	  if (!isMermaidParseSyntaxError(message)) {
+   319	    return message;
+   320	  }
+   321
+   322	  return message.replace(/\n\s*Expecting[\s\S]*$/, "").trimEnd();
+   323	};

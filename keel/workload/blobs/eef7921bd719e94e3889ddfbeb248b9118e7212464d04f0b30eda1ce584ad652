@@ -1,0 +1,67 @@
+1172: FAIL  packages/excalidraw/tests/clipboard.test.tsx > pasting & frames > should remove element from frame when pasted outside
+1173-AssertionError: expected 'id183' to be null // Object.is equality
+1174-
+1175-- Expected: 
+1176-null
+1177-
+1178-+ Received: 
+1179-"id183"
+1180-
+1181- ❯ packages/excalidraw/tests/clipboard.test.tsx:969:37
+1182-    967|       expect(h.elements.length).toBe(2);
+1183-    968|       expect(h.elements[1].type).toBe(rect.type);
+1184-    969|       expect(h.elements[1].frameId).toBe(null);
+1185-       |                                     ^
+1186-    970|     });
+1187-    971|   });
+1188- ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:47:12
+1189- ❯ checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+1190- ❯ Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+1191-
+1192-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+1193-
+1194-
+1195- Test Files  1 failed | 160 passed (161)
+1196-      Tests  1 failed | 2969 passed | 47 skipped | 1 todo (3018)
+1197-   Start at  12:22:49
+938:  it("should remove element from frame when pasted outside", async () => {
+939-    const frame = API.createElement({
+940-      type: "frame",
+941-      width: 100,
+942-      height: 100,
+943-      x: 0,
+944-      y: 0,
+945-    });
+946-    const rect = API.createElement({
+947-      type: "rectangle",
+948-      frameId: frame.id,
+949-      x: 10,
+950-      y: 10,
+951-      width: 50,
+952-      height: 50,
+953-    });
+954-
+955-    API.setElements([frame]);
+956-
+957-    const clipboardJSON = await serializeAsClipboardJSON({
+958-      elements: [rect],
+959-      files: null,
+960-    });
+961-
+962-    mouse.moveTo(150, 150);
+963-
+964-    pasteWithCtrlCmdV(clipboardJSON);
+965-
+966-    await waitFor(() => {
+967-      expect(h.elements.length).toBe(2);
+968-      expect(h.elements[1].type).toBe(rect.type);
+969-      expect(h.elements[1].frameId).toBe(null);
+970-    });
+971-  });
+972-
+973-  it("should filter out elements not overlapping frame", async () => {
+974-    const frame = API.createElement({
+975-      type: "frame",
+976-      width: 100,
+977-      height: 100,
+978-      x: 0,

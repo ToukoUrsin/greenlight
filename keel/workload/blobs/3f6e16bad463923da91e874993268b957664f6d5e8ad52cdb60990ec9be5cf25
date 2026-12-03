@@ -1,0 +1,177 @@
+import { createContext, useContext } from "react";
+
+import { getFontFamilyString, isCustomFontFamily } from "@excalidraw/common";
+
+import type { FontFamily } from "@excalidraw/common";
+
+import { useTopPicksDnD } from "../TopPicksDnD/topPicksDnD";
+
+import { getFontPreviewText } from "./fontProviderInfo";
+
+import type {
+  CreateTopPicksGhost,
+  TopPicksDnD,
+} from "../TopPicksDnD/topPicksDnD";
+
+/**
+ * the ghost is just the font's icon on a strip-button tile (never the whole
+ * list row), so it previews how the pick lands in the strip.
+ *
+ * The ghost lives outside the editor's CSS scope — the tile look is sampled
+ * from a rendered strip button instead.
+ */
+const createFontGhost: CreateTopPicksGhost<FontFamily> = ({
+  value,
+  sourceEl,
+  stripEl,
+}) => {
+  // the source may live in another window's document (e.g. a popout)
+  const ownerDocument = sourceEl.ownerDocument;
+  const ownerWindow = ownerDocument.defaultView ?? window;
+  const isPick = sourceEl.dataset.topPickIndex != null;
+  const template =
+    (isPick
+      ? sourceEl
+      : stripEl.querySelector<HTMLElement>(
+          "[data-top-pick-index]:not(.active)",
+        )) ?? stripEl.querySelector<HTMLElement>("[data-top-pick-index]")!;
+  const templateStyle = ownerWindow.getComputedStyle(template);
+  const templateRect = template.getBoundingClientRect();
+
+  const tile = ownerDocument.createElement("div");
+  tile.className = "excalidraw-font-dnd-ghost-tile";
+  tile.style.backgroundColor = templateStyle.backgroundColor;
+  tile.style.color = templateStyle.color;
+  tile.style.borderStyle = "solid";
+  tile.style.borderWidth = templateStyle.borderTopWidth;
+  tile.style.borderColor = templateStyle.borderTopColor;
+  tile.style.borderRadius = templateStyle.borderTopLeftRadius;
+
+  const icon = sourceEl.querySelector("svg");
+  // picks with a glyph sample, and custom fonts (pinned as a sample) dragged
+  // from the list
+  const hasSample = isPick
+    ? !!sourceEl.querySelector(".FontPicker__top-pick-sample")
+    : isCustomFontFamily(value);
+  if (hasSample) {
+    const sample = ownerDocument.createElement("span");
+    sample.textContent = getFontPreviewText(value);
+    // the ghost is outside the editor's CSS scope
+    sample.style.fontFamily = getFontFamilyString({ fontFamily: value });
+    sample.style.fontSize = "1rem";
+    sample.style.lineHeight = "1";
+    tile.appendChild(sample);
+  } else if (icon) {
+    const templateIconRect = template
+      .querySelector("svg")
+      ?.getBoundingClientRect();
+    const iconClone = icon.cloneNode(true) as SVGSVGElement;
+    if (templateIconRect) {
+      iconClone.style.width = `${templateIconRect.width}px`;
+      iconClone.style.height = `${templateIconRect.height}px`;
+    }
+    tile.appendChild(iconClone);
+  }
+
+  if (isPick) {
+    return { content: tile, rect: templateRect };
+  }
+
+  // list rows: spawn from (and fly back to) the row's icon
+  const anchorRect = (icon ?? sourceEl).getBoundingClientRect();
+  return {
+    content: tile,
+    rect: new DOMRect(
+      anchorRect.left + anchorRect.width / 2 - templateRect.width / 2,
+      anchorRect.top + anchorRect.height / 2 - templateRect.height / 2,
+      templateRect.width,
+      templateRect.height,
+    ),
+  };
+};
+
+export type FontPickerDnD = TopPicksDnD<FontFamily>;
+
+export const FontPickerDnDContext = createContext<FontPickerDnD | null>(null);
+
+export const useFontPickerDnD = () => useContext(FontPickerDnDContext);
+
+/** pinning fonts from the font picker list to the top-picks strip,
+ * reordering the strip, and dropping fonts onto the favorites drop zone */
+export const useFontTopPicksDnD = ({
+  enabled,
+  picks,
+  onPicksChange,
+  onFavoriteToggle,
+}: {
+  enabled: boolean;
+  picks: readonly FontFamily[];
+  onPicksChange: (picks: FontFamily[]) => void;
+  /** a font got dropped on the favorites drop zone */
+  onFavoriteToggle?: (fontFamily: FontFamily) => void;
+}): FontPickerDnD =>
+  useTopPicksDnD({
+    enabled,
+    picks,
+    onPicksChange,
+    createGhost: createFontGhost,
+    onDropZoneDrop: onFavoriteToggle,
+  });
+packages/excalidraw/appState.ts:160:    fontTopPicks: null,
+packages/excalidraw/appState.ts:307:  fontTopPicks: { browser: true, export: false, server: false },
+packages/excalidraw/types.ts:468:   * host-supplied `topPicks`, are used). Kept per picker. */
+packages/excalidraw/types.ts:482:  fontTopPicks: readonly FontFamily[] | null;
+packages/excalidraw/actions/actionCanvas.tsx:70:        topPicks={DEFAULT_CANVAS_BACKGROUND_PICKS}
+packages/excalidraw/actions/actionCanvas.tsx:115:        fontTopPicks: appState.fontTopPicks,
+packages/excalidraw/actions/colorTargets.ts:58:  topPicks: ColorTuple;
+packages/excalidraw/actions/colorTargets.ts:157:    topPicks:
+packages/excalidraw/actions/actionProperties.tsx:428:          topPicks={target.topPicks}
+packages/excalidraw/actions/actionProperties.tsx:542:          topPicks={target.topPicks}
+packages/excalidraw/actions/actionProperties.tsx:594:          topPicks={BUCKET_FILL_BACKGROUND_PICKS}
+packages/excalidraw/actions/actionProperties.tsx:1163:    | "fontTopPicks"
+packages/excalidraw/actions/actionProperties.tsx:1791:          topPicks={appState.fontTopPicks}
+packages/excalidraw/actions/actionProperties.tsx:1793:          onTopPicksChange={(fontTopPicks) => updateData({ fontTopPicks })}
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:29:import { TopPicksDnDOutline } from "../TopPicksDnD/topPicksDnD";
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:33:import { useFontPickerDnD } from "./fontTopPicksDnD";
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:589:                  {t("fontList.topPicksTip")}
+packages/excalidraw/components/FontPicker/FontPickerListItem.tsx:13:import { useFontPickerDnD } from "./fontTopPicksDnD";
+packages/excalidraw/components/ColorPicker/colorTopPicksDnD.ts:5:import { useTopPicksDnD } from "../TopPicksDnD/topPicksDnD";
+packages/excalidraw/components/ColorPicker/colorTopPicksDnD.ts:10:} from "../TopPicksDnD/topPicksDnD";
+packages/excalidraw/data/restore.ts:10:  COLOR_TOP_PICKS_SLOTS,
+packages/excalidraw/data/restore.ts:19:  FONT_TOP_PICKS_SLOTS,
+packages/excalidraw/data/restore.ts:1274:    if (colors.size >= COLOR_TOP_PICKS_SLOTS) {
+packages/excalidraw/data/restore.ts:1299:    if (fontFamilies.size >= FONT_TOP_PICKS_SLOTS) {
+packages/excalidraw/data/restore.ts:1370:  nextAppState.fontTopPicks = restoreFontTopPicks(nextAppState.fontTopPicks);
+packages/excalidraw/components/ColorPicker/ColorPicker.tsx:66:  topPicks?: ColorTuple;
+packages/excalidraw/components/ColorPicker/ColorPicker.tsx:361:  topPicks,
+packages/excalidraw/components/ColorPicker/ColorPicker.tsx:386:    : topPicks ??
+packages/excalidraw/components/ColorPicker/ColorPicker.tsx:449:            topPicks={customTopPicks?.length ? customTopPicks : topPicks}
+packages/excalidraw/components/ColorPicker/ColorPicker.tsx:513: * - `palette` / `topPicks` / `excludedColors` are module constants,
+packages/excalidraw/components/ColorPicker/ColorPicker.tsx:541:    prev.topPicks === next.topPicks &&
+packages/excalidraw/components/ColorPicker/TopPicks.tsx:20:} from "../TopPicksDnD/topPicksDnD";
+packages/excalidraw/components/ColorPicker/TopPicks.tsx:31:  topPicks?: readonly string[];
+packages/excalidraw/components/ColorPicker/TopPicks.tsx:44:  topPicks,
+packages/excalidraw/components/ColorPicker/TopPicks.tsx:65:  if (topPicks) {
+packages/excalidraw/components/ColorPicker/TopPicks.tsx:66:    colors = topPicks;
+packages/excalidraw/components/FontPicker/FontPicker.tsx:14:  FONT_TOP_PICKS_SLOTS,
+packages/excalidraw/components/FontPicker/FontPicker.tsx:35:} from "../TopPicksDnD/topPicksDnD";
+packages/excalidraw/components/FontPicker/FontPicker.tsx:44:} from "./fontTopPicksDnD";
+packages/excalidraw/components/FontPicker/FontPicker.tsx:71:const DEFAULT_FONT_TOP_PICKS = DEFAULT_FONTS.map((font) => font.value);
+packages/excalidraw/components/FontPicker/FontPicker.tsx:73:const defaultFontFamilies = new Set(DEFAULT_FONT_TOP_PICKS);
+packages/excalidraw/components/FontPicker/FontPicker.tsx:76:  topPicks: readonly FontFamily[],
+packages/excalidraw/components/FontPicker/FontPicker.tsx:78:  const picks = [...new Set(topPicks)].slice(0, FONT_TOP_PICKS_SLOTS);
+packages/excalidraw/components/FontPicker/FontPicker.tsx:79:  for (const fontFamily of DEFAULT_FONT_TOP_PICKS) {
+packages/excalidraw/components/FontPicker/FontPicker.tsx:80:    if (picks.length - 1 >= FONT_TOP_PICKS_SLOTS) {
+packages/excalidraw/components/FontPicker/FontPicker.tsx:276:  /** user-customized top picks (`appState.fontTopPicks`) */
+packages/excalidraw/components/FontPicker/FontPicker.tsx:277:  topPicks: readonly FontFamily[] | null;
+packages/excalidraw/components/FontPicker/FontPicker.tsx:279:  onTopPicksChange: (fontTopPicks: FontFamily[] | null) => void;
+packages/excalidraw/components/FontPicker/FontPicker.tsx:291:    topPicks,
+packages/excalidraw/components/FontPicker/FontPicker.tsx:310:    const isCustomized = !!topPicks?.length;
+packages/excalidraw/components/FontPicker/FontPicker.tsx:313:        topPicks?.length ? getFontTopPicks(topPicks) : DEFAULT_FONT_TOP_PICKS,
+packages/excalidraw/components/FontPicker/FontPicker.tsx:314:      [topPicks],
+packages/excalidraw/components/FontPicker/FontPicker.tsx:394:    prev.topPicks === next.topPicks &&
+packages/excalidraw/components/FontPicker/fontTopPicksDnD.ts:7:import { useTopPicksDnD } from "../TopPicksDnD/topPicksDnD";
+packages/excalidraw/components/FontPicker/fontTopPicksDnD.ts:14:} from "../TopPicksDnD/topPicksDnD";
+packages/excalidraw/components/FontPicker/fontTopPicksDnD.ts:31:  const isPick = sourceEl.dataset.topPickIndex != null;
+packages/excalidraw/components/ColorPicker/Picker.tsx:224:              tip={t("colorPicker.topPicksTip")}
+packages/excalidraw/components/TopPicksDnD/topPicksDnD.tsx:217:          Number(a.dataset.topPickIndex) - Number(b.dataset.topPickIndex),

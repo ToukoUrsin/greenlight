@@ -1,0 +1,132 @@
+    ).toBe(COLOR_PALETTE.red[4]);
+  });
+
+  it("should restore the sticky note defaults and top-pick slots", () => {
+    const restored = restore.restoreAppState(
+      {
+        currentItemStickynoteBackgroundColor: COLOR_PALETTE.transparent,
+        currentItemStickynoteStrokeColor: COLOR_PALETTE.transparent,
+        colorTopPicks: { stickyNoteBackground: ["#fcc2d7", "#b2f2bb"] },
+      } as any,
+      null,
+    );
+
+    expect(restored.currentItemStickynoteBackgroundColor).toBe(
+      DEFAULT_STICKY_NOTE_BG,
+    );
+    expect(restored.currentItemStickynoteStrokeColor).toBe(COLOR_PALETTE.black);
+    expect(restored.colorTopPicks.stickyNoteBackground).toEqual([
+      "#fcc2d7",
+      "#b2f2bb",
+    ]);
+    expect(restored.colorTopPicks.stickyNoteStroke).toBe(null);
+  });
+
+  it("should refit a sticky note together with its label when refreshing dimensions", () => {
+    const stickyNote = API.createElement({
+      type: "stickynote",
+      id: "sticky",
+      width: 250,
+      height: 250,
+      baseHeight: 250,
+      boundElements: [{ type: "text", id: "label" }],
+    });
+    const label = API.createElement({
+      type: "text",
+      id: "label",
+      text: Array(40).fill("abcdefghijklmnopqrstuvwx").join("\n"),
+      fontSize: 28,
+      containerId: "sticky",
+    });
+
+    const restored = restore.restoreElements([stickyNote, label], null, {
+      repairBindings: true,
+      refreshDimensions: true,
+    });
+    const note = restored.find(
+      (element) => element.id === "sticky",
+    ) as ExcalidrawStickyNoteElement;
+    const text = restored.find(
+      (element) => element.id === "label",
+    ) as ExcalidrawTextElement;
+
+    // both halves: the note grew for the text at the minimum font, the base
+    // is untouched, and the pair agrees with the layout
+    expect(note.baseHeight).toBe(250);
+    expect(note.height).toBeGreaterThan(250);
+    expect(text.fontSize).toBe(STICKY_NOTE_MIN_FONT_SIZE);
+    expect(text.baseFontSize).toBe(28);
+    expect(note.height).toBeCloseTo(
+      getStickyNoteLayout(note, text).container.height,
+    );
+  });
+
+  it("should restore freedraw element correctly", () => {
+    const freedrawElement = API.createElement({
+      type: "freedraw",
+      id: "id-freedraw01",
+      points: [pointFrom(0, 0), pointFrom(10, 10)],
+    });
+
+    const restoredFreedraw = restore.restoreElements(
+----
+packages/common/src/constants.ts:354:export const STICKY_NOTE_MIN_FONT_SIZE = 16;
+packages/excalidraw/tests/stickyNotes.test.tsx:7:  STICKY_NOTE_MIN_FONT_SIZE,
+packages/excalidraw/tests/stickyNotes.test.tsx:187:      STICKY_NOTE_MIN_FONT_SIZE,
+packages/excalidraw/tests/stickyNotes.test.tsx:217:    expect(label.baseFontSize).toBe(28);
+packages/excalidraw/tests/stickyNotes.test.tsx:218:    expect(label.fontSize).toBe(STICKY_NOTE_MIN_FONT_SIZE);
+packages/excalidraw/tests/stickyNotes.test.tsx:229:    expect(freed.baseFontSize).toBe(null);
+packages/excalidraw/tests/stickyNotes.test.tsx:258:    expect(label.baseFontSize).toBe(10);
+packages/excalidraw/tests/stickyNotes.test.tsx:556:      expect(getElement<ExcalidrawTextElement>(label.id).baseFontSize).toBe(20);
+packages/excalidraw/tests/stickyNotes.test.tsx:739:        getElement<ExcalidrawTextElement>(target.label.id).baseFontSize,
+packages/excalidraw/tests/stickyNotes.test.tsx:794:          baseFontSize: 28,
+packages/excalidraw/tests/stickyNotes.test.tsx:809:      expect(after.baseFontSize).toBe(28);
+packages/excalidraw/tests/stickyNotes.test.tsx:838:      expect(copyLabel.baseFontSize).toBe(28);
+packages/excalidraw/tests/stickyNotes.test.tsx:927:      // Changing the empty label's baseFontSize is invisible too.
+packages/excalidraw/tests/stickyNotes.test.tsx:979:      getElement<ExcalidrawTextElement>(id).baseFontSize;
+packages/excalidraw/tests/stickyNotes.test.tsx:1136:      expect(getElement<ExcalidrawTextElement>(label.id).baseFontSize).toBe(56);
+packages/excalidraw/tests/fixtures/elementFixture.ts:62:  baseFontSize: null,
+packages/excalidraw/tests/wrap.test.tsx:356:    expect(getElement<ExcalidrawTextElement>("text").baseFontSize).toBe(20);
+packages/excalidraw/tests/wrap.test.tsx:370:      baseFontSize: 36,
+packages/excalidraw/tests/data/restore.test.ts:14:  STICKY_NOTE_MIN_FONT_SIZE,
+packages/excalidraw/tests/data/restore.test.ts:353:    textElement.baseFontSize = "abc";
+packages/excalidraw/tests/data/restore.test.ts:361:    expect(restoredText.baseFontSize).toBe(null);
+packages/excalidraw/tests/data/restore.test.ts:369:    textElement.baseFontSize = 1e20;
+packages/excalidraw/tests/data/restore.test.ts:376:    expect(restoredText.baseFontSize).toBe(STICKY_NOTE_MAX_FONT_SIZE);
+packages/excalidraw/tests/data/restore.test.ts:387:    textElement.baseFontSize = 28;
+packages/excalidraw/tests/data/restore.test.ts:393:    expect(restoredText.baseFontSize).toBe(null);
+packages/excalidraw/tests/data/restore.test.ts:412:    delete label.baseFontSize;
+packages/excalidraw/tests/data/restore.test.ts:421:    expect(restoredLabel.baseFontSize).toBe(20);
+packages/excalidraw/tests/data/restore.test.ts:506:    expect(text.fontSize).toBe(STICKY_NOTE_MIN_FONT_SIZE);
+packages/excalidraw/tests/data/restore.test.ts:507:    expect(text.baseFontSize).toBe(28);
+packages/excalidraw/actions/actionBoundText.tsx:88:    baseFontSize: null,
+packages/excalidraw/actions/actionBoundText.tsx:231:          baseFontSize: normalizeStickyNoteFontSize(
+packages/excalidraw/actions/actionBoundText.tsx:232:            textElement.baseFontSize ?? textElement.fontSize,
+packages/excalidraw/actions/actionProperties.tsx:1198:  "baseFontSize",
+packages/excalidraw/components/App.wrap.ts:56:  baseFontSize: ExcalidrawTextElement["baseFontSize"];
+packages/excalidraw/components/App.wrap.ts:228:      const { baseFontSize, labelPosition, autoResize } = text;
+packages/excalidraw/components/App.wrap.ts:234:        baseFontSize,
+packages/excalidraw/components/App.wrap.ts:385:        baseFontSize:
+packages/excalidraw/components/App.wrap.ts:386:          entry.baseFontSize !== null && text.fontSize !== entry.text.fontSize
+packages/excalidraw/components/App.wrap.ts:388:            : entry.baseFontSize,
+packages/excalidraw/components/App.text.ts:1088:        baseFontSize:
+packages/excalidraw/data/restore.ts:627:        baseFontSize: isFiniteNumber(element.baseFontSize)
+packages/excalidraw/data/restore.ts:628:          ? normalizeStickyNoteFontSize(element.baseFontSize)
+packages/excalidraw/data/restore.ts:941: * - a label's `baseFontSize` is meaningful only while bound to a sticky note:
+packages/excalidraw/data/restore.ts:967:        baseFontSize: normalizeStickyNoteFontSize(
+packages/excalidraw/data/restore.ts:968:          element.baseFontSize ?? element.fontSize,
+packages/excalidraw/data/restore.ts:975:    } else if (element.baseFontSize != null) {
+packages/excalidraw/data/restore.ts:976:      Object.assign(element, { baseFontSize: null });
+packages/element/src/resizeElements.ts:800:          fontSize: boundTextElement.baseFontSize ?? boundTextElement.fontSize,
+packages/element/src/types.ts:281:    baseFontSize: number | null;
+packages/element/src/stickyNote.ts:12:  STICKY_NOTE_MIN_FONT_SIZE,
+packages/element/src/stickyNote.ts:375:// font size — `baseFontSize` is the size the user picked, `fontSize` the fitted one
+packages/element/src/stickyNote.ts:405: * `baseFontSize` alone does not prove the text is still sticky-bound.
+packages/element/src/stickyNote.ts:412:    ? textElement.baseFontSize ?? textElement.fontSize
+packages/element/src/stickyNote.ts:421:): { fontSize: number } | { baseFontSize: number } => {
+packages/element/src/stickyNote.ts:423:    ? { baseFontSize: normalizeStickyNoteFontSize(fontSize) }
+packages/element/src/stickyNote.ts:545:  baseFontSize?: number;
+packages/element/src/stickyNote.ts:565:    | "baseFontSize"
+packages/element/src/stickyNote.ts:598:    baseFontSize,
+packages/element/src/stickyNote.ts:604:    baseFontSize: number;
+packages/element/src/stickyNote.ts:613:    Math.ceil((baseFontSize - fontSizeMin) / STICKY_NOTE_FONT_STEP),

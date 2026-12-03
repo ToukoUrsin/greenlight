@@ -1,0 +1,548 @@
+     1	import { flushSync } from "react-dom";
+     2	
+     3	import {
+     4	  arrayToMap,
+     5	  distance,
+     6	  getGridPoint,
+     7	  randomInteger,
+     8	  viewportCoordsToSceneCoords,
+     9	} from "@excalidraw/common";
+    10	
+    11	import {
+    12	  addElementsToFrame,
+    13	  advanceDuplicatedListMarkers,
+    14	  applyListMarkerAdvances,
+    15	  deepCopyElement,
+    16	  duplicateElements,
+    17	  filterElementsEligibleAsFrameChildren,
+    18	  getCommonBounds,
+    19	  isBindableElement,
+    20	  isLinearElement,
+    21	  isTextElement,
+    22	  LinearElementEditor,
+    23	  newElementWith,
+    24	  reconcileDuplicatedElements,
+    25	  syncMovedIndices,
+    26	  updateBoundElements,
+    27	} from "@excalidraw/element";
+    28	
+    29	import type { ListMarkerAdvance } from "@excalidraw/element";
+    30	import type {
+    31	  ExcalidrawElement,
+    32	  ExcalidrawTextElement,
+    33	} from "@excalidraw/element/types";
+    34	
+    35	import { getSelectionStateForElements } from "./App.selection";
+    36	
+    37	import type { PointerDownState } from "../types";
+    38	
+    39	import type App from "./App";
+    40	
+    41	type Duplication = Pick<
+    42	  ReturnType<typeof duplicateElements>,
+    43	  | "duplicatedElements"
+    44	  | "duplicateElementsMap"
+    45	  | "origElementsMap"
+    46	  | "origIdToDuplicateId"
+    47	  | "duplicateIdToOrigId"
+    48	>;
+    49	
+    50	/**
+    51	 * Owns the duplication paths which involve the host (`props.onDuplicate`):
+    52	 * duplicating elements into the scene (paste, library insert etc.), and
+    53	 * duplicating the dragged selection (alt-drag). The duplicate action shares
+    54	 * `runOnDuplicate()`.
+    55	 */
+    56	export class AppDuplicate {
+    57	  constructor(
+    58	    private app: App,
+    59	    private dependencies: {
+    60	      /** pointers currently down */
+    61	      getPointerCount: () => number;
+    62	    },
+    63	  ) {}
+    64	
+    65	  /**
+    66	   * Hands the duplication over to the host's `props.onDuplicate` (if any),
+    67	   * and reconciles what it returned with the duplicates.
+    68	   *
+    69	   * @returns next elements, and the duplicates that weren't vetoed
+    70	   */
+    71	  runOnDuplicate = (
+    72	    duplication: Duplication,
+    73	    nextElements: ExcalidrawElement[],
+    74	    /** excludes the duplicated elements */
+    75	    prevElements: readonly ExcalidrawElement[],
+    76	  ) => {
+    77	    return reconcileDuplicatedElements(
+    78	      this.app.props.onDuplicate?.(nextElements, prevElements, {
+    79	        duplicateElements: duplication.duplicateElementsMap,
+    80	        originalElements: duplication.origElementsMap,
+    81	        origIdToDuplicateId: duplication.origIdToDuplicateId,
+    82	        duplicateIdToOrigId: duplication.duplicateIdToOrigId,
+    83	      }),
+    84	      nextElements,
+    85	      duplication.duplicatedElements,
+    86	    );
+    87	  };
+    88	
+    89	  /**
+    90	   * Runs `update` once what's pending is committed, capturing what it changes
+    91	   * (if it returns `true`) as a separate undo step.
+    92	   */
+    93	  private afterCommit(update: () => boolean) {
+    94	    // (setState callbacks run after componentDidUpdate, which commits)
+    95	    this.app.setState({}, () => {
+    96	      if (update()) {
+    97	        this.app.store.scheduleCapture();
+    98	      }
+    99	    });
+   100	  }
+   101	
+   102	  /**
+   103	   * Advances the list markers of the duplicated texts (`1.` -> `2.`) once
+   104	   * the duplication is committed, as a separate undo step, so that undo
+   105	   * reverts the markers first.
+   106	   */
+   107	  advanceListMarkers = (duplicatedElements: readonly ExcalidrawElement[]) => {
+   108	    this.afterCommit(() => {
+   109	      const duplicates = duplicatedElements.flatMap(
+   110	        (element) => this.app.scene.getNonDeletedElement(element.id) ?? [],
+   111	      );
+   112	
+   113	      return (
+   114	        advanceDuplicatedListMarkers(
+   115	          duplicates,
+   116	          this.app.scene,
+   117	          this.app.renderEnvironment,
+   118	        ).length > 0
+   119	      );
+   120	    });
+   121	  };
+   122	
+   123	  /**
+   124	   * The text whose editing an alt-press on it ended, while the press is
+   125	   * handed over to the canvas (see `handOverTextEditorPress()`).
+   126	   */
+   127	  handedOverTextId: ExcalidrawTextElement["id"] | null = null;
+   128	
+   129	  /**
+   130	   * An alt-press on the text being edited, once it ended the editing, is
+   131	   * handed over to the canvas, for the text to be alt-dragged (duplicated) as
+   132	   * on the canvas — its duplicate is then edited on drop.
+   133	   */
+   134	  handOverTextEditorPress = (
+   135	    event: PointerEvent,
+   136	    textElementId: ExcalidrawTextElement["id"],
+   137	  ) => {
+   138	    this.handedOverTextId = textElementId;
+   139	    try {
+   140	      this.app.interactiveCanvas?.dispatchEvent(
+   141	        new this.app.ownerWindow.PointerEvent(event.type, event),
+   142	      );
+   143	    } finally {
+   144	      this.handedOverTextId = null;
+   145	    }
+   146	  };
+   147	
+   148	  /**
+   149	   * The pointer down a handed-over press is replayed as (see
+   150	   * `handOverTextEditorPress()`) moves what was edited — the text, or its
+   151	   * container — and nothing beneath the editor, which reaches past the text:
+   152	   * no resize handle, nor an arrow's point, midpoint or label.
+   153	   *
+   154	   * @returns `false` if the pointer down isn't a handed-over press
+   155	   */
+   156	  hitEditedElement = (pointerDownState: PointerDownState): boolean => {
+   157	    const { editedTextId } = pointerDownState.hit;
+   158	    const elementsMap = this.app.scene.getNonDeletedElementsMap();
+   159	    const text = editedTextId && this.app.scene.getElement(editedTextId);
+   160	    // (the text is gone if emptied)
+   161	    const element =
+   162	      text && isTextElement(text)
+   163	        ? elementsMap.get(text.containerId ?? text.id)
+   164	        : null;
+   165	    if (!element) {
+   166	      return false;
+   167	    }
+   168	
+   169	    pointerDownState.hit.element = element;
+   170	    pointerDownState.hit.allHitElements = [element];
+   171	
+   172	    // a fresh arrow editor, as the last press' (on a point, the midpoint or
+   173	    // the label) would drive the drag
+   174	    if (this.app.state.selectedLinearElement) {
+   175	      this.app.setState({
+   176	        selectedLinearElement: isLinearElement(element)
+   177	          ? new LinearElementEditor(element, elementsMap)
+   178	          : null,
+   179	      });
+   180	    }
+   181	
+   182	    return true;
+   183	  };
+   184	
+   185	  /**
+   186	   * On alt-drag drop: the list markers advanced along with the drag go back,
+   187	   * for the drag to be committed as is, and forth again once it is, as
+   188	   * a separate undo step (before the browser gets to paint either).
+   189	   *
+   190	   * A duplicate is then edited (once the drop is committed): a single list
+   191	   * item with text after its marker, with that text selected (`1. |foo|`),
+   192	   * as it's likely to differ from the original's — or else the duplicate of
+   193	   * the text the drag ended the editing of, with all of it selected.
+   194	   */
+   195	  commitDraggedDuplicates = (
+   196	    { hit }: PointerDownState,
+   197	    {
+   198	      editText,
+   199	    }: {
+   200	      /** `false` if the drag didn't end with a genuine pointerup */
+   201	      editText: boolean;
+   202	    },
+   203	  ) => {
+   204	    const advances = hit.advancedListMarkers;
+   205	    const [advance] = advances;
+   206	    const listItem =
+   207	      advances.length === 1 &&
+   208	      advance.contentStart < advance.nextOriginalText.length
+   209	        ? advance
+   210	        : null;
+   211	    const textToEditId = !editText
+   212	      ? null
+   213	      : listItem
+   214	      ? listItem.elementId
+   215	      : hit.editedTextId;
+   216	
+   217	    const editTextOnceCommitted = () => {
+   218	      if (textToEditId) {
+   219	        this.afterCommit(() => {
+   220	          this.editDuplicatedText(textToEditId, listItem);
+   221	          return false;
+   222	        });
+   223	      }
+   224	    };
+   225	
+   226	    if (!advances.length) {
+   227	      editTextOnceCommitted();
+   228	      return;
+   229	    }
+   230	
+   231	    applyListMarkerAdvances(
+   232	      advances,
+   233	      "prev",
+   234	      this.app.scene,
+   235	      this.app.renderEnvironment,
+   236	    );
+   237	
+   238	    this.afterCommit(() => {
+   239	      applyListMarkerAdvances(
+   240	        advances,
+   241	        "next",
+   242	        this.app.scene,
+   243	        this.app.renderEnvironment,
+   244	      );
+   245	      editTextOnceCommitted();
+   246	      return true;
+   247	    });
+   248	  };
+   249	
+   250	  private editDuplicatedText(
+   251	    elementId: ExcalidrawTextElement["id"],
+   252	    /** to select the item's text only */
+   253	    listItem: ListMarkerAdvance | null,
+   254	  ) {
+   255	    const element = this.app.scene.getNonDeletedElement(elementId);
+   256	    if (
+   257	      !element ||
+   258	      !isTextElement(element) ||
+   259	      (listItem && element.originalText !== listItem.nextOriginalText) ||
+   260	      // another interaction has started
+   261	      this.dependencies.getPointerCount() > 0
+   262	    ) {
+   263	      return;
+   264	    }
+   265	
+   266	    this.app.text.startTextEditing({
+   267	      sceneX: element.x,
+   268	      sceneY: element.y,
+   269	      insertAtParentCenter: false,
+   270	      textElement: element,
+   271	      initialSelection: {
+   272	        start: listItem?.contentStart ?? 0,
+   273	        end: element.originalText.length,
+   274	      },
+   275	    });
+   276	  }
+   277	
+   278	  /**
+   279	   * Duplicates elements so that they end up centered at the scene coords
+   280	   * (and in the frame at that point, if any). Doesn't update the scene.
+   281	   *
+   282	   * @returns `null` if the host vetoed the duplication
+   283	   */
+   284	  duplicateAtSceneCoords = (
+   285	    elements: readonly ExcalidrawElement[],
+   286	    { x, y }: { x: number; y: number },
+   287	    opts?: {
+   288	      retainSeed?: boolean;
+   289	      preserveFrameChildrenOrder?: boolean;
+   290	    },
+   291	  ) => {
+   292	    const [minX, minY, maxX, maxY] = getCommonBounds(elements);
+   293	
+   294	    const elementsCenterX = distance(minX, maxX) / 2;
+   295	    const elementsCenterY = distance(minY, maxY) / 2;
+   296	
+   297	    const dx = x - elementsCenterX;
+   298	    const dy = y - elementsCenterY;
+   299	
+   300	    const [gridX, gridY] = getGridPoint(
+   301	      dx,
+   302	      dy,
+   303	      this.app.getEffectiveGridSize(),
+   304	    );
+   305	
+   306	    const duplication = duplicateElements({
+   307	      type: "everything",
+   308	      elements: elements.map((element) => {
+   309	        return newElementWith(element, {
+   310	          x: element.x + gridX - minX,
+   311	          y: element.y + gridY - minY,
+   312	        });
+   313	      }),
+   314	      randomizeSeed: !opts?.retainSeed,
+   315	      preserveFrameChildrenOrder: opts?.preserveFrameChildrenOrder,
+   316	    });
+   317	    let { duplicatedElements } = duplication;
+   318	
+   319	    const prevElements = this.app.scene.getElementsIncludingDeleted();
+   320	    let nextElements: ExcalidrawElement[] = [
+   321	      ...prevElements,
+   322	      ...duplicatedElements,
+   323	    ];
+   324	
+   325	    syncMovedIndices(nextElements, arrayToMap(duplicatedElements));
+   326	
+   327	    // resolved ahead of `onDuplicate` so that the host sees the duplicates
+   328	    // the way they end up in the scene
+   329	    const topLayerFrame = this.app.getTopLayerFrameAtSceneCoords({ x, y });
+   330	
+   331	    if (topLayerFrame) {
+   332	      const eligibleElements = filterElementsEligibleAsFrameChildren(
+   333	        duplicatedElements,
+   334	        topLayerFrame,
+   335	      );
+   336	      nextElements = addElementsToFrame(
+   337	        nextElements,
+   338	        eligibleElements,
+   339	        topLayerFrame,
+   340	      );
+   341	    }
+   342	
+   343	    if (this.app.props.onDuplicate) {
+   344	      ({ elements: nextElements, duplicatedElements } = this.runOnDuplicate(
+   345	        duplication,
+   346	        nextElements,
+   347	        prevElements,
+   348	      ));
+   349	
+   350	      // host vetoed the duplication
+   351	      if (!duplicatedElements.length) {
+   352	        return null;
+   353	      }
+   354	
+   355	      // host may have reordered the elements
+   356	      syncMovedIndices(nextElements, arrayToMap(duplicatedElements));
+   357	    }
+   358	
+   359	    return { nextElements, duplicatedElements };
+   360	  };
+   361	
+   362	  /**
+   363	   * Duplicates the selection being dragged: the originals go back to where
+   364	   * the drag started, and the drag continues with the duplicates.
+   365	   *
+   366	   * If the host vetoes the duplication, the originals keep being dragged.
+   367	   */
+   368	  duplicateDraggedSelection = (
+   369	    pointerDownState: PointerDownState,
+   370	    event: PointerEvent,
+   371	  ) => {
+   372	    // Move the currently selected elements to the top of the z index stack, and
+   373	    // put the duplicates where the selected elements used to be.
+   374	    // (the origin point where the dragging started)
+   375	
+   376	    pointerDownState.hit.hasBeenDuplicated = true;
+   377	
+   378	    const elements = this.app.scene.getElementsIncludingDeleted();
+   379	    const hitElement = pointerDownState.hit.element;
+   380	    const selectedElements = this.app.scene.getSelectedElements({
+   381	      selectedElementIds: this.app.state.selectedElementIds,
+   382	      includeBoundTextElement: true,
+   383	      includeElementsInFrames: true,
+   384	    });
+   385	    if (
+   386	      hitElement &&
+   387	      // hit element may not end up being selected
+   388	      // if we're alt-dragging a common bounding box
+   389	      // over the hit element
+   390	      pointerDownState.hit.wasAddedToSelection &&
+   391	      !selectedElements.find((el) => el.id === hitElement.id)
+   392	    ) {
+   393	      selectedElements.push(hitElement);
+   394	    }
+   395	
+   396	    const idsOfElementsToDuplicate = new Map(
+   397	      selectedElements.map((el) => [el.id, el]),
+   398	    );
+   399	
+   400	    const duplication = duplicateElements({
+   401	      type: "in-place",
+   402	      elements,
+   403	      appState: this.app.state,
+   404	      randomizeSeed: true,
+   405	      idsOfElementsToDuplicate,
+   406	      overrides: ({ duplicateElement, origElement }) => {
+   407	        return {
+   408	          // reset to the original element's frameId (unless we've
+   409	          // duplicated alongside a frame in which case we need to
+   410	          // keep the duplicate frame's id) so that the element
+   411	          // frame membership is refreshed on pointerup
+   412	          // NOTE this is a hacky solution and should be done
+   413	          // differently
+   414	          frameId: duplicateElement.frameId ?? origElement.frameId,
+   415	          seed: randomInteger(),
+   416	        };
+   417	      },
+   418	    });
+   419	    const { origElementsMap, origIdToDuplicateId } = duplication;
+   420	
+   421	    const mappedClonedElements = duplication.elementsWithDuplicates.map(
+   422	      (el) => {
+   423	        if (idsOfElementsToDuplicate.has(el.id)) {
+   424	          const origEl = pointerDownState.originalElements.get(el.id);
+   425	
+   426	          if (origEl) {
+   427	            const resetElement = newElementWith(el, {
+   428	              x: origEl.x,
+   429	              y: origEl.y,
+   430	            });
+   431	            // so that the host gets the originals as they are in the
+   432	            // next elements
+   433	            if (origElementsMap.has(el.id)) {
+   434	              origElementsMap.set(el.id, resetElement);
+   435	            }
+   436	            return resetElement;
+   437	          }
+   438	        }
+   439	        return el;
+   440	      },
+   441	    );
+   442	
+   443	    const { elements: nextElements, duplicatedElements } = this.runOnDuplicate(
+   444	      duplication,
+   445	      mappedClonedElements,
+   446	      elements,
+   447	    );
+   448	
+   449	    // host vetoed the duplication, so we keep dragging the originals
+   450	    if (!duplicatedElements.length) {
+   451	      pointerDownState.hit.editedTextId = null;
+   452	      return;
+   453	    }
+   454	
+   455	    // (originals whose duplicates were vetoed are left behind)
+   456	    const duplicateElementsMap = arrayToMap(duplicatedElements);
+   457	
+   458	    const elementsWithIndices = syncMovedIndices(
+   459	      nextElements,
+   460	      duplicateElementsMap,
+   461	    );
+   462	
+   463	    // we need to update synchronously so as to keep pointerDownState,
+   464	    // appState, and scene elements in sync
+   465	    flushSync(() => {
+   466	      // swap hit element with the duplicated one
+   467	      if (pointerDownState.hit.element) {
+   468	        const cloneId = origIdToDuplicateId.get(
+   469	          pointerDownState.hit.element.id,
+   470	        );
+   471	        const clonedElement = cloneId && duplicateElementsMap.get(cloneId);
+   472	        pointerDownState.hit.element = clonedElement || null;
+   473	      }
+   474	      // swap the edited text with its duplicate
+   475	      if (pointerDownState.hit.editedTextId) {
+   476	        const cloneId = origIdToDuplicateId.get(
+   477	          pointerDownState.hit.editedTextId,
+   478	        );
+   479	        pointerDownState.hit.editedTextId =
+   480	          (cloneId && duplicateElementsMap.get(cloneId)?.id) || null;
+   481	      }
+   482	      // swap hit elements with the duplicated ones
+   483	      pointerDownState.hit.allHitElements =
+   484	        pointerDownState.hit.allHitElements.reduce(
+   485	          (acc: typeof pointerDownState.hit.allHitElements, origHitElement) => {
+   486	            const cloneId = origIdToDuplicateId.get(origHitElement.id);
+   487	            const clonedElement = cloneId && duplicateElementsMap.get(cloneId);
+   488	            if (clonedElement) {
+   489	              acc.push(clonedElement);
+   490	            }
+   491	
+   492	            return acc;
+   493	          },
+   494	          [],
+   495	        );
+   496	
+   497	      // update drag origin to the position at which we started
+   498	      // the duplication so that the drag offset is correct
+   499	      pointerDownState.drag.origin = viewportCoordsToSceneCoords(
+   500	        event,
+   501	        this.app.state,
+   502	      );
+   503	
+   504	      // switch selected elements to the duplicated ones
+   505	      this.app.setState((prevState) => ({
+   506	        ...getSelectionStateForElements(
+   507	          duplicatedElements,
+   508	          this.app.scene.getNonDeletedElements(),
+   509	          prevState,
+   510	        ),
+   511	      }));
+   512	
+   513	      this.app.scene.replaceAllElements(elementsWithIndices);
+   514	
+   515	      // visible from the start of the drag, captured on drop (see
+   516	      // `commitDraggedDuplicates()`)
+   517	      pointerDownState.hit.advancedListMarkers = advanceDuplicatedListMarkers(
+   518	        duplicatedElements,
+   519	        this.app.scene,
+   520	        this.app.renderEnvironment,
+   521	      );
+   522	
+   523	      // (after advancing the list markers, which may resize the duplicates)
+   524	      duplicatedElements.forEach((element) => {
+   525	        pointerDownState.originalElements.set(
+   526	          element.id,
+   527	          deepCopyElement(element),
+   528	        );
+   529	      });
+   530	
+   531	      selectedElements.forEach((element) => {
+   532	        if (
+   533	          isBindableElement(element) &&
+   534	          element.boundElements?.some((other) => other.type === "arrow")
+   535	        ) {
+   536	          updateBoundElements(element, this.app.scene, {
+   537	            renderEnvironment: this.app.renderEnvironment,
+   538	          });
+   539	        }
+   540	      });
+   541	
+   542	      this.app.maybeCacheVisibleGaps(event, selectedElements, true);
+   543	      this.app.maybeCacheReferenceSnapPoints(event, selectedElements, true);
+   544	    });
+   545	
+   546	    this.app.fonts.onElementsDuplicated(duplicatedElements);
+   547	  };
+   548	}

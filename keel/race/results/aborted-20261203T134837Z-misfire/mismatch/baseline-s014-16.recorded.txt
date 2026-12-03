@@ -1,0 +1,13 @@
+packages/element/src/selection.ts-169-  },
+packages/element/src/selection.ts-170-) => {
+packages/element/src/selection.ts-171-  const addedElements = new Set<ExcalidrawElement["id"]>();
+packages/element/src/selection.ts-172-  // selection can only contain non-deleted elements
+packages/element/src/selection.ts-173-  const selectedElements: NonDeletedExcalidrawElement[] = [];
+packages/element/src/selection.ts-174-  for (const element of elements.values()) {
+packages/element/src/selection.ts-175-    if (appState.selectedElementIds[element.id]) {
+packages/element/src/selection.ts-176-      if (isNonDeletedElement(element)) {
+packages/element/src/selection.ts-177-        selectedElements.push(element as NonDeletedExcalidrawElement);
+packages/element/src/selection.ts-178-        addedElements.add(element.id);
+packages/element/src/selection.ts-179-      } else {
+packages/element/src/selection.ts-180-        console.error(
+packages/element/src/selection.ts:181:          "[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection",

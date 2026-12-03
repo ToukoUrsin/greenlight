@@ -1,0 +1,36 @@
+366:import { withBatchedUpdates, withBatchedUpdatesThrottled } from "../reactUtils";
+398:import { AppPan } from "./App.pan";
+627:  public pan: AppPan = new AppPan(this, {
+642:    isGestureActive: () => gesture.pointers.size >= 2 || this.pan.isActive(),
+1002:   * view-mode drag-to-pan — the laser and host-implemented custom tools do;
+1515:      this.pan.isSpaceHeld() ||
+3185:    this.pan.setSpaceHeld(false);
+3275:    this.pan.setSpaceHeld(false);
+4015:        // wheel pan/zoom & pinch — the editor consumes these again, so the
+5480:        this.pan.setSpaceHeld(true);
+5584:      this.pan.setSpaceHeld(false);
+5770:    } else if (!this.pan.isSpaceHeld()) {
+6812:        // two-finger pinch zoom/pan (single-pointer panning is handled by
+6813:        // the pan session set up on pointerdown)
+6818:        !this.pan.isActive()
+6837:    if (this.pan.isNavigating()) {
+7509:        if (!this.pan.isActive()) {
+7510:          // pans on drag same as view mode (the pan session manages its own
+7512:          this.pan.start(event);
+7661:    if (this.pan.isActive()) {
+7670:    if (this.pan.start(event)) {
+7870:      // `pan.start` swallows the pointer-down.
+8024:    this.pan.end();
+8048:   * the two-finger pinch zoom/pan, if any.
+8084:        // then apply this frame's pan delta on top. `viewport.translate`
+8104:            shouldCacheIgnoreZoom: true,
+8209:    const onPointerMove = withBatchedUpdatesThrottled((event: PointerEvent) => {
+8981:    return withBatchedUpdatesThrottled((event: PointerEvent) => {
+9046:      // `state.selectedElementIds` on pointerDown. Doing it here in pointerMove
+9460:      // DOWN event (e.g. when a second finger lands mid-press — pinch/pan
+10666:      // tool seeded from `props.activeTool`, or view-mode drag-to-pan)
+11002:    // a secondary-button press is a pan session: this event is not a click
+11006:    if (this.pan.consumesContextMenuEvent()) {
+11320:    if (this.pan.isActive()) {
+11360:      this.setState({ shouldCacheIgnoreZoom: false });
+11405:      // a smaller viewport may push the min zoom up / shrink the pan range

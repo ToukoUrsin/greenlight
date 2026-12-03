@@ -1,0 +1,70 @@
+275:  static getElement<T extends ExcalidrawLinearElement>(
+276-    id: InstanceType<typeof LinearElementEditor>["elementId"],
+277-    elementsMap: ElementsMap,
+278-  ): NonDeleted<T> | null {
+279-    const element = elementsMap.get(id);
+280-    if (element) {
+281-      return element as NonDeleted<T>;
+282-    }
+283-    return null;
+284-  }
+285-
+286-  static handleBoxSelection(
+287-    event: PointerEvent,
+288-    appState: Pick<ElementsState, "selectedLinearElement" | "selectionElement">,
+289-    setState: (state: Pick<ElementsState, "selectedLinearElement">) => void,
+290-    elementsMap: NonDeletedSceneElementsMap,
+291-  ) {
+292-    if (
+293-      !appState.selectedLinearElement?.isEditing ||
+294-      !appState.selectionElement
+295-    ) {
+149:  getNonDeletedElementsMap() {
+150-    return this.nonDeletedElementsMap;
+151-  }
+152-
+153-  getElementsIncludingDeleted() {
+154-    return this.elements;
+155-  }
+156-
+157:  getElementsMapIncludingDeleted() {
+158-    return this.elementsMap;
+159-  }
+160-
+161-  getNonDeletedElements() {
+162-    return this.nonDeletedElements;
+163-  }
+164-
+165-  getFramesIncludingDeleted() {
+166-    return this.frames;
+167-  }
+168-
+169-  constructor(
+--
+399:    const elementsMap = this.getNonDeletedElementsMap();
+400-    // first check if the id is an element
+401-    const el = elementsMap.get(id);
+402-    if (el) {
+403-      return [el];
+404-    }
+405-
+406-    // then, check if the id is a group
+407-    return getElementsInGroup(elementsMap, id);
+408-  };
+409-
+410-  // Mutate an element with passed updates and trigger the component to update. Make sure you
+411-  // are calling it either from a React event handler or within unstable_batchedUpdates().
+--
+427:    const elementsMap = this.getNonDeletedElementsMap();
+428-
+429-    const { version: prevVersion } = element;
+430-    const { version: nextVersion } = mutateElement(
+431-      element,
+432-      elementsMap,
+433-      updates,
+434-      options,
+435-    );
+436-
+437-    if (
+438-      // skip if the element is not in the scene (i.e. selection)
+439-      this.elementsMap.has(element.id) &&

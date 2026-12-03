@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/home/user/front/oracle.py", line 38, in <module>
+    delta = {mod_f: put(b'// modified by oracle\nexport const a = 1;\nline3\nno newline at end'), del_f: None, new_f: put(b''.join(b'new line %d\n' % i for i in range(1, 400)))}
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/front/oracle.py", line 36, in put
+    h = hashlib.sha256(data).hexdigest(); st, _ = front.req('PUT', '/blob/' + h, data); assert st == 200; return h
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/front/oracle.py", line 20, in req
+    self.c.request(method, path, body=body, headers={'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json'})
+  File "/usr/lib/python3.12/http/client.py", line 1365, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1411, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1360, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1120, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.12/http/client.py", line 1064, in send
+    self.connect()
+  File "/usr/lib/python3.12/http/client.py", line 1030, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 852, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.12/socket.py", line 837, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused

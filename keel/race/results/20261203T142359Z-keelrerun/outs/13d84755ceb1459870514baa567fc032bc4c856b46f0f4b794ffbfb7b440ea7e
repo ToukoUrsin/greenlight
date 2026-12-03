@@ -1,0 +1,77 @@
+   ✓ offsets (pure) > defaults to no extra room
+   ✓ offsets (pure) > stacks with the rubberband overscroll
+   ✓ rubberband overscroll (pure) > allows scroll overscroll up to `overscroll` screen pixels
+   ✓ rubberband overscroll (pure) > keeps the overscroll a fixed screen distance regardless of zoom
+   ✓ rubberband overscroll (pure) > hard-clamps when overscroll is 0 (default)
+   ✓ rubberband overscroll (pure) > gives ±overscroll around center when the box can't cover the viewport
+   ✓ animateToConstraints (rubberband snap-back) > starts an animation toward the box when overscrolled
+   ✓ animateToConstraints (rubberband snap-back) > is a no-op when already within the box
+   ✓ animateToConstraints (rubberband snap-back) > does not supersede an active viewport navigation
+   ✓ getViewportForZoomWithScrollConstraints > preserves the screen-space overscroll distance while zooming
+   ✓ setViewport lock (integration) > installs a scroll lock and prevents keyboard panning out of the box
+   ✓ setViewport lock (integration) > withholds user viewport input until an animated lock settles
+   ✓ setViewport lock (integration) > lets a newer animated lock supersede an older one
+   ✓ setViewport lock (integration) > clears both active and pending locks with setViewport(null)
+   ✓ setViewport lock (integration) > still lets user input cancel an unlocked viewport animation
+   ✓ setViewport lock (integration) > applies back-to-back lock updates in call order
+   ✓ setViewport lock (integration) > supports rect targets and defaults missing dimensions to the viewport
+   ✓ setViewport lock (integration) > filters deleted, non-scene, and nullable element targets
+   ✓ setViewport lock (integration) > keeps zoom-to-fit actions enabled while locked, fitting the locked box
+   ✓ setViewport lock (integration) > resets zoom to the locked minimum zoom when zoom is locked
+   ✓ setViewport lock (integration) > zoom-out cannot go below the locked minimum zoom
+   ✓ rubberband overscroll (integration) > lets the user pan past the box edge (bounded by overscroll)
+   ✓ rubberband overscroll (integration) > hard-clamps interactive zoom so it never enters the overscroll zone
+   ✓ rubberband overscroll (integration) > allows simultaneous pinch-zoom and rubberband pan on touch
+   ✓ rubberband overscroll (integration) > withholds the rubberband snap-back until the touch gesture ends
+   ✓ rubberband overscroll (integration) > withholds the rubberband snap-back until a desktop pan ends
+   ✓ rubberband overscroll (integration) > keeps the rubberband overscroll when a pan lands in the same React flush as a wheel-zoom tick
+   × rubberband overscroll (integration) > continues rubberband snap-back while wheel-zooming <D>
+     → expected true to be false // Object.is equality
+   ✓ rubberband overscroll (integration) > defaults to DEFAULT_OVERSCROLL when omitted or `true`, 0 when `false`
+ ✓ packages/excalidraw/tests/search.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/selection.test.tsx (68 tests | 1 skipped) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/stickyNotes.test.tsx (37 tests) <D>
+ ✓ packages/excalidraw/tests/tool.test.tsx (21 tests) <D>
+ ✓ packages/excalidraw/tests/toolDrag.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/tooltip.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/viewMode.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/wheel.test.tsx (26 tests) <D>
+ ✓ packages/excalidraw/tests/wrap.test.tsx (24 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx (12 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx (164 tests | 1 skipped) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/ellipse.test.ts (8 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/pca.test.ts (16 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/polygon.test.ts (11 tests) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/export.test.ts (19 tests) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) > continues rubberband snap-back while wheel-zooming
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/scrollConstraints.test.tsx:1286:9
+    1284|       expect(
+    1285|         AnimationController.running(h.app.viewport.snapBackAnimationKe…
+    1286|       ).toBe(false);
+       |         ^
+    1287|       expect(h.state.zoom.value).toBeGreaterThan(zoomBefore);
+    1288|       const restingViewport = constrainScrollState(h.state);
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  1 failed | 2969 passed | 47 skipped | 1 todo (3018)

@@ -1,0 +1,62 @@
+122:  const nextFixedSegments: FixedSegment[] | null = arrow.fixedSegments
+123:    ? arrow.fixedSegments.slice()
+148:              (segment) => segment.index === i - 1,
+151:            nextFixedSegments?.findIndex((segment) => segment.index === i) ??
+174:            if (segment.index > i - 1) {
+175:              segment.index -= 1;
+195:          nextFixedSegments?.findIndex((segment) => segment.index === i - 2) ??
+198:          nextFixedSegments?.findIndex((segment) => segment.index === i - 1) ??
+218:          if (segment.index > i - 2) {
+219:            segment.index -= 2;
+239:        segment.index !== 1 && segment.index !== nextPoints.length - 1,
+278:    fixedSegments: arrow.fixedSegments,
+286:  fixedSegments: readonly FixedSegment[],
+289:  const newFixedSegmentIndices = fixedSegments.map((segment) => segment.index);
+291:    arrow.fixedSegments?.map((segment) => segment.index) ?? [];
+296:  if (deletedSegmentIdx === -1 || !arrow.fixedSegments?.[deletedSegmentIdx]) {
+302:  const deletedIdx = arrow.fixedSegments[deletedSegmentIdx].index;
+305:  const prevSegment = arrow.fixedSegments[deletedSegmentIdx - 1];
+306:  const nextSegment = arrow.fixedSegments[deletedSegmentIdx + 1];
+340:    fixedSegments,
+355:    for (let i = 0; i < prevSegment.index; i++) {
+376:    for (let i = nextSegment.index; i < arrow.points.length; i++) {
+388:    (nextSegment?.index ?? arrow.points.length) - (prevSegment?.index ?? 0) - 1;
+390:  const nextFixedSegments = fixedSegments.map((segment) => {
+391:    if (segment.index > deletedIdx) {
+395:          segment.index -
+415:          if (segment.index > i) {
+416:            segment.index -= 1;
+424:          if (segment.index > i) {
+425:            segment.index += 1;
+449:  fixedSegments: readonly FixedSegment[],
+455:  const activelyModifiedSegmentIdx = fixedSegments
+458:        arrow.fixedSegments == null ||
+459:        arrow.fixedSegments[i] === undefined ||
+460:        arrow.fixedSegments[i].index !== segment.index
+465:      return (segment.start[0] !== arrow.fixedSegments![i].start[0] &&
+466:        segment.end[0] !== arrow.fixedSegments![i].end[0]) !==
+467:        (segment.start[1] !== arrow.fixedSegments![i].start[1] &&
+468:          segment.end[1] !== arrow.fixedSegments![i].end[1])
+480:    arrow.fixedSegments?.findIndex((segment) => segment.index === 1) ?? -1;
+482:    arrow.fixedSegments?.findIndex(
+483:      (segment) => segment.index === arrow.points.length - 1,
+488:    fixedSegments[activelyModifiedSegmentIdx].start,
+489:    fixedSegments[activelyModifiedSegmentIdx].end,
+494:    fixedSegments[activelyModifiedSegmentIdx].index === 1 &&
+508:    fixedSegments[activelyModifiedSegmentIdx].start = pointFrom<LocalPoint>(
+509:      fixedSegments[activelyModifiedSegmentIdx].start[0] +
+511:      fixedSegments[activelyModifiedSegmentIdx].start[1] +
+519:    fixedSegments[activelyModifiedSegmentIdx].index ===
+534:    fixedSegments[activelyModifiedSegmentIdx].end = pointFrom<LocalPoint>(
+535:      fixedSegments[activelyModifiedSegmentIdx].end[0] +
+537:      fixedSegments[activelyModifiedSegmentIdx].end[1] +
+543:  const nextFixedSegments = fixedSegments.map((segment) => ({
+560:  const startIdx = nextFixedSegments[activelyModifiedSegmentIdx].index - 1;
+561:  const endIdx = nextFixedSegments[activelyModifiedSegmentIdx].index;
+592:    (segment) => segment.index === startIdx,
+607:    (segment) => segment.index === endIdx + 1,
+643:      segment.index += hoveredStartElement ? 2 : 1;
+691:  fixedSegments: readonly FixedSegment[],
+711:  const nextFixedSegments = fixedSegments.map((segment) => ({
+----
+2015:    // and back up, the first leg lines up with the fixed segment

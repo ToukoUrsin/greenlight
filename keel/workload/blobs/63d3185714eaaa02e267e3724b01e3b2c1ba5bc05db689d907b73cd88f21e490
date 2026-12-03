@@ -1,0 +1,79 @@
+$ tsc
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/82]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > noop interaction after undo shouldn't create history entry
+Error: Snapshot `regression tests > noop interaction after undo shouldn't create history entry > [end of test] number of renders 1` mismatched
+
+Expected: "14"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/82]⎯
+
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > does not re-enumerate dense segment pairs in every spatial cell
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/82]⎯
+
+ FAIL  packages/excalidraw/tests/data/restore.test.ts > restoreElements > should refit a sticky note together with its label when refreshing dimensions
+AssertionError: expected 28 to be 16 // Object.is equality
+
+- Expected
++ Received
+
+- 16
++ 28
+
+ ❯ packages/excalidraw/tests/data/restore.test.ts:506:27
+    504|     expect(note.baseHeight).toBe(250);
+    505|     expect(note.height).toBeGreaterThan(250);
+    506|     expect(text.fontSize).toBe(STICKY_NOTE_MIN_FONT_SIZE);
+       |                           ^
+    507|     expect(text.baseFontSize).toBe(28);
+    508|     expect(note.height).toBeCloseTo(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/82]⎯
+
+  Snapshots  3 failed
+             13 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > draw every type of shape > [end of test] appState 1
+               · regression tests > draw every type of shape > [end of test] number of elements 1
+               · regression tests > draw every type of shape > [end of test] redo stack 1
+               · regression tests > draw every type of shape > [end of test] undo stack 1
+               · regression tests > noop interaction after undo shouldn't create history entry > [end of test] appState 1
+               · regression tests > noop interaction after undo shouldn't create history entry > [end of test] number of elements 1
+               · regression tests > noop interaction after undo shouldn't create history entry > [end of test] redo stack 1
+               · regression tests > noop interaction after undo shouldn't create history entry > [end of test] undo stack 1
+             ↳ packages/excalidraw/tests/dragCreate.test.tsx
+               · Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 3
+               · Test dragCreate > add element to the scene when pointer dragging long enough > rectangle 4
+             ↳ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx
+               · Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1
+               · Test <MermaidToExcalidraw/> > should show error in preview when mermaid library throws error 1
+             ↳ packages/excalidraw/tests/App.test.tsx
+               · Test <App/> > should show error modal when using brave and measureText API is not working 1
+
+ Test Files  68 failed | 93 passed (161)
+      Tests  80 failed | 2890 passed | 47 skipped | 1 todo (3018)
+   Start at  <T>
+   Duration  <D> (transform <D>, setup <D>, collect <D>, tests <D>, environment <D>, prepare <D>)

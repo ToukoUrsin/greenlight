@@ -1,0 +1,50 @@
+Error: Snapshot `move element > rectangle 5` mismatched
+    at createMismatchError (<ROOT>/node_modules/@vitest/snapshot/dist/index.js:2159:17)
+    at SnapshotClient.assert (<ROOT>/node_modules/@vitest/snapshot/dist/index.js:2265:13)
+    at Proxy.<anonymous> (<ROOT>/node_modules/vitest/dist/chunks/vi.DrftpPF8.js:359:29)
+    at Proxy.methodWrapper (<ROOT>/node_modules/chai/chai.js:1618:25)
+    at <ROOT>/packages/excalidraw/tests/move.test.tsx:73:53
+    at Array.forEach (<anonymous>)
+    at <ROOT>/packages/excalidraw/tests/move.test.tsx:73:16
+    at <ROOT>/node_modules/@vitest/runner/dist/index.js:558:22
+  renderInteractiveScene.mockClear();
+  renderStaticScene.mockClear();
+  reseed(7);
+});
+
+const { h } = window;
+
+describe("move element", () => {
+  it("rectangle", async () => {
+    const { getByToolName, container } = await render(<Excalidraw />);
+    const canvas = container.querySelector("canvas.interactive")!;
+
+    {
+      // create element
+      const tool = getByToolName("rectangle");
+      fireEvent.click(tool);
+      fireEvent.pointerDown(canvas, { clientX: 30, clientY: 20 });
+      fireEvent.pointerMove(canvas, { clientX: 60, clientY: 70 });
+      fireEvent.pointerUp(canvas);
+
+      expect(renderInteractiveScene.mock.calls.length).toMatchInlineSnapshot(
+        `5`,
+      );
+      expect(renderStaticScene.mock.calls.length).toMatchInlineSnapshot(`5`);
+      expect(h.state.selectionElement).toBeNull();
+      expect(h.elements.length).toEqual(1);
+      expect(h.state.selectedElementIds[h.elements[0].id]).toBeTruthy();
+      expect([h.elements[0].x, h.elements[0].y]).toEqual([30, 20]);
+
+      renderInteractiveScene.mockClear();
+      renderStaticScene.mockClear();
+    }
+
+    fireEvent.pointerDown(canvas, { clientX: 50, clientY: 20 });
+    fireEvent.pointerMove(canvas, { clientX: 20, clientY: 40 });
+    fireEvent.pointerUp(canvas);
+
+    expect(renderInteractiveScene.mock.calls.length).toMatchInlineSnapshot(`3`);
+    expect(renderStaticScene.mock.calls.length).toMatchInlineSnapshot(`2`);
+    expect(h.state.selectionElement).toBeNull();
+    expect(h.elements.length).toEqual(1);

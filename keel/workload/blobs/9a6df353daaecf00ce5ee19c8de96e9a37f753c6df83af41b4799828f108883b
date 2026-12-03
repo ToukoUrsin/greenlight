@@ -1,0 +1,51 @@
+packages/element/src/resizeElements.ts:283:export const rescalePointsInElement = (
+packages/element/src/resizeElements.ts-284-  element: NonDeletedExcalidrawElement,
+packages/element/src/resizeElements.ts-285-  width: number,
+packages/element/src/resizeElements.ts-286-  height: number,
+packages/element/src/resizeElements.ts-287-  normalizePoints: boolean,
+packages/element/src/resizeElements.ts-288-) =>
+packages/element/src/resizeElements.ts-289-  isLinearElement(element) || isFreeDrawElement(element)
+packages/element/src/resizeElements.ts-290-    ? {
+packages/element/src/resizeElements.ts-291-        points: rescalePoints(
+packages/element/src/resizeElements.ts-292-          0,
+packages/element/src/resizeElements.ts-293-          width,
+packages/element/src/resizeElements.ts-294-          rescalePoints(1, height, element.points, normalizePoints),
+packages/element/src/resizeElements.ts-295-          normalizePoints,
+packages/element/src/resizeElements.ts-296-        ),
+packages/element/src/resizeElements.ts-297-      }
+packages/element/src/resizeElements.ts-298-    : {};
+packages/element/src/resizeElements.ts-299-
+packages/element/src/resizeElements.ts-300-export const measureFontSizeFromWidth = (
+packages/element/src/resizeElements.ts-301-  element: NonDeleted<ExcalidrawTextElement>,
+packages/element/src/resizeElements.ts-302-  elementsMap: ElementsMap,
+packages/element/src/resizeElements.ts-303-  nextWidth: number,
+packages/element/src/resizeElements.ts-304-): { size: number } | null => {
+packages/element/src/resizeElements.ts-305-  // We only use width to scale font on resize
+packages/element/src/resizeElements.ts-306-  let width = element.width;
+packages/element/src/resizeElements.ts-307-
+packages/element/src/resizeElements.ts-308-  const hasContainer = isBoundToContainer(element);
+packages/element/src/resizeElements.ts-309-  if (hasContainer) {
+packages/element/src/resizeElements.ts-310-    const container = getContainerElement(element, elementsMap);
+packages/element/src/resizeElements.ts-311-    if (container) {
+packages/element/src/resizeElements.ts-312-      width = getBoundTextMaxWidth(container, element);
+packages/element/src/resizeElements.ts-313-    }
+packages/element/src/resizeElements.ts-314-  }
+packages/element/src/resizeElements.ts-315-  const nextFontSize = element.fontSize * (nextWidth / width);
+packages/element/src/resizeElements.ts-316-  if (nextFontSize < MIN_FONT_SIZE) {
+packages/element/src/resizeElements.ts-317-    return null;
+packages/element/src/resizeElements.ts-318-  }
+packages/element/src/resizeElements.ts-319-
+packages/element/src/resizeElements.ts-320-  return {
+packages/element/src/resizeElements.ts-321-    size: nextFontSize,
+packages/element/src/resizeElements.ts-322-  };
+packages/element/src/resizeElements.ts-323-};
+----
+1:import {
+2-  pointCenter,
+3-  normalizeRadians,
+--
+10:import {
+total 12
+drwxrwxrwx  3 user user 4096 Dec  3 12:47 .
+drwx--x--x  7 user user 4096 Dec  3 12:49 ..
+drwxrwxrwx 13 user user 4096 Dec  3 12:49 excalidraw

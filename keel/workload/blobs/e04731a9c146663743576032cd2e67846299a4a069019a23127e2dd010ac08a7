@@ -1,0 +1,85 @@
+import { reseed } from "@excalidraw/common";
+
+import type {
+  ExcalidrawElement,
+  ExcalidrawFrameElement,
+  ExcalidrawSelectionElement,
+} from "@excalidraw/element/types";
+
+import {
+  actionSendBackward,
+  actionBringForward,
+  actionBringToFront,
+  actionSendToBack,
+  actionDuplicateSelection,
+} from "../../actions/index";
+
+import { Excalidraw, getNonDeletedElements } from "../../index";
+
+import { API } from "../helpers/api";
+import { act, getCloneByOrigId, render, unmountComponent } from "../test-utils";
+
+import { selectGroupsForSelectedElements } from "../../components/App.selection";
+
+import type { AppState } from "../../types";
+
+unmountComponent();
+
+beforeEach(() => {
+  localStorage.clear();
+  reseed(7);
+});
+
+const { h } = window;
+
+type ExcalidrawElementType = Exclude<
+  ExcalidrawElement,
+  ExcalidrawSelectionElement
+>["type"];
+
+const populateElements = (
+  elements: {
+    id: string;
+    type?: ExcalidrawElementType;
+    isDeleted?: boolean;
+    isSelected?: boolean;
+    groupIds?: string[];
+    y?: number;
+    x?: number;
+    width?: number;
+    height?: number;
+    containerId?: string;
+    frameId?: ExcalidrawFrameElement["id"];
+    index?: ExcalidrawElement["index"];
+  }[],
+  appState?: Partial<AppState>,
+) => {
+  const selectedElementIds: any = {};
+
+  const newElements = elements.map(
+    ({
+      id,
+      isDeleted = false,
+      isSelected = false,
+      groupIds = [],
+      y = 100,
+      x = 100,
+      width = 100,
+      height = 100,
+      containerId = null,
+      frameId = null,
+      type,
+    }) => {
+      const element = API.createElement({
+        type: type ?? (containerId ? "text" : "rectangle"),
+        id,
+        isDeleted,
+        x,
+        y,
+        width,
+        height,
+45:    isSelected?: boolean;
+63:      isSelected = false,
+85:      if (isSelected) {
+140:    isSelected?: true;
+168:        { id: "D", isSelected: true },

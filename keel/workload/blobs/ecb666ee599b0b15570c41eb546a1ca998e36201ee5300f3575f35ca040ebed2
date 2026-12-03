@@ -1,0 +1,698 @@
+     1	import {
+     2	  ORIG_ID,
+     3	  randomId,
+     4	  randomInteger,
+     5	  arrayToMap,
+     6	  castArray,
+     7	  findLastIndex,
+     8	  getUpdatedTimestamp,
+     9	  isTestEnv,
+    10	} from "@excalidraw/common";
+    11
+    12	import type { Mutable } from "@excalidraw/common/utility-types";
+    13
+    14	import {
+    15	  getElementsInGroup,
+    16	  getNewGroupIdsForDuplication,
+    17	  getSelectedGroupForElement,
+    18	} from "./groups";
+    19
+    20	import { bindElementsToFramesAfterDuplication } from "./frame";
+    21	import { getFrameChildren } from "./frameChildren";
+    22
+    23	import { normalizeElementOrder } from "./sortElements";
+    24
+    25	import { bumpVersion } from "./mutateElement";
+    26
+    27	import {
+    28	  hasBoundTextElement,
+    29	  isArrowElement,
+    30	  isBoundToContainer,
+    31	  isFrameLikeElement,
+    32	} from "./typeChecks";
+    33
+    34	import { getBoundTextElement, getContainerElement } from "./boundText";
+    35
+    36	import { fixDuplicatedBindingsAfterDuplication } from "./binding";
+    37
+    38	import { ShapeCache } from "./shape";
+    39
+    40	import { isNonDeletedElement } from "./sceneElements";
+    41
+    42	import type { ElementUpdate } from "./mutateElement";
+    43
+    44	import type {
+    45	  ElementsMap,
+    46	  ExcalidrawArrowElement,
+    47	  ExcalidrawElement,
+    48	  GroupId,
+    49	  NonDeletedExcalidrawElement,
+    50	  NonDeletedSceneElementsMap,
+    51	} from "./types";
+    52	import type { ElementsState } from "./types";
+    53
+    54	/**
+    55	 * Lookups supplied to the host's `props.onDuplicate`, covering just the
+    56	 * elements taking part in the duplication.
+    57	 */
+    58	export type OnDuplicateData = {
+    59	  /** the duplicates, by their id */
+    60	  duplicateElements: ReadonlyMap<ExcalidrawElement["id"], ExcalidrawElement>;
+    61	  /**
+    62	   * The elements the duplicates were made from, by their id.
+    63	   *
+    64	   * On paste and library insert these are the inserted elements, which aren't
+    65	   * part of the scene (though they may share ids with the scene elements they
+    66	   * were copied from).
+    67	   */
+    68	  originalElements: ReadonlyMap<ExcalidrawElement["id"], ExcalidrawElement>;
+    69	  /**
+    70	   * id of an original -> id of its duplicate (e.g. to remap element ids you
+    71	   * keep in `customData`, which the duplicate copied from its original)
+    72	   */
+    73	  origIdToDuplicateId: ReadonlyMap<
+    74	    ExcalidrawElement["id"],
+    75	    ExcalidrawElement["id"]
+    76	  >;
+    77	  /**
+    78	   * id of a duplicate -> id of its original (e.g. to look up the original in
+    79	   * `originalElements` while modifying the duplicate)
+    80	   */
+    81	  duplicateIdToOrigId: ReadonlyMap<
+    82	    ExcalidrawElement["id"],
+    83	    ExcalidrawElement["id"]
+    84	  >;
+    85	};
+    86
+    87	/**
+    88	 * Duplicate an element, often used in the alt-drag operation.
+    89	 * Note that this method has gotten a bit complicated since the
+    90	 * introduction of gruoping/ungrouping elements.
+    91	 * @param editingGroupId The current group being edited. The new
+    92	 *                       element will inherit this group and its
+    93	 *                       parents.
+    94	 * @param groupIdMapForOperation A Map that maps old group IDs to
+    95	 *                               duplicated ones. If you are duplicating
+    96	 *                               multiple elements at once, share this map
+    97	 *                               amongst all of them
+    98	 * @param element Element to duplicate
+    99	 */
+   100	export const duplicateElement = <TElement extends ExcalidrawElement>(
+   101	  editingGroupId: ElementsState["editingGroupId"],
+   102	  groupIdMapForOperation: Map<GroupId, GroupId>,
+   103	  element: TElement,
+   104	  randomizeSeed?: boolean,
+   105	): Readonly<TElement> => {
+   106	  const copy = deepCopyElement(element);
+   107
+   108	  if (isTestEnv()) {
+   109	    __test__defineOrigId(copy, element.id);
+   110	  }
+   111
+   112	  copy.id = randomId();
+   113	  copy.updated = getUpdatedTimestamp();
+   114	  copy.created = copy.updated;
+   115	  if (randomizeSeed) {
+   116	    copy.seed = randomInteger();
+   117	    bumpVersion(copy);
+   118	  }
+   119
+   120	  copy.groupIds = getNewGroupIdsForDuplication(
+   121	    copy.groupIds,
+   122	    editingGroupId,
+   123	    (groupId) => {
+   124	      if (!groupIdMapForOperation.has(groupId)) {
+   125	        groupIdMapForOperation.set(groupId, randomId());
+   126	      }
+   127	      return groupIdMapForOperation.get(groupId)!;
+   128	    },
+   129	  );
+   130	  return copy;
+   131	};
+   132
+   133	export const duplicateElements = (
+   134	  opts: {
+   135	    elements: readonly ExcalidrawElement[];
+   136	    randomizeSeed?: boolean;
+   137	    overrides?: (data: {
+   138	      duplicateElement: ExcalidrawElement;
+   139	      origElement: ExcalidrawElement;
+   140	      origIdToDuplicateId: Map<
+   141	        ExcalidrawElement["id"],
+   142	        ExcalidrawElement["id"]
+   143	      >;
+   144	    }) => Partial<ExcalidrawElement>;
+   145	  } & (
+   146	    | {
+   147	        /**
+   148	         * Duplicates all elements in array.
+   149	         *
+   150	         * Use this when programmaticaly duplicating elements, without direct
+   151	         * user interaction.
+   152	         */
+   153	        type: "everything";
+   154	        // TODO remove/review this once we add frame children order migration
+   155	        // and invariant checks
+   156	        preserveFrameChildrenOrder?: boolean;
+   157	      }
+   158	    | {
+   159	        /**
+   160	         * Duplicates specified elements and inserts them back into the array
+   161	         * in specified order.
+   162	         *
+   163	         * Use this when duplicating Scene elements, during user interaction
+   164	         * such as alt-drag or on duplicate action.
+   165	         */
+   166	        type: "in-place";
+   167	        idsOfElementsToDuplicate: Map<
+   168	          ExcalidrawElement["id"],
+   169	          ExcalidrawElement
+   170	        >;
+   171	        appState: {
+   172	          editingGroupId: ElementsState["editingGroupId"];
+   173	          selectedGroupIds: ElementsState["selectedGroupIds"];
+   174	        };
+   175	      }
+   176	  ),
+   177	) => {
+   178	  let { elements } = opts;
+   179
+   180	  const appState =
+   181	    "appState" in opts
+   182	      ? opts.appState
+   183	      : ({
+   184	          editingGroupId: null,
+   185	          selectedGroupIds: {},
+   186	        } as const);
+   187
+   188	  // Ids of elements that have already been processed so we don't push them
+   189	  // into the array twice if we end up backtracking when retrieving
+   190	  // discontiguous group of elements (can happen due to a bug, or in edge
+   191	  // cases such as a group containing deleted elements which were not selected).
+   192	  //
+   193	  // This is not enough to prevent duplicates, so we do a second loop afterwards
+   194	  // to remove them.
+   195	  //
+   196	  // For convenience we mark even the newly created ones even though we don't
+   197	  // loop over them.
+   198	  const processedIds = new Map<ExcalidrawElement["id"], true>();
+   199	  const groupIdMap = new Map();
+   200	  const duplicatedElements: NonDeletedExcalidrawElement[] = [];
+   201	  const origElements: ExcalidrawElement[] = [];
+   202	  const origIdToDuplicateId = new Map<
+   203	    ExcalidrawElement["id"],
+   204	    ExcalidrawElement["id"]
+   205	  >();
+   206	  const duplicateIdToOrigId = new Map<
+   207	    ExcalidrawElement["id"],
+   208	    ExcalidrawElement["id"]
+   209	  >();
+   210	  const duplicateElementsMap = new Map<string, NonDeletedExcalidrawElement>();
+   211	  const origElementsMap = new Map<ExcalidrawElement["id"], ExcalidrawElement>();
+   212	  const elementsMap = arrayToMap(elements) as ElementsMap;
+   213	  const _idsOfElementsToDuplicate =
+   214	    opts.type === "in-place"
+   215	      ? opts.idsOfElementsToDuplicate
+   216	      : new Map(elements.map((el) => [el.id, el]));
+   217	  const preserveFrameChildrenOrder =
+   218	    opts.type === "everything" && opts.preserveFrameChildrenOrder;
+   219
+   220	  // For sanity
+   221	  if (opts.type === "in-place") {
+   222	    for (const groupId of Object.keys(opts.appState.selectedGroupIds)) {
+   223	      elements
+   224	        .filter((el) => el.groupIds?.includes(groupId))
+   225	        .forEach((el) => _idsOfElementsToDuplicate.set(el.id, el));
+   226	    }
+   227	  }
+   228
+   229	  elements = normalizeElementOrder(elements);
+   230
+   231	  const elementsWithDuplicates: ExcalidrawElement[] = elements.slice();
+   232
+   233	  // helper functions
+   234	  // -------------------------------------------------------------------------
+   235
+   236	  // Used for the heavy lifing of copying a single element, a group of elements
+   237	  // an element with bound text etc.
+   238	  const copyElements = <T extends ExcalidrawElement | ExcalidrawElement[]>(
+   239	    element: T,
+   240	  ): T extends ExcalidrawElement[]
+   241	    ? ExcalidrawElement[]
+   242	    : ExcalidrawElement | null => {
+   243	    const elements = castArray(element);
+   244
+   245	    const _newElements = elements.reduce(
+   246	      (acc: ExcalidrawElement[], element) => {
+   247	        if (processedIds.has(element.id)) {
+   248	          return acc;
+   249	        }
+   250
+   251	        processedIds.set(element.id, true);
+   252
+   253	        // SAFETY: this should never happen, but we
+   254	        // want to make sure we log it if it does
+   255	        if (!isNonDeletedElement(element)) {
+   256	          console.error(
+   257	            "[NONDELETED][INVARIANT] Element to duplicate should be non-deleted",
+   258	          );
+   259	        }
+   260
+   261	        const newElement = duplicateElement(
+   262	          appState.editingGroupId,
+   263	          groupIdMap,
+   264	          element,
+   265	          opts.randomizeSeed,
+   266	        ) as NonDeletedExcalidrawElement;
+   267
+   268	        processedIds.set(newElement.id, true);
+   269
+   270	        duplicateElementsMap.set(newElement.id, newElement);
+   271	        origElementsMap.set(element.id, element);
+   272	        origIdToDuplicateId.set(element.id, newElement.id);
+   273	        duplicateIdToOrigId.set(element.id, newElement.id);
+   274
+   275	        origElements.push(element);
+   276	        duplicatedElements.push(newElement);
+   277
+   278	        acc.push(newElement);
+   279	        return acc;
+   280	      },
+   281	      [],
+   282	    );
+   283
+   284	    return (
+   285	      Array.isArray(element) ? _newElements : _newElements[0] || null
+   286	    ) as T extends ExcalidrawElement[]
+   287	      ? ExcalidrawElement[]
+   288	      : ExcalidrawElement | null;
+   289	  };
+   290
+   291	  // Helper to position cloned elements in the Z-order the product needs it
+   292	  const insertBeforeOrAfterIndex = (
+   293	    index: number,
+   294	    elements: ExcalidrawElement | null | ExcalidrawElement[],
+   295	  ) => {
+   296	    if (!elements) {
+   297	      return;
+   298	    }
+   299
+   300	    if (index > elementsWithDuplicates.length - 1) {
+   301	      elementsWithDuplicates.push(...castArray(elements));
+   302	      return;
+   303	    }
+   304
+   305	    elementsWithDuplicates.splice(index + 1, 0, ...castArray(elements));
+   306	  };
+   307
+   308	  // main
+   309	  // ---------------------------------------------------------------------------
+   310
+   311	  const frameIdsToDuplicate = new Set(
+   312	    elements
+   313	      .filter(
+   314	        (el) => _idsOfElementsToDuplicate.has(el.id) && isFrameLikeElement(el),
+   315	      )
+   316	      .map((el) => el.id),
+   317	  );
+   318
+   319	  for (const element of elements) {
+   320	    if (processedIds.has(element.id)) {
+   321	      continue;
+   322	    }
+   323
+   324	    if (!_idsOfElementsToDuplicate.has(element.id)) {
+   325	      continue;
+   326	    }
+   327
+   328	    // groups
+   329	    // -------------------------------------------------------------------------
+   330
+   331	    const groupId = getSelectedGroupForElement(appState, element);
+   332	    if (groupId) {
+   333	      const groupElements = getElementsInGroup(elements, groupId).flatMap(
+   334	        (element) =>
+   335	          isFrameLikeElement(element) && !preserveFrameChildrenOrder
+   336	            ? [...getFrameChildren(elements, element.id), element]
+   337	            : [element],
+   338	      );
+   339
+   340	      const targetIndex = findLastIndex(elementsWithDuplicates, (el) => {
+   341	        return el.groupIds?.includes(groupId);
+   342	      });
+   343
+   344	      insertBeforeOrAfterIndex(targetIndex, copyElements(groupElements));
+   345	      continue;
+   346	    }
+   347
+   348	    // frame duplication
+   349	    // -------------------------------------------------------------------------
+   350
+   351	    if (
+   352	      !preserveFrameChildrenOrder &&
+   353	      element.frameId &&
+   354	      frameIdsToDuplicate.has(element.frameId)
+   355	    ) {
+   356	      continue;
+   357	    }
+   358
+   359	    if (isFrameLikeElement(element)) {
+   360	      const frameId = element.id;
+   361
+   362	      if (preserveFrameChildrenOrder) {
+   363	        insertBeforeOrAfterIndex(
+   364	          findLastIndex(elementsWithDuplicates, (el) => el.id === frameId),
+   365	          copyElements(element),
+   366	        );
+   367	        continue;
+   368	      }
+   369
+   370	      const frameChildren = getFrameChildren(elements, frameId);
+   371
+   372	      const targetIndex = findLastIndex(elementsWithDuplicates, (el) => {
+   373	        return el.frameId === frameId || el.id === frameId;
+   374	      });
+   375
+   376	      insertBeforeOrAfterIndex(
+   377	        targetIndex,
+   378	        copyElements([...frameChildren, element]),
+   379	      );
+   380	      continue;
+   381	    }
+   382
+   383	    // text container
+   384	    // -------------------------------------------------------------------------
+   385
+   386	    if (hasBoundTextElement(element)) {
+   387	      const boundTextElement = getBoundTextElement(element, elementsMap);
+   388
+   389	      const targetIndex = findLastIndex(elementsWithDuplicates, (el) => {
+   390	        return (
+   391	          el.id === element.id ||
+   392	          ("containerId" in el && el.containerId === element.id)
+   393	        );
+   394	      });
+   395
+   396	      if (boundTextElement) {
+   397	        insertBeforeOrAfterIndex(
+   398	          targetIndex,
+   399	          copyElements([element, boundTextElement]),
+   400	        );
+   401	      } else {
+   402	        insertBeforeOrAfterIndex(targetIndex, copyElements(element));
+   403	      }
+   404
+   405	      continue;
+   406	    }
+   407
+   408	    if (isBoundToContainer(element)) {
+   409	      const container = getContainerElement(element, elementsMap);
+   410
+   411	      const targetIndex = findLastIndex(elementsWithDuplicates, (el) => {
+   412	        return el.id === element.id || el.id === container?.id;
+   413	      });
+   414
+   415	      if (container) {
+   416	        insertBeforeOrAfterIndex(
+   417	          targetIndex,
+   418	          copyElements([container, element]),
+   419	        );
+   420	      } else {
+   421	        insertBeforeOrAfterIndex(targetIndex, copyElements(element));
+   422	      }
+   423
+   424	      continue;
+   425	    }
+   426
+   427	    // default duplication (regular elements)
+   428	    // -------------------------------------------------------------------------
+   429
+   430	    insertBeforeOrAfterIndex(
+   431	      findLastIndex(elementsWithDuplicates, (el) => el.id === element.id),
+   432	      copyElements(element),
+   433	    );
+   434	  }
+   435
+   436	  // ---------------------------------------------------------------------------
+   437
+   438	  fixDuplicatedBindingsAfterDuplication(
+   439	    duplicatedElements,
+   440	    origIdToDuplicateId,
+   441	    duplicateElementsMap as NonDeletedSceneElementsMap,
+   442	  );
+   443
+   444	  bindElementsToFramesAfterDuplication(
+   445	    elementsWithDuplicates,
+   446	    origElements,
+   447	    origIdToDuplicateId,
+   448	  );
+   449
+   450	  if (opts.overrides) {
+   451	    for (const duplicateElement of duplicatedElements) {
+   452	      const origElement = origElementsMap.get(
+   453	        duplicateIdToOrigId.get(duplicateElement.id)!,
+   454	      );
+   455	      if (origElement) {
+   456	        Object.assign(
+   457	          duplicateElement,
+   458	          opts.overrides({
+   459	            duplicateElement,
+   460	            origElement,
+   461	            origIdToDuplicateId,
+   462	          }),
+   463	        );
+   464	      }
+   465	    }
+   466	  }
+   467
+   468	  return {
+   469	    duplicatedElements,
+   470	    duplicateElementsMap,
+   471	    origElementsMap,
+   472	    elementsWithDuplicates,
+   473	    origIdToDuplicateId,
+   474	    duplicateIdToOrigId,
+   475	  };
+   476	};
+   477
+   478	/**
+   479	 * Folds the elements returned by the host (`props.onDuplicate`) back into the
+   480	 * duplicates the editor created, so that everything that follows (frame
+   481	 * assignment, bound text redraw, selection, alt-drag handover) can keep
+   482	 * working with the editor's own objects, whether the host mutated the
+   483	 * duplicates or returned new objects for them.
+   484	 *
+   485	 * - A returned element with a duplicate's id is shallow-merged into that
+   486	 *   duplicate, which takes its place in the returned array. Properties the
+   487	 *   host omits are kept, so that a partial element can't invalidate the
+   488	 *   duplicate. Safe only because the duplicates are fresh (not in the scene or
+   489	 *   the store snapshot yet), which is why nothing but the passed duplicates is
+   490	 *   ever merged into. Since the merge goes around `mutateElement`, what may
+   491	 *   have been cached for the duplicate by then is invalidated here.
+   492	 * - A duplicate missing from the returned array (or returned as deleted) is
+   493	 *   vetoed. So is the bound text of a vetoed container. What the remaining
+   494	 *   duplicates reference of the vetoed ones is cleared, as if those were never
+   495	 *   part of the duplication (see `fixDuplicatedBindingsAfterDuplication`).
+   496	 * - Any other returned element is used as is (existing elements must not be
+   497	 *   mutated, so the host replaces them).
+   498	 * - `false` vetoes all the duplicates.
+   499	 *
+   500	 * @returns next elements, and the duplicates that weren't vetoed
+   501	 */
+   502	export const reconcileDuplicatedElements = <
+   503	  TDuplicate extends ExcalidrawElement,
+   504	>(
+   505	  /** what the host returned from `props.onDuplicate`, if anything */
+   506	  hostElements: readonly ExcalidrawElement[] | void | false,
+   507	  /** elements that were passed to the host */
+   508	  nextElements: ExcalidrawElement[],
+   509	  duplicatedElements: TDuplicate[],
+   510	): {
+   511	  elements: ExcalidrawElement[];
+   512	  duplicatedElements: TDuplicate[];
+   513	} => {
+   514	  if (hostElements === false) {
+   515	    return { elements: nextElements, duplicatedElements: [] };
+   516	  }
+   517
+   518	  if (!hostElements) {
+   519	    return { elements: nextElements, duplicatedElements };
+   520	  }
+   521
+   522	  const duplicatesMap = arrayToMap(duplicatedElements);
+   523	  // (if a duplicate is returned more than once, the last one wins)
+   524	  const hostDuplicates = new Map<ExcalidrawElement["id"], ExcalidrawElement>();
+   525
+   526	  for (const element of hostElements) {
+   527	    if (duplicatesMap.has(element.id)) {
+   528	      hostDuplicates.set(element.id, element);
+   529	    }
+   530	  }
+   531
+   532	  // merge first, so that everything below sees the duplicates as the host
+   533	  // wants them (what the host returned may be partial)
+   534	  const survivedIds = new Set<ExcalidrawElement["id"]>();
+   535
+   536	  for (const [id, element] of hostDuplicates) {
+   537	    const duplicate = duplicatesMap.get(id)!;
+   538
+   539	    if (element !== duplicate) {
+   540	      Object.assign(duplicate, element);
+   541	      // The duplicate may have been measured already (e.g. to resolve the
+   542	      // frame it's pasted into), and we're going around `mutateElement`.
+   543	      // The shape is cached by identity, the bounds by version.
+   544	      ShapeCache.delete(duplicate);
+   545	      bumpVersion(duplicate);
+   546	    }
+   547
+   548	    if (!duplicate.isDeleted) {
+   549	      survivedIds.add(id);
+   550	    }
+   551	  }
+   552
+   553	  const isVetoed = (id: ExcalidrawElement["id"]) =>
+   554	    duplicatesMap.has(id) && !survivedIds.has(id);
+   555
+   556	  for (const id of survivedIds) {
+   557	    const duplicate = duplicatesMap.get(id)!;
+   558	    if (isBoundToContainer(duplicate) && isVetoed(duplicate.containerId)) {
+   559	      survivedIds.delete(id);
+   560	    }
+   561	  }
+   562
+   563	  const elements: ExcalidrawElement[] = [];
+   564
+   565	  for (const element of hostElements) {
+   566	    const duplicate = duplicatesMap.get(element.id);
+   567
+   568	    if (!duplicate) {
+   569	      elements.push(element);
+   570	    } else if (
+   571	      survivedIds.has(element.id) &&
+   572	      hostDuplicates.get(element.id) === element
+   573	    ) {
+   574	      elements.push(duplicate);
+   575	    }
+   576	  }
+   577
+   578	  if (survivedIds.size === duplicatedElements.length) {
+   579	    return { elements, duplicatedElements };
+   580	  }
+   581
+   582	  const survivedDuplicates = duplicatedElements.filter((duplicate) =>
+   583	    survivedIds.has(duplicate.id),
+   584	  );
+   585
+   586	  for (const duplicate of survivedDuplicates) {
+   587	    const updates: Mutable<ElementUpdate<ExcalidrawArrowElement>> = {};
+   588
+   589	    if (duplicate.boundElements?.some((binding) => isVetoed(binding.id))) {
+   590	      updates.boundElements = duplicate.boundElements.filter(
+   591	        (binding) => !isVetoed(binding.id),
+   592	      );
+   593	    }
+   594	    if (duplicate.frameId && isVetoed(duplicate.frameId)) {
+   595	      updates.frameId = null;
+   596	    }
+   597	    if (isArrowElement(duplicate)) {
+   598	      if (
+   599	        duplicate.startBinding &&
+   600	        isVetoed(duplicate.startBinding.elementId)
+   601	      ) {
+   602	        updates.startBinding = null;
+   603	      }
+   604	      if (duplicate.endBinding && isVetoed(duplicate.endBinding.elementId)) {
+   605	        updates.endBinding = null;
+   606	      }
+   607	    }
+   608
+   609	    Object.assign(duplicate, updates);
+   610	  }
+   611
+   612	  return { elements, duplicatedElements: survivedDuplicates };
+   613	};
+   614
+   615	// Simplified deep clone for the purpose of cloning ExcalidrawElement.
+   616	//
+   617	// Only clones plain objects and arrays. Doesn't clone Date, RegExp, Map, Set,
+   618	// Typed arrays and other non-null objects.
+   619	//
+   620	// Adapted from https://github.com/lukeed/klona
+   621	//
+   622	// The reason for `deepCopyElement()` wrapper is type safety (only allow
+   623	// passing ExcalidrawElement as the top-level argument).
+   624	const _deepCopyElement = (val: any, depth: number = 0) => {
+   625	  // only clone non-primitives
+   626	  if (val == null || typeof val !== "object") {
+   627	    return val;
+   628	  }
+   629
+   630	  const objectType = Object.prototype.toString.call(val);
+   631
+   632	  if (objectType === "[object Object]") {
+   633	    const tmp =
+   634	      typeof val.constructor === "function"
+   635	        ? Object.create(Object.getPrototypeOf(val))
+   636	        : {};
+   637	    for (const key in val) {
+   638	      if (val.hasOwnProperty(key)) {
+   639	        // don't copy non-serializable objects like these caches. They'll be
+   640	        // populated when the element is rendered.
+   641	        if (depth === 0 && (key === "shape" || key === "canvas")) {
+   642	          continue;
+   643	        }
+   644	        tmp[key] = _deepCopyElement(val[key], depth + 1);
+   645	      }
+   646	    }
+   647	    return tmp;
+   648	  }
+   649
+   650	  if (Array.isArray(val)) {
+   651	    let k = val.length;
+   652	    const arr = new Array(k);
+   653	    while (k--) {
+   654	      arr[k] = _deepCopyElement(val[k], depth + 1);
+   655	    }
+   656	    return arr;
+   657	  }
+   658
+   659	  // we're not cloning non-array & non-plain-object objects because we
+   660	  // don't support them on excalidraw elements yet. If we do, we need to make
+   661	  // sure we start cloning them, so let's warn about it.
+   662	  if (import.meta.env.DEV) {
+   663	    if (
+   664	      objectType !== "[object Object]" &&
+   665	      objectType !== "[object Array]" &&
+   666	      objectType.startsWith("[object ")
+   667	    ) {
+   668	      console.warn(
+   669	        `_deepCloneElement: unexpected object type ${objectType}. This value will not be cloned!`,
+   670	      );
+   671	    }
+   672	  }
+   673
+   674	  return val;
+   675	};
+   676
+   677	/**
+   678	 * Clones ExcalidrawElement data structure. Does not regenerate id, nonce, or
+   679	 * any value. The purpose is to to break object references for immutability
+   680	 * reasons, whenever we want to keep the original element, but ensure it's not
+   681	 * mutated.
+   682	 *
+   683	 * Only clones plain objects and arrays. Doesn't clone Date, RegExp, Map, Set,
+   684	 * Typed arrays and other non-null objects.
+   685	 */
+   686	export const deepCopyElement = <T extends ExcalidrawElement>(
+   687	  val: T,
+   688	): Mutable<T> => {
+   689	  return _deepCopyElement(val);
+   690	};
+   691
+   692	const __test__defineOrigId = (clonedObj: object, origId: string) => {
+   693	  Object.defineProperty(clonedObj, ORIG_ID, {
+   694	    value: origId,
+   695	    writable: false,
+   696	    enumerable: false,
+   697	  });
+   698	};

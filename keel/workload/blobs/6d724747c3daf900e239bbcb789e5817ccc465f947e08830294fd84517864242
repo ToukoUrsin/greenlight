@@ -1,0 +1,46 @@
+packages/element/src/bounds.ts:1504:export const pointInsideBounds = <P extends GlobalPoint | LocalPoint>(
+packages/element/src/bounds.ts-1505-  p: P,
+packages/element/src/bounds.ts-1506-  bounds: Bounds,
+packages/element/src/bounds.ts-1507-): boolean =>
+packages/element/src/bounds.ts-1508-  p[0] > bounds[0] && p[0] < bounds[2] && p[1] > bounds[1] && p[1] < bounds[3];
+packages/element/src/bounds.ts-1509-
+packages/element/src/bounds.ts-1510-// TODO make pointInsideBounds inclusive and remove this function once we
+packages/element/src/bounds.ts-1511-// test nothing is breaking
+packages/element/src/bounds.ts:1512:export const pointInsideBoundsInclusive = <P extends GlobalPoint | LocalPoint>(
+packages/element/src/bounds.ts-1513-  p: P,
+packages/element/src/bounds.ts-1514-  bounds: Bounds,
+packages/element/src/bounds.ts-1515-): boolean =>
+packages/element/src/bounds.ts-1516-  p[0] >= bounds[0] &&
+packages/element/src/bounds.ts-1517-  p[0] <= bounds[2] &&
+packages/element/src/bounds.ts-1518-  p[1] >= bounds[1] &&
+packages/element/src/bounds.ts-1519-  p[1] <= bounds[3];
+packages/element/src/bounds.ts-1520-
+packages/element/src/bounds.ts:1521:export const doBoundsIntersect = (
+packages/element/src/bounds.ts-1522-  bounds1: Bounds | null,
+packages/element/src/bounds.ts-1523-  bounds2: Bounds | null,
+packages/element/src/bounds.ts-1524-): boolean => {
+packages/element/src/bounds.ts-1525-  if (bounds1 == null || bounds2 == null) {
+packages/element/src/bounds.ts-1526-    return false;
+packages/element/src/bounds.ts-1527-  }
+packages/element/src/bounds.ts-1528-
+packages/element/src/bounds.ts-1529-  const [minX1, minY1, maxX1, maxY1] = bounds1;
+packages/element/src/bounds.ts-1530-  const [minX2, minY2, maxX2, maxY2] = bounds2;
+packages/element/src/bounds.ts-1531-
+packages/element/src/bounds.ts-1532-  return minX1 < maxX2 && maxX1 > minX2 && minY1 < maxY2 && maxY1 > minY2;
+packages/element/src/bounds.ts-1533-};
+packages/element/src/bounds.ts-1534-
+packages/element/src/bounds.ts:1535:export const boundsContainBounds = (outerBounds: Bounds, innerBounds: Bounds) =>
+packages/element/src/bounds.ts-1536-  [
+packages/element/src/bounds.ts-1537-    pointFrom<GlobalPoint>(innerBounds[0], innerBounds[1]),
+packages/element/src/bounds.ts-1538-    pointFrom<GlobalPoint>(innerBounds[0], innerBounds[3]),
+packages/element/src/bounds.ts-1539-    pointFrom<GlobalPoint>(innerBounds[2], innerBounds[1]),
+packages/element/src/bounds.ts-1540-    pointFrom<GlobalPoint>(innerBounds[2], innerBounds[3]),
+packages/element/src/bounds.ts-1541-  ].every((point) => pointInsideBoundsInclusive(point, outerBounds));
+packages/element/src/bounds.ts-1542-
+packages/element/src/bounds.ts-1543-/**
+packages/element/src/bounds.ts-1544- * High level helper to get elements overlapping a bounding box.
+packages/element/src/bounds.ts-1545- * It can be used to get elements overlapping a selection box, for example.
+packages/element/src/bounds.ts-1546- *
+packages/element/src/bounds.ts-1547- */
+packages/element/src/bounds.ts-1548-export const elementsOverlappingBBox = <T extends ExcalidrawElement>({
+packages/element/src/bounds.ts-1549-  elements,

@@ -1,0 +1,93 @@
+[
+ {
+  "id": "wl.tool_share",
+  "layer": "workload",
+  "ratio_kind": "info",
+  "unit": "share of session wall",
+  "claim": "Where an agent's time goes: 119 recorded Claude Code (Haiku) fix-the-bug sessions on excalidraw spend 91% of wall time waiting on tool execs and 9% on the model (incl. API latency). Tool times are inflated: 4-5 agents shared each machine.",
+  "baseline": null,
+  "ours": 0.912,
+  "equal_outputs": "119 traces (frozen list)",
+  "repro": "WL_TRACE_LIST=workload/results/traces-1225.txt WL_JSON=workload/results/summary-1225.json python3 workload/summary.py",
+  "result_file": "workload/results/summary-1225.json",
+  "measured_at": "2026-12-03T12:33Z"
+ },
+ {
+  "id": "wl.vitest_share",
+  "layer": "workload",
+  "ratio_kind": "info",
+  "unit": "share of summed exec time",
+  "claim": "Tests dominate: vitest is 67% of summed tool exec time, tsc 18%, eslint 13%, prettier 0.4%, install 0.02% (119 traces; the 64 wave-1 traces alone: vitest 71%).",
+  "baseline": null,
+  "ours": 0.671,
+  "equal_outputs": "119 traces (frozen list)",
+  "repro": "WL_TRACE_LIST=workload/results/traces-1225.txt WL_JSON=workload/results/summary-1225.json python3 workload/summary.py && WL_TRACE_LIST=workload/results/traces-wave1.txt WL_JSON=workload/results/summary-wave1.json python3 workload/summary.py",
+  "result_file": "workload/results/summary-1225.json",
+  "measured_at": "2026-12-03T12:33Z"
+ },
+ {
+  "id": "wl.memo_ceiling",
+  "layer": "workload",
+  "ratio_kind": "info",
+  "unit": "share of heavy tool time",
+  "claim": "LOSS for a plain in-session memo: re-running the same tool invocation on an unchanged workspace is only 4.1% of heavy tool time (exact same command line: 0.16%); 54% of heavy time comes after the agent's first edit, where only incremental/selective tools help.",
+  "baseline": null,
+  "ours": 0.041,
+  "equal_outputs": "842 heavy calls in 119 traces",
+  "repro": "WL_TRACE_LIST=workload/results/traces-1225.txt WL_JSON=workload/results/summary-1225.json python3 workload/summary.py",
+  "result_file": "workload/results/summary-1225.json",
+  "measured_at": "2026-12-03T12:33Z"
+ },
+ {
+  "id": "wl.vitest_full_runs",
+  "layer": "workload",
+  "ratio_kind": "info",
+  "unit": "share of vitest steps",
+  "claim": "What agents ask vitest for: 288 of 634 vitest steps (45%) run the whole suite, 167 (26%) one file; 44% pipe the output through sed, 24% through tail (they read only the end). Shapes: python3 workload/shapes.py.",
+  "baseline": null,
+  "ours": 0.454,
+  "equal_outputs": "634 vitest steps",
+  "repro": "WL_TRACE_LIST=workload/results/traces-1225.txt WL_JSON=workload/results/summary-1225.json python3 workload/summary.py",
+  "result_file": "workload/results/summary-1225.json",
+  "measured_at": "2026-12-03T12:33Z"
+ },
+ {
+  "id": "wl.selection_oracle",
+  "layer": "workload",
+  "ratio_kind": "info",
+  "unit": "test files per change (mean)",
+  "claim": "Ground truth for test selection: cold full vitest runs on all 123 seeded bugs; a change alters the results of 5.39 test files on average (median 1, max 84) out of 161. Line-level coverage selection would have caught every changed test file on 123/123 mutants.",
+  "baseline": 161,
+  "ours": 5.39,
+  "equal_outputs": "123/123 mutants sound; 247 agent fix states, 225 byte-identical to base",
+  "repro": "python3 workload/oracle/check.py   # records: python3 workload/oracle.py run (sandbox), FORMAT in workload/oracle/FORMAT.md",
+  "result_file": "workload/results/oracle-check.json",
+  "measured_at": "2026-12-03T13:30Z"
+ },
+ {
+  "id": "wl.normalize_linear",
+  "layer": "workload",
+  "ratio_kind": "time",
+  "unit": "s per 136-char path token",
+  "claim": "Output normaliser fix: the old ROOT/path regex backtracked exponentially on long slash-heavy tokens (~2x per path segment; it stalled warm for 15 min). The linear rewrite takes 0.1 ms where the old one took 3.45 s on a 24-segment token, and 13 ms on a 3000-segment token the old one never finishes.",
+  "baseline": 3.4534,
+  "ours": 0.0001,
+  "equal_outputs": "3708/3708 stored tool outputs byte-identical, 200000 fuzz strings identical",
+  "repro": "python3 workload/normalize_check.py",
+  "result_file": "workload/results/normalize-check.json",
+  "measured_at": "2026-12-03T12:37Z"
+ },
+ {
+  "id": "wl.traces",
+  "layer": "workload",
+  "ratio_kind": "info",
+  "unit": "strict traces",
+  "claim": "Recorded workload at 13:30: 247 real agent sessions, 176 strict (agent isolated from the clean checkout as another unix user, bug fixed, every exec's file changes captured, no path outside its workspace); race set workload/traces-good. Same numbers on all 247: tools 91% of wall, vitest 67% of exec time, same-invocation memo 6.1% of heavy time (vs 4.1% on the 119 list).",
+  "baseline": null,
+  "ours": 176,
+  "equal_outputs": "176 strict / 236 incl. 60 wave-1",
+  "repro": "python3 workload/good.py && WL_TRACE_LIST=workload/results/traces-1330.txt WL_JSON=workload/results/summary-1330.json python3 workload/summary.py",
+  "result_file": "workload/results/summary-1330.json",
+  "measured_at": "2026-12-03T13:30Z"
+ }
+]

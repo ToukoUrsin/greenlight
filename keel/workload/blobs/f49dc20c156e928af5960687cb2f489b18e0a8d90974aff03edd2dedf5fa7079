@@ -1,0 +1,47 @@
+66:export const isTextElement = <T extends ExcalidrawElement>(
+67-  element: T | null,
+68-): element is T & ExcalidrawTextElement => {
+69-  return element != null && element.type === "text";
+70-};
+71-
+72-export const isStickyNoteElement = <T extends ExcalidrawElement>(
+--
+78:export const isFrameElement = <T extends ExcalidrawElement>(
+79-  element: T | null,
+80-): element is T & ExcalidrawFrameElement => {
+81-  return element != null && element.type === "frame";
+82-};
+83-
+84-export const isMagicFrameElement = <T extends ExcalidrawElement>(
+--
+90:export const isFrameLikeElement = <T extends ExcalidrawElement>(
+91-  element: T | null,
+92-): element is T & ExcalidrawFrameLikeElement => {
+93-  return (
+94-    element != null &&
+95-    (element.type === "frame" || element.type === "magicframe")
+96-  );
+--
+123:export const isArrowElement = <T extends ExcalidrawElement>(
+124-  element?: T | null,
+125-): element is T & ExcalidrawArrowElement => {
+126-  return element != null && element.type === "arrow";
+127-};
+128-
+129-export const isElbowArrow = <T extends ExcalidrawElement>(
+// Frame membership lookup. A leaf module so selection doesn't depend on frame.
+
+import type { ElementsMapOrArray, ExcalidrawElement } from "./types";
+
+export const getFrameChildren = (
+  allElements: ElementsMapOrArray,
+  frameId: string,
+) => {
+  const frameChildren: ExcalidrawElement[] = [];
+  for (const element of allElements.values()) {
+    if (element.frameId !== frameId) {
+      frameChildren.push(element);
+    }
+  }
+  return frameChildren;
+};

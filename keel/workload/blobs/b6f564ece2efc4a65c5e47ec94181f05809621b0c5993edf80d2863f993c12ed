@@ -1,0 +1,56 @@
+      this.onImageToolbarButtonClick();
+    }
+
+    this.setState((prevState) => {
+      const commonResets = {
+        snapLines: prevState.snapLines.length ? [] : prevState.snapLines,
+        originSnapOffset: null,
+        activeEmbeddable: null,
+        selectedLinearElement: isSelectionLikeTool(nextActiveTool.type)
+          ? prevState.selectedLinearElement
+          : null,
+        frameToHighlight: null,
+      } as const;
+
+      if (nextActiveTool.type === "freedraw") {
+        this.store.scheduleCapture();
+      }
+
+      if (nextActiveTool.type === "lasso") {
+        return {
+          ...prevState,
+          ...commonResets,
+          activeTool: nextActiveTool,
+          ...(keepSelection
+            ? {}
+            : {
+                selectedElementIds: makeNextSelectedElementIds({}, prevState),
+                selectedGroupIds: makeNextSelectedElementIds({}, prevState),
+                editingGroupId: null,
+                multiElement: null,
+              }),
+        };
+      } else if (nextActiveTool.type !== "selection") {
+        return {
+          ...prevState,
+          ...commonResets,
+          activeTool: nextActiveTool,
+          selectedElementIds: makeNextSelectedElementIds({}, prevState),
+          selectedGroupIds: makeNextSelectedElementIds({}, prevState),
+          editingGroupId: null,
+          multiElement: null,
+        };
+      }
+      return {
+        ...prevState,
+        ...commonResets,
+        activeTool: nextActiveTool,
+      };
+    });
+  };
+
+  setOpenDialog = (dialogType: AppState["openDialog"]) => {
+    this.setState({ openDialog: dialogType });
+  };
+
+  /**

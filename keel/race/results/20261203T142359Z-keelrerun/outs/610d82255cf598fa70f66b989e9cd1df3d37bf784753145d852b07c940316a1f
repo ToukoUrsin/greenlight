@@ -1,0 +1,51 @@
+794:const intersectRectanguloidWithLineSegment = (
+795-  element: ExcalidrawRectanguloidElement,
+796-  elementsMap: ElementsMap,
+797-  segment: LineSegment<GlobalPoint>,
+798-  offset: number = 0,
+799-  onlyFirst = false,
+800-): GlobalPoint[] => {
+801-  const center = elementCenterPoint(element, elementsMap);
+802-  // To emulate a rotated rectangle we rotate the point in the inverse angle
+803-  // instead. It's all the same distance-wise.
+804-  const rotatedA = pointRotateRads<GlobalPoint>(
+805-    segment[0],
+806-    center,
+807-    -element.angle as Radians,
+808-  );
+809-  const rotatedB = pointRotateRads<GlobalPoint>(
+810-    segment[1],
+811-    center,
+812-    -element.angle as Radians,
+813-  );
+814-  const rotatedIntersector = lineSegment(rotatedA, rotatedB);
+815-
+816-  // Get the element's building components we can test against
+817-  const [sides, corners] = deconstructRectanguloidElement(element, offset);
+818-
+819-  const intersections: GlobalPoint[] = [];
+820-
+821-  lineIntersections(
+822-    sides,
+823-    rotatedIntersector,
+824-    intersections,
+825-    center,
+826-    element.angle,
+827-    onlyFirst,
+828-  );
+829-
+830-  if (onlyFirst && intersections.length > 0) {
+831-    return intersections;
+832-  }
+833-
+834-  curveIntersections(
+835-    corners,
+836-    rotatedIntersector,
+837-    intersections,
+838-    center,
+839-    element.angle,
+840-    onlyFirst,
+841-  );
+842-
+843-  return intersections;
+844-};

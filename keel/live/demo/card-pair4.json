@@ -1,0 +1,104 @@
+{
+ "run": "pair4",
+ "ticket": "m013+m014+m041",
+ "model": "haiku",
+ "plain_done": true,
+ "keel_done": true,
+ "time_plain": 1019.5,
+ "time_keel": 66.1,
+ "solved_plain": true,
+ "solved_keel": true,
+ "calls": {
+  "plain": 19,
+  "keel": 15
+ },
+ "checks": {
+  "plain": 3,
+  "keel": 5
+ },
+ "tool_wait": {
+  "plain": 956.4,
+  "keel": 11.2
+ },
+ "machine_seconds": {
+  "plain": 1019.5,
+  "keel_whole": 66.1,
+  "keel_in_use": 5.6
+ },
+ "cost_plain": 0.010195,
+ "cost_keel_whole": 0.001323,
+ "cost_keel_per_use": 0.000113,
+ "per_1000": {
+  "plain": 10.19,
+  "keel_whole": 1.32,
+  "keel_per_use": 0.11
+ },
+ "keel_by_how": {
+  "cold": 10,
+  "warm-proc+cold+warm-proc": 3,
+  "warm-proc": 2
+ },
+ "plain_by_how": {
+  "cold": 19
+ },
+ "price_per_h": {
+  "small": 0.018,
+  "default": 0.036,
+  "large": 0.072,
+  "xlarge": 0.2
+ },
+ "machines": {
+  "plain": "default",
+  "keel": "large"
+ },
+ "written": 1796308410.1878664,
+ "notes": [
+  "the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2",
+  "build: live-keel keeld 13:45 file, client live/keel-run with client-side splitting of wrapper lines, broad test pattern",
+  "\"checks\" counts check lines, not single checks: a line that runs all three counts once"
+ ],
+ "calls_keel": [
+  {
+   "cmd": "pnpm test:typecheck > /tmp/t1_tc.log 2>&1; echo \"typecheck exit $?\"; pnpm test:code > /tmp/t1_lint.log 2>&1; echo \"lint exit $?\"; pnpm test:app --watch=false > ",
+   "how": "warm-proc+cold+warm-proc",
+   "wait_s": 2.1
+  },
+  {
+   "cmd": "pnpm test:typecheck > /tmp/t2_tc.log 2>&1; echo \"typecheck exit $?\"; pnpm test:code > /tmp/t2_lint.log 2>&1; echo \"lint exit $?\"; pnpm test:app --watch=false > ",
+   "how": "warm-proc+cold+warm-proc",
+   "wait_s": 1.8
+  },
+  {
+   "cmd": "pnpm test:typecheck > /tmp/t3_tc.log 2>&1; echo \"typecheck exit $?\"; pnpm test:code > /tmp/t3_lint.log 2>&1; echo \"lint exit $?\"; pnpm test:app --watch=false > ",
+   "how": "warm-proc+cold+warm-proc",
+   "wait_s": 1.7
+  }
+ ],
+ "calls_plain": [
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair4/plain-m013+m014+m041/excalidraw; (pnpm test:typecheck > /tmp/base-tc.log 2>&1; echo \"tc exit $?\" >> /tmp/base-tc.log); (",
+   "how": "cold",
+   "wait_s": 160.9
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair4/plain-m013+m014+m041/excalidraw; timeout 580 pnpm test:app --watch=false > /tmp/base-test.log 2>&1; echo \"exit $?\"; grep",
+   "how": "cold",
+   "wait_s": 184.1
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair4/plain-m013+m014+m041/excalidraw; cat > /tmp/run-checks.sh <<'EOF'\n#!/bin/bash\ncd /bulk2/runs/arctichack/live/ws/pair4/pl",
+   "how": "cold",
+   "wait_s": 177.8
+  },
+  {
+   "cmd": "/tmp/run-checks.sh",
+   "how": "cold",
+   "wait_s": 204.7
+  },
+  {
+   "cmd": "/tmp/run-checks.sh",
+   "how": "cold",
+   "wait_s": 224.3
+  }
+ ]
+}

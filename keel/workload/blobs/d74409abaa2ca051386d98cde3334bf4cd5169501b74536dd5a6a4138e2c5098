@@ -1,0 +1,57 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+     1	import Trans from "./Trans";
+     2	
+     3	const BraveMeasureTextError = () => {
+     4	  return (
+     5	    <div data-testid="brave-measure-text-error">
+     6	      <p>
+     7	        <Trans
+     8	          i18nKey="errors.brave_measure_text_error.line1"
+     9	          bold={(el) => <span style={{ fontWeight: 1200 }}>{el}</span>}
+    10	        />
+    11	      </p>
+    12	      <p>
+    13	        <Trans
+    14	          i18nKey="errors.brave_measure_text_error.line2"
+    15	          bold={(el) => <span style={{ fontWeight: 600 }}>{el}</span>}
+    16	        />
+    17	      </p>
+    18	      <p>
+    19	        <Trans
+    20	          i18nKey="errors.brave_measure_text_error.line3"
+    21	          link={(el) => (
+    22	            <a href="http://docs.excalidraw.com/docs/@excalidraw/excalidraw/faq#turning-off-aggresive-block-fingerprinting-in-brave-browser">
+    23	              {el}
+    24	            </a>
+    25	          )}
+    26	        />
+    27	      </p>
+    28	      <p>
+    29	        <Trans
+    30	          i18nKey="errors.brave_measure_text_error.line4"
+    31	          issueLink={(el) => (
+    32	            <a href="https://github.com/excalidraw/excalidraw/issues/new">
+    33	              {el}
+    34	            </a>
+    35	          )}
+    36	          discordLink={(el) => <a href="https://discord.gg/UexuTaE">{el}.</a>}
+    37	        />
+    38	      </p>
+    39	    </div>
+    40	  );
+    41	};
+    42	
+    43	export default BraveMeasureTextError;
+packages/excalidraw/components/BraveMeasureTextError.tsx:3:const BraveMeasureTextError = () => {
+packages/excalidraw/components/BraveMeasureTextError.tsx:43:export default BraveMeasureTextError;
+packages/excalidraw/components/App.tsx:408:import BraveMeasureTextError from "./BraveMeasureTextError";
+packages/excalidraw/components/App.tsx:3851:        errorMessage: <BraveMeasureTextError />,

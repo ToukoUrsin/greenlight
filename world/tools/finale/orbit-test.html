@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><title>orbit test</title>
+<style>html,body,#root{margin:0;height:100%;background:#05070a;overflow:hidden}
+.bg{position:fixed;inset:0;background:#05070a url('./orbit-test-bg.jpg') center/auto 95% no-repeat}
+.bg.bright{background:linear-gradient(135deg,#f4f7ff,#bcd6ff 45%,#fff3d6)}
+.bg.dbg::after{content:'';position:absolute;left:15%;top:15%;width:70%;height:70%;outline:2px solid #ff3355}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Test harness for the orbit layer: NASA Apollo 17 'Blue Marble' (public domain, AS17-148-22727) stands in for the city globe.
+// ?bg=bright: a bright flat background (shows any haze or alpha hole), ?resolved=1 shows the wordmark, ?t=<ms> sets resolved
+// after t ms, ?dbg=1 draws the middle-70% box. window.orbitSet(active, resolved) switches by hand.
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/tokens.css'
+import OrbitLayer, { preloadOrbit } from '/src/scenes/finale/orbit/OrbitLayer.tsx'
+const q = new URLSearchParams(location.search)
+function App() {
+  const [resolved, setResolved] = React.useState(q.get('resolved') === '1')
+  const [active, setActive] = React.useState(false)
+  React.useEffect(() => {
+    preloadOrbit().then(() => { setActive(true); window.orbitReady = true })
+    if (q.get('t')) setTimeout(() => setResolved(true), Number(q.get('t')))
+    window.orbitSet = (a, r) => { setActive(a); setResolved(r) }
+  }, [])
+  return React.createElement(React.Fragment, null,
+    React.createElement('div', { className: 'bg' + (q.get('bg') === 'bright' ? ' bright' : '') + (q.get('dbg') ? ' dbg' : '') }),
+    React.createElement(OrbitLayer, { active, resolved }))
+}
+createRoot(document.getElementById('root')).render(React.createElement(App))
+</script></body></html>

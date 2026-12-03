@@ -1,0 +1,51 @@
+total 1096
+drwxr-xr-x 2 user user   4096 Dec  3 10:46 .
+drwxr-xr-x 4 user user   4096 Dec  3 10:11 ..
+-rw-r--r-- 1 user user 131816 Dec  3 10:11 woff2-bindings.ts
+-rw-r--r-- 1 user user   2672 Dec  3 10:11 woff2-loader.ts
+-rw-r--r-- 1 user user 972017 Dec  3 10:46 woff2-wasm.ts
+326:    const asm2wasmImports = {
+339:    let wasmBinary;
+340:    if (Module.wasmBinary) {
+341:      wasmBinary = Module.wasmBinary;
+343:    if (!Object.getOwnPropertyDescriptor(Module, "wasmBinary")) {
+344:      Object.defineProperty(Module, "wasmBinary", {
+347:          abort("Module.wasmBinary has been replaced with plain wasmBinary");
+370:    let wasmMemory;
+371:    const wasmTable = new WebAssembly.Table({
+477:              )} encountered when deserializing a UTF-8 string on the asm.js/wasm heap to a JS string!`,
+534:              )} encountered when serializing a JS string to an UTF-8 string on the asm.js/wasm heap! (Valid unicode code points should be in range 0-0x1FFFFF).`,
+645:    if (Module.wasmMemory) {
+646:      wasmMemory = Module.wasmMemory;
+648:      wasmMemory = new WebAssembly.Memory({
+652:    if (wasmMemory) {
+653:      buffer = wasmMemory.buffer;
+901:    const dataURIPrefix = "data:application/octet-stream;base64,";
+907:    let wasmBinaryFile = "woff2.wasm";
+908:    if (!isDataURI(wasmBinaryFile)) {
+909:      wasmBinaryFile = locateFile(wasmBinaryFile);
+913:        if (wasmBinary) {
+914:          return new Uint8Array(wasmBinary);
+917:          return readBinary(wasmBinaryFile);
+919:        throw "both async and sync fetching of the wasm failed";
+926:        !wasmBinary &&
+928:        typeof fetch === "function"
+930:        return fetch(wasmBinaryFile, { credentials: "same-origin" })
+933:              throw `failed to load wasm binary file at '${wasmBinaryFile}'`;
+945:    function createWasm() {
+951:        asm2wasm: asm2wasmImports,
+956:        removeRunDependency("wasm-instantiate");
+958:      addRunDependency("wasm-instantiate");
+974:            err(`failed to asynchronously prepare wasm: ${reason}`);
+980:          !wasmBinary &&
+982:          !isDataURI(wasmBinaryFile) &&
+983:          typeof fetch === "function" &&
+989:          fetch(wasmBinaryFile, { credentials: "same-origin" }).then(
+993:                err(`wasm streaming compile failed: ${reason}`);
+1003:      if (Module.instantiateWasm) {
+1005:          const exports = Module.instantiateWasm(info, receiveInstance);
+<ROOT>/packages/excalidraw/subset/subset-shared.chunk.ts:11:import loadWoff2 from "./woff2/woff2-loader";
+<ROOT>/packages/excalidraw/subset/subset-shared.chunk.ts:23: * @returns woff2 font as a base64 encoded string
+<ROOT>/packages/excalidraw/subset/subset-shared.chunk.ts:42: * @eturns woff2 font as an ArrayBuffer, to avoid copying large strings between worker threads and the main thread.
+<ROOT>/packages/excalidraw/subset/subset-shared.chunk.ts:80:  return `data:font/woff2;base64,${base64}`;
+<ROOT>/packages/excalidraw/subset/subset-main.ts:16: * @param arrayBuffer font data buffer in the woff2 format

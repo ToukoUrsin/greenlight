@@ -1,0 +1,22 @@
+{
+ "id": "m049",
+ "file": "packages/common/src/appEventBus.ts",
+ "line": 54,
+ "op": "off-by-one",
+ "description": "off-by-one at packages/common/src/appEventBus.ts:54: 'return (args.length === 1 ? args[0] : args) as AppEventPromiseValue<Args>;' -> 'return (args.length === 1 ? args[1] : args) as AppEventPromiseValue<Args>;'",
+ "package": "common",
+ "orig_line": "    return (args.length === 1 ? args[0] : args) as AppEventPromiseValue<Args>;",
+ "new_line": "    return (args.length === 1 ? args[1] : args) as AppEventPromiseValue<Args>;",
+ "failing_tests": [
+  "packages/common/src/appEventBus.test.ts > AppEventBus replays once events to late callback and Promise subscribers",
+  "packages/excalidraw/tests/packages/events.test.tsx > event callbacks should resolve editor:mount/editor:initialize when subscribed before mount",
+  "packages/excalidraw/tests/packages/events.test.tsx > event callbacks should replay editor:mount/editor:initialize to late subscribers"
+ ],
+ "tests_run": [
+  "packages/common/src/appEventBus.test.ts",
+  "packages/excalidraw/tests/packages/events.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 6.4,
+ "miner_tsc_s": 13.0
+}

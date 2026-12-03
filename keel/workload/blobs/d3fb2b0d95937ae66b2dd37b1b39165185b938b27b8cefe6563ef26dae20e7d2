@@ -1,0 +1,107 @@
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/src/appEventBus.test.ts (4 tests) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/hoc/withInternalFallback.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/distribute.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/groups.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/element/typeChecks.test.ts (5 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/eyeDropper.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/element/tests/geometricShapes.test.ts > line and line > intersection
+AssertionError: expected null to deeply equal [ 2, 4 ]
+- Expected:
+[
+  2,
+  4,
+]
++ Received:
+null
+ ❯ packages/element/tests/geometricShapes.test.ts:143:47
+    141|
+    142|   it("intersection", () => {
+    143|     expect(segmentsIntersectAt(lineA, lineB)).toEqual([2, 4]);
+       |                                               ^
+    144|     expect(segmentsIntersectAt(lineA, lineC)).toBe(null);
+    145|     expect(segmentsIntersectAt(lineB, lineC)).toBe(null);
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > adding elements to frames > dragging elements into the frame > should drag an element into a frame over a non-frame element
+AssertionError: expected null to be 'id0' // Object.is equality
+- Expected:
+"id0"
++ Received:
+null
+ ❯ packages/excalidraw/tests/element/frame.test.tsx:1154:29
+    1152|       mouse.upAt(20, 20);
+    1153|
+    1154|       expect(rect2.frameId).toBe(frame.id);
+       |                             ^
+    1155|     });
+    1156|
+
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > adding elements to frames > dragging elements into the frame > should put a dragged mixed selection above the highest frame child
+AssertionError: expected null to be 'id0' // Object.is equality
+- Expected:
+"id0"
++ Received:
+null
+ ❯ packages/excalidraw/tests/element/frame.test.tsx:1069:39
+    1067|       expect(frameChild.frameId).toBe(frame.id);
+    1068|       expect(boundText.frameId).toBe(frame.id);
+    1069|       expect(nonFrameElement.frameId).toBe(frame.id);
+       |                                       ^
+    1070|       expect(h.elements.map((element) => element.id)).toEqual([
+    1071|         frame.id,
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed
+AssertionError: expected [] to deeply equal [ 'overflowing' ]
+- Expected
++ Received
+- [
+-   "overflowing",
+- ]
++ []
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2134:27
+    2132|     drawLasso(LASSO);
+    2133|
+    2134|     expect(selectedIds()).toEqual(["overflowing"]);
+       |                           ^
+    2135|   });
+    2136|
+
+ Test Files  3 failed | 158 passed (161)
+      Tests  4 failed | 2966 passed | 47 skipped | 1 todo (3018)

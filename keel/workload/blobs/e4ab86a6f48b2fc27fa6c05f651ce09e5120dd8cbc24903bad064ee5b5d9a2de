@@ -1,0 +1,13 @@
+import { pointFrom } from "@excalidraw/math";
+import { getArrowheadPoints, getArrowheadAngle, getArrowheadSize, ShapeCache } from "@excalidraw/element";
+import type { Arrowhead } from "@excalidraw/element/types";
+import { API } from "../helpers/api";
+import { it } from "vitest";
+it("scratch", () => {
+  const p0 = pointFrom<any>(0,0), p1 = pointFrom<any>(24,10), tip = pointFrom<any>(24,17);
+  for (const ah of ["triangle","arrow"] as Arrowhead[]) {
+    const arrow = API.createElement({ type: "arrow", points: [p0, p1, tip], endArrowhead: ah, roundness: null, roughness: 0, strokeWidth: 2 });
+    const r = getArrowheadPoints(arrow, ShapeCache.generateElementShape(arrow, null), "end", ah, 0)!;
+    console.log("SCRATCH", ah, JSON.stringify(r), "size", getArrowheadSize(ah), "angle", getArrowheadAngle(ah));
+  }
+});

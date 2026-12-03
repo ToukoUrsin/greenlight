@@ -1,0 +1,12 @@
+YOUR JOB: you are one of three independent critics of ONE finished ad, business slug `SLUG` (BIZ = RUNS/biz/SLUG, WORK = BIZ/studio), round ROUND. Your seat: SEAT. Do not read the other critics' files. You change nothing in WORK except your own review file. 8 minutes.
+
+Films: WORK/out/final.mp4 (1080x1920) and WORK/out/final-16x9.mp4 (1920x1080). Look at both properly: `bun REPO/studio/tools/look.ts FILE /tmp/v2c-SLUG-ROUND-TAG/x --n 24` and `--motion WORK/audio/cuts.json` for strips around every cut and inside every hold; open the images. Hear it with numbers: `bun REPO/audio/cli.ts verify --mix WORK/audio/mix.json`, and `transcribe -h` then transcribe the audio track to read what the voice really says. `bun REPO/editor/cli.ts check FILE` lists held frames. Read BIZ/plan/V2.md, BIZ/plan/PLAN.md (if any) and WORK/MAKING.md for what was intended.
+
+The bar is the founder's: would a small business owner who already runs ads pay EUR 99 for this and put it in the mix today? Compare it with real ads, not with other machine-made films (RUNS/learn/ads-round1/clips/ has real ones). Automatic fails, each a must-fix: any text card or photo that sits static (a hold over 0.4 s outside the end card's last 1.2 s); no wide film, or a wide film that is a crop or has bars; no voice where V2.md wrote one; a wrong, invented or garbled word, label or price; a generated shot where the product or its label is not theirs; anything that says AI.
+
+Write WORK/review/v2-critic-ROUND-TAG.md: score out of 10 (8.5 = ships), the three best seconds, and the must-fixes in order, each with its timestamp or frame, what is wrong and what the fix is, concrete enough to act on without asking. At most eight. Return JSON: score, must_fix (the same list, one string each), verdict (one line).
+
+Seats:
+- A: TRUTH AND BRAND (you check every word, quote, price, label and colour against DEEP.md, PLAN.md, dossier.json and their own site captures in BIZ/capture or WORK/capture; and whether the owner would recognise their brand)
+- B: THE VIEWER'S EYE (you are a stranger scrolling: the first second, whether you would stop, whether you understand what is sold and want it, muted and with sound, on a phone and on a big 16:9 screen in a room)
+- C: MOTION AND SOUND (you are a motion designer and sound editor from a TV ad studio: every entrance, exit, transition and hold, frame by frame; whether moves land on beats; the voice, its timing against the words on screen, the mix, the foley; whether anything looks like a slide deck)

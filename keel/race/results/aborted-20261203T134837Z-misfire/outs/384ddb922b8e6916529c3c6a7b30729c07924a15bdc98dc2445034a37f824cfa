@@ -1,0 +1,61 @@
+1415:    it("should support duplication of groups, appstate group selection and editing group", async () => {
+1416-      await render(<Excalidraw handleKeyboardGlobally={true} />);
+1417-      const rect1 = API.createElement({
+1418-        type: "rectangle",
+1419-        groupIds: ["A"],
+1420-        x: 0,
+1421-      });
+1422-      const rect2 = API.createElement({
+1423-        type: "rectangle",
+1424-        groupIds: ["A"],
+1425-        x: 100,
+1426-      });
+1427-
+1428-      API.setElements([rect1, rect2]);
+1429-      mouse.select(rect1);
+1430-      assertSelectedElements([rect1, rect2]);
+1431-      expect(API.getUndoStack().length).toBe(1);
+1432-      expect(API.getRedoStack().length).toBe(0);
+1433-      expect(h.state.editingGroupId).toBeNull();
+1434-      expect(h.state.selectedGroupIds).toEqual({ A: true });
+1435-
+1436-      // inside the editing group
+1437-      mouse.doubleClickOn(rect2);
+1438-      assertSelectedElements([rect2]);
+1439-      expect(API.getUndoStack().length).toBe(2);
+1440-      expect(API.getRedoStack().length).toBe(0);
+1441-      expect(h.state.editingGroupId).toBe("A");
+1442-      expect(h.state.selectedGroupIds).not.toEqual({ A: true });
+1443-
+1444-      mouse.clickOn(rect1);
+1445-      assertSelectedElements([rect1]);
+1446-      expect(API.getUndoStack().length).toBe(3);
+1447-      expect(API.getRedoStack().length).toBe(0);
+1448-      expect(h.state.editingGroupId).toBe("A");
+1449-      expect(h.state.selectedGroupIds).not.toEqual({ A: true });
+1450-
+1451-      Keyboard.undo();
+1452-      assertSelectedElements([rect2]);
+1453-      expect(API.getUndoStack().length).toBe(2);
+1454-      expect(API.getRedoStack().length).toBe(1);
+1455-      expect(h.state.editingGroupId).toBe("A");
+1456-      expect(h.state.selectedGroupIds).not.toEqual({ A: true });
+1457-
+1458-      Keyboard.undo();
+1459-      assertSelectedElements([rect1, rect2]);
+1460-      expect(API.getUndoStack().length).toBe(1);
+1461-      expect(API.getRedoStack().length).toBe(2);
+1462-      expect(h.state.editingGroupId).toBeNull();
+1463-      expect(h.state.selectedGroupIds).toEqual({ A: true });
+1464-
+1465-      Keyboard.redo();
+1466-      assertSelectedElements([rect2]);
+1467-      expect(API.getUndoStack().length).toBe(2);
+1468-      expect(API.getRedoStack().length).toBe(1);
+1469-      expect(h.state.editingGroupId).toBe("A");
+1470-      expect(h.state.selectedGroupIds).not.toEqual({ A: true });
+1471-
+1472-      Keyboard.redo();
+1473-      assertSelectedElements([rect1]);
+1474-      expect(API.getUndoStack().length).toBe(3);
+1475-      expect(API.getRedoStack().length).toBe(0);

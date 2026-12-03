@@ -1,0 +1,26 @@
+{
+ "id": "m076",
+ "file": "packages/excalidraw/actions/actionToggleGridMode.tsx",
+ "line": 31,
+ "op": "eq-flip",
+ "description": "eq-flip at packages/excalidraw/actions/actionToggleGridMode.tsx:31: 'return props.gridModeEnabled === undefined;' -> 'return props.gridModeEnabled !== undefined;'",
+ "package": "excalidraw",
+ "orig_line": "    return props.gridModeEnabled === undefined;",
+ "new_line": "    return props.gridModeEnabled !== undefined;",
+ "failing_tests": [
+  "packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element shows context menu for canvas",
+  "packages/excalidraw/tests/excalidraw.test.tsx > <Excalidraw/> Test gridModeEnabled prop should show grid mode in context menu when gridModeEnabled is \"undefined\""
+ ],
+ "tests_run": [
+  "packages/excalidraw/actions/actionElementLock.test.tsx",
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/contextmenu.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+  "packages/excalidraw/tests/excalidraw.test.tsx",
+  "packages/excalidraw/tests/pan.test.tsx",
+  "packages/excalidraw/tests/stickyNotes.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 16.1,
+ "miner_tsc_s": 12.9
+}

@@ -1,0 +1,29 @@
+        return;
+      }
+
+      if (event[KEYS.CTRL_OR_CMD] && !event.repeat) {
+        if (getFeatureFlag("COMPLEX_BINDINGS")) {
+          this.resetDelayedBindMode();
+        }
+
+        flushSync(() => {
+          this.setState({
+            isBindingEnabled: this.state.bindingPreference !== "enabled",
+          });
+        });
+
+        // the toggle changes what a text-tool click at the current position
+        // would do, with no pointermove to refresh the affordance
+        this.textTool.refresh(event);
+
+        maybeHandleArrowPointlikeDrag({ app: this, event });
+      }
+
+      if (isArrowKey(event.key)) {
+        const selectedElements = this.scene.getSelectedElements({
+          selectedElementIds: this.state.selectedElementIds,
+          includeBoundTextElement: true,
+          includeElementsInFrames: true,
+        });
+        const selectedElementIds = new Set(
+          selectedElements.map((element) => element.id),

@@ -1,0 +1,26 @@
+151:  public maybeClone(
+152-    action: CaptureUpdateActionType,
+153-    elements: SceneElementsMap | undefined,
+154-    appState: HistoryAppState | ObservedAppState | undefined,
+155-  ) {
+156-    const options = {
+157-      shouldCompareHashes: false,
+158-    };
+159-
+160-    if (action === CaptureUpdateAction.EVENTUALLY) {
+161-      // actions that do not update the snapshot immediately, must be additionally checked for changes against the latest hash
+162-      // as we are always comparing against the latest snapshot, so they would emit elements or appState as changed on every component update
+163-      // instead of just the first time the elements or appState actually changed
+164-      options.shouldCompareHashes = true;
+165-    }
+166-
+167-    const nextElementsSnapshot = this.maybeCreateElementsSnapshot(
+168-      elements,
+169-      options,
+170-    );
+171-    const nextAppStateSnapshot = this.maybeCreateAppStateSnapshot(
+172-      appState,
+173-      options,
+174-    );
+175-
+176-    let didElementsChange = false;

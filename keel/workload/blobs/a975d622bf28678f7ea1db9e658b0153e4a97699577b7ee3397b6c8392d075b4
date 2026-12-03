@@ -1,0 +1,159 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+ [32m✓[39m packages/math/tests/point.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 16[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/components/Toast.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 596[2mms[22m[39m
+   [33m[2m✓[22m[39m Toast[2m > [22mshould give a toast shown again its full duration [33m522[2mms[22m[39m
+ [32m✓[39m packages/math/tests/vector.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 4[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/element/newElement.test.ts [2m([22m[2m15 tests[22m[2m)[22m[90m 15[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1607[2mms[22m[39m
+   [33m[2m✓[22m[39m Test <DropdownMenu/>[2m > [22mcloses on Escape [33m532[2mms[22m[39m
+   [33m[2m✓[22m[39m Test <DropdownMenu/>[2m > [22mcloses main menu on outside pointer and touch events after reopening [33m659[2mms[22m[39m
+   [33m[2m✓[22m[39m Test <DropdownMenu/>[2m > [22mcloses more tools on outside pointer and touch events after reopening [33m414[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/App.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 352[2mms[22m[39m
+   [33m[2m✓[22m[39m Test <App/>[2m > [22mshould show error modal when using brave and measureText API is not working [33m349[2mms[22m[39m
+[90mstderr[2m | excalidraw-app/tests/firebase.test.ts
+[22m[39mError JSON parsing firebase config. Supplied value: undefined
+
+ [32m✓[39m excalidraw-app/tests/firebase.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32m✓[39m packages/excalidraw/tests/shortcuts.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 686[2mms[22m[39m
+   [33m[2m✓[22m[39m shortcuts[2m > [22mClear canvas shortcut should display confirm dialog [33m685[2mms[22m[39m
+ [32m✓[39m excalidraw-app/tests/MobileMenu.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1052[2mms[22m[39m
+   [33m[2m✓[22m[39m Test MobileMenu[2m > [22mshould set editor interface correctly [33m660[2mms[22m[39m
+   [33m[2m✓[22m[39m Test MobileMenu[2m > [22mshould initialize with welcome screen and hide once user interacts [33m386[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 6 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/element/tests/geometricShapes.test.ts[2m > [22mline and line[2m > [22mintersection
+[31m[1mAssertionError[22m: expected null to deeply equal [ 2, 4 ][39m
+
+[32m- Expected:[39m 
+[
+  2,
+  4,
+]
+
+[31m+ Received:[39m 
+null
+
+[36m [2m❯[22m packages/element/tests/geometricShapes.test.ts:[2m143:47[22m[39m
+    [90m141| [39m
+    [90m142| [39m  [34mit[39m([32m"intersection"[39m[33m,[39m () [33m=>[39m {
+    [90m143| [39m    [34mexpect[39m([34msegmentsIntersectAt[39m(lineA[33m,[39m lineB))[33m.[39m[34mtoEqual[39m([[34m2[39m[33m,[39m [34m4[39m])[33m;[39m
+    [90m   | [39m                                              [31m^[39m
+    [90m144| [39m    [34mexpect[39m([34msegmentsIntersectAt[39m(lineA[33m,[39m lineC))[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+    [90m145| [39m    [34mexpect[39m([34msegmentsIntersectAt[39m(lineB[33m,[39m lineC))[33m.[39m[34mtoBe[39m([35mnull[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/MermaidToExcalidraw.test.tsx[2m > [22mTest <MermaidToExcalidraw/>[2m > [22mshould open mermaid popup when active tool is mermaid
+[31m[1mError[22m: Snapshot `Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1` mismatched[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- "<div class="Modal Dialog ttd-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="Modal__background"></div><div class="Modal__content" style="--max-width: 1520px;" tabindex="0"><div class="Island"><div class="Dialog__content"><div dir="ltr" data-orientation="horizontal" class="ttd-dialog-tabs-root"><p class="dialog-mermaid-title">Mermaid to Excalidraw</p><div data-state="active" data-orientation="horizontal" role="tabpanel" aria-labelledby="radix-:r6:-trigger-mermaid" id="radix-:r6:-content-mermaid" tabindex="0" class="ttd-dialog-content"><div class="ttd-dialog-desc"><a href="https://mermaid.js.org/syntax/flowchart.html" target="_blank" rel="noreferrer">Flowcharts</a>, <a href="https://mermaid.js.org/syntax/sequenceDiagram.html" target="_blank" rel="noreferrer">Sequence</a>, <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank" rel="noreferrer">Class</a>, <a href="https://mermaid.js.org/syntax/stateDiagram.html" target="_blank" rel="noreferrer">State</a> and <a href="https://mermaid.js.org/syntax/entityRelationshipDiagram.html" target="_blank" rel="noreferrer">Entity Relationship</a> diagrams, <a href="https://mermaid.js.org/syntax/gantt.html" target="_blank" rel="noreferrer">Gantt charts</a>, <a href="https://mermaid.js.org/syntax/quadrantChart.html" target="_blank" rel="noreferrer">Quadrant charts</a> and <a href="https://mermaid.js.org/syntax/timeline.html" target="_blank" rel="noreferrer">Timelines</a> are converted to Excalidraw elements. Other types are inserted as an image.</div><div class="ttd-dialog-panels"><div class="ttd-dialog-panel"><div class="ttd-dialog-panel-button-container invisible" style="justify-content: flex-start;"></div></div><div class="ttd-dialog-panel"><div class="ttd-dialog-output-wrapper "><div class="ttd-dialog-output-canvas-container"><div class="ttd-dialog-output-canvas-content"><canvas width="90" height="158" dir="ltr"></canvas></div></div></div><div class="ttd-dialog-panel-button-container" style="justify-content: flex-start;"><button type="button" class="excalidraw-button ttd-dialog-panel-button"><div class="">Insert<span><svg aria-hidden="true" focusable="false" role="img" viewBox="0 0 20 20" class="" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.25"><path d="M4.16602 10H15.8327"></path><path d="M12.5 13.3333L15.8333 10"></path><path d="M12.5 6.66666L15.8333 9.99999"></path></g></svg></span></div></button><div class="ttd-dialog-submit-shortcut"><div class="ttd-dialog-submit-shortcut__key">Ctrl</div><div class="ttd-dialog-submit-shortcut__key">Enter</div></div></div></div></div></div></div></div></div></div></div>"[39m
+[31m+ "<div class="Modal Dialog ttd-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="Modal__background"></div><div class="Modal__content" style="--max-width: 1520px;" tabindex="0"><div class="Island"><div class="Dialog__content"><div dir="ltr" data-orientation="horizontal" class="ttd-dialog-tabs-root"><p class="dialog-mermaid-title">Mermaid to Excalidraw</p><div data-state="active" data-orientation="horizontal" role="tabpanel" aria-labelledby="radix-:r6:-trigger-mermaid" id="radix-:r6:-content-mermaid" tabindex="0" class="ttd-dialog-content"><div class="ttd-dialog-desc"><a href="https://mermaid.js.org/syntax/flowchart.html" target="_blank" rel="noreferrer">Flowcharts</a>, <a href="https://mermaid.js.org/syntax/sequenceDiagram.html" target="_blank" rel="noreferrer">Sequence</a>, <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank" rel="noreferrer">Class</a>, <a href="https://mermaid.js.org/syntax/stateDiagram.html" target="_blank" rel="noreferrer">State</a> and <a href="https://mermaid.js.org/syntax/entityRelationshipDiagram.html" target="_blank" rel="noreferrer">Entity Relationship</a> diagrams, <a href="https://mermaid.js.org/syntax/gantt.html" target="_blank" rel="noreferrer">Gantt charts</a>, <a href="https://mermaid.js.org/syntax/quadrantChart.html" target="_blank" rel="noreferrer">Quadrant charts</a> and <a href="https://mermaid.js.org/syntax/timeline.html" target="_blank" rel="noreferrer">Timelines</a> are converted to Excalidraw elements. Other types are inserted as an image.</div><div class="ttd-dialog-panels"><div class="ttd-dialog-panel"><[7mtextarea class="ttd-dialog-input" placeholder="Write Mermaid diagram definition here...">flowchart TD[27m[39m
+[31m+  A[Christmas] --&gt;|Get money| B(Go shopping)[39m
+[31m+  B --&gt; C{Let me think}[39m
+[31m+  C --&gt;|One| D[Laptop][39m
+[31m+  C --&gt;|Two| E[iPhone][39m
+[31m+ [7m C --&gt;|Three| F[Car]</textarea><[27mdiv class="ttd-dialog-panel-button-container invisible" style="justify-content: flex-start;"></div></div><div class="ttd-dialog-panel"><div class="ttd-dialog-output-wrapper "><div class="ttd-dialog-output-canvas-container"><div class="ttd-dialog-output-canvas-content"><canvas width="90" height="158" dir="ltr"></canvas></div></div></div><div class="ttd-dialog-panel-button-container" style="justify-content: flex-start;"><button type="button" class="excalidraw-button ttd-dialog-panel-button"><div class="">Insert<span><svg aria-hidden="true" focusable="false" role="img" viewBox="0 0 20 20" class="" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.25"><path d="M4.16602 10H15.8327"></path><path d="M12.5 13.3333L15.8333 10"></path><path d="M12.5 6.66666L15.8333 9.99999"></path></g></svg></span></div></button><div class="ttd-dialog-submit-shortcut"><div class="ttd-dialog-submit-shortcut__key">Ctrl</div><div class="ttd-dialog-submit-shortcut__key">Enter</div></div></div></div></div></div></div></div></div></div></div>"[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:[2m133:45[22m[39m
+    [90m131| [39m    [35mconst[39m dialog [33m=[39m document[33m.[39m[34mquerySelector[39m([32m".ttd-dialog"[39m)[33m![39m[33m;[39m
+    [90m132| [39m    await waitFor(() => expect(dialog.querySelector("canvas")).not.toB…
+    [90m133| [39m    [34mexpect[39m([34mnormalizeDialogSnapshot[39m(dialog))[33m.[39m[34mtoMatchSnapshot[39m()[33m;[39m
+    [90m   | [39m                                            [31m^[39m
+    [90m134| [39m    [90m// flowchart edges as elbow arrows[39m
+    [90m135| [39m    [34mexpect[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/lasso.test.tsx[2m > [22mBox selection mode (through the lasso tool)[2m > [22mcontains an element whose frame-clipped part is enclosed
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'overflowing' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "overflowing",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m packages/excalidraw/tests/lasso.test.tsx:[2m2134:27[22m[39m
+    [90m2132| [39m    [34mdrawLasso[39m([33mLASSO[39m)[33m;[39m
+    [90m2133| [39m
+    [90m2134| [39m    [34mexpect[39m([34mselectedIds[39m())[33m.[39m[34mtoEqual[39m([[32m"overflowing"[39m])[33m;[39m
+    [90m   | [39m                          [31m^[39m
+    [90m2135| [39m  })[33m;[39m
+    [90m2136| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/flowchart.test.tsx[2m > [22mflow chart creation[2m > [22mcreate multiple successor nodes at once
+[31m[1mError[22m: still loading[39m
+[36m [2m❯[22m packages/excalidraw/tests/test-utils.ts:[2m108:13[22m[39m
+    [90m106| [39m    [90m// (later we may switch this with proper event listener)[39m
+    [90m107| [39m    [35mif[39m (window[33m.[39mh[33m.[39mstate[33m.[39misLoading) {
+    [90m108| [39m      [35mthrow[39m [35mnew[39m [33mError[39m([32m"still loading"[39m)[33m;[39m
+    [90m   | [39m            [31m^[39m
+    [90m109| [39m    }
+    [90m110| [39m  })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/frame.test.tsx[2m > [22madding elements to frames[2m > [22mdragging elements into the frame[2m > [22mshould put a dragged mixed selection above the highest frame child
+[31m[1mAssertionError[22m: expected null to be 'id0' // Object.is equality[39m
+
+[32m- Expected:[39m 
+"id0"
+
+[31m+ Received:[39m 
+null
+
+[36m [2m❯[22m packages/excalidraw/tests/element/frame.test.tsx:[2m1069:39[22m[39m
+    [90m1067| [39m      [34mexpect[39m(frameChild[33m.[39mframeId)[33m.[39m[34mtoBe[39m(frame[33m.[39mid)[33m;[39m
+    [90m1068| [39m      [34mexpect[39m(boundText[33m.[39mframeId)[33m.[39m[34mtoBe[39m(frame[33m.[39mid)[33m;[39m
+    [90m1069| [39m      [34mexpect[39m(nonFrameElement[33m.[39mframeId)[33m.[39m[34mtoBe[39m(frame[33m.[39mid)[33m;[39m
+    [90m   | [39m                                      [31m^[39m
+    [90m1070| [39m      [34mexpect[39m(h[33m.[39melements[33m.[39m[34mmap[39m((element) [33m=>[39m element[33m.[39mid))[33m.[39m[34mtoEqual[39m([
+    [90m1071| [39m        frame[33m.[39mid[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/frame.test.tsx[2m > [22madding elements to frames[2m > [22mdragging elements into the frame[2m > [22mshould drag an element into a frame over a non-frame element
+[31m[1mAssertionError[22m: expected null to be 'id0' // Object.is equality[39m
+
+[32m- Expected:[39m 
+"id0"
+
+[31m+ Received:[39m 
+null
+
+[36m [2m❯[22m packages/excalidraw/tests/element/frame.test.tsx:[2m1154:29[22m[39m
+    [90m1152| [39m      mouse[33m.[39m[34mupAt[39m([34m20[39m[33m,[39m [34m20[39m)[33m;[39m
+    [90m1153| [39m
+    [90m1154| [39m      [34mexpect[39m(rect2[33m.[39mframeId)[33m.[39m[34mtoBe[39m(frame[33m.[39mid)[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m1155| [39m    })[33m;[39m
+    [90m1156| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m Test Files [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m156 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m2964 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 13:03:59
+[2m   Duration [22m 149.87s[2m (transform 25.21s, setup 87.06s, collect 588.29s, tests 1311.39s, environment 112.26s, prepare 26.76s)[22m

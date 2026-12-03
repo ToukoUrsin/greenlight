@@ -1,0 +1,122 @@
+{
+ "what": "real node_modules/.bin/eslint vs the keel eslint drop-in shim bound over it, same path, own mount namespace, on every lint step agents typed in workload/traces-good-plus (verbatim, with pipes/redirects), byte compare of stdout, stderr, exit, $?/PIPESTATUS line and files left in /tmp",
+ "traces": {
+  "traces": "/home/ubuntu/work/keel/workload/traces-good-plus",
+  "lint_command_lines": 179,
+  "distinct_command_lines": 178,
+  "command_lines_exactly_pnpm_test_code": 0,
+  "lint_steps": 180,
+  "distinct_steps": 155
+ },
+ "handler_pattern_before": "^pnpm test:code$ matches 0 of 179 lint command lines",
+ "states": [
+  "base",
+  "dirty"
+ ],
+ "runs": 308,
+ "byte_identical_first": 308,
+ "byte_identical_repeat": 308,
+ "skipped": [
+  {
+   "step": "npx eslint --max-warnings=0 $F",
+   "why": "uses a shell variable set earlier in the command line"
+  }
+ ],
+ "errors": 0,
+ "not_identical": [],
+ "coverage_weighted_by_trace_count": {
+  "lint_steps_run": 179,
+  "reach_the_shim": 178,
+  "answered_by_keel_lint": 149,
+  "real_eslint_fallback": {
+   "--resolve-plugins-relative-to": 7,
+   "more than one path": 17,
+   "directory without --ext": 3,
+   "other flags: --max-warnings=0 --ext": 3
+  }
+ },
+ "ms_base_whole_tree": {
+  "n": 41,
+  "real_median": 65612,
+  "shim_first_median": 750,
+  "shim_repeat_median": 700,
+  "real_sum_s": 2675.7,
+  "shim_first_sum_s": 26.5
+ },
+ "ms_base_files_or_dir": {
+  "n": 83,
+  "real_median": 2660,
+  "shim_first_median": 424,
+  "shim_repeat_median": 408,
+  "real_sum_s": 289.8,
+  "shim_first_sum_s": 40.7
+ },
+ "ms_base_fallback_to_real": {
+  "n": 30,
+  "real_median": 4326,
+  "shim_first_median": 4371,
+  "shim_repeat_median": 4223,
+  "real_sum_s": 450.3,
+  "shim_first_sum_s": 457.1
+ },
+ "ms_dirty_whole_tree": {
+  "n": 41,
+  "real_median": 65840,
+  "shim_first_median": 3882,
+  "shim_repeat_median": 3763,
+  "real_sum_s": 2715.6,
+  "shim_first_sum_s": 187.5
+ },
+ "ms_dirty_files_or_dir": {
+  "n": 83,
+  "real_median": 2756,
+  "shim_first_median": 544,
+  "shim_repeat_median": 471,
+  "real_sum_s": 302.7,
+  "shim_first_sum_s": 75.4
+ },
+ "ms_dirty_fallback_to_real": {
+  "n": 30,
+  "real_median": 4476,
+  "shim_first_median": 4304,
+  "shim_repeat_median": 4406,
+  "real_sum_s": 459.2,
+  "shim_first_sum_s": 458.5
+ },
+ "ms_dirty_files_or_dir_by_mode": {
+  "mixed": {
+   "n": 15,
+   "real_median": 2668,
+   "shim_first_median": 2449,
+   "shim_repeat_median": 496
+  },
+  "native": {
+   "n": 68,
+   "real_median": 2806,
+   "shim_first_median": 478,
+   "shim_repeat_median": 470
+  }
+ },
+ "first_pass_not_identical_then_rerun": {
+  "rows": [
+   {
+    "state": "base",
+    "step": "pnpm exec eslint --max-warnings=0 packages/excalidraw/fonts/ExcalidrawFontFace.ts 2>&1 | tail -20"
+   },
+   {
+    "state": "base",
+    "step": "(pnpm test:code 2>&1 | tail -15)"
+   },
+   {
+    "state": "base",
+    "step": "pnpm test:code > node_modules/.cache/verify/lint.log 2>&1"
+   },
+   {
+    "state": "dirty",
+    "step": "pnpm test:code > node_modules/.cache/verify/lint.log 2>&1"
+   }
+  ],
+  "why": "harness, not the shim: (a) the REAL run printed Corepack's one-time '! Corepack is about to download pnpm' notice (first pnpm use, parallel jobs); (b) bash's own 'No such file' message names the step script, whose path differed between the two variants. Fixed in shim_oracle.py (same script path), those rows rerun (shim_rerun.sh): identical."
+ },
+ "note": "oracle ran 7 jobs at once on one large (8 vCPU): times are under load on both sides; process start of npx/pnpm (0.2-0.7 s) is in both"
+}

@@ -1,0 +1,61 @@
+        return;
+      }
+
+      if (this.handlePointerMoveOverScrollbars(event, pointerDownState)) {
+        return;
+      }
+
+      if (this.textTool.handlePointerMove(event, pointerDownState)) {
+        return;
+      }
+
+      if (isEraserActive(this.state)) {
+        this.handleEraser(event, pointerCoords);
+        return;
+      }
+
+      if (this.state.activeTool.type === "laser") {
+        this.laserTrails.addPointToPath(pointerCoords.x, pointerCoords.y);
+      }
+
+      if (this.drawShape.handlePointerMove(pointerCoords)) {
+        return;
+      }
+
+      const [gridX, gridY] = getGridPoint(
+        pointerCoords.x,
+        pointerCoords.y,
+        event[KEYS.CTRL_OR_CMD] ? null : this.getEffectiveGridSize(),
+      );
+
+      if (pointerDownState.resize.isResizing) {
+        pointerDownState.lastCoords.x = pointerCoords.x;
+        pointerDownState.lastCoords.y = pointerCoords.y;
+        if (this.selectionTool.maybeHandleResize(pointerDownState, event)) {
+          return true;
+        }
+      }
+      const elementsMap = this.scene.getNonDeletedElementsMap();
+
+      if (this.state.selectedLinearElement) {
+        const linearElementEditor = this.state.selectedLinearElement;
+
+        // Handle focus point dragging if needed
+        if (linearElementEditor.draggedFocusPointBinding) {
+          handleFocusPointDrag(
+            linearElementEditor,
+            elementsMap,
+            pointerCoords,
+            this.scene,
+            this.state,
+            this.getEffectiveGridSize(),
+            event.altKey,
+          );
+          this.setState({
+            selectedLinearElement: {
+              ...linearElementEditor,
+              isDragging: false,
+              selectedPointsIndices: [],
+              initialState: {
+                ...linearElementEditor.initialState,
+                lastClickedPoint: -1,

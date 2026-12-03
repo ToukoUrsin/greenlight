@@ -1,0 +1,43 @@
+{
+ "id": "m102",
+ "file": "packages/common/src/bounds.ts",
+ "line": 21,
+ "op": "eq-flip",
+ "description": "eq-flip at packages/common/src/bounds.ts:21: 'typeof box[3] === \"number\";' -> 'typeof box[3] !== \"number\";'",
+ "package": "common",
+ "orig_line": "  typeof box[3] === \"number\";",
+ "new_line": "  typeof box[3] !== \"number\";",
+ "failing_tests": [
+  "packages/excalidraw/tests/hostAbstraction.test.tsx > multi-window editors scopes host objects, scheduling and tooltips to each editor's own realm",
+  "packages/excalidraw/tests/interactivity.test.tsx > interaction={false} programmatic viewport API still works",
+  "packages/excalidraw/tests/minimap.test.tsx > minimap limits dragging the viewport to its own size past the content",
+  "packages/excalidraw/tests/minimap.test.tsx > minimap holds the rubberband overscroll until the drag ends",
+  "packages/excalidraw/tests/minimap.test.tsx > minimap doesn't refit itself while the released overscroll snaps back",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) installs a scroll lock and prevents keyboard panning out of the box",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) withholds user viewport input until an animated lock settles",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) clears both active and pending locks with setViewport(null)",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) still lets user input cancel an unlocked viewport animation",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) applies back-to-back lock updates in call order",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) keeps zoom-to-fit actions enabled while locked, fitting the locked box",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) lets the user pan past the box edge (bounded by overscroll)",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) hard-clamps interactive zoom so it never enters the overscroll zone",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) allows simultaneous pinch-zoom and rubberband pan on touch",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) withholds the rubberband snap-back until the touch gesture ends",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) withholds the rubberband snap-back until a desktop pan ends",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) keeps the rubberband overscroll when a pan lands in the same React flush as a wheel-zoom tick",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) continues rubberband snap-back while wheel-zooming",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx > rubberband overscroll (integration) defaults to DEFAULT_OVERSCROLL when omitted or `true`, 0 when `false`"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/element/flowchart.test.ts",
+  "packages/excalidraw/tests/element/flowchart.test.tsx",
+  "packages/excalidraw/tests/interactivity.test.tsx",
+  "packages/excalidraw/tests/scrollConstraints.test.tsx",
+  "packages/excalidraw/tests/search.test.tsx",
+  "packages/excalidraw/tests/minimap.test.tsx",
+  "packages/excalidraw/tests/hostAbstraction.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 11.4,
+ "miner_tsc_s": 10.9
+}

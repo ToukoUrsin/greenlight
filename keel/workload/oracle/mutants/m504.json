@@ -1,0 +1,343 @@
+{
+ "id": "m504",
+ "kind": "mutant",
+ "changed_files": [
+  "packages/math/src/curve.ts"
+ ],
+ "base_commit": "548eff0c3dedbee7a1839f66940098e65d9446a2",
+ "identical_to_base": false,
+ "changed_test_files": [
+  "packages/element/src/__tests__/stickyNote.test.ts",
+  "packages/element/src/__tests__/transform.test.ts",
+  "packages/excalidraw/tests/drawShape.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/bucketFill.test.ts",
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+  "packages/excalidraw/tests/element/frame.test.tsx",
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+  "packages/excalidraw/tests/elementLocking.test.tsx",
+  "packages/excalidraw/tests/lasso.test.tsx",
+  "packages/excalidraw/tests/pan.test.tsx",
+  "packages/excalidraw/tests/regressionTests.test.tsx",
+  "packages/excalidraw/tests/rotate.test.tsx",
+  "packages/excalidraw/tests/selection.test.tsx",
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx",
+  "packages/math/tests/curve.test.ts"
+ ],
+ "detail": {
+  "packages/element/src/__tests__/stickyNote.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "sticky note text layout uses reduced rounded corners for binding intersections": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/element/src/__tests__/transform.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "Test Transform Test arrow bindings should bind arrows to existing shapes when start / end provided with ids": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/drawShape.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 3,
+   "examples": {
+    "autoshape tool orbit-binds arrows sketched from inside one shape into another, endpoints on the outlines": [
+     "passed",
+     "failed"
+    ],
+    "autoshape tool upgrades a line from blank canvas into a shape into an arrow orbit-bound at the shape": [
+     "passed",
+     "failed"
+    ],
+    "autoshape tool upgrades a line from inside a shape to blank canvas into an arrow orbit-bound at the shape": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/binding.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 5,
+   "examples": {
+    "binding for simple arrows midpoint snapping on diamonds elbow arrow binds above the rounded top vertex when the pointer is slightly inside": [
+     "passed",
+     "failed"
+    ],
+    "binding for simple arrows midpoint snapping on diamonds elbow arrow binds above the sharp top vertex when the pointer is slightly inside": [
+     "passed",
+     "failed"
+    ],
+    "binding for simple arrows midpoint snapping on diamonds elbow arrow binds next to the tip of a thin rotated diamond": [
+     "passed",
+     "failed"
+    ],
+    "binding for simple arrows self-binding (both ends to the same element) single-click finalize inside -> orbit finalizes on a single click": [
+     "passed",
+     "failed"
+    ],
+    "binding for simple arrows when both endpoints are bound inside the same element should create an `inside` binding": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/bucketFill.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 4,
+   "examples": {
+    "computeBucketFillPolygon fills a rounded owner partially covered by a thin opaque overlap": [
+     "passed",
+     "failed"
+    ],
+    "computeBucketFillPolygon fills the overlap region split by a rectangle below the owner": [
+     "passed",
+     "failed"
+    ],
+    "computeBucketFillPolygon fills the whole top element when clicking an opaque overlap": [
+     "passed",
+     "failed"
+    ],
+    "computeBucketFillPolygon ignores outline portions hidden behind an opaque element on top": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/cropElement.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "Crop an image In the crop editor, double-clicking a handle uncrops its side(s), mirrored with alt": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 13,
+   "examples": {
+    "elbow arrow ui binds inside the element with Alt held": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui binds to the outline without Alt held": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui finishing click-to-place before the end is placed drops the discarded arrow from the element its start was bound to": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui keeps an inside bound end inside while dragged within the same element, and snaps to outline in the gap": [
+     "passed",
+     "failed"
+    ],
+    "elbow arrow ui moves the click-to-place preview inside when Alt is pressed without moving": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/frame.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 3,
+   "examples": {
+    "adding elements to frames dragging elements into the frame should not drag an element into a frame behind a non-frame element": [
+     "passed",
+     "failed"
+    ],
+    "adding elements to frames should not add a newly created element to a frame behind a non-frame element": [
+     "passed",
+     "failed"
+    ],
+    "arrows in frames should take an arrow out of its frame when what it's bound to in it leaves it": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "Test Linear Elements Test bound text element dragging the label along the arrow grabs an elbow arrow's label lying over an intermediate route point": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/elementLocking.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "element locking locking should include bound text": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/lasso.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "Basic lasso selection tests Single linear element": [
+     "passed",
+     "failed"
+    ],
+    "Special cases Selects group if any group from group is selected": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/pan.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "secondary-button pan selects the element under the pointer like a right-click does": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/regressionTests.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "regression tests given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/rotate.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 1,
+   "examples": {
+    "unselected bound arrows update when rotating their target elements": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/tests/selection.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 6,
+   "examples": {
+    "alt-click cycling cycles through the edited group's elements only": [
+     "passed",
+     "failed"
+    ],
+    "alt-click cycling hints at cycling while Alt is held over a single selection": [
+     "passed",
+     "failed"
+    ],
+    "alt-click cycling selects the element below the selected one, wrapping around to the topmost": [
+     "passed",
+     "failed"
+    ],
+    "box-selection overlap mode should deselect a selected rotated rectangle when clicking in the empty corner of its axis-aligned bounds": [
+     "passed",
+     "failed"
+    ],
+    "inner box-selection selecting & deselecting grouped elements visually nested inside another": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "textWysiwyg autoResize handle resizes a text dragged by its side while editing it": [
+     "passed",
+     "failed"
+    ],
+    "textWysiwyg autoResize handle snaps the dragged side of a text being edited to other elements": [
+     "passed",
+     "failed"
+    ]
+   }
+  },
+  "packages/math/tests/curve.test.ts": {
+   "file_status": [
+    "passed",
+    "failed"
+   ],
+   "tests_changed": 2,
+   "examples": {
+    "Math curve line segment intersection can be detected where the determinant is overly precise": [
+     "passed",
+     "failed"
+    ],
+    "Math curve line segment intersection points are found when curve is sliced at 3 points": [
+     "passed",
+     "failed"
+    ]
+   }
+  }
+ },
+ "exit": 1,
+ "wall_s": 50.2,
+ "files_seen": 161,
+ "host": "box-node-53f2aaa14fae9d11"
+}

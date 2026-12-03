@@ -1,0 +1,148 @@
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/charts.test.tsx[2m > [22mtryParseSpreadsheet[2m > [22mworks for numbers with comma in them
+[31m[1mError[22m: Snapshot `tryParseSpreadsheet > works for numbers with comma in them 1` mismatched[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "[7mdata": {[27m[39m
+[32m-     "labels": [[39m
+[32m-       "Week 1",[39m
+[32m-       "Week 2",[39m
+[32m-       "Week 3",[39m
+[32m-     ],[39m
+[32m-     "series": [[39m
+[32m-       {[39m
+[32m-         "title": "Users",[39m
+[32m-         "values": [[39m
+[32m-           814,[39m
+[32m-           10301,[39m
+[32m-           4264,[39m
+[32m-         ],[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "title": "Users",[39m
+[32m-   },[39m
+[32m- [7m  "ok": true[27m,[39m
+[31m+   "[7mok": false,[27m[39m
+[31m+ [7m  "reason": "Value is not numeric"[27m,[39m
+[2m  }[22m
+
+[36m [2m❯[22m packages/excalidraw/tests/charts.test.tsx:[2m11:20[22m[39m
+    [90m  9| [39mWeek 3[39m[36m${[39m[32m"\t"[39m[36m}[39m[32m4,264`[39m[33m,[39m
+    [90m 10| [39m    )[33m;[39m
+    [90m 11| [39m    [34mexpect[39m(result)[33m.[39m[34mtoMatchSnapshot[39m()[33m;[39m
+    [90m   | [39m                   [31m^[39m
+    [90m 12| [39m  })[33m;[39m
+    [90m 13| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/charts.test.tsx[2m > [22mtryParseSpreadsheet[2m > [22mprefers tab over comma/semicolon when tabs produce multiple columns
+[31m[1mAssertionError[22m: expected { ok: false, …(1) } to deeply equal { ok: true, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "data": {[39m
+[32m-     "labels": [[39m
+[32m-       "A",[39m
+[32m-       "B",[39m
+[32m-     ],[39m
+[32m-     "series": [[39m
+[32m-       {[39m
+[32m-         "title": "Value",[39m
+[32m-         "values": [[39m
+[32m-           10,[39m
+[32m-           20,[39m
+[32m-         ],[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "title": "Value",[39m
+[32m-   },[39m
+[32m-   "ok": true,[39m
+[31m+   "ok": false,[39m
+[31m+   "reason": "Value is not numeric",[39m
+[2m  }[22m
+
+[36m [2m❯[22m packages/excalidraw/tests/charts.test.tsx:[2m155:20[22m[39m
+    [90m153| [39m    )[33m;[39m
+    [90m154| [39m
+    [90m155| [39m    [34mexpect[39m(result)[33m.[39m[34mtoEqual[39m({
+    [90m   | [39m                   [31m^[39m
+    [90m156| [39m      ok[33m:[39m [35mtrue[39m[33m,[39m
+    [90m157| [39m      data[33m:[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/clipboard.test.tsx[2m > [22mgeneral paste behavior[2m > [22mshould randomize seed on paste
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/history.test.tsx[2m > [22mhistory[2m > [22mmultiplayer undo/redo[2m > [22mconflicts in arrows and their bindable elements[2m > [22mshould update bound element points when rectangle was remotely moved and arrow is added back through the history
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22msetViewport lock (integration)[2m > [22minstalls a scroll lock and prevents keyboard panning out of the box
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns two objects correctly to the top
+[31m[1mError[22m: still loading[39m
+[36m [2m❯[22m packages/excalidraw/tests/test-utils.ts:[2m108:13[22m[39m
+    [90m106| [39m    [90m// (later we may switch this with proper event listener)[39m
+    [90m107| [39m    [35mif[39m (window[33m.[39mh[33m.[39mstate[33m.[39misLoading) {
+    [90m108| [39m      [35mthrow[39m [35mnew[39m [33mError[39m([32m"still loading"[39m)[33m;[39m
+    [90m   | [39m            [31m^[39m
+    [90m109| [39m    }
+    [90m110| [39m  })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/clipboard.test.tsx[2m > [22mpaste routing[2m > [22mshould open the charts dialog for a pasted spreadsheet
+[31m[1mAssertionError[22m: expected undefined to be 'charts' // Object.is equality[39m
+
+[32m- Expected:[39m 
+"charts"
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m packages/excalidraw/tests/clipboard.test.tsx:[2m1268:40[22m[39m
+    [90m1266| [39m    [34mpasteWithCtrlCmdV[39m([32m"time\tvalue\n1\t10\n2\t20\n3\t30"[39m)[33m;[39m
+    [90m1267| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m1268| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mopenDialog[33m?.[39mname)[33m.[39m[34mtoBe[39m([32m"charts"[39m)[33m;[39m
+    [90m   | [39m                                       [31m^[39m
+    [90m1269| [39m    })[33m;[39m
+    [90m1270| [39m    [34mexpect[39m(h[33m.[39melements[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/history.test.tsx[2m > [22mhistory[2m > [22mmultiplayer undo/redo[2m > [22mconflicts in arrows and their bindable elements[2m > [22mshould update bound element points when rectangle was remotely moved and arrow is added back through the history
+[31m[1mError[22m: Snapshot `history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should update bound element points when rectangle was remotely moved and arrow is added back through the history > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"[7m1[27m2"[39m
+Received: [31m"2"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/history.test.tsx:[2m90:47[22m[39m
+    [90m 88| [39m
+    [90m 89| [39mconst checkpoint = (name: string) => {
+    [90m 90| [39m  expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+    [90m   | [39m                                              [31m^[39m
+    [90m 91| [39m    `[${name}] number of renders`,
+    [90m 92| [39m  );
+[90m [2m❯[22m packages/excalidraw/tests/history.test.tsx:[2m145:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/zindex.test.tsx[2m > [22mz-index manipulation[2m > [22msend back
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m2 failed[39m[22m
+[2m Test Files [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m154 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m11 failed[39m[22m[2m | [22m[1m[32m2959 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 10:12:39
+[2m   Duration [22m 144.67s[2m (transform 17.04s, setup 102.60s, collect 519.66s, tests 1276.67s, environment 139.51s, prepare 29.36s)[22m

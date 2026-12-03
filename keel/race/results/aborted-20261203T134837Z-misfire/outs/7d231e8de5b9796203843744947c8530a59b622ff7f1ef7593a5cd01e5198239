@@ -1,0 +1,30 @@
+139:export const mockBoundingClientRect = (
+140-  {
+141-    top = 0,
+142-    left = 0,
+143-    bottom = 0,
+144-    right = 0,
+145-    width = 1920,
+146-    height = 1080,
+147-    x = 0,
+148-    y = 0,
+149-    toJSON = () => {},
+150-  } = {
+151-    top: 10,
+--
+181:  mockBoundingClientRect(dimensions);
+182-  act(() => {
+183-    h.app.refreshEditorInterface();
+184-    h.app.refresh();
+185-  });
+186-
+187-  await cb();
+188-
+189-  restoreOriginalGetBoundingClientRect();
+190-  act(() => {
+191-    h.app.refreshEditorInterface();
+192-    h.app.refresh();
+193-  });
+DBG_B 1
+DBG_LIST Stack Stack_horizontal / none
+      Tests  1 passed (1)

@@ -1,0 +1,21 @@
+      <div className="library-menu-items-header">
+        {!IS_LIBRARY_EMPTY && (
+          <TextField
+            ref={searchInputRef}
+            type="search"
+            className={clsx("library-menu-items-container__search", {
+              hideCancelButton: editorInterface.formFactor !== "phone",
+            })}
+            placeholder={t("library.search.inputPlaceholder")}
+            value={searchInputValue}
+            onChange={(value) => setSearchInputValue(value)}
+            onKeyDown={(event) => {
+              // clear the search ourselves and stop the event, or the
+              // sidebar's Escape listener closes an undocked sidebar
+              if (event.key === KEYS.ESCAPE && searchInputValue) {
+                event.preventDefault();
+                event.stopPropagation();
+                setSearchInputValue("");
+              }
+            }}
+          />

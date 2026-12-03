@@ -1,0 +1,71 @@
+import { GlobalTestState } from "./test-utils";
+import { setupImageTest as _setupImageTest } from "./image.test";
+
+import type { AppState } from "../types";
+
+const { h } = window;
+
+const mouse = new Pointer("mouse");
+
+const checkpoint = (name: string) => {
+  expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+    `[${name}] number of renders`,
+  );
+  // `scrolledOutside` does not appear to be stable between test runs
+  // `selectedLinearElemnt` includes `startBindingElement` containing seed and versionNonce
+  const {
+    name: _,
+    scrolledOutside,
+    selectedLinearElement,
+    ...strippedAppState
+  } = h.state;
+  expect(strippedAppState).toMatchSnapshot(`[${name}] appState`);
+  expect(h.elements.length).toMatchSnapshot(`[${name}] number of elements`);
+
+  h.elements
+    .map(({ seed, versionNonce, ...strippedElement }) => strippedElement)
+    .forEach((element, i) =>
+      expect(element).toMatchSnapshot(`[${name}] element ${i}`),
+    );
+
+  checkpointHistory(h.history, name);
+};
+
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+
+const transparent = COLOR_PALETTE.transparent;
+const black = COLOR_PALETTE.black;
+const red = COLOR_PALETTE.red[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX];
+const blue = COLOR_PALETTE.blue[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX];
+const yellow = COLOR_PALETTE.yellow[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX];
+const violet = COLOR_PALETTE.violet[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX];
+
+describe("history", () => {
+  beforeEach(() => {
+    unmountComponent();
+    renderStaticScene.mockClear();
+    vi.clearAllMocks();
+    vi.unstubAllGlobals();
+
+    reseed(7);
+
+    const generateIdSpy = vi.spyOn(blobModule, "generateIdFromFile");
+    const resizeFileSpy = vi.spyOn(blobModule, "resizeImageFile");
+
+    generateIdSpy.mockImplementation(() =>
+      Promise.resolve(randomId() as FileId),
+    );
+    resizeFileSpy.mockImplementation((file: File) => Promise.resolve(file));
+
+    Object.assign(document, {
+      elementFromPoint: () => GlobalTestState.canvas,
+    });
+  });
+
+  afterEach(() => {
+    checkpoint("end of test");
+  });
+
+  describe("singleplayer undo/redo", () => {
+    it("keeps a font repair deferred during a drag out of the drag's undo entry", async () => {
+      await render(<Excalidraw handleKeyboardGlobally={true} />);

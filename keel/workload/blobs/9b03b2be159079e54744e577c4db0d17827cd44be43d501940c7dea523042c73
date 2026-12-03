@@ -1,0 +1,61 @@
+147:  it("should allow to undo / redo even on force-deleted elements", async () => {
+148-    await render(<ExcalidrawApp />);
+149-    const rect1Props = {
+150-      type: "rectangle",
+151-      id: "A",
+152-      height: 200,
+153-      width: 100,
+154-    } as const;
+155-
+156-    const rect2Props = {
+157-      type: "rectangle",
+158-      id: "B",
+159-      width: 100,
+160-      height: 200,
+161-    } as const;
+162-
+163-    const rect1 = API.createElement({ ...rect1Props });
+164-    const rect2 = API.createElement({ ...rect2Props });
+165-
+166-    API.updateScene({
+167-      elements: syncInvalidIndices([rect1, rect2]),
+168-      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+169-    });
+170-
+171-    API.updateScene({
+172-      elements: syncInvalidIndices([
+173-        rect1,
+174-        newElementWith(h.elements[1], { isDeleted: true }),
+175-      ]),
+176-      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+177-    });
+178-
+179-    await waitFor(() => {
+180-      expect(API.getUndoStack().length).toBe(2);
+181-      expect(API.getSnapshot()).toEqual([
+182-        expect.objectContaining(rect1Props),
+183-        expect.objectContaining({ ...rect2Props, isDeleted: true }),
+184-      ]);
+185-      expect(h.elements).toEqual([
+186-        expect.objectContaining(rect1Props),
+187-        expect.objectContaining({ ...rect2Props, isDeleted: true }),
+188-      ]);
+189-    });
+190-
+191-    // one form of force deletion happens when starting the collab, not to sync potentially sensitive data into the server
+192-    window.collab.startCollaboration(null);
+193-
+194-    await waitFor(() => {
+195-      expect(API.getUndoStack().length).toBe(2);
+196-      // we never delete from the local snapshot as it is used for correct diff calculation
+197-      expect(API.getSnapshot()).toEqual([
+198-        expect.objectContaining(rect1Props),
+199-        expect.objectContaining({ ...rect2Props, isDeleted: true }),
+200-      ]);
+201-      expect(h.elements).toEqual([expect.objectContaining(rect1Props)]);
+202-    });
+203-
+204-    const undoAction = createUndoAction(h.history);
+205-    act(() => h.app.actionManager.executeAction(undoAction));
+206-
+207-    // with explicit undo (as addition) we expect our item to be restored from the snapshot!

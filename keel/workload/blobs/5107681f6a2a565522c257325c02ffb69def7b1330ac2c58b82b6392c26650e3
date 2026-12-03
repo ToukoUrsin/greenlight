@@ -1,0 +1,47 @@
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > generic element > resizes from center
+AssertionError: expected 0.011111111111105743 to be close to 10, received difference is 9.988888888888894, but expected 0.005
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > freedraw element > resizes from center
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > line element > resizes from center
+AssertionError: expected 0.012846577273066373 to be close to -30, received difference is 30.012846577273066, but expected 0.005
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > image element > resizes from center
+AssertionError: expected 0.011764705882356452 to be close to 15, received difference is 14.988235294117644, but expected 0.005
+packages/excalidraw/tests/element/resize.test.tsx:164:  it("resizes from center", async () => {
+packages/excalidraw/tests/element/resize.test.tsx-165-    const rectangle = UI.createElement("rectangle", {
+packages/excalidraw/tests/element/resize.test.tsx-166-      width: 200,
+packages/excalidraw/tests/element/resize.test.tsx-167-      height: 100,
+packages/excalidraw/tests/element/resize.test.tsx-168-    });
+packages/excalidraw/tests/element/resize.test.tsx-169-    UI.resize(rectangle, "nw", [20, 10], { alt: true });
+packages/excalidraw/tests/element/resize.test.tsx-170-
+packages/excalidraw/tests/element/resize.test.tsx-171-    expect(rectangle.x).toBeCloseTo(20);
+packages/excalidraw/tests/element/resize.test.tsx-172-    expect(rectangle.y).toBeCloseTo(10);
+packages/excalidraw/tests/element/resize.test.tsx-173-    expect(rectangle.width).toBeCloseTo(160);
+packages/excalidraw/tests/element/resize.test.tsx-174-    expect(rectangle.height).toBeCloseTo(80);
+packages/excalidraw/tests/element/resize.test.tsx-175-    expect(rectangle.angle).toBeCloseTo(0);
+packages/excalidraw/tests/element/resize.test.tsx-176-
+packages/excalidraw/tests/element/resize.test.tsx-177-    UI.resize(rectangle, "e", [15, 43], { alt: true });
+packages/excalidraw/tests/element/resize.test.tsx-178-
+packages/excalidraw/tests/element/resize.test.tsx-179-    expect(rectangle.x).toBeCloseTo(5);
+packages/excalidraw/tests/element/resize.test.tsx-180-    expect(rectangle.y).toBeCloseTo(10);
+packages/excalidraw/tests/element/resize.test.tsx-181-    expect(rectangle.width).toBeCloseTo(190);
+packages/excalidraw/tests/element/resize.test.tsx-182-    expect(rectangle.height).toBeCloseTo(80);
+packages/excalidraw/tests/element/resize.test.tsx-183-    expect(rectangle.angle).toBeCloseTo(0);
+packages/excalidraw/tests/element/resize.test.tsx-184-  });
+packages/excalidraw/tests/element/resize.test.tsx-185-
+packages/excalidraw/tests/element/resize.test.tsx-186-  // it("resizes with bound arrow", async () => {
+packages/excalidraw/tests/element/resize.test.tsx-187-  //   const rectangle = UI.createElement("rectangle", {
+packages/excalidraw/tests/element/resize.test.tsx-188-  //     width: 200,
+packages/excalidraw/tests/element/resize.test.tsx-189-  //     height: 100,
+--
+packages/excalidraw/tests/element/resize.test.tsx:282:    "resizes from center with multi-line label from $handle handle, with respect to min height",
+packages/excalidraw/tests/element/resize.test.tsx-283-    async ({ handle, move }) => {
+packages/excalidraw/tests/element/resize.test.tsx-284-      const rectangle = UI.createElement("rectangle", {
+packages/excalidraw/tests/element/resize.test.tsx-285-        width: 200,
+packages/excalidraw/tests/element/resize.test.tsx-286-        height: 100, // height not enough for label fit, so it will be resized
+packages/excalidraw/tests/element/resize.test.tsx-287-      });
+packages/excalidraw/tests/element/resize.test.tsx-288-
+packages/excalidraw/tests/element/resize.test.tsx-289-      const label = await UI.editText(
+packages/excalidraw/tests/element/resize.test.tsx-290-        rectangle,
+packages/excalidraw/tests/element/resize.test.tsx-291-        "hello\nhello\nhello\nhello\nhello",
+packages/excalidraw/tests/element/resize.test.tsx-292-      );
+packages/excalidraw/tests/element/resize.test.tsx-293-      const initCenterY = rectangle.y + rectangle.height / 2;
+packages/excalidraw/tests/element/resize.test.tsx-294-      const minContainerHeight = computeContainerDimensionForBoundText(

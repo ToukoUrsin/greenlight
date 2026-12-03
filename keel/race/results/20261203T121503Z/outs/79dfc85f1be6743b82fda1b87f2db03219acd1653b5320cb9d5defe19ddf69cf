@@ -1,0 +1,24 @@
+     1	import { useRef } from "react";
+     2
+     3	/**
+     4	 * Returns a stable function of the same type.
+     5	 */
+     6	export const useStableCallback = <T extends (...args: any[]) => any>(
+     7	  userFn: T,
+     8	) => {
+     9	  const stableRef = useRef<{ userFn: T; stableFn?: T }>({ userFn });
+    10	  stableRef.current.userFn = userFn;
+    11
+    12	  if (stableRef.current.stableFn) {
+    13	    stableRef.current.stableFn = ((...args: any[]) =>
+    14	      stableRef.current.userFn(...args)) as T;
+    15	  }
+    16
+    17	  return stableRef.current.stableFn as T;
+    18	};
+useStableCallback.ts
+useStable.ts
+packages/excalidraw/hooks/useStableCallback.ts
+packages/excalidraw/components/FontPicker/FontPickerList.tsx
+packages/excalidraw/components/Toast.tsx
+packages/excalidraw/components/CommandPalette/CommandPalette.tsx

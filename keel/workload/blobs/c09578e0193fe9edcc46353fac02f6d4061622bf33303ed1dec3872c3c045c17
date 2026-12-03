@@ -1,0 +1,207 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    493|       expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getElementBounds > curved line
+AssertionError: expected 176.73387669454752 to deeply equal 185.24770129343722
+
+- Expected
++ Received
+
+- 185.24770129343722
++ 176.73387669454752
+
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:159:16
+    157|     const [x1, y1, x2, y2] = getElementBounds(element, arrayToMap([ele…
+    158|     expect(x1).toEqual(360.9291017525165);
+    159|     expect(y1).toEqual(185.24770129343722);
+       |                ^
+    160|     expect(x2).toEqual(481.4815539037601);
+    161|     expect(y2).toEqual(319.8162855827246);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > lets triangle arrowheads cover a short last segment
+AssertionError: expected -8.688041854667816 to be greater than 7
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:272:34
+    270|
+    271|     // the last segment points down
+    272|     expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength);
+       |                                  ^
+    273|   });
+    274|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > grows arrow arrowheads on a short last segment clear of the previous one
+AssertionError: expected -6.133463057811696 to be greater than 5.25
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:278:34
+    276|     const [, tipY, x1, y1, x2, y2] = getEndArrowheadPoints("arrow");
+    277|
+    278|     expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength * 0…
+       |                                  ^
+    279|     for (const sideEnd of [pointFrom(x1, y1), pointFrom(x2, y2)]) {
+    280|       // stroke width
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon > fills a rotated rectangle
+AssertionError: expected 3089.5519406624235 to be close to 10000, received difference is 6910.4480593375765, but expected 5
+ ❯ packages/excalidraw/tests/element/bucketFill.test.ts:123:45
+    121|     }
+    122|     expect(isClosed(result.scenePoints)).toBe(true);
+    123|     expect(polygonArea(result.scenePoints)).toBeCloseTo(10000, -1);
+       |                                             ^
+    124|   });
+    125|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > check rotated elements can be hit: > arrow
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/element/collision.test.tsx:68:17
+     66|       elementsMap: window.h.scene.getNonDeletedElementsMap(),
+     67|     });
+     68|     expect(hit).toBe(true);
+       |                 ^
+     69|   });
+     70| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > constant freedraw loop containment > hits the fill independently of the stroke at angle 0.7853981633974483
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > variable freedraw loop containment > hits the fill independently of the stroke at angle 0.7853981633974483
+AssertionError: expected 0 to be greater than 10
+ ❯ packages/excalidraw/tests/element/collision.test.tsx:443:11
+    441|         expect(
+    442|           distance.distanceToElement(element, elementsMap, point),
+    443|         ).toBeGreaterThan(10);
+       |           ^
+    444|         expect(isPointInElement(point, element, elementsMap)).toBe(tru…
+    445|         expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > constant freedraw loop containment > does not hit the interior of a transparent loop at angle 0.7853981633974483
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > variable freedraw loop containment > does not hit the interior of a transparent loop at angle 0.7853981633974483
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/excalidraw/tests/element/collision.test.tsx:473:11
+    471|         expect(
+    472|           hitElementItself({ element, elementsMap, point, threshold: 1…
+    473|         ).toBe(false);
+       |           ^
+    474|       },
+    475|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > freedraw loop fill containment > implicitly closes the fill of an unsnapped loop at angle 0.7853981633974483
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/element/collision.test.tsx:531:61
+    529|       );
+    530|
+    531|       expect(isPointInElement(point, element, elementsMap)).toBe(true);
+       |                                                             ^
+    532|     },
+    533|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > freedraw loop fill containment > rotates around the unrotated bounds center of an asymmetric loop
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/element/collision.test.tsx:551:69
+    549|     );
+    550|
+    551|     expect(isPointInElement(point, element, arrayToMap([element]))).to…
+       |                                                                     ^
+    552|   });
+    553|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/collision.test.tsx > freedraw loop fill containment > hits smoothed fill outside the rotated bounds of the points
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/excalidraw/tests/element/collision.test.tsx:576:59
+    574|       point[0] < x1 || point[0] > x2 || point[1] < y1 || point[1] > y2,
+    575|     ).toBe(true);
+    576|     expect(isPointInElement(point, element, elementsMap)).toBe(true);
+       |                                                           ^
+    577|     expect(
+    578|       hitElementItself({ element, elementsMap, point, threshold: 1 }),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/resize.test.tsx > multiple selection > flips while resizing
+AssertionError: expected 66.31578947368422 to be close to 63.40354208105561, received difference is 2.9122473926286077, but expected 0.005
+ ❯ packages/excalidraw/tests/element/resize.test.tsx:1557:37
+    1555|     expect(boundArrow.x).toBeCloseTo(380 * scaleX);
+    1556|     expect(boundArrow.y).toBeCloseTo(240 * scaleY);
+    1557|     expect(boundArrow.points[1][0]).toBeCloseTo(63.40354208105561);
+       |                                     ^
+    1558|     expect(boundArrow.points[1][1]).toBeCloseTo(-84.53805610807356);
+    1559|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/37]⎯
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/37]⎯
+
+  Snapshots  2 failed
+             4 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > draw every type of shape > [end of test] appState 1
+               · regression tests > draw every type of shape > [end of test] number of elements 1
+               · regression tests > draw every type of shape > [end of test] redo stack 1
+               · regression tests > draw every type of shape > [end of test] undo stack 1
+
+ Test Files  23 failed | 138 passed (161)
+      Tests  35 failed | 2935 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

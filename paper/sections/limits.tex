@@ -1,0 +1,13 @@
+\section{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \textbf{Run time is not sales.} An advertiser's decision to keep an ad running reflects returns we cannot see, but also budget, stock, testing habits and inattention. Short runs include planned tests; long runs include forgotten ads. Our label rule removes dated offers and big advertisers, and the within-brand design removes what is constant within a brand, but not what varies within it.
+\item \textbf{Censoring and drift.} Still-running ads (1,682 of the performers) are performers by construction, and their run time is a lower bound. Non-performers are newer (median start 19 July against 19 May), and comparing only ads of one brand launched in the same month leaves no feature that survives correction.
+\item \textbf{Format.} Dynamic-creative and multi-video ads live longer by design; their effect belongs to the platform, not the picture, and it leaks into any training set that does not remove or match them.
+\item \textbf{Power.} Within brand, a hook feature typically varies in 20 to 60 brands; our nulls rule out effects of more than 10 to 25 percentage points, not small ones. The round-1 gate used 24 shots and the preference test 102 clips of 40 brands.
+\item \textbf{What we did not measure.} Our cutting step drops audio, so sound, music and voice are outside the study. Shot captions are one vision model's reading of four frames, blind to the label; motion is a frame-difference proxy, not optical flow.
+\item \textbf{A shot is not an ad.} The generator makes shots; outcomes belong to whole ads with sound, text, offer and targeting. We assign an ad's outcome to each of its shots, which dilutes any shot-level effect.
+\item \textbf{Small, skewed niche.} Small brands found through café, bakery, coffee and shop searches, mostly European and not only food and drink; findings may not transfer to other categories or markets.
+\item \textbf{One day.} Everything here was collected, trained and measured on a single day of a hackathon, with the compute and time that implies. Planned experiments are marked as planned.
+\end{itemize}
+
+\paragraph{Ethics.} All ads come from Meta's public Ad Library and public TikTok pages; we do not store personal data about viewers. Face-led shots are removed before training, so the adapters are not trained on real people's likeness.

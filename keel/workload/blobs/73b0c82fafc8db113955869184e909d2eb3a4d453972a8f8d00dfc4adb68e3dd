@@ -1,0 +1,59 @@
+import { InlineIcon } from "../InlineIcon";
+import { collapseDownIcon, collapseUpIcon } from "../icons";
+
+interface CollapsibleProps {
+  label: React.ReactNode;
+  // having it controlled so that the state is managed outside
+  // this is to keep the user's previous choice even when the
+  // Collapsible is unmounted
+  open: boolean;
+  openTrigger: () => void;
+  children: React.ReactNode;
+  className?: string;
+  showCollapsedIcon?: boolean;
+}
+
+const Collapsible = ({
+  label,
+  open,
+  openTrigger,
+  children,
+  className,
+  showCollapsedIcon = true,
+}: CollapsibleProps) => {
+  return (
+    <>
+      <div
+        style={{
+          cursor: "pointer",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+        className={className}
+        onClick={openTrigger}
+      >
+        {label}
+        {showCollapsedIcon && (
+          <InlineIcon icon={open ? collapseUpIcon : collapseDownIcon} />
+        )}
+      </div>
+      {open || (
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          {children}
+        </div>
+      )}
+    </>
+  );
+};
+
+export default Collapsible;
+packages/common/src/constants.ts:717:export const STATS_PANELS = { generalStats: 1, elementProperties: 2 } as const;
+packages/excalidraw/types.ts:439:    /** bitmap. Use `STATS_PANELS` bit values */
+packages/excalidraw/appState.ts:11:  STATS_PANELS,
+packages/excalidraw/appState.ts:123:      panels: STATS_PANELS.generalStats | STATS_PANELS.elementProperties,
+packages/excalidraw/components/Stats/index.tsx:6:import { STATS_PANELS } from "@excalidraw/common";
+packages/excalidraw/components/Stats/index.tsx:204:            open={!!(appState.stats.panels & STATS_PANELS.generalStats)}
+packages/excalidraw/components/Stats/index.tsx:210:                    panels: state.stats.panels ^ STATS_PANELS.generalStats,
+packages/excalidraw/components/Stats/index.tsx:258:                  !!(appState.stats.panels & STATS_PANELS.elementProperties)
+packages/excalidraw/components/Stats/index.tsx:266:                          state.stats.panels ^ STATS_PANELS.elementProperties,

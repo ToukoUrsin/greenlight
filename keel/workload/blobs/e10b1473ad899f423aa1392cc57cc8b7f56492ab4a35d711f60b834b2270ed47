@@ -1,0 +1,32 @@
+packages/excalidraw/components/FontPicker/useMoreFonts.ts:14:import { getProvidedFonts } from "./useFontCatalog";
+packages/excalidraw/components/FontPicker/useMoreFonts.ts:168:        for (const { id, label } of getProvidedFonts(provided)) {
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:178:export const getProvidedFonts = (fonts: readonly unknown[]) =>
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:278:          getProvidedFonts(fonts).map(({ id }) =>
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:305:      for (const { id, label } of getProvidedFonts(provider.availableFonts)) {
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:477:            for (const { id, label } of getProvidedFonts(fonts)) {
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx:178:export const getProvidedFonts = (fonts: readonly unknown[]) =>
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-179-  fonts.filter(isProvidedFont).map(toProvidedFont);
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-180-
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-181-/**
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-182- * The name to show for a family. A custom one goes by the label its resolver
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-183- * gave (see `FontDefinition.label`), else by the family part of its id.
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-184- */
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-185-export const getFontFamilyLabel = (
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-186-  fontFamily: FontFamily,
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-187-  registeredFont: RegisteredFont | undefined,
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-188-) => {
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-189-  if (isCustomFontFamily(fontFamily)) {
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-190-    return (
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-191-      registeredFont?.label ??
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-192-      parseProviderFontFamily(fontFamily)?.familyName ??
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-193-      fontFamily
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-194-    );
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-195-  }
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-196-
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-197-  return (
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-198-    Object.entries(FONT_FAMILY).find(([, id]) => id === fontFamily)?.[0] ??
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-199-    registeredFont?.fontFaces[0]?.family ??
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-200-    "Unknown"
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-201-  );
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-202-};
+packages/excalidraw/components/FontPicker/useFontCatalog.tsx-203-

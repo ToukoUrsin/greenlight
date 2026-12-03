@@ -1,0 +1,213 @@
+      if (!isLoadingMoreAtListEnd || !scrollContainer) {
+        return;
+      }
+      // a batch may not have been enough to push the end out of view
+      loadMoreFontsAtListEnd();
+      scrollContainer.addEventListener("scroll", loadMoreFontsAtListEnd, {
+        passive: true,
+      });
+      return () =>
+        scrollContainer.removeEventListener("scroll", loadMoreFontsAtListEnd);
+    }, [isLoadingMoreAtListEnd, loadMoreFontsAtListEnd, moreFonts]);
+
+    // dragging a font takes the focus along - hand it back to the search
+    // once the drag is over, wherever the font got dropped (if anywhere)
+    const isDragging = !!dnd?.dragState;
+    const wasDraggingRef = useRef(false);
+    useEffect(() => {
+      if (wasDraggingRef.current && !isDragging) {
+        inputRef.current?.focus();
+      }
+      wasDraggingRef.current = isDragging;
+    }, [isDragging, inputRef]);
+
+    const hoverFontFamily = useCallback(
+      (fontFamily: FontFamily) => {
+        if (
+          isCustomFontFamily(fontFamily) &&
+          !registeredFonts.has(fontFamily)
+        ) {
+          // an unregistered family has no metrics yet, so its hover stays
+          // picker-local until it registers (see the effect below) - but
+----
+          canLoadMoreFonts &&
+          hoveredFont &&
+          !hoveredFont.next
+        ) {
+          // on the last font, with more to come: load it rather than wrap
+          // around to the first one
+          loadMoreFonts();
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        const handled = fontPickerKeyHandler({
+          event,
+          inputRef,
+          hoveredFont,
+          filteredFonts: selectableFonts,
+          onSelect: selectFontFamily,
+          onHover: hoverFontFamily,
+          // Escape, wherever the focus is in the popup. `onClose` alone takes
+          // a preview back and leaves the popup open - it is also what a
+          // focus moving out reports, which doesn't close it
+          onClose: () => {
+            onClose();
+            setAppState((state) => ({
+              openPopup:
+                state.openPopup === "fontFamily" ? null : state.openPopup,
+            }));
+          },
+        });
+
+        if (handled) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      [
+        hoveredFont,
+        selectableFonts,
+        selectFontFamily,
+        hoverFontFamily,
+        onClose,
+        setAppState,
+        inputRef,
+        isLoadingMoreOnScroll,
+        canLoadMoreFonts,
+        loadMoreFonts,
+      ],
+    );
+
+    useEffect(() => {
+      onOpen();
+
+      return () => {
+        cancelResolution();
+        onClose();
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const groups: React.ReactNode[] = [];
+    const pushGroup = (
+      title: string,
+      key: string,
+      groupFonts: readonly FontDescriptor[],
+      footer?: React.ReactNode,
+    ) => {
+      // a footer is shown also on its own, i.e. "Browse more fonts" when the
+      // scene uses every available font
+      if (!groupFonts.length && !footer) {
+        return;
+      }
+      groups.push(
+        <DropdownMenuGroup title={title} key={key}>
+          {groupFonts.map((font) => (
+            <FontPickerListItem
+              key={font.value}
+              font={font}
+              isHovered={font.value === hoveredFont?.value}
+              isSelected={font.value === selectedFontFamily}
+              onSelect={selectRowFontFamily}
+              onHover={hoverRowFontFamily}
+              setItemRef={setFontItemRef}
+            />
+          ))}
+          {footer}
+        </DropdownMenuGroup>,
+      );
+    };
+
+    pushGroup(t("fontList.sceneFonts"), "group_1", sceneFilteredFonts);
+    pushGroup(
+      t("fontList.favoriteFonts"),
+      "group_favorites",
+      favoriteFilteredFonts,
+    );
+    pushGroup(
+      t("fontList.availableFonts"),
+      "group_2",
+      availableFilteredFonts,
+      canLoadMoreFonts ? (
+        <button
+          type="button"
+          className="FontPicker__load-more"
+          disabled={isLoadingMoreFonts}
+          // keeps the focus where it is (the search), and with it the
+          // picker's keyboard handling
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => loadMoreFonts()}
+          onKeyDown={(event) => {
+            // the picker acts on these (Enter picks the highlighted font)
+            if (event.key === KEYS.ENTER || event.key === KEYS.SPACE) {
+              event.stopPropagation();
+            }
+          }}
+        >
+          {t(isLoadingMoreFonts ? "fontList.loadingMore" : "fontList.loadMore")}
+        </button>
+      ) : (
+        hasSearchForMore && (
+          <div className="FontPicker__search-for-more">
+            {t("fontList.searchForMore")}
+          </div>
+        )
+      ),
+    );
+    pushGroup(
+      t("fontList.searchResults"),
+      "group_search",
+      searchMatches,
+      hiddenSearchMatchCount > 0 && (
+        <div className="FontPicker__more-results">
+          {t("fontList.moreResults", { count: hiddenSearchMatchCount })}
+        </div>
+      ),
+    );
+    pushGroup(t("fontList.didYouMean"), "group_suggestions", searchSuggestions);
+
+    return (
+      <PropertiesPopover
+        className="properties-content"
+        container={container}
+        style={{ width: "15rem" }}
+        onClose={() => {
+          onClose();
+
+          // Refocus text editor when font picker closes if we were editing text
+          if (app.state.editingTextElement) {
+            setTimeout(() => {
+              const textEditor = document.querySelector(
+                ".excalidraw-wysiwyg",
+              ) as HTMLTextAreaElement;
+              if (textEditor) {
+                textEditor.focus();
+              }
+            }, 0);
+          }
+        }}
+        onPointerLeave={leaveFontFamily}
+        onKeyDown={onKeyDown}
+        preventAutoFocusOnTouch={!!app.state.editingTextElement}
+      >
+        {isSearchShown && (
+          <div className="FontPicker__search">
+            <QuickSearch
+              ref={inputRef}
+              placeholder={t("quickSearch.placeholder")}
+              onChange={(term) => {
+                setLocalHoveredFontFamily(null);
+                onSearchChange(term);
+              }}
+            />
+            {/* takes the search's place for the drag - on top of it rather
+                than instead of it, so that the query and the focus survive */}
+            {fontFavorites && dnd?.dragState && (
+              <div
+                ref={dnd.setDropZoneEl}
+                className={clsx("FontPicker__favorites-drop-zone", {
+                  "FontPicker__favorites-drop-zone--over":
+                    dnd.dragState.isOverDropZone,
+                  "FontPicker__favorites-drop-zone--remove":
+                    favoriteFamilies.has(dnd.dragState.value),

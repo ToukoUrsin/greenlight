@@ -1,0 +1,45 @@
+95:      // Due to the structural clone inside `maybeClone`, we can perform just these reference checks
+96-      if (prevSnapshot.elements.get(nextElement.id) !== nextElement) {
+97-        changedElements[nextElement.id] = nextElement;
+98-      }
+99-    }
+100-
+101-    return changedElements;
+102-  }
+103-
+104-  public getChangedAppState(
+105-    prevSnapshot: StoreSnapshot,
+106-  ): Partial<ObservedAppState> {
+107-    return Delta.getRightDifferences(
+108-      prevSnapshot.appState,
+109-      this.appState,
+110-    ).reduce(
+111-      (acc, key) =>
+112-        Object.assign(acc, {
+113-          [key]: this.appState[key as keyof ObservedAppState],
+114-        }),
+115-      {} as Partial<ObservedAppState>,
+116-    );
+117-  }
+118-
+119-  public isEmpty() {
+120-    return this.metadata.isEmpty;
+--
+151:  public maybeClone(
+152-    action: CaptureUpdateActionType,
+153-    elements: SceneElementsMap | undefined,
+154-    appState: HistoryAppState | ObservedAppState | undefined,
+155-  ) {
+156-    const options = {
+157-      shouldCompareHashes: false,
+158-    };
+159-
+160-    if (action === CaptureUpdateAction.EVENTUALLY) {
+161-      // actions that do not update the snapshot immediately, must be additionally checked for changes against the latest hash
+162-      // as we are always comparing against the latest snapshot, so they would emit elements or appState as changed on every component update
+163-      // instead of just the first time the elements or appState actually changed
+164-      options.shouldCompareHashes = true;
+165-    }
+166-
+167-    const nextElementsSnapshot = this.maybeCreateElementsSnapshot(
+168-      elements,

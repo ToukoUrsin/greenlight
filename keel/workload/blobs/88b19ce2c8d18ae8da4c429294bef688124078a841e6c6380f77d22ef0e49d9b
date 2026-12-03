@@ -1,0 +1,55 @@
+    const initialViewport = this.props.initialState?.viewport;
+
+    if (initialViewport) {
+      const restoredNonDeletedElements = restoredElements.filter(
+        (element) => !element.isDeleted,
+      ) as readonly NonDeletedExcalidrawElement[];
+      const restoredElementsMap = arrayToMap(
+        restoredNonDeletedElements,
+      ) as NonDeletedSceneElementsMap;
+
+      const initialViewportState = this.viewport.resolveInitialViewport(
+        initialViewport,
+        restoredElementsMap,
+        viewportAppState,
+      );
+
+      if (initialViewportState) {
+        restoredAppState = {
+          ...restoredAppState,
+          ...initialViewportState,
+        };
+      }
+    } else if (initialData?.scrollToContent) {
+      restoredAppState = {
+        ...restoredAppState,
+        ...getScrollToContentState(restoredElements, viewportAppState),
+      };
+    }
+
+    this.resetStore();
+    this.resetHistory();
+    this.syncActionResult({
+      elements: restoredElements,
+      appState: restoredAppState,
+      files: initialData?.files,
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+
+    // clear the shape and image cache so that any images in initialData
+    // can be loaded fresh
+    this.clearImageShapeCache();
+
+    // manually loading the font faces seems faster even in browsers that do fire the loadingdone event
+    this.fonts.refreshSceneFonts(restoredAppState.currentItemFontFamily);
+
+    if (isElementLink(this.ownerWindow.location.href)) {
+      this.viewport.setViewport({
+        target: this.ownerWindow.location.href,
+        fit: "scale-down",
+        animation: false,
+      });
+----
+3534:  private initializeScene = async () => {
+3763:  public async componentDidMount() {
+3846:    this.updateDOMRect(this.initializeScene);

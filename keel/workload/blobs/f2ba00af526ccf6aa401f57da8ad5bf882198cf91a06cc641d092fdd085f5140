@@ -1,0 +1,59 @@
+          AllowedExcalidrawActiveTools[nextAppState.activeTool.type]
+          ? nextAppState.activeTool
+          : { type: "selection" },
+      ),
+      lastActiveTool: null,
+      locked: nextAppState.activeTool.locked ?? false,
+    },
+    // Migrates from previous version where appState.zoom was a number
+    zoom: {
+      value: getNormalizedZoom(
+        isFiniteNumber(appState.zoom)
+          ? appState.zoom
+          : appState.zoom?.value ?? defaultAppState.zoom.value,
+      ),
+    },
+    openSidebar:
+      // string (legacy)
+      typeof (appState.openSidebar as any as string) === "string"
+        ? { name: DEFAULT_SIDEBAR.name }
+        : nextAppState.openSidebar,
+    gridSize: getNormalizedGridSize(
+1324:  describe("with zoom in imported data state", () => {
+1325-    it("when imported data state has zoom as a number", () => {
+1326-      const stubImportedAppState: any = getDefaultAppState();
+1327-
+1328-      stubImportedAppState.zoom = 10;
+1329-
+1330-      const stubLocalAppState = getDefaultAppState();
+1331-
+1332-      const restoredAppState = restore.restoreAppState(
+1333-        stubImportedAppState,
+1334-        stubLocalAppState,
+1335-      );
+1336-
+1337-      expect(restoredAppState.zoom.value).toBe(10);
+1338-    });
+1339-
+1340-    it("when the zoom of imported data state is not a number", () => {
+1341-      const stubImportedAppState = getDefaultAppState();
+1342-      stubImportedAppState.zoom = {
+1343-        value: 10 as NormalizedZoomValue,
+1344-      };
+1345-
+1346-      const stubLocalAppState = getDefaultAppState();
+1347-
+1348-      const restoredAppState = restore.restoreAppState(
+1349-        stubImportedAppState,
+1350-        stubLocalAppState,
+1351-      );
+1352-
+1353-      expect(restoredAppState.zoom.value).toBe(10);
+1354-      expect(restoredAppState.zoom).toMatchObject(stubImportedAppState.zoom);
+7:export const getNormalizedZoom = (zoom: number): NormalizedZoomValue => {
+8-  return clamp(round(zoom, 6), MIN_ZOOM, MAX_ZOOM) as NormalizedZoomValue;
+9-};
+10-
+11-export const getNormalizedGridSize = (gridStep: number) => {
+12-  return clamp(Math.round(gridStep), 1, 100);
+13-};

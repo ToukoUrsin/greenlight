@@ -1,0 +1,79 @@
+      }
+
+      return false;
+    }
+
+    let distance = pointDistance(startPoint, endPoint);
+    if (element.points.length > 2 && element.roundness) {
+      const [lines, curves] = deconstructLinearOrFreeDrawElement(
+        element,
+        elementsMap,
+      );
+
+      invariant(
+        lines.length === 0 && curves.length > 0,
+        "Only linears built out of curves are supported",
+      );
+      invariant(
+        lines.length + curves.length >= index,
+        "Invalid segment index while calculating mid point",
+      );
+
+      distance = curveLength<GlobalPoint>(curves[index]);
+    }
+
+    return distance * zoom.value < LinearElementEditor.POINT_HANDLE_SIZE * 4;
+  }
+
+  static getSegmentMidPoint(
+    element: ExcalidrawLinearElement,
+    index: number,
+    elementsMap: ElementsMap,
+----
+      linearElementEditor: null,
+    };
+
+    if (!linearElementEditor) {
+      return ret;
+    }
+
+    const { elementId } = linearElementEditor;
+    const element = LinearElementEditor.getElement(elementId, elementsMap);
+
+    if (!element) {
+      return ret;
+    }
+
+    const segmentMidpoint = LinearElementEditor.getSegmentMidpointHitCoords(
+      linearElementEditor,
+      scenePointer,
+      appState,
+      elementsMap,
+    );
+    const point = pointFrom<GlobalPoint>(scenePointer.x, scenePointer.y);
+    let segmentMidpointIndex = null;
+
+    if (segmentMidpoint) {
+      segmentMidpointIndex = LinearElementEditor.getSegmentMidPointIndex(
+        linearElementEditor,
+        appState,
+        segmentMidpoint,
+        elementsMap,
+      );
+    } else if (event.altKey && appState.selectedLinearElement?.isEditing) {
+----
+
+    return [x1, y1, x2, y2, cx, cy];
+  };
+
+  static moveFixedSegment(
+    linearElement: LinearElementEditor,
+    index: number,
+    x: number,
+    y: number,
+    scene: Scene,
+  ): Pick<
+    LinearElementEditor,
+    "segmentMidPointHoveredCoords" | "initialState"
+  > {
+    const elementsMap = scene.getNonDeletedElementsMap();

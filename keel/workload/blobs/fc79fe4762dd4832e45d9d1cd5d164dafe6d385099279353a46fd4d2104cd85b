@@ -1,0 +1,25 @@
+42:  renderWelcomeScreen: boolean;
+56:  renderWelcomeScreen,
+63:    WelcomeScreenCenterTunnel,
+166:        {renderWelcomeScreen && <WelcomeScreenCenterTunnel.Out />}
+
+    this.updateEmbeddables();
+    const elements = this.scene.getElementsIncludingDeleted();
+    const elementsMap = this.scene.getElementsMapIncludingDeleted();
+
+    const shouldExportWithDarkMode =
+      (this.sessionExportThemeOverride ?? this.state.theme) === THEME.DARK;
+
+    if (this.state.exportWithDarkMode !== shouldExportWithDarkMode) {
+      this.setState({ exportWithDarkMode: shouldExportWithDarkMode });
+    }
+
+    if (!this.state.showWelcomeScreen && !elements.length) {
+      this.setState({ showWelcomeScreen: true });
+    }
+
+    // neither the text tool's hover affordance nor a pending center click
+    // may outlive the tool, however it gets left (Esc/finalize paths bypass
+    // setActiveTool) — the tool coming back mid-press must not revive them
+    if (
+      prevState.activeTool.type === "text" &&

@@ -1,0 +1,181 @@
+[1m[7m[36m RUN [39m[27m[22m [36mv3.0.6 [39m[90m/work/ws/06ea528e75f3/excalidraw[39m
+[90mstderr[2m | packages/excalidraw/actions/actionFlip.test.tsx[2m > [22m[2mflipping re-centers selection[2m > [22m[2melbow arrow touches group selection side yet it remains in place after multiple moves
+[22m[39mFractional indices invariant has been compromised: "a0:rec1:rectangle:false:2:116760084", "a2:arr:arrow:false:2:1816181652", "a1:rec2:rectangle:false:2:1128922412"
+Fractional indices invariant has been compromised: "a2:arr:arrow:false:2:1816181652", "a1:rec2:rectangle:false:2:1128922412", "undefined:undefined:undefined:undefined:undefined:undefined" Error: 
+  [32m'a0:rec1:rectangle:false:2:116760084'[39m,
+  [32m'a2:arr:arrow:false:2:1816181652'[39m,
+  [32m'a1:rec2:rectangle:false:2:1128922412'[39m
+]
+ [31m❯[39m packages/excalidraw/actions/actionFlip.test.tsx [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 3529[2mms[22m[39m
+[31m   [31m×[31m flipping re-centers selection[2m > [22melbow arrow touches group selection side yet it remains in place after multiple moves[33m 1080[2mms[22m[31m[39m
+[31m     → still loading[39m
+   [33m[2m✓[22m[39m flipping arrowheads[2m > [22mflipping bound arrow should flip arrowheads only [33m969[2mms[22m[39m
+   [33m[2m✓[22m[39m flipping arrowheads[2m > [22mflipping bound arrow should flip arrowheads only 2 [33m483[2mms[22m[39m
+   [33m[2m✓[22m[39m flipping arrowheads[2m > [22mflipping unbound arrow shouldn't flip arrowheads [33m520[2mms[22m[39m
+   [33m[2m✓[22m[39m flipping arrowheads[2m > [22mflipping bound arrow shouldn't flip arrowheads if selected alongside non-arrow eleemnt [33m473[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/actions/actionFlip.test.tsx[2m > [22mflipping re-centers selection[2m > [22melbow arrow touches group selection side yet it remains in place after multiple moves
+[31m[1mError[22m: still loading[39m
+[36m [2m❯[22m packages/excalidraw/tests/test-utils.ts:[2m108:13[22m[39m
+    [90m106| [39m    [90m// (later we may switch this with proper event listener)[39m
+    [90m107| [39m    [35mif[39m (window[33m.[39mh[33m.[39mstate[33m.[39misLoading) {
+    [90m108| [39m      [35mthrow[39m [35mnew[39m [33mError[39m([32m"still loading"[39m)[33m;[39m
+    [90m   | [39m            [31m^[39m
+    [90m109| [39m    }
+    [90m110| [39m  })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Unhandled Errors [27m[22m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+[31m⎯⎯⎯⎯[1m[7m Unhandled Rejection [27m[22m⎯⎯⎯⎯⎯[39m
+{
+  stack: 'Error: \n' +
+    '    at Module.validateFractionalIndices (/work/ws/06ea528e75f3/excalidraw/packages/element/src/fractionalIndex.ts:115:19)\n' +
+    '    at __vite_ssr_import_0__.default.leading (/work/ws/06ea528e75f3/excalidraw/packages/element/src/Scene.ts:72:7)\n' +
+    '    at invokeFunc (/work/ws/06ea528e75f3/excalidraw/node_modules/.pnpm/lodash.throttle@4.1.1/node_modules/lodash.throttle/index.js:160:19)\n' +
+    '    at leadingEdge (/work/ws/06ea528e75f3/excalidraw/node_modules/.pnpm/lodash.throttle@4.1.1/node_modules/lodash.throttle/index.js:170:22)\n' +
+    '    at debounced (/work/ws/06ea528e75f3/excalidraw/node_modules/.pnpm/lodash.throttle@4.1.1/node_modules/lodash.throttle/index.js:235:16)\n' +
+    '    at Scene.replaceAllElements (/work/ws/06ea528e75f3/excalidraw/packages/element/src/Scene.ts:284:7)\n' +
+    '    at /work/ws/06ea528e75f3/excalidraw/packages/excalidraw/components/App.tsx:3100:18\n' +
+    '    at Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates (/work/ws/06ea528e75f3/excalidraw/node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:411:14)\n' +
+    '    at App.syncActionResult (/work/ws/06ea528e75f3/excalidraw/packages/excalidraw/reactUtils.ts:16:5)\n' +
+    '    at initializeScene (/work/ws/06ea528e75f3/excalidraw/packages/excalidraw/components/App.tsx:3661:10)',
+  code: 'ELEMENT_HAS_INVALID_INDEX',
+  stackStr: 'Error: \n' +
+    '    at Module.validateFractionalIndices (/work/ws/06ea528e75f3/excalidraw/packages/element/src/fractionalIndex.ts:115:19)\n' +
+    '    at __vite_ssr_import_0__.default.leading (/work/ws/06ea528e75f3/excalidraw/packages/element/src/Scene.ts:72:7)\n' +
+    '    at invokeFunc (/work/ws/06ea528e75f3/excalidraw/node_modules/.pnpm/lodash.throttle@4.1.1/node_modules/lodash.throttle/index.js:160:19)\n' +
+    '    at leadingEdge (/work/ws/06ea528e75f3/excalidraw/node_modules/.pnpm/lodash.throttle@4.1.1/node_modules/lodash.throttle/index.js:170:22)\n' +
+    '    at debounced (/work/ws/06ea528e75f3/excalidraw/node_modules/.pnpm/lodash.throttle@4.1.1/node_modules/lodash.throttle/index.js:235:16)\n' +
+    '    at Scene.replaceAllElements (/work/ws/06ea528e75f3/excalidraw/packages/element/src/Scene.ts:284:7)\n' +
+    '    at /work/ws/06ea528e75f3/excalidraw/packages/excalidraw/components/App.tsx:3100:18\n' +
+    '    at Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates (/work/ws/06ea528e75f3/excalidraw/node_modules/.pnpm/react-dom@19.0.0_react@19.0.0/node_modules/react-dom/cjs/react-dom.development.js:411:14)\n' +
+    '    at App.syncActionResult (/work/ws/06ea528e75f3/excalidraw/packages/excalidraw/reactUtils.ts:16:5)\n' +
+    '    at initializeScene (/work/ws/06ea528e75f3/excalidraw/packages/excalidraw/components/App.tsx:3661:10)',
+  nameStr: 'Error',
+  expected: 'undefined',
+  actual: 'undefined',
+  message: '',
+  constructor: 'Function<InvalidFractionalIndexError>',
+  name: 'Error',
+  toString: 'Function<toString>',
+  VITEST_TEST_NAME: 'elbow arrow touches group selection side yet it remains in place after multiple moves',
+  VITEST_TEST_PATH: 'packages/excalidraw/actions/actionFlip.test.tsx',
+  VITEST_AFTER_ENV_TEARDOWN: undefined,
+  type: 'Unhandled Rejection',
+  stacks: [
+    {
+      method: 'Module.validateFractionalIndices',
+      file: '/work/ws/06ea528e75f3/excalidraw/packages/element/src/fractionalIndex.ts',
+      line: 115,
+      column: 19
+    },
+    {
+      method: 'default.leading',
+      file: '/work/ws/06ea528e75f3/excalidraw/packages/element/src/Scene.ts',
+      line: 72,
+        includeBoundTextValidation: false,
+        shouldThrow: true,
+        ignoreLogs: true,
+      },
+    );
+
+    // split mutation so we don't end up in an incosistent state
+    for (const [element, { index }] of elementsUpdates) {
+      mutateElement(element, elementsMap, { index });
+    }
+  } catch (e) {
+    // fallback to default sync
+    syncInvalidIndices(elements);
+  }
+
+  return elements as OrderedExcalidrawElement[];
+};
+
+/**
+ * Synchronizes all invalid fractional indices within the array order by mutating elements in the passed array.
+ *
+ * WARN: in edge cases it could modify the elements which were not moved, as it's impossible to guess the actually moved elements from the elements array itself.
+ */
+export const syncInvalidIndices = <T extends ExcalidrawElement>(
+  elements: readonly T[],
+): Ordered<T>[] => {
+  const elementsMap = arrayToMap(elements);
+  const indicesGroups = getInvalidIndicesGroups(elements);
+  const elementsUpdates = generateIndices(elements, indicesGroups);
+
+  for (const [element, { index }] of elementsUpdates) {
+    mutateElement(element, elementsMap, { index });
+  }
+
+  return elements as Ordered<T>[];
+};
+
+/**
+ * Synchronizes all invalid fractional indices within the array order by creating new instances of elements with corrected indices.
+ *
+ * WARN: in edge cases it could modify the elements which were not moved, as it's impossible to guess the actually moved elements from the elements array itself.
+ */
+export const syncInvalidIndicesImmutable = (
+  elements: readonly ExcalidrawElement[],
+): SceneElementsMap | undefined => {
+  const syncedElements = arrayToMap(elements);
+  const indicesGroups = getInvalidIndicesGroups(elements);
+  const elementsUpdates = generateIndices(elements, indicesGroups);
+
+  for (const [element, { index }] of elementsUpdates) {
+    syncedElements.set(element.id, newElementWith(element, { index }));
+  }
+
+  return syncedElements as SceneElementsMap;
+};
+
+/**
+ * Get contiguous groups of indices of passed moved elements.
+ *
+ * NOTE: First and last elements within the groups are indices of lower and upper bounds.
+ */
+const getMovedIndicesGroups = (
+  elements: readonly ExcalidrawElement[],
+  movedElements: ElementsMap,
+) => {
+  const indicesGroups: number[][] = [];
+
+  let i = 0;
+
+  while (i < elements.length) {
+    if (movedElements.has(elements[i].id)) {
+      const indicesGroup = [i - 1, i]; // push the lower bound index as the first item
+
+      while (++i < elements.length) {
+        if (!movedElements.has(elements[i].id)) {
+          break;
+        }
+
+        indicesGroup.push(i);
+      }
+
+      indicesGroup.push(i); // push the upper bound index as the last item
+      indicesGroups.push(indicesGroup);
+    } else {
+      i++;
+    }
+  }
+
+  return indicesGroups;
+};
+
+/**
+ * Gets contiguous groups of all invalid indices automatically detected inside the elements array.
+ *
+ * WARN: First and last items within the groups do NOT have to be contiguous, those are the found lower and upper bounds!
+ */
+const getInvalidIndicesGroups = (elements: readonly ExcalidrawElement[]) => {
+  const indicesGroups: number[][] = [];
+
+  // once we find lowerBound / upperBound, it cannot be lower than that, so we cache it for better perf.
+  let lowerBound: ExcalidrawElement["index"] | undefined = undefined;

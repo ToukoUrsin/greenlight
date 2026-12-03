@@ -1,0 +1,68 @@
+packages/excalidraw/components/LayerUI.tsx:69:import { ErrorDialog } from "./ErrorDialog";
+packages/excalidraw/components/LayerUI.tsx:824:      {defaultUIEnabled && appState.errorMessage && (
+packages/excalidraw/components/LayerUI.tsx:825:        <ErrorDialog onClose={() => setAppState({ errorMessage: null })}>
+packages/excalidraw/components/LayerUI.tsx:826:          {appState.errorMessage}
+packages/excalidraw/components/LayerUI.tsx:827:        </ErrorDialog>
+----
+packages/excalidraw/components/Modal.tsx:24:    className: "excalidraw-modal-container",
+----
+import {
+  BOUND_TEXT_PADDING,
+  DEFAULT_FONT_SIZE,
+  DEFAULT_FONT_FAMILY,
+  TEXT_RENDERING,
+  getFontString,
+  isTestEnv,
+  normalizeEOL,
+} from "@excalidraw/common";
+
+import { getRenderEnvironment } from "./renderEnvironment";
+
+import type { RenderEnvironment } from "./renderEnvironment";
+
+import type { FontString, ExcalidrawTextElement } from "./types";
+
+export const measureText = (
+  text: string,
+  font: FontString,
+  lineHeight: ExcalidrawTextElement["lineHeight"],
+  env?: RenderEnvironment,
+) => {
+  const _text = text
+    .split("\n")
+    // replace empty lines with single space because leading/trailing empty
+    // lines would be stripped from computation
+    .map((x) => x || " ")
+    .join("\n");
+  const fontSize = parseFloat(font);
+  const height = getTextHeight(_text, fontSize, lineHeight);
+  const width = getTextWidth(_text, font, env);
+  return { width, height };
+};
+
+const DUMMY_TEXT = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".toLocaleUpperCase();
+
+// FIXME rename to getApproxMinContainerWidth
+export const getApproxMinLineWidth = (
+  font: FontString,
+  lineHeight: ExcalidrawTextElement["lineHeight"],
+  env?: RenderEnvironment,
+) => {
+  const maxCharWidth = getMaxCharWidth(font, env);
+  if (maxCharWidth === 0) {
+    return (
+      measureText(DUMMY_TEXT.split("").join("\n"), font, lineHeight, env)
+        .width +
+      BOUND_TEXT_PADDING * 2
+    );
+  }
+  return maxCharWidth + BOUND_TEXT_PADDING * 2;
+};
+
+export const getMinTextElementWidth = (
+  font: FontString,
+  lineHeight: ExcalidrawTextElement["lineHeight"],
+  env?: RenderEnvironment,
+) => {
+  return measureText("", font, lineHeight, env).width + BOUND_TEXT_PADDING * 2;
+};

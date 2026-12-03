@@ -1,0 +1,116 @@
+        expect.objectContaining({
+          ...INITIALIZED_IMAGE_PROPS,
+          isDeleted: false,
+          ...SMILEY_IMAGE_DIMENSIONS,
+        }),
+      ]);
+    };
+
+    it("should create new history entry on image drag&drop", async () => {
+      await setupImageTest();
+
+      await API.drop(
+        (
+          await Promise.all([
+            API.loadFile("./fixtures/deer.png"),
+            API.loadFile("./fixtures/smiley.png"),
+          ])
+        ).map((file) => ({
+          kind: "file",
+          file,
+        })),
+      );
+
+      await assertImageTest();
+    });
+
+    it("should create new history entry on image paste", async () => {
+      await setupImageTest();
+
+      document.dispatchEvent(
+        createPasteEvent({
+          files: await Promise.all([
+            API.loadFile("./fixtures/deer.png"),
+            API.loadFile("./fixtures/smiley.png"),
+          ]),
+        }),
+      );
+
+      await assertImageTest();
+    });
+
+    it("should create new history entry on embeddable link paste", async () => {
+      await render(
+        <Excalidraw autoFocus={true} handleKeyboardGlobally={true} />,
+      );
+
+25:export const setupImageTest = async (
+26-  sizes: { width: number; height: number }[],
+27-  props?: ExcalidrawProps,
+28-) => {
+29-  await render(
+30-    <Excalidraw autoFocus={true} handleKeyboardGlobally={true} {...props} />,
+31-  );
+32-
+33-  h.state.height = 1000;
+34-
+35-  mockMultipleHTMLImageElements(sizes.map((size) => [size.width, size.height]));
+36-};
+37-
+38-describe("resizeImageFile", () => {
+39-  beforeEach(() => {
+40-    vi.unstubAllGlobals();
+41-  });
+42-
+43-  it("returns the original file when it already fits the max dimensions", async () => {
+44-    mockMultipleHTMLImageElements([[100, 100]]);
+45-
+46-    const imageFile = new File([new Uint8Array([1, 2, 3])], "image.png", {
+47-      type: MIME_TYPES.png,
+48-    });
+49-
+50-    await expect(
+51-      blobModule.resizeImageFile(imageFile, { maxWidthOrHeight: 200 }),
+52-    ).resolves.toBe(imageFile);
+53-  });
+54-});
+55-
+56-describe("image insertion", () => {
+57-  beforeEach(() => {
+58-    vi.clearAllMocks();
+59-    vi.unstubAllGlobals();
+60-
+61-    reseed(7);
+62-
+63-    const generateIdSpy = vi.spyOn(blobModule, "generateIdFromFile");
+64-    const resizeFileSpy = vi.spyOn(blobModule, "resizeImageFile");
+65-
+--
+77:    setupImageTest([DEER_IMAGE_DIMENSIONS, SMILEY_IMAGE_DIMENSIONS]);
+78-
+79-  const assert = async () => {
+80-    await waitFor(() => {
+81-      expect(h.elements).toEqual([
+82-        expect.objectContaining({
+83-          ...INITIALIZED_IMAGE_PROPS,
+84-          ...DEER_IMAGE_DIMENSIONS,
+85-        }),
+86-        expect.objectContaining({
+87-          ...INITIALIZED_IMAGE_PROPS,
+88-          ...SMILEY_IMAGE_DIMENSIONS,
+89-        }),
+90-      ]);
+91-    });
+92-    // Not placed on top of each other
+93-    const dimensionsSet = new Set(h.elements.map((el) => `${el.x}-${el.y}`));
+94-    expect(dimensionsSet.size).toEqual(h.elements.length);
+95-  };
+96-
+97-  it("should eventually initialize all dropped images", async () => {
+98-    await setup();
+99-
+100-    const files = await Promise.all([
+101-      API.loadFile("./fixtures/deer.png"),
+102-      API.loadFile("./fixtures/smiley.png"),
+103-    ]);
+104-    await API.drop(files.map((file) => ({ kind: "file", file })));

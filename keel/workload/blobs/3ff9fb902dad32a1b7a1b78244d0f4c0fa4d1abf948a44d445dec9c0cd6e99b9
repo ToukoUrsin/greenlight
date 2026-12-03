@@ -1,0 +1,36 @@
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:272:34
+    270|
+    271|     // the last segment points down
+    272|     expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength);
+       |                                  ^
+    273|   });
+    274|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > grows arrow arrowheads on a short last segment clear of the previous one
+AssertionError: expected 3.9145519710572305 to be greater than 5.25
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:278:34
+    276|     const [, tipY, x1, y1, x2, y2] = getEndArrowheadPoints("arrow");
+    277|
+    278|     expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength * 0…
+       |                                  ^
+    279|     for (const sideEnd of [pointFrom(x1, y1), pointFrom(x2, y2)]) {
+    280|       // stroke width
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > fits cardinality markers to a short last segment, scaling their parts together
+AssertionError: expected 1.5052101708715748 to be close to 1.126982031308532, received difference is 0.3782281395630429, but expected 0.005
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:318:41
+    316|     expect(crowsFootLength).toBeLessThanOrEqual(lastSegmentLength);
+    317|     // same proportions as at full size
+    318|     expect(barLength / crowsFootLength).toBeCloseTo(
+       |                                         ^
+    319|       (2 *
+    320|         getArrowheadSize("cardinality_one") *
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 15 passed (18)

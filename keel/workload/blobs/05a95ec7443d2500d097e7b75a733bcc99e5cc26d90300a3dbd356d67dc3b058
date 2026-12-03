@@ -1,0 +1,16 @@
+  const origElement = originalElements[0];
+  const latestElement = elementsMap.get(origElement.id);
+  if (origElement && latestElement) {
+    const keepAspectRatio =
+      shouldKeepAspectRatio || _shouldKeepAspectRatio(origElement);
+    const aspectRatio = origElement.width / origElement.height;
+
+    if (originalAppState.croppingElementId !== origElement.id) {
+      const element = elementsMap.get(origElement.id);
+
+      if (!element || !isImageElement(element) || !element.crop) {
+        return;
+      }
+
+      const crop = element.crop;
+      let nextCrop = { ...crop };

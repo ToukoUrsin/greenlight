@@ -1,0 +1,127 @@
+38:    "lint-staged": "12.3.7",
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+92:    "fix:code": "pnpm test:code --fix",
+93:    "fix:other": "pnpm prettier --write",
+94:    "fix": "pnpm fix:other && pnpm fix:code",
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/src/appEventBus.test.ts (4 tests) <D>
+ ✓ packages/common/tests/binary-heap.test.ts (11 tests) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/renderEnvironmentCaches.test.ts (2 tests) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/element/tests/sizeHelpers.test.ts (7 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/FontPicker/fontProviderInfo.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/TTDDialog/common.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Trans.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/hoc/withInternalFallback.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/data/library.test.ts (1 test) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/mermaid.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/renderer/helpers.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/appStateHooks.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/distribute.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/groups.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/element/typeChecks.test.ts (5 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/eyeDropper.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+ ✓ packages<ROOT>/packages/events.test.tsx (5 tests) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/cursorHint.test.tsx > cursor hint > cooldown > numeric shortcuts bypass cooldown
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/cursorHint.test.tsx:169:35
+    167|       pressKey("5");
+    168|       expect(h.state.activeTool.type).toBe("arrow");
+    169|       expect(getCursorHint()).not.toBeNull();
+       |                                   ^
+    170|     });
+    171|
+
+ FAIL  packages/excalidraw/tests/cursorHint.test.tsx > cursor hint > cooldown > shows tool-switch hint again once cooldown expires
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/cursorHint.test.tsx:143:35
+    141|       pressKey(KEYS.A);
+    142|
+    143|       expect(getCursorHint()).not.toBeNull();
+       |                                   ^
+    144|     });
+    145|
+
+ FAIL  packages/excalidraw/tests/cursorHint.test.tsx > cursor hint > cooldown > suppresses tool-switch hint during cooldown
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/cursorHint.test.tsx:125:35
+    123|     it("suppresses tool-switch hint during cooldown", () => {
+    124|       pressKey(KEYS.A);
+    125|       expect(getCursorHint()).not.toBeNull();
+       |                                   ^
+    126|       dismissHint();
+    127|
+
+ FAIL  packages/excalidraw/tests/cursorHint.test.tsx > cursor hint > shows hint when picking the line tool via shortcut
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/cursorHint.test.tsx:73:33
+     71|
+     72|     expect(h.state.activeTool.type).toBe("line");
+     73|     expect(getCursorHint()).not.toBeNull();
+       |                                 ^
+     74|   });
+     75|
+
+ FAIL  packages/excalidraw/tests/cursorHint.test.tsx > cursor hint > shows hint when switching to the arrow tool via shortcut
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/cursorHint.test.tsx:66:33
+     64|
+     65|     expect(h.state.activeTool.type).toBe("arrow");
+     66|     expect(getCursorHint()).not.toBeNull();
+       |                                 ^
+     67|   });
+     68|
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  5 failed | 2965 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

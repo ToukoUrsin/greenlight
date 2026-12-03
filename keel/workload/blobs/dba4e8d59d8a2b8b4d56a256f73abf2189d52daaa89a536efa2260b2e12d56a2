@@ -1,0 +1,105 @@
+  return new TextDecoder("utf-8").decode(byteStringToArrayBuffer(byteString));
+};
+
+// -----------------------------------------------------------------------------
+// base64
+// -----------------------------------------------------------------------------
+
+/**
+ * @param isByteString set to true if already byte string to prevent bloat
+ *  due to reencoding
+ */
+export const stringToBase64 = (str: string, isByteString = false) => {
+  return isByteString ? window.btoa(str) : window.btoa(toByteString(str));
+};
+
+// async to align with stringToBase64
+export const base64ToString = (base64: string, isByteString = false) => {
+  return isByteString
+    ? window.atob(base64)
+    : byteStringToString(window.atob(base64));
+};
+
+export const base64ToArrayBuffer = (base64: string): ArrayBuffer => {
+  if (typeof Buffer !== "undefined") {
+    // Node.js environment
+    return Buffer.from(base64, "base64").buffer;
+  }
+  // Browser environment
+  return byteStringToArrayBuffer(atob(base64));
+};
+
+// -----------------------------------------------------------------------------
+// base64url
+// -----------------------------------------------------------------------------
+
+export const base64urlToString = (str: string) => {
+----
+export const encodeSvgBase64Payload = ({
+  payload,
+  metadataElement,
+}: {
+  payload: string;
+  metadataElement: SVGMetadataElement;
+}) => {
+  const base64 = stringToBase64(
+    JSON.stringify(encode({ text: payload })),
+    true /* is already byte string */,
+  );
+
+  const ownerDocument = metadataElement.ownerDocument;
+
+  metadataElement.appendChild(
+    createHTMLComment(ownerDocument, `payload-type:${MIME_TYPES.excalidraw}`),
+  );
+  metadataElement.appendChild(
+    createHTMLComment(ownerDocument, "payload-version:2"),
+  );
+  metadataElement.appendChild(
+    createHTMLComment(ownerDocument, "payload-start"),
+  );
+  metadataElement.appendChild(ownerDocument.createTextNode(base64));
+  metadataElement.appendChild(createHTMLComment(ownerDocument, "payload-end"));
+};
+
+// ---------------------------------------------------------------------------
+// getCanvasSize
+// ---------------------------------------------------------------------------
+
+----
+  });
+
+  it("decodes an SVG payload padded with whitespace", async () => {
+    const metadataElement = document.createElementNS(SVG_NS, "metadata");
+
+    encodeSvgBase64Payload({
+      metadataElement,
+      payload: serializeAsJSON(testElements, h.state, {}, "local"),
+    });
+
+    const svg = metadataElement.innerHTML
+      .replace("<!-- payload-start -->", "<!-- payload-start -->\n  ")
+      .replace("<!-- payload-end -->", " \n<!-- payload-end -->");
+
+    expect(JSON.parse(decodeSvgBase64Payload({ svg })).elements).toEqual([
+      expect.objectContaining({ type: "text", text: "😀" }),
+    ]);
+  });
+
+  it("rejects malformed SVG payloads in linear time", () => {
+    const whitespace = " ".repeat(200_000);
+    const prefix = `<!-- payload-type:${MIME_TYPES.excalidraw} --><!-- payload-start -->`;
+
+    const start = performance.now();
+    for (const svg of [
+      `${prefix}${whitespace}`,
+      `${prefix}a${whitespace}`,
+      `${prefix}${whitespace}<!-- payload-end -->`,
+    ]) {
+      expect(() => decodeSvgBase64Payload({ svg })).toThrow("INVALID");
+    }
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+
+  it("exports SVG at the export scale", async () => {
+    const copySpy = vi

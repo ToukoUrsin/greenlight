@@ -1,0 +1,146 @@
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:1078:7
+ ❯ Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:80:7
+ ❯ packages/excalidraw/tests/selection.test.tsx:1072:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > selecting grouped elements visually nested inside another
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:1126:7
+ ❯ Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:80:7
+ ❯ packages/excalidraw/tests/selection.test.tsx:1120:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > does not select a nested outer group until all members are contained
+AssertionError: expected +0 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:1180:7
+ ❯ Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:80:7
+ ❯ packages/excalidraw/tests/selection.test.tsx:1171:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > ignores grouped bound text when checking box-selection containment
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ packages/excalidraw/tests/selection.test.tsx:1279:56
+    1277|       mouse.up();
+    1278|
+    1279|       expect(h.state.selectedElementIds[container.id]).toBe(true);
+       |                                                        ^
+    1280|       expect(h.state.selectedElementIds[rect.id]).toBe(true);
+    1281|       expect(h.state.selectedGroupIds).toEqual({ A: true });
+ ❯ Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:80:7
+ ❯ packages/excalidraw/tests/selection.test.tsx:1273:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > selecting & deselecting grouped elements visually nested inside another
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:1316:7
+ ❯ Keyboard.withModifierKeys packages/excalidraw/tests/helpers/ui.ts:80:7
+ ❯ packages/excalidraw/tests/selection.test.tsx:1312:14
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > selectedElementIds stability > box-selection should be stable when not changing selection
+AssertionError: expected {} to deeply equal { id0: true }
+
+- Expected
++ Received
+
+- {
+-   "id0": true,
+- }
++ {}
+
+ ❯ packages/excalidraw/tests/selection.test.tsx:1965:34
+    1963|     const selectedElementIds_2 = h.state.selectedElementIds;
+    1964|
+    1965|     expect(selectedElementIds_2).toEqual({ [rectangle.id]: true });
+       |                                  ^
+    1966|
+    1967|     mouse.moveTo(60, 60);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > additional binding behavior > should not unbind when duplicating via selection group
+AssertionError: expected +0 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ packages/excalidraw/tests/element/binding.test.tsx:851:48
+    849|       mouse.up(0, 0);
+    850|
+    851|       expect(API.getSelectedElements().length).toBe(3);
+       |                                                ^
+    852|
+    853|       mouse.moveTo(5, 5);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+  Snapshots  14 updated
+ Test Files  4 failed | 157 passed (161)
+      Tests  15 failed | 2955 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

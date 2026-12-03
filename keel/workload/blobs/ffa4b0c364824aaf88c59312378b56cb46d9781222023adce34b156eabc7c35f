@@ -1,0 +1,59 @@
+[32m-       <div[39m
+[32m-         class="dropdown-menu-item__shortcut"[39m
+[32m-       >[39m
+[32m-         Ctrl+F[39m
+[32m-       </div>[39m
+[2m      </button>[22m
+[2m      <button[22m
+[2m        aria-label="Help"[22m
+[2m        class="radix-menu-item dropdown-menu-item dropdown-menu-item-base"[22m
+[2m        data-orientation="vertical"[22m
+[33m@@ -531,15 +516,10 @@[39m
+[2m            style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"[22m
+[2m          >[22m
+[2m            Dark mode[22m
+[2m          </span>[22m
+[2m        </div>[22m
+[32m-       <div[39m
+[32m-         class="dropdown-menu-item__shortcut"[39m
+[32m-       >[39m
+[32m-         Shift+Alt+D[39m
+[32m-       </div>[39m
+[2m      </button>[22m
+[2m      <div[22m
+[2m        style="margin-top: 0.75rem;"[22m
+[2m      >[22m
+[2m        <div[22m
+
+[36m [2m❯[22m packages/excalidraw/tests/excalidraw.test.tsx:[2m147:59[22m[39m
+    [90m145| [39m        [90m//open menu[39m
+    [90m146| [39m        [34mtoggleMenu[39m(container)[33m;[39m
+    [90m147| [39m        expect(queryByTestId(container, "dropdown-menu")).toMatchSnaps…
+    [90m   | [39m                                                          [31m^[39m
+    [90m148| [39m      })[33m;[39m
+    [90m149| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/zoomMenu.test.tsx[2m > [22mzoom menu[2m > [22mlists the zoom actions with their shortcuts, and runs the selected one
+[31m[1mAssertionError[22m: expected 'Zoom to fit' to be 'Zoom to fitShift+1' // Object.is equality[39m
+
+Expected: [32m"Zoom to fit[7mShift+1[27m"[39m
+Received: [31m"Zoom to fit"[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/zoomMenu.test.tsx:[2m57:38[22m[39m
+    [90m 55| [39m      [34mgetMenu[39m()[33m![39m[33m.[39m[34mquerySelector[39m([32m`[data-testid='zoom-menu-[39m[36m${[39mname[36m}[39m[32m']`[39m)[33m![39m
+    [90m 56| [39m        [33m.[39mtextContent[33m;[39m
+    [90m 57| [39m    [34mexpect[39m([34mgetItemText[39m([32m"zoomToFit"[39m))[33m.[39m[34mtoBe[39m([32m"Zoom to fitShift+1"[39m)[33m;[39m
+    [90m   | [39m                                     [31m^[39m
+    [90m 58| [39m    [34mexpect[39m([34mgetItemText[39m([32m"zoomToFitSelectionInViewport"[39m))[33m.[39m[34mtoBe[39m(
+    [90m 59| [39m      [32m"Zoom to selectionShift+2"[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m32 passed[39m[22m[90m (34)[39m
+[2m   Start at [22m 11:36:16
+[2m   Duration [22m 15.99s[2m (transform 6.39s, setup 1.12s, collect 18.75s, tests 5.60s, environment 1.21s, prepare 401ms)[22m

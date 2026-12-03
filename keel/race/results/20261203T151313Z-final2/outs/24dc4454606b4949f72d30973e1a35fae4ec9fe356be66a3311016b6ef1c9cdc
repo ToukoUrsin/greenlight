@@ -1,0 +1,68 @@
+const FRAME_PADDING = 16;
+
+/**
+ * The frame that wrapping the selection removes instead: the one frame the
+ * selection holds (along with any of its children), or, with no frame
+ * selected, the frame whose children are all selected.
+ */
+export const getFrameToUnwrap = (
+  selectedElements: readonly ExcalidrawElement[],
+  elementsMap: ElementsMap,
+): ExcalidrawFrameLikeElement | null => {
+  const elements = selectedElements.filter(
+    (element) => !isBoundToContainer(element),
+  );
+  const frames = elements.filter((element) => isFrameLikeElement(element));
+  if (frames.length > 1) {
+    return null;
+  }
+
+  const frameId = frames[0]?.id ?? elements[0]?.frameId;
+  const frame = frameId ? elementsMap.get(frameId) : null;
+  if (!frame || frame.isDeleted || !isFrameLikeElement(frame)) {
+    return null;
+  }
+
+  const selectedChildren = elements.filter(
+    (element) => element.frameId !== frame.id,
+  );
+  if (selectedChildren.length + frames.length !== elements.length) {
+    return null;
+  }
+  if (frames.length) {
+    return frame;
+  }
+
+  // with no frame selected, all of its children have to be
+  const children = getFrameChildren(elementsMap, frame.id).filter(
+    (element) => !element.isDeleted && !isBoundToContainer(element),
+  );
+  return children.length === selectedChildren.length ? frame : null;
+};
+
+/** removes the frame, keeping its children selected in its place */
+export const unwrapFrame = (
+  elements: readonly ExcalidrawElement[],
+  appState: AppState,
+  frame: ExcalidrawFrameLikeElement,
+  app: AppClassProperties,
+): ActionResult => {
+  const children = getNonDeletedElements(getFrameChildren(elements, frame.id));
+
+  removeAllElementsFromFrame(elements, frame);
+  app.scene.mutateElement(frame, { isDeleted: true });
+  fixBindingsAfterDeletion(elements, [frame]);
+
+  return {
+    elements,
+    appState: {
+      ...appState,
+      ...getSelectionStateForElements(
+        children,
+        getNonDeletedElements(elements),
+        { ...appState, editingGroupId: null },
+      ),
+    },
+    captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+  };
+};

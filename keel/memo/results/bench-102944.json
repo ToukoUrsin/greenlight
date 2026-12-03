@@ -1,0 +1,589 @@
+{
+ "when": "2026-12-03T10:29:44Z",
+ "rows": [
+  {
+   "cmd": "git status",
+   "cold_ms": 27,
+   "strace_ms": 288,
+   "seccomp_ms": 249,
+   "hit_ms": 6.7,
+   "hit_how": "memo",
+   "identical": true,
+   "exit": 0,
+   "reads": 2015,
+   "writes": 1,
+   "uncacheable": null,
+   "cold_cpu_s": 0.028,
+   "seccomp_cpu_s": 0.203,
+   "strace_cpu_s": 0.229,
+   "build_ms": 74.2,
+   "check_ms": 2.81
+  },
+  {
+   "cmd": "git diff HEAD --stat",
+   "cold_ms": 21,
+   "strace_ms": 197,
+   "seccomp_ms": 183,
+   "hit_ms": 4.5,
+   "hit_how": "memo",
+   "identical": true,
+   "exit": 0,
+   "reads": 1640,
+   "writes": 0,
+   "uncacheable": null,
+   "cold_cpu_s": 0.023,
+   "seccomp_cpu_s": 0.165,
+   "strace_cpu_s": 0.171,
+   "build_ms": 48.6,
+   "check_ms": 4.43
+  },
+  {
+   "cmd": "grep -rn \"useCallback\" packages/excalidraw/components",
+   "cold_ms": 18,
+   "strace_ms": 164,
+   "seccomp_ms": 115,
+   "hit_ms": 1.6,
+   "hit_how": "memo",
+   "identical": true,
+   "exit": 0,
+   "reads": 451,
+   "writes": 0,
+   "uncacheable": null,
+   "cold_cpu_s": 0.016,
+   "seccomp_cpu_s": 0.083,
+   "strace_cpu_s": 0.143,
+   "build_ms": 26.9,
+   "check_ms": 1.55
+  },
+  {
+   "cmd": "cat packages/excalidraw/package.json",
+   "cold_ms": 14,
+   "strace_ms": 39,
+   "seccomp_ms": 34,
+   "hit_ms": 0.7,
+   "hit_how": "memo",
+   "identical": true,
+   "exit": 0,
+   "reads": 29,
+   "writes": 0,
+   "uncacheable": null,
+   "cold_cpu_s": 0.012,
+   "seccomp_cpu_s": 0.028,
+   "strace_cpu_s": 0.029,
+   "build_ms": 3.5,
+   "check_ms": 0.54
+  },
+  {
+   "cmd": "ls -R packages/excalidraw",
+   "cold_ms": 16,
+   "strace_ms": 112,
+   "seccomp_ms": 87,
+   "hit_ms": 0.8,
+   "hit_how": "memo",
+   "identical": true,
+   "exit": 0,
+   "reads": 187,
+   "writes": 0,
+   "uncacheable": null,
+   "cold_cpu_s": 0.014,
+   "seccomp_cpu_s": 0.069,
+   "strace_cpu_s": 0.09,
+   "build_ms": 13.0,
+   "check_ms": 0.73
+  },
+  {
+   "cmd": "node -e 1",
+   "cold_ms": 48,
+   "strace_ms": 115,
+   "seccomp_ms": 81,
+   "hit_ms": 0.7,
+   "hit_how": "memo",
+   "identical": true,
+   "exit": 0,
+   "reads": 35,
+   "writes": 0,
+   "uncacheable": null,
+   "cold_cpu_s": 0.047,
+   "seccomp_cpu_s": 0.079,
+   "strace_cpu_s": 0.112,
+   "build_ms": 3.7,
+   "check_ms": 0.58
+  }
+ ],
+ "cross": [
+  {
+   "cmd": "grep -rn \"useCallback\" packages/excalidraw/components",
+   "A_how": "memo",
+   "A_ms": 7,
+   "B_delta": "packages/utils/src/index.ts",
+   "B_how": "memo",
+   "B_ms": 11.7,
+   "B_identical_to_cold": true,
+   "C_delta": "packages/excalidraw/components/Card.tsx",
+   "C_how": "cold",
+   "C_ms": 74,
+   "C_miss_on": "/home/user/excalidraw/packages/excalidraw/components/Card.tsx",
+   "C_identical_to_cold": true,
+   "C_output_differs_from_A": true
+  },
+  {
+   "cmd": "node -e 1",
+   "A_how": "memo",
+   "A_ms": 0,
+   "B_delta": "packages/excalidraw/components/Card.tsx",
+   "B_how": "memo",
+   "B_ms": 7.1,
+   "B_identical_to_cold": true
+  },
+  {
+   "cmd": "cat packages/excalidraw/package.json",
+   "A_how": "memo",
+   "A_ms": 1,
+   "B_delta": "packages/excalidraw/components/Card.tsx",
+   "B_how": "memo",
+   "B_ms": 0.6,
+   "B_identical_to_cold": true,
+   "C_delta": "packages/excalidraw/package.json",
+   "C_how": "cold",
+   "C_ms": 25,
+   "C_miss_on": "/home/user/excalidraw/packages/excalidraw/package.json",
+   "C_identical_to_cold": true,
+   "C_output_differs_from_A": true
+  }
+ ],
+ "stats": {
+  "calls": 682,
+  "by_how": {
+   "memo": 560,
+   "cold": 50,
+   "traced": 72
+  },
+  "wall_ms": 103192.65161132812,
+  "wall_ms_saved": 629259.7292480469,
+  "cpu_s": 9.501,
+  "cpu_s_saved": 1055.4049759999991,
+  "memo_entries": 235,
+  "uncacheable": {},
+  "miss_reasons": {},
+  "router": {
+   "dead-handler:error": 1,
+   "dead-handler:skipped-down": 1
+  },
+  "started": 1796293724.0059679,
+  "bytes_in": 17787,
+  "shadow_traces": 4,
+  "shadow_cpu_s": 0.160367,
+  "shadow_ms": 242.3779296875,
+  "recent": [
+   {
+    "t": 1796293778.2239313,
+    "session": "6b11448b-hit2",
+    "cmd": "grep -rn \"useCallback\" packages/excalidraw/components",
+    "how": "memo",
+    "ms": 1.7,
+    "exit": 0
+   },
+   {
+    "t": 1796293778.2994328,
+    "session": "6b11448b-cold",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "cold",
+    "ms": 11.0,
+    "exit": 0
+   },
+   {
+    "t": 1796293778.3759146,
+    "session": "6b11448b-cold",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "cold",
+    "ms": 13.9,
+    "exit": 0
+   },
+   {
+    "t": 1796293778.4560194,
+    "session": "6b11448b-cold",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "cold",
+    "ms": 15.4,
+    "exit": 0
+   },
+   {
+    "t": 1796293778.5571327,
+    "session": "6b11448b-strace",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "traced",
+    "ms": 38.3,
+    "exit": 0
+   },
+   {
+    "t": 1796293778.6619983,
+    "session": "6b11448b-strace",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "traced",
+    "ms": 38.8,
+    "exit": 0
+   },
+   {
+    "t": 1796293778.7675116,
+    "session": "6b11448b-strace",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "traced",
+    "ms": 44.1,
+    "exit": 0
+   },
+   {
+    "t": 1796293778.8666432,
+    "session": "6b11448b-seccomp",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "traced",
+    "ms": 34.1,
+    "exit": 0
+   },
+   {
+    "t": 1796293778.9670243,
+    "session": "6b11448b-seccomp",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "traced",
+    "ms": 36.0,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.0625103,
+    "session": "6b11448b-seccomp",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "traced",
+    "ms": 31.8,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.1259804,
+    "session": "6b11448b-hit0",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "memo",
+    "ms": 0.6,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.1909053,
+    "session": "6b11448b-hit1",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "memo",
+    "ms": 0.7,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.2582533,
+    "session": "6b11448b-hit2",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "memo",
+    "ms": 0.7,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.3417685,
+    "session": "6b11448b-cold",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "cold",
+    "ms": 15.6,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.4488566,
+    "session": "6b11448b-cold",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "cold",
+    "ms": 15.6,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.5644484,
+    "session": "6b11448b-cold",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "cold",
+    "ms": 15.8,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.7830927,
+    "session": "6b11448b-strace",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "traced",
+    "ms": 121.6,
+    "exit": 0
+   },
+   {
+    "t": 1796293779.992744,
+    "session": "6b11448b-strace",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "traced",
+    "ms": 112.1,
+    "exit": 0
+   },
+   {
+    "t": 1796293780.44838,
+    "session": "6b11448b-strace",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "traced",
+    "ms": 104.6,
+    "exit": 0
+   },
+   {
+    "t": 1796293780.6313357,
+    "session": "6b11448b-seccomp",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "traced",
+    "ms": 85.8,
+    "exit": 0
+   },
+   {
+    "t": 1796293780.8127315,
+    "session": "6b11448b-seccomp",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "traced",
+    "ms": 87.9,
+    "exit": 0
+   },
+   {
+    "t": 1796293780.994568,
+    "session": "6b11448b-seccomp",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "traced",
+    "ms": 87.4,
+    "exit": 0
+   },
+   {
+    "t": 1796293781.0942712,
+    "session": "6b11448b-hit0",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "memo",
+    "ms": 0.8,
+    "exit": 0
+   },
+   {
+    "t": 1796293781.1963506,
+    "session": "6b11448b-hit1",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "memo",
+    "ms": 0.9,
+    "exit": 0
+   },
+   {
+    "t": 1796293781.2959924,
+    "session": "6b11448b-hit2",
+    "cmd": "ls -R packages/excalidraw",
+    "how": "memo",
+    "ms": 0.6,
+    "exit": 0
+   },
+   {
+    "t": 1796293781.4346836,
+    "session": "6b11448b-cold",
+    "cmd": "node -e 1",
+    "how": "cold",
+    "ms": 35.9,
+    "exit": 0
+   },
+   {
+    "t": 1796293781.55732,
+    "session": "6b11448b-cold",
+    "cmd": "node -e 1",
+    "how": "cold",
+    "ms": 60.8,
+    "exit": 0
+   },
+   {
+    "t": 1796293781.6713548,
+    "session": "6b11448b-cold",
+    "cmd": "node -e 1",
+    "how": "cold",
+    "ms": 47.5,
+    "exit": 0
+   },
+   {
+    "t": 1796293781.8469336,
+    "session": "6b11448b-strace",
+    "cmd": "node -e 1",
+    "how": "traced",
+    "ms": 107.5,
+    "exit": 0
+   },
+   {
+    "t": 1796293782.031388,
+    "session": "6b11448b-strace",
+    "cmd": "node -e 1",
+    "how": "traced",
+    "ms": 116.7,
+    "exit": 0
+   },
+   {
+    "t": 1796293782.2099235,
+    "session": "6b11448b-strace",
+    "cmd": "node -e 1",
+    "how": "traced",
+    "ms": 115.1,
+    "exit": 0
+   },
+   {
+    "t": 1796293782.3737218,
+    "session": "6b11448b-seccomp",
+    "cmd": "node -e 1",
+    "how": "traced",
+    "ms": 81.1,
+    "exit": 0
+   },
+   {
+    "t": 1796293782.498991,
+    "session": "6b11448b-seccomp",
+    "cmd": "node -e 1",
+    "how": "traced",
+    "ms": 61.4,
+    "exit": 0
+   },
+   {
+    "t": 1796293782.6596687,
+    "session": "6b11448b-seccomp",
+    "cmd": "node -e 1",
+    "how": "traced",
+    "ms": 81.2,
+    "exit": 0
+   },
+   {
+    "t": 1796293782.7224305,
+    "session": "6b11448b-hit0",
+    "cmd": "node -e 1",
+    "how": "memo",
+    "ms": 0.7,
+    "exit": 0
+   },
+   {
+    "t": 1796293782.787008,
+    "session": "6b11448b-hit1",
+    "cmd": "node -e 1",
+    "how": "memo",
+    "ms": 0.7,
+    "exit": 0
+   },
+   {
+    "t": 1796293782.8522434,
+    "session": "6b11448b-hit2",
+    "cmd": "node -e 1",
+    "how": "memo",
+    "ms": 0.7,
+    "exit": 0
+   },
+   {
+    "t": 1796293783.0517805,
+    "session": "6b11448b-A",
+    "cmd": "grep -rn \"useCallback\" packages/excalidraw/components",
+    "how": "memo",
+    "ms": 6.8,
+    "exit": 0
+   },
+   {
+    "t": 1796293783.204015,
+    "session": "6b11448b-B",
+    "cmd": "grep -rn \"useCallback\" packages/excalidraw/components",
+    "how": "memo",
+    "ms": 11.7,
+    "exit": 0
+   },
+   {
+    "t": 1796293783.3006938,
+    "session": "6b11448b-Bc",
+    "cmd": "grep -rn \"useCallback\" packages/excalidraw/components",
+    "how": "cold",
+    "ms": 32.4,
+    "exit": 0
+   },
+   {
+    "t": 1796293783.5074184,
+    "session": "6b11448b-C",
+    "cmd": "grep -rn \"useCallback\" packages/excalidraw/components",
+    "how": "cold",
+    "ms": 74.5,
+    "exit": 0
+   },
+   {
+    "t": 1796293783.6163867,
+    "session": "6b11448b-Cc",
+    "cmd": "grep -rn \"useCallback\" packages/excalidraw/components",
+    "how": "cold",
+    "ms": 44.5,
+    "exit": 0
+   },
+   {
+    "t": 1796293783.6806152,
+    "session": "6b11448b-A",
+    "cmd": "node -e 1",
+    "how": "memo",
+    "ms": 0.4,
+    "exit": 0
+   },
+   {
+    "t": 1796293783.8173146,
+    "session": "6b11448b-B",
+    "cmd": "node -e 1",
+    "how": "memo",
+    "ms": 7.1,
+    "exit": 0
+   },
+   {
+    "t": 1796293783.9507716,
+    "session": "6b11448b-Bc",
+    "cmd": "node -e 1",
+    "how": "cold",
+    "ms": 69.2,
+    "exit": 0
+   },
+   {
+    "t": 1796293784.0128157,
+    "session": "6b11448b-A",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "memo",
+    "ms": 0.6,
+    "exit": 0
+   },
+   {
+    "t": 1796293784.1409237,
+    "session": "6b11448b-B",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "memo",
+    "ms": 0.6,
+    "exit": 0
+   },
+   {
+    "t": 1796293784.303618,
+    "session": "6b11448b-Bc",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "cold",
+    "ms": 14.4,
+    "exit": 0
+   },
+   {
+    "t": 1796293784.4732745,
+    "session": "6b11448b-C",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "cold",
+    "ms": 25.4,
+    "exit": 0
+   },
+   {
+    "t": 1796293784.5596824,
+    "session": "6b11448b-Cc",
+    "cmd": "cat packages/excalidraw/package.json",
+    "how": "cold",
+    "ms": 12.6,
+    "exit": 0
+   }
+  ],
+  "sessions": 125,
+  "uptime_s": 60.6177921295166,
+  "mem_avail_mb": 30730,
+  "hits": 560,
+  "lintsplit": {
+   "state": "ready",
+   "build_ms": 232.36279296875,
+   "graph_ms": 232.27099609375
+  }
+ }
+}

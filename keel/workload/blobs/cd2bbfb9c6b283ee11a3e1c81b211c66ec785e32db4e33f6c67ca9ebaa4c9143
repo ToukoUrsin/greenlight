@@ -1,0 +1,11 @@
+import React from "react";
+import { Excalidraw } from "../index";
+import { render } from "./test-utils";
+describe("dbg", () => {
+  it("dump", async () => {
+    const { container } = await render(<Excalidraw handleKeyboardGlobally={true} />);
+    const els = container.querySelectorAll('[data-testid="toolbar-rectangle"]');
+    els.forEach((el) => console.log("EL", el.outerHTML.slice(0, 300), "| ancestors:", el.parentElement?.className, el.closest("[class]")?.className));
+    console.log("COUNT", els.length, "LISTS", document.querySelectorAll('[data-testid="toolbar-rectangle"]').length);
+  });
+});

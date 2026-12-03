@@ -1,0 +1,41 @@
+2282:const normalizeArrowElementUpdate = (
+2283-  global: GlobalPoint[],
+2284-  nextFixedSegments: readonly FixedSegment[] | null,
+2285-  startIsSpecial?: ExcalidrawElbowArrowElement["startIsSpecial"],
+2286-  endIsSpecial?: ExcalidrawElbowArrowElement["startIsSpecial"],
+2287-): ElementUpdate<ExcalidrawElbowArrowElement> => {
+2288-  const offsetX = global[0][0];
+2289-  const offsetY = global[0][1];
+2290-  let points = global.map((p) =>
+2291-    pointTranslate<GlobalPoint, LocalPoint>(
+2292-      p,
+2293-      vectorScale(vectorFromPoint(global[0]), -1),
+2294-    ),
+2295-  );
+2296-
+2297-  // NOTE (mtolmacs): This is a temporary check to see if the normalization
+2298-  // creates an overly large arrow. This should be removed once we have an answer.
+2299-  if (
+2300-    offsetX < -MAX_POS ||
+2301-    offsetX > MAX_POS ||
+2302-    offsetY < -MAX_POS ||
+2303-    offsetY > MAX_POS ||
+2304-    offsetX + points[points.length - 1][0] < -MAX_POS ||
+2305-    offsetX + points[points.length - 1][0] > MAX_POS ||
+2306-    offsetY + points[points.length - 1][1] < -MAX_POS ||
+2307-    offsetY + points[points.length - 1][1] > MAX_POS
+2308-  ) {
+2309-    console.error(
+2310-      "Elbow arrow normalization is outside reasonable bounds (> 1e6)",
+2311-      {
+2312-        x: offsetX,
+2313-        y: offsetY,
+2314-        points,
+2315-        ...getSizeFromPoints(points),
+2316-      },
+2317-    );
+2318-  }
+2319-
+2320-  points = points.map(([x, y]) =>
+2321-    pointFrom<LocalPoint>(clamp(x, -1e6, 1e6), clamp(y, -1e6, 1e6)),
+2322-  );

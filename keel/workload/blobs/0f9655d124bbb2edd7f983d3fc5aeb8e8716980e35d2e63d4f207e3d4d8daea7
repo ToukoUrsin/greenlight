@@ -1,0 +1,40 @@
+        );
+        if (distance <= threshold) {
+          return midPoints[index];
+        }
+      }
+
+      index++;
+    }
+    return null;
+  };
+
+  static isSegmentTooShort<P extends GlobalPoint | LocalPoint>(
+    element: ExcalidrawLinearElement,
+    startPoint: P,
+    endPoint: P,
+    index: number,
+    zoom: Zoom,
+    elementsMap: ElementsMap,
+  ) {
+    if (isElbowArrow(element)) {
+      if (index >= 0 && index < element.points.length) {
+269:  static POINT_HANDLE_SIZE = 10;
+270-
+271-  /**
+272-   * @param id the `elementId` from the instance of this class (so that we can
+273-   *  statically guarantee this method returns an ExcalidrawLinearElement)
+274-   */
+275-  static getElement<T extends ExcalidrawLinearElement>(
+276-    id: InstanceType<typeof LinearElementEditor>["elementId"],
+277-    elementsMap: ElementsMap,
+--
+1316:  static arePointsEqual<Point extends LocalPoint | GlobalPoint>(
+1317-    point1: Point | null,
+1318-    point2: Point | null,
+1319-  ) {
+1320-    if (!point1 && !point2) {
+1321-      return true;
+1322-    }
+1323-    if (!point1 || !point2) {
+1324-      return false;

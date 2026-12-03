@@ -1,0 +1,53 @@
+        element,
+        index + 1,
+        elementsMap,
+      );
+      midpoints.push(segmentMidPoint);
+      index++;
+    }
+
+    return midpoints;
+  };
+
+1027:  static getSegmentMidPoint(
+1028-    element: ExcalidrawLinearElement,
+1029-    index: number,
+1030-    elementsMap: ElementsMap,
+1031-  ): GlobalPoint {
+1032-    if (isElbowArrow(element)) {
+1033-      invariant(
+1034-        element.points.length >= index,
+1035-        "Invalid segment index while calculating elbow arrow mid point",
+1036-      );
+1037-
+1038-      const p = pointCenter(element.points[index - 1], element.points[index]);
+1039-
+1040-      return pointFrom<GlobalPoint>(element.x + p[0], element.y + p[1]);
+1041-    }
+1042-
+1043-    const [lines, curves] = deconstructLinearOrFreeDrawElement(
+1044-      element,
+1045-      elementsMap,
+1046-    );
+1047-
+1048-    invariant(
+1049-      (lines.length === 0 && curves.length > 0) ||
+1050-        (lines.length > 0 && curves.length === 0),
+1051-      "Only linears built out of either segments or curves are supported",
+1052-    );
+      if (index >= 0 && index < element.points.length) {
+        return (
+          pointDistance(startPoint, endPoint) * zoom.value <
+          LinearElementEditor.POINT_HANDLE_SIZE / 2
+        );
+      }
+
+      return false;
+    }
+
+    let distance = pointDistance(startPoint, endPoint);
+    if (element.points.length > 2 && element.roundness) {
+      const [lines, curves] = deconstructLinearOrFreeDrawElement(
+        element,
+        elementsMap,
+      );

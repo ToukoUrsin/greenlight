@@ -1,0 +1,91 @@
+    if (element && isElbowArrow(element)) {
+      return false;
+    }
+
+    if (!element) {
+      return false;
+    }
+
+    const { segmentMidpoint } = linearElementEditor.initialState;
+
+    if (
+      segmentMidpoint.added ||
+      segmentMidpoint.value === null ||
+      segmentMidpoint.index === null ||
+      linearElementEditor.initialState.origin === null
+    ) {
+      return false;
+    }
+
+    const origin = linearElementEditor.initialState.origin!;
+    const dist = pointDistance(
+      origin,
+      pointFrom(pointerCoords.x, pointerCoords.y),
+    );
+    if (
+      !appState.selectedLinearElement?.isEditing &&
+      dist < DRAGGING_THRESHOLD / appState.zoom.value
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  static addMidpoint(
+    linearElementEditor: LinearElementEditor,
+    pointerCoords: PointerCoords,
+    app: LinearElementEditorHost,
+    snapToGrid: boolean,
+    scene: Scene,
+  ) {
+    const elementsMap = scene.getNonDeletedElementsMap();
+    const element = LinearElementEditor.getElement(
+      linearElementEditor.elementId,
+      elementsMap,
+    );
+    if (!element) {
+      return;
+    }
+    const { segmentMidpoint } = linearElementEditor.initialState;
+    const ret: {
+      pointerDownState: LinearElementEditor["initialState"];
+      selectedPointsIndices: LinearElementEditor["selectedPointsIndices"];
+    } = {
+      pointerDownState: linearElementEditor.initialState,
+      selectedPointsIndices: linearElementEditor.selectedPointsIndices,
+    };
+
+    const midpoint = LinearElementEditor.createPointAt(
+      element,
+      elementsMap,
+      pointerCoords.x,
+      pointerCoords.y,
+      snapToGrid && !isElbowArrow(element) ? app.getEffectiveGridSize() : null,
+    );
+    const points = [
+      ...element.points.slice(0, segmentMidpoint.index!),
+      midpoint,
+      ...element.points.slice(segmentMidpoint.index!),
+    ];
+
+    scene.mutateElement(element, { points });
+
+    ret.pointerDownState = {
+      ...linearElementEditor.initialState,
+      segmentMidpoint: {
+        ...linearElementEditor.initialState.segmentMidpoint,
+        added: true,
+      },
+      lastClickedPoint: segmentMidpoint.index!,
+    };
+    ret.selectedPointsIndices = [segmentMidpoint.index!];
+    return ret;
+  }
+
+  private static _updatePoints(
+    element: NonDeleted<ExcalidrawLinearElement>,
+    scene: Scene,
+    nextPoints: readonly LocalPoint[],
+    offsetX: number,
+    offsetY: number,
+    otherUpdates?: {

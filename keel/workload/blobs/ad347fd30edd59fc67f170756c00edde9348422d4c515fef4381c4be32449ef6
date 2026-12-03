@@ -1,0 +1,77 @@
+217:const checkHorizontalFlip = async (toleranceInPx: number = 0.00001) => {
+218-  const originalElement = cloneJSON(h.elements[0]);
+219-  API.executeAction(actionFlipHorizontal);
+220-  const newElement = h.elements[0];
+221-  await checkElementsBoundingBox(originalElement, newElement, toleranceInPx);
+222-};
+223-
+224-const checkTwoPointsLineHorizontalFlip = async () => {
+225-  const originalElement = cloneJSON(h.elements[0]) as ExcalidrawLinearElement;
+226-  API.executeAction(actionFlipHorizontal);
+227-  const newElement = h.elements[0] as ExcalidrawLinearElement;
+228-  await waitFor(() => {
+229-    expect(originalElement.points[0][0]).toBeCloseTo(
+230-      -newElement.points[0][0],
+231-      5,
+232-    );
+233-    expect(originalElement.points[0][1]).toBeCloseTo(
+234-      newElement.points[0][1],
+235-      5,
+236-    );
+237-    expect(originalElement.points[1][0]).toBeCloseTo(
+238-      -newElement.points[1][0],
+239-      5,
+--
+298:const checkVerticalFlip = async (toleranceInPx: number = 0.00001) => {
+299-  const originalElement = cloneJSON(h.elements[0]);
+300-
+301-  API.executeAction(actionFlipVertical);
+302-
+303-  const newElement = h.elements[0];
+304-  await checkElementsBoundingBox(originalElement, newElement, toleranceInPx);
+305-};
+306-
+307:const checkVerticalHorizontalFlip = async (toleranceInPx: number = 0.00001) => {
+308-  const originalElement = cloneJSON(h.elements[0]);
+309-
+310-  API.executeAction(actionFlipHorizontal);
+311-  API.executeAction(actionFlipVertical);
+312-
+313-  const newElement = h.elements[0];
+314-  await checkElementsBoundingBox(originalElement, newElement, toleranceInPx);
+315-};
+316-
+317-const TWO_POINTS_LINEAR_ELEMENT_FLIP_TOLERANCE_IN_PIXELS = 5;
+318-const MULTIPOINT_LINEAR_ELEMENT_FLIP_TOLERANCE_IN_PIXELS = 20;
+319-
+320-// Rectangle element
+321-describe("rectangle", () => {
+322-  it("flips an unrotated rectangle horizontally correctly", async () => {
+323-    createAndSelectOneRectangle();
+324-    await checkHorizontalFlip();
+325-  });
+326-
+327-  it("flips an unrotated rectangle vertically correctly", async () => {
+328-    createAndSelectOneRectangle();
+329-
+
+    await checkRotatedVerticalFlip(expectedAngle);
+  });
+});
+
+//image
+//TODO: currently there is no test for pixel colors at flipped positions.
+describe("image", () => {
+  beforeEach(() => {
+    // it's necessary to specify the height in order to calculate natural dimensions of the image
+    h.state.height = 1000;
+  });
+
+  beforeAll(() => {
+    mockHTMLImageElement(
+      SMILEY_IMAGE_DIMENSIONS.width,
+      SMILEY_IMAGE_DIMENSIONS.height,
+    );
+  });
+
+  afterAll(() => {

@@ -1,0 +1,38 @@
+packages/excalidraw/index.tsx:541:export { zoomToFitBounds, DEFAULT_OVERSCROLL } from "./viewport";
+packages/excalidraw/viewport.ts:41:export const DEFAULT_OVERSCROLL = 150;
+packages/excalidraw/viewport.ts:94:     * `true` (default) uses {@link DEFAULT_OVERSCROLL}, `false` disables
+packages/excalidraw/components/App.viewport.ts:32:  DEFAULT_OVERSCROLL,
+packages/excalidraw/components/App.viewport.ts:63:const SNAP_BACK_ANIMATION_DURATION = 250;
+packages/excalidraw/components/App.viewport.ts:67:const SCROLL_CONSTRAINTS_SNAP_BACK_DELAY = 200;
+packages/excalidraw/components/App.viewport.ts:188:    return DEFAULT_OVERSCROLL;
+packages/excalidraw/components/App.viewport.ts:395:  duration = SNAP_BACK_ANIMATION_DURATION,
+packages/excalidraw/components/App.viewport.ts:964:    SCROLL_CONSTRAINTS_SNAP_BACK_DELAY,
+[31m   [31m×[31m rubberband overscroll (integration)[2m > [22mcontinues rubberband snap-back while wheel-zooming[33m 4062[2mms[22m[31m[39m
+[31m     → expected true to be false // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 1 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22mrubberband overscroll (integration)[2m > [22mcontinues rubberband snap-back while wheel-zooming
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/scrollConstraints.test.tsx:[2m1286:9[22m[39m
+    [90m1284| [39m      [34mexpect[39m(
+    [90m1285| [39m        AnimationController.running(h.app.viewport.snapBackAnimationKe…
+    [90m1286| [39m      )[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   | [39m        [31m^[39m
+    [90m1287| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mzoom[33m.[39mvalue)[33m.[39m[34mtoBeGreaterThan[39m(zoomBefore)[33m;[39m
+    [90m1288| [39m      [35mconst[39m restingViewport [33m=[39m [34mconstrainScrollState[39m(h[33m.[39mstate)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m39 skipped[39m[90m (40)[39m
+[2m   Start at [22m 12:55:57
+[2m   Duration [22m 15.65s[2m (transform 6.22s, setup 538ms, collect 9.37s, tests 4.06s, environment 735ms, prepare 265ms)[22m

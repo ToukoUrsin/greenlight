@@ -1,0 +1,46 @@
+        ? opts.position.clientY
+        : opts.position === "cursor"
+        ? this.viewport.lastPosition.y
+        : this.state.height / 2 + this.state.offsetTop;
+
+    const duplication = this.duplicate.duplicateAtSceneCoords(
+      elements,
+      viewportCoordsToSceneCoords({ clientX, clientY }, this.state),
+      {
+        retainSeed: opts.retainSeed,
+        preserveFrameChildrenOrder: opts.preserveFrameChildrenOrder,
+      },
+    );
+
+    if (!duplication) {
+      return;
+    }
+
+    const { nextElements, duplicatedElements } = duplication;
+
+    this.scene.replaceAllElements(nextElements);
+
+    this.fonts.onElementsInserted(duplicatedElements);
+
+    if (opts.files) {
+      this.addMissingFiles(opts.files);
+...
+        (ele.frameId && this.elementsPendingErasure.has(ele.frameId)) ||
+        (isBoundToContainer(ele) &&
+          this.elementsPendingErasure.has(ele.containerId))
+      ) {
+        didChange = true;
+        return newElementWith(ele, { isDeleted: true });
+      }
+      return ele;
+    });
+
+    this.elementsPendingErasure = new Set();
+
+    if (didChange) {
+      this.store.scheduleCapture();
+      this.scene.replaceAllElements(elements);
+    }
+  };
+
+  private initializeImage = async (

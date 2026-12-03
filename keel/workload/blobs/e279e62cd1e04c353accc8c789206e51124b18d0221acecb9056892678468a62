@@ -1,0 +1,318 @@
+     1	import { COLORS_PER_ROW, COLOR_PALETTE, KEYS } from "@excalidraw/common";
+     2
+     3	import type {
+     4	  ColorPickerColor,
+     5	  ColorPalette,
+     6	  ColorPaletteCustom,
+     7	} from "@excalidraw/common";
+     8
+     9	import type { ValueOf } from "@excalidraw/common/utility-types";
+    10
+    11	import {
+    12	  colorPickerHotkeyBindings,
+    13	  getColorNameAndShadeFromColor,
+    14	} from "./colorPickerUtils";
+    15
+    16	import type { ActiveColorPickerSectionAtomType } from "./colorPickerUtils";
+    17
+    18	const arrowHandler = (
+    19	  eventKey: string,
+    20	  currentIndex: number | null,
+    21	  length: number,
+    22	) => {
+    23	  const rows = Math.ceil(length / COLORS_PER_ROW);
+    24
+    25	  currentIndex = currentIndex ?? -1;
+    26
+    27	  switch (eventKey) {
+    28	    case "ArrowLeft": {
+    29	      const prevIndex = currentIndex - 1;
+    30	      return prevIndex < 0 ? length - 1 : prevIndex;
+    31	    }
+    32	    case "ArrowRight": {
+    33	      return (currentIndex + 1) % length;
+    34	    }
+    35	    case "ArrowDown": {
+    36	      const nextIndex = currentIndex + COLORS_PER_ROW;
+    37	      return nextIndex >= length ? currentIndex % COLORS_PER_ROW : nextIndex;
+    38	    }
+    39	    case "ArrowUp": {
+    40	      const prevIndex = currentIndex - COLORS_PER_ROW;
+    41	      const newIndex =
+    42	        prevIndex < 0 ? COLORS_PER_ROW * rows + prevIndex : prevIndex;
+    43	      return newIndex >= length ? undefined : newIndex;
+    44	    }
+    45	  }
+    46	};
+    47
+    48	interface HotkeyHandlerProps {
+    49	  e: React.KeyboardEvent;
+    50	  colorObj: { colorName: ColorPickerColor; shade: number | null } | null;
+    51	  onChange: (color: string) => void;
+    52	  palette: ColorPaletteCustom;
+    53	  customColors: string[];
+    54	  setActiveColorPickerSection: (
+    55	    update: React.SetStateAction<ActiveColorPickerSectionAtomType>,
+    56	  ) => void;
+    57	  activeShade: number;
+    58	  excludedColors?: readonly string[];
+    59	}
+    60
+    61	/**
+    62	 * @returns true if the event was handled
+    63	 */
+    64	const hotkeyHandler = ({
+    65	  e,
+    66	  colorObj,
+    67	  onChange,
+    68	  palette,
+    69	  customColors,
+    70	  setActiveColorPickerSection,
+    71	  activeShade,
+    72	  excludedColors,
+    73	}: HotkeyHandlerProps): boolean => {
+    74	  if (colorObj?.shade != null) {
+    75	    // shift + numpad is extremely messed up on windows apparently
+    76	    if (
+    77	      ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5"].includes(e.code) &&
+    78	      e.shiftKey
+    79	    ) {
+    80	      const newShade = Number(e.code.slice(-1)) - 1;
+    81	      onChange(palette[colorObj.colorName][newShade]);
+    82	      setActiveColorPickerSection("shades");
+    83	      return true;
+    84	    }
+    85	  }
+    86
+    87	  if (["1", "2", "3", "4", "5"].includes(e.key)) {
+    88	    const c = customColors[Number(e.key) - 1];
+    89	    if (c) {
+    90	      onChange(customColors[Number(e.key) - 1]);
+    91	      setActiveColorPickerSection("custom");
+    92	      return true;
+    93	    }
+    94	  }
+    95
+    96	  if (colorPickerHotkeyBindings.includes(e.key)) {
+    97	    const index = colorPickerHotkeyBindings.indexOf(e.key);
+    98	    const paletteKey = Object.keys(palette)[index] as keyof ColorPalette;
+    99	    const paletteValue = palette[paletteKey];
+   100	    const r = Array.isArray(paletteValue)
+   101	      ? paletteValue[activeShade]
+   102	      : paletteValue;
+   103	    // hotkeys of excluded (hidden) or absent palette entries are dead, not
+   104	    // remapped — this keeps every other color on its usual key. Still
+   105	    // HANDLED: within the modal's keyboard scope the key is deliberately
+   106	    // inert, and reporting it unhandled would let it escape to global
+   107	    // shortcuts (`q` toggles the tool lock)
+   108	    if (r == null && excludedColors?.includes(r)) {
+   109	      return true;
+   110	    }
+   111	    onChange(r);
+   112	    setActiveColorPickerSection("baseColors");
+   113	    return true;
+   114	  }
+   115	  return false;
+   116	};
+   117
+   118	interface ColorPickerKeyNavHandlerProps {
+   119	  event: React.KeyboardEvent;
+   120	  activeColorPickerSection: ActiveColorPickerSectionAtomType;
+   121	  palette: ColorPaletteCustom;
+   122	  color: string | null;
+   123	  onChange: (color: string) => void;
+   124	  customColors: string[];
+   125	  setActiveColorPickerSection: (
+   126	    update: React.SetStateAction<ActiveColorPickerSectionAtomType>,
+   127	  ) => void;
+   128	  updateData: (formData?: any) => void;
+   129	  activeShade: number;
+   130	  onEyeDropperToggle: (force?: boolean) => void;
+   131	  onEscape: (event: React.KeyboardEvent | KeyboardEvent) => void;
+   132	  excludedColors?: readonly string[];
+   133	}
+   134
+   135	/**
+   136	 * @returns true if the event was handled
+   137	 */
+   138	export const colorPickerKeyNavHandler = ({
+   139	  event,
+   140	  activeColorPickerSection,
+   141	  palette,
+   142	  color,
+   143	  onChange,
+   144	  customColors,
+   145	  setActiveColorPickerSection,
+   146	  updateData,
+   147	  activeShade,
+   148	  onEyeDropperToggle,
+   149	  onEscape,
+   150	  excludedColors,
+   151	}: ColorPickerKeyNavHandlerProps): boolean => {
+   152	  if (event[KEYS.CTRL_OR_CMD]) {
+   153	    return false;
+   154	  }
+   155
+   156	  if (event.key === KEYS.ESCAPE) {
+   157	    onEscape(event);
+   158	    return true;
+   159	  }
+   160
+   161	  // checkt using `key` to ignore combos with Alt modifier
+   162	  if (event.key === KEYS.ALT) {
+   163	    onEyeDropperToggle(true);
+   164	    return true;
+   165	  }
+   166
+   167	  if (event.key === KEYS.I) {
+   168	    onEyeDropperToggle();
+   169	    return true;
+   170	  }
+   171
+   172	  const colorObj = getColorNameAndShadeFromColor({ color, palette });
+   173
+   174	  if (event.key === KEYS.TAB) {
+   175	    const sectionsMap: Record<
+   176	      NonNullable<ActiveColorPickerSectionAtomType>,
+   177	      boolean
+   178	    > = {
+   179	      custom: !!customColors.length,
+   180	      baseColors: true,
+   181	      shades: colorObj?.shade != null,
+   182	      hex: true,
+   183	    };
+   184
+   185	    const sections = Object.entries(sectionsMap).reduce((acc, [key, value]) => {
+   186	      if (value) {
+   187	        acc.push(key as ActiveColorPickerSectionAtomType);
+   188	      }
+   189	      return acc;
+   190	    }, [] as ActiveColorPickerSectionAtomType[]);
+   191
+   192	    const activeSectionIndex = sections.indexOf(activeColorPickerSection);
+   193	    const indexOffset = event.shiftKey ? -1 : 1;
+   194	    const nextSectionIndex =
+   195	      activeSectionIndex + indexOffset > sections.length - 1
+   196	        ? 0
+   197	        : activeSectionIndex + indexOffset < 0
+   198	        ? sections.length - 1
+   199	        : activeSectionIndex + indexOffset;
+   200
+   201	    const nextSection = sections[nextSectionIndex];
+   202
+   203	    if (nextSection) {
+   204	      setActiveColorPickerSection(nextSection);
+   205	    }
+   206
+   207	    if (nextSection === "custom") {
+   208	      onChange(customColors[0]);
+   209	    } else if (nextSection === "baseColors") {
+   210	      const baseColorName = (
+   211	        Object.entries(palette) as [string, ValueOf<ColorPalette>][]
+   212	      ).find(([name, shades]) => {
+   213	        if (Array.isArray(shades)) {
+   214	          return shades.includes(color);
+   215	        } else if (shades === color) {
+   216	          return name;
+   217	        }
+   218	        return null;
+   219	      });
+   220
+   221	      if (!baseColorName) {
+   222	        onChange(COLOR_PALETTE.black);
+   223	      }
+   224	    }
+   225
+   226	    event.preventDefault();
+   227	    event.stopPropagation();
+   228
+   229	    return true;
+   230	  }
+   231
+   232	  if (
+   233	    hotkeyHandler({
+   234	      e: event,
+   235	      colorObj,
+   236	      onChange,
+   237	      palette,
+   238	      customColors,
+   239	      setActiveColorPickerSection,
+   240	      activeShade,
+   241	      excludedColors,
+   242	    })
+   243	  ) {
+   244	    return true;
+   245	  }
+   246
+   247	  if (activeColorPickerSection === "shades") {
+   248	    if (colorObj) {
+   249	      const { shade } = colorObj;
+   250	      const newShade = arrowHandler(event.key, shade, COLORS_PER_ROW);
+   251
+   252	      if (newShade !== undefined) {
+   253	        onChange(palette[colorObj.colorName][newShade]);
+   254	        return true;
+   255	      }
+   256	    }
+   257	  }
+   258
+   259	  if (activeColorPickerSection === "baseColors") {
+   260	    if (colorObj) {
+   261	      const { colorName } = colorObj;
+   262	      const colorNames = Object.keys(palette) as (keyof ColorPalette)[];
+   263	      const indexOfColorName = colorNames.indexOf(colorName);
+   264
+   265	      let newColorIndex = arrowHandler(
+   266	        event.key,
+   267	        indexOfColorName,
+   268	        colorNames.length,
+   269	      );
+   270
+   271	      // step over excluded (hidden) palette entries, continuing in the
+   272	      // arrow's direction
+   273	      let guard = 0;
+   274	      while (newColorIndex !== undefined && guard++ < colorNames.length) {
+   275	        const value = palette[colorNames[newColorIndex]];
+   276	        const resolved = Array.isArray(value) ? value[activeShade] : value;
+   277	        if (!excludedColors?.includes(resolved)) {
+   278	          break;
+   279	        }
+   280	        newColorIndex = arrowHandler(
+   281	          event.key,
+   282	          newColorIndex,
+   283	          colorNames.length,
+   284	        );
+   285	      }
+   286
+   287	      if (newColorIndex !== undefined) {
+   288	        const newColorName = colorNames[newColorIndex];
+   289	        const newColorNameValue = palette[newColorName];
+   290
+   291	        onChange(
+   292	          Array.isArray(newColorNameValue)
+   293	            ? newColorNameValue[activeShade]
+   294	            : newColorNameValue,
+   295	        );
+   296	        return true;
+   297	      }
+   298	    }
+   299	  }
+   300
+   301	  if (activeColorPickerSection === "custom") {
+   302	    const indexOfColor = color != null ? customColors.indexOf(color) : 0;
+   303
+   304	    const newColorIndex = arrowHandler(
+   305	      event.key,
+   306	      indexOfColor,
+   307	      customColors.length,
+   308	    );
+   309
+   310	    if (newColorIndex !== undefined) {
+   311	      const newColor = customColors[newColorIndex];
+   312	      onChange(newColor);
+   313	      return true;
+   314	    }
+   315	  }
+   316
+   317	  return false;
+   318	};

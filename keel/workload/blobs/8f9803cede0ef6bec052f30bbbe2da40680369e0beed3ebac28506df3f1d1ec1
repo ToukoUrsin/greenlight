@@ -1,0 +1,41 @@
+1984:  it("esc unwinds nested group editing before deselecting", () => {
+1985-    const rectA = API.createElement({
+1986-      type: "rectangle",
+1987-      x: 0,
+1988-      y: 0,
+1989-      groupIds: ["inner", "outer"],
+1990-    });
+1991-    const rectB = API.createElement({
+1992-      type: "rectangle",
+1993-      x: 100,
+1994-      y: 0,
+1995-      groupIds: ["outer"],
+1996-    });
+1997-    const rectC = API.createElement({
+1998-      type: "rectangle",
+1999-      x: 200,
+2000-      y: 0,
+2001-      groupIds: ["inner", "outer"],
+2002-    });
+2003-
+2004-    API.setElements([rectA, rectB, rectC]);
+2005-
+2006-    mouse.select(rectA);
+2007-    assertSelectedElements(rectA, rectB, rectC);
+2008-    expect(h.state.editingGroupId).toBeNull();
+2009-
+2010-    mouse.doubleClickOn(rectA);
+2011-    assertSelectedElements(rectA, rectC);
+2012-    expect(h.state.editingGroupId).toBe("outer");
+2013-
+2014-    mouse.doubleClickOn(rectA);
+2015-    assertSelectedElements(rectA);
+2016-    expect(h.state.editingGroupId).toBe("inner");
+2017-
+2018-    Keyboard.keyPress(KEYS.ESCAPE);
+2019-    assertSelectedElements(rectA, rectC);
+2020-    expect(h.state.editingGroupId).toBe("outer");
+2021-
+2022-    Keyboard.keyPress(KEYS.ESCAPE);
+2023-    assertSelectedElements(rectA, rectB, rectC);
+2024-    expect(h.state.editingGroupId).toBeNull();

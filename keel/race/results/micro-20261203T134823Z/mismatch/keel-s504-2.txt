@@ -1,0 +1,193 @@
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+    "fix:other": "pnpm prettier --write",
+    "fix": "pnpm fix:other && pnpm fix:code",
+    "gen:google-fonts": "node scripts/buildGoogleFontsCatalog.mjs",
+    "locales-coverage": "node scripts/build-locales-coverage.js",
+    "locales-coverage:description": "node scripts/locales-coverage-description.js",
+    "prepare": "husky install",
+    "prettier": "prettier \"**/*.{css,scss,json,md,html,yml}\" --ignore-path=.eslintignore",
+    "release": "node scripts/release.js",
+    "release:test": "node scripts/release.js --tag=test",
+    "release:next": "node scripts/release.js --tag=next",
+    "release:latest": "node scripts/release.js --tag=latest",
+    "rm:build": "rimraf --glob excalidraw-app/build excalidraw-app/dist excalidraw-app/dev-dist packages/*/dist packages/*/build examples/*/build examples/*/dist"
+  }
+}
+# Guidelines
+
+- For new DOM/browser API usage, use `app.ownerDocument` and `app.ownerWindow` instead of globals; without `app`, derive them from the mounted node's `ownerDocument` and its `defaultView`.
+- When overriding properties of an existing type, prefer `Merge<Base, Overrides>` from `@excalidraw/common/utility-types` over `Omit<Base, keyof Overrides> & Overrides`.
+
+# Crowdin (translations)
+
+Crowdin is the source of truth for `packages/excalidraw/locales/*.json` (except `en.json`). The GitHub integration reads `en.json` from `master` (Crowdin branch `master`, hence `-b master` on every CLI command) and pushes translations to `l10n_master`; edits committed straight to locale files are overwritten on its next sync.
+
+Workflow for changing translations:
+
+1. Check out `l10n_master` and pull. Older locale files would be imported as extra translations and can override translators' newer fixes.
+2. Edit the locale JSON files; keep `{{placeholders}}` and tags intact.
+3. Upload each edited language: `crowdin upload translations -b master -l <lang> --import-eq-suggestions --preserve-hierarchy`.
+   - `--preserve-hierarchy` is required: without it the CLI looks for `en.json` at the root of the Crowdin branch and fails ("Source file … does not exist"), even though `--dryrun` passes.
+   - `-l` takes one language (repeated flags keep only the last); without it, every language is uploaded.
+   - `--import-eq-suggestions` keeps translations identical to the English source (key names like `Ctrl`, `Tab`, product names); otherwise Crowdin skips them as untranslated.
+   - Uploads land as unapproved suggestions. A string with an approved translation keeps exporting the approved one, so changing an approved translation also needs an approval (Crowdin editor, or the API: add the translation, then `POST /approvals`).
+4. Sync back: `crowdin download -b master` in the same checkout. The output matches the integration's files byte for byte, so its next sync finds nothing to push.
+5. Check `git diff`: the edited files should match your edits exactly (a mismatch means Crowdin still exports another translation). Commit and push to `l10n_master`; CI recomputes `percentages.json`.
+    3884|
+    3885|       const resized = h.elements[0] as ExcalidrawTextElement;
+    3886|       expect(resized.autoResize).toBe(false);
+       |                                  ^
+    3887|       expect(resized.width).toBeCloseTo(width - 80);
+    3888|       expect(resized.height).toBeGreaterThan(height);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/49]⎯
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > autoResize handle > snaps the dragged side of a text being edited to other elements
+AssertionError: expected 200 to be 300 // Object.is equality
+
+- Expected
++ Received
+
+- 300
++ 200
+
+ ❯ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx:3931:35
+    3929|       // 3px short of the rectangle's left edge
+    3930|       mouse.moveTo(307, y);
+    3931|       expect(text.x + text.width).toBe(300);
+       |                                   ^
+    3932|       // the guide line follows the snapped side
+    3933|       mouse.moveTo(306, y);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/49]⎯
+
+ FAIL  packages/math/tests/curve.test.ts > Math curve > line segment intersection > points are found when curve is sliced at 3 points
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ setupTests.ts:31:30
+     29|     const pass = expected.every(
+     30|       (point, idx) =>
+     31|         Math.abs(received[idx][0] - point[0]) < COMPARE &&
+       |                              ^
+     32|         Math.abs(received[idx][1] - point[1]) < COMPARE,
+     33|     );
+ ❯ Object.toCloselyEqualPoints setupTests.ts:29:27
+ ❯ packages/math/tests/curve.test.ts:50:47
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/49]⎯
+
+ FAIL  packages/math/tests/curve.test.ts > Math curve > line segment intersection > can be detected where the determinant is overly precise
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ setupTests.ts:31:30
+     29|     const pass = expected.every(
+     30|       (point, idx) =>
+     31|         Math.abs(received[idx][0] - point[0]) < COMPARE &&
+       |                              ^
+     32|         Math.abs(received[idx][1] - point[1]) < COMPARE,
+     33|     );
+ ❯ Object.toCloselyEqualPoints setupTests.ts:29:27
+ ❯ packages/math/tests/curve.test.ts:68:47
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/49]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Element being dragged must exist in the scene
+ ❯ Proxy.invariant packages/common/src/utils.ts:857:11
+    855| export function invariant(condition: any, message: string): asserts co…
+    856|   if (!condition) {
+    857|     throw new Error(message);
+       |           ^
+    858|   }
+    859| }
+ ❯ LinearElementEditor.handlePointDragging packages/element/src/linearElementEditor.ts:529:5
+ ❯ packages/excalidraw/components/App.tsx:9215:48
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ packages/excalidraw/reactUtils.ts:32:7
+ ❯ ret packages/excalidraw/tests/helpers/mocks.ts:17:5
+ ❯ callTheUserObjectsOperation node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30
+ ❯ innerInvokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25
+ ❯ invokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3
+ ❯ HTMLCanvasElementImpl._dispatch node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9
+
+This error originated in "packages/excalidraw/tests/element/elbowArrow.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "moves the click-to-place preview inside when Alt is pressed without moving". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Element being dragged must exist in the scene
+ ❯ Proxy.invariant packages/common/src/utils.ts:857:11
+    855| export function invariant(condition: any, message: string): asserts co…
+    856|   if (!condition) {
+    857|     throw new Error(message);
+       |           ^
+    858|   }
+    859| }
+ ❯ LinearElementEditor.handlePointDragging packages/element/src/linearElementEditor.ts:529:5
+ ❯ packages/excalidraw/components/App.tsx:9215:48
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ packages/excalidraw/reactUtils.ts:32:7
+ ❯ ret packages/excalidraw/tests/helpers/mocks.ts:17:5
+ ❯ callTheUserObjectsOperation node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30
+ ❯ innerInvokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25
+ ❯ invokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3
+ ❯ HTMLCanvasElementImpl._dispatch node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9
+
+This error originated in "packages/excalidraw/tests/element/elbowArrow.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "moves the click-to-place preview inside when Alt is pressed without moving". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Arrow element should exist if selectedLinearElement is set
+ ❯ Proxy.invariant packages/common/src/utils.ts:857:11
+    855| export function invariant(condition: any, message: string): asserts co…
+    856|   if (!condition) {
+    857|     throw new Error(message);
+       |           ^
+    858|   }
+    859| }
+ ❯ Object.perform packages/excalidraw/actions/actionFinalize.tsx:77:7
+ ❯ ActionManager.executeAction packages/excalidraw/actions/manager.tsx:176:25
+ ❯ packages/excalidraw/components/App.tsx:9791:32
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ packages/excalidraw/reactUtils.ts:16:5
+ ❯ callTheUserObjectsOperation node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30
+ ❯ innerInvokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25
+ ❯ invokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3
+ ❯ HTMLCanvasElementImpl._dispatch node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9
+
+This error originated in "packages/excalidraw/tests/element/elbowArrow.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "moves the click-to-place preview inside when Alt is pressed without moving". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+  Snapshots  2 failed
+             4 obsolete
+             ↳ packages/element/src/__tests__/transform.test.ts
+               · Test Transform > Test arrow bindings > should bind arrows to existing shapes when start / end provided with ids 5
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] number of elements 1
+               · regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] redo stack 1
+               · regression tests > given selected element A with lower z-index than unselected element B and given B is partially over A when clicking intersection between A and B B should be selected on pointer up > [end of test] undo stack 1
+
+ Test Files  17 failed | 144 passed (161)
+      Tests  48 failed | 2922 passed | 47 skipped | 1 todo (3018)
+     Errors  3 errors

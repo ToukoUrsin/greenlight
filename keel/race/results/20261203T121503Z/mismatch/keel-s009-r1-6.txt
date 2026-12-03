@@ -1,0 +1,46 @@
+    if (
+      "launchQueue" in this.ownerWindow &&
+      "LaunchParams" in this.ownerWindow
+    ) {
+      (this.ownerWindow as any).launchQueue.setConsumer(
+        async (launchParams: { files: any[] }) => {
+          if (!launchParams.files.length) {
+            return;
+          }
+          const fileHandle = launchParams.files[0];
+          const blob: Blob = await fileHandle.getFile();
+          this.loadFileToCanvas(
+            new File([blob], blob.name || "", { type: blob.type }),
+            fileHandle,
+          );
+        },
+      );
+    }
+---
+      });
+    }
+  };
+
+  private getFormFactor = (editorWidth: number, editorHeight: number) => {
+    return (
+      this.props.UIOptions.getFormFactor?.(editorWidth, editorHeight) ??
+      getFormFactor(editorWidth, editorHeight)
+    );
+  };
+
+  public refreshEditorInterface = () => {
+    const container = this.excalidrawContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const { width: editorWidth, height: editorHeight } =
+      container.getBoundingClientRect();
+
+    const storedDesktopUIMode = loadDesktopUIModePreference();
+---
+total 1344
+drwxr-xr-x 1 user user   4096 Dec  3 09:48 .
+drwxr-xr-x 1 user user   4096 Dec  3 09:48 ..
+-rw-r--r-- 1 user user   5618 Dec  3 09:48 actionStyles.test.tsx
+-rw-r--r-- 1 user user   4791 Dec  3 09:48 animation.test.ts

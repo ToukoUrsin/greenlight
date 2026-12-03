@@ -1,0 +1,39 @@
+packages/excalidraw/components/App.tsx:9128:          this.arrowText.maybeDragLabel(
+packages/excalidraw/components/App.arrowText.ts:200:  maybeDragLabel(
+FILE packages/excalidraw/components/App.arrowText.ts
+200:  maybeDragLabel(
+201-    linearElementEditor: LinearElementEditor,
+202-    pointerDownState: PointerDownState,
+203-    pointerCoords: { x: number; y: number },
+204-  ): boolean {
+205-    if (!pointerDownState.hit.arrowLabel) {
+206-      return true;
+207-    }
+208-
+209-    this.app.cursor.set(CURSOR_TYPE.GRABBING);
+210-
+211-    if (
+212-      linearElementEditor.isDragging ||
+213-      pointDistance(
+214-        pointFrom(pointerDownState.origin.x, pointerDownState.origin.y),
+215-        pointFrom(pointerCoords.x, pointerCoords.y),
+216-      ) >=
+217-        DRAGGING_THRESHOLD / this.app.state.zoom.value
+218-    ) {
+219-      const updatedEditor = LinearElementEditor.handleBoundTextDragging(
+220-        linearElementEditor,
+221-        this.app.scene,
+222-        pointerCoords.x,
+223-        pointerCoords.y,
+224-      );
+225-      if (updatedEditor) {
+226-        pointerDownState.drag.hasOccurred = true;
+227-        this.app.setState({
+228-          selectedLinearElement: updatedEditor,
+229-        });
+230-      }
+231-    }
+232-
+233-    return true;
+234-  }
+235-}

@@ -1,0 +1,147 @@
+  "scripts": {
+    "build:app:docker": "pnpm --dir excalidraw-app build:app:docker",
+    "build:app": "pnpm --dir excalidraw-app build:app",
+    "build:common": "pnpm --dir packages/common build:esm",
+    "build:element": "pnpm --dir packages/element build:esm",
+    "build:history": "pnpm --dir packages/history build:esm",
+    "build:excalidraw": "pnpm --dir packages/excalidraw build:esm",
+    "build:math": "pnpm --dir packages/math build:esm",
+    "build:fractional-indexing": "pnpm --dir packages/fractional-indexing build:esm",
+    "build:laser-pointer": "pnpm --dir packages/laser-pointer build:esm",
+    "build:packages": "pnpm build:common && pnpm build:fractional-indexing && pnpm build:laser-pointer && pnpm build:math && pnpm build:element && pnpm build:history && pnpm build:excalidraw",
+    "build:version": "pnpm --dir excalidraw-app build:version",
+    "stats:bundle": "pnpm --dir excalidraw-app exec cross-env VITE_APP_ENABLE_TRACKING=true vite build --config ..<ROOT>/scripts/stats/vite.config.mts",
+    "stats:perf": "node .<ROOT>/scripts/stats/perf.mjs",
+    "stats:compare": "node .<ROOT>/scripts/stats/perf.mjs --compare",
+    "build": "pnpm --dir excalidraw-app build",
+    "build:preview": "pnpm --dir excalidraw-app build:preview",
+    "start": "pnpm --dir excalidraw-app start",
+    "start:production": "pnpm --dir excalidraw-app start:production",
+    "start:example": "pnpm build:packages && pnpm --dir examples/with-script-in-browser start",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix:code": "pnpm test:code --fix",
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:647:37
+    645|     updatePath(startPoint, points);
+    646|     const selectedElements = getSelectedElements(h.elements, h.state);
+    647|     expect(selectedElements.length).toBe(3);
+       |                                     ^
+    648|     expect(selectedElements.filter((e) => e.type === "arrow").length).…
+    649|     expect(selectedElements.filter((e) => e.type === "rectangle").leng…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests > Intersects some and encloses some
+AssertionError: expected 1 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 1
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:870:37
+    868|
+    869|     const selectedElements = getSelectedElements(h.elements, h.state);
+    870|     expect(selectedElements.length).toBe(4);
+       |                                     ^
+    871|     expect(selectedElements.filter((e) => e.type === "line").length).t…
+    872|     expect(selectedElements.filter((e) => e.type === "ellipse").length…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects intersected elements as well in 'overlap' mode
+AssertionError: expected [ 'enclosed' ] to deeply equal [ 'crossed', 'enclosed' ]
+
+- Expected
++ Received
+
+  [
+-   "crossed",
+    "enclosed",
+  ]
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:1924:29
+    1922|       drawLasso(LASSO);
+    1923|
+    1924|       expect(selectedIds()).toEqual(["crossed", "enclosed"]);
+       |                             ^
+    1925|     });
+    1926|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group once all its members are enclosed
+AssertionError: expected [] to deeply equal [ 'member1', 'member2' ]
+
+- Expected
++ Received
+
+- [
+-   "member1",
+-   "member2",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2089:29
+    2087|       );
+    2088|
+    2089|       expect(selectedIds()).toEqual(["member1", "member2"]);
+       |                             ^
+    2090|     });
+    2091|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed
+AssertionError: expected [] to deeply equal [ 'overflowing' ]
+
+- Expected
++ Received
+
+- [
+-   "overflowing",
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/lasso.test.tsx:2134:27
+    2132|     drawLasso(LASSO);
+    2133|
+    2134|     expect(selectedIds()).toEqual(["overflowing"]);
+       |                           ^
+    2135|   });
+    2136|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  packages/excalidraw/tests/selection.test.tsx > lasso reselection > should allow ctrl+alt lasso reselection when starting inside the active common bounds
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:216:37
+    214|     .flat()
+    215|     .map((item) => (typeof item === "string" ? item : item.id));
+    216|   expect(selectedElementIds.length).toBe(ids.length);
+       |                                     ^
+    217|   expect(selectedElementIds).toEqual(expect.arrayContaining(ids));
+    218| };
+ ❯ packages/excalidraw/tests/selection.test.tsx:205:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+ Test Files  2 failed | 159 passed (161)
+      Tests  7 failed | 2963 passed | 47 skipped | 1 todo (3018)

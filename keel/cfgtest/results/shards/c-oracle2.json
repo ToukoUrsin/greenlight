@@ -1,0 +1,77 @@
+{
+ "at": "2026-12-03T14:11:24Z",
+ "host": "box-node-e46c7156bb0f9818",
+ "cores": 8,
+ "rows": [
+  {
+   "id": "t-020-cfg-env-node",
+   "tool": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "config_hash": "b28c89b6bf7a",
+   "config_inert": [],
+   "first": {
+    "s": 1.39,
+    "how": "cold",
+    "config_call": "first (start-up)",
+    "cold_s": 1.33,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": false,
+    "diff": "stderr: --- cold\n+++ keel\n@@ -34,2 +34,12 @@\n-This error originated in \"packages/math/tests/curve.test.ts\" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.\n-The latest test that might've caused the error is \"packages/math/tests/curve.test.ts\". It might mean one of the following:\n+This error originated in \"packages/math/tests/line.test.ts\" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.\n+The latest test that might've caused the error is \"packages/math/tests/line.test.ts\". It might mean one of the following:\n+- The error was thrown, while Vitest was running this test.\n+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.\n+\n+\u23af\u23af\u23af\u23af Unhandled Rejection \u23af\u23af\u23af\u23af\u23af\n+ReferenceError: window is not defined\n+ \u276f importMockWindow node_modules<ROOT>/node_mo",
+    "out_tail": "m\u001b[22m\n\u001b[2m   Start at \u001b[22m 14:11:14\n\u001b[2m   Duration \u001b[22m 688ms\u001b[2m (transform 70ms, setup 0ms, collect 0ms, tests 0ms, environment 1ms, prepare 493ms)\u001b[22m\n\n",
+    "cold_vs_cold_equal": false,
+    "verdict_equal": true
+   },
+   "process_state": "refused: config process answer != cold answer on the first call (npx vitest run packages/math)",
+   "warm_after_first_call_s": 0.0,
+   "second": {
+    "s": 0.0,
+    "served": "declined -> keeld runs the real command cold",
+    "reason": "{'error': 'declined: config hash b28c89b6bf7a: config process answer != cold answer on the first call (npx vitest run packages/math)'}",
+    "cold_s": 1.02
+   }
+  },
+  {
+   "id": "t-021-cfg-setup-missing",
+   "tool": "test",
+   "cls": "config",
+   "cmd": "npx vitest run packages/math",
+   "config_files": [
+    "vitest.config.mts"
+   ],
+   "edit2": [
+    "packages/math/src/range.ts"
+   ],
+   "config_hash": "f76ab193818c",
+   "config_inert": [],
+   "first": {
+    "s": 1.34,
+    "how": "cold",
+    "config_call": "first (start-up)",
+    "cold_s": 1.33,
+    "exit": 1,
+    "cold_exit": 1,
+    "equal": false,
+    "diff": "stderr: --- cold\n+++ keel\n@@ -4 +3,0 @@\n- FAIL  packages/math/tests/ellipse.test.ts [ packages/math/tests/ellipse.test.ts ]\n@@ -6,2 +4,0 @@\n- FAIL  packages/math/tests/pca.test.ts [ packages/math/tests/pca.test.ts ]\n- FAIL  packages/math/tests/point.test.ts [ packages/math/tests/point.test.ts ]\n@@ -10 +6,0 @@\n- FAIL  packages/math/tests/vector.test.ts [ packages/math/tests/vector.test.ts ]\n@@ -16 +12,2 @@\n- FAIL  packages/math/tests/polygon.test.ts [ packages/math/tests/polygon.test.ts ]\n+ FAIL  packages/math/tests/ellipse.test.ts [ packages/math/tests/ellipse.test.ts ]\n+ FAIL  packages/math/tests/pca.test.ts [ packages/math/tests/pca.test.ts ]\n@@ -21,0 +19,8 @@",
+    "out_tail": "[22m\n\u001b[2m   Start at \u001b[22m 14:11:19\n\u001b[2m   Duration \u001b[22m 902ms\u001b[2m (transform 19ms, setup 0ms, collect 0ms, tests 0ms, environment 2.84s, prepare 463ms)\u001b[22m\n\n",
+    "cold_vs_cold_equal": false,
+    "verdict_equal": true
+   },
+   "process_state": "refused: config process answer != cold answer on the first call (npx vitest run packages/math)",
+   "warm_after_first_call_s": 0.0,
+   "second": {
+    "s": 0.0,
+    "served": "declined -> keeld runs the real command cold",
+    "reason": "{'error': 'declined: config hash f76ab193818c: config process answer != cold answer on the first call (npx vitest run packages/math)'}",
+    "cold_s": 1.15
+   }
+  }
+ ]
+}

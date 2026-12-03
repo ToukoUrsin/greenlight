@@ -1,0 +1,139 @@
+     → still loading
+   ✓ convert element type > Escape only closes the popup, keeping the selection and not editing
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ❯ packages/excalidraw/tests/App.test.tsx (1 test | 1 failed) <D>
+   × Test <App/> > should show error modal when using brave and measureText API is not working <D>
+     → Snapshot `Test <App/> > should show error modal when using brave and measureText API is not working 1` mismatched
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 25 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  excalidraw-app/tests/collab.test.tsx > collaboration > should emit two ephemeral increments even though updates get batched
+
+ FAIL  packages/excalidraw/actions/actionProperties.test.tsx > element locking > properties when tool selected > should show active background top picks
+
+ FAIL  packages/excalidraw/components/DefaultSidebar.test.tsx > DefaultSidebar > when `docked={undefined}` & `onDock={undefined}`, should allow docking
+
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > list > loading more > points at the search once a provider able to search has no more to load
+
+ FAIL  packages/excalidraw/tests/App.test.tsx > Test <App/> > should show error modal when using brave and measureText API is not working
+Error: Snapshot `Test <App/> > should show error modal when using brave and measureText API is not working 1` mismatched
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+    data-testid="brave-measure-text-error"
+  >
+    <p>
+      Looks like you are using Brave browser with the
+      <span
+-       style="font-weight: 600;"
++       style="font-weight: 1200;"
+      >
+        Aggressively Block Fingerprinting
+      </span>
+       setting enabled.
+    </p>
+
+ ❯ packages/excalidraw/tests/App.test.tsx:44:7
+     42|         "brave-measure-text-error",
+     43|       ),
+     44|     ).toMatchSnapshot();
+       |       ^
+     45|   });
+     46| });
+
+ FAIL  packages/excalidraw/tests/MermaidToExcalidraw.test.tsx > Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid
+Error: Snapshot `Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1` mismatched
+
+Expected: ""<div class="Modal Dialog ttd-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="Modal__background"></div><div class="Modal__content" style="--max-width: 1520px;" tabindex="0"><div class="Island"><div class="Dialog__content"><div dir="ltr" data-orientation="horizontal" class="ttd-dialog-tabs-root"><p class="dialog-mermaid-title">Mermaid to Excalidraw</p><div data-state="active" data-orientation="horizontal" role="tabpanel" aria-labelledby="radix-:r6:-trigger-mermaid" id="radix-:r6:-content-mermaid" tabindex="0" class="ttd-dialog-content"><div class="ttd-dialog-desc"><a href="https://mermaid.js.org/syntax/flowchart.html" target="_blank" rel="noreferrer">Flowcharts</a>, <a href="https://mermaid.js.org/syntax/sequenceDiagram.html" target="_blank" rel="noreferrer">Sequence</a>, <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank" rel="noreferrer">Class</a>, <a href="https://mermaid.js.org/syntax/stateDiagram.html" target="_blank" rel="noreferrer">State</a> and <a href="https://mermaid.js.org/syntax/entityRelationshipDiagram.html" target="_blank" rel="noreferrer">Entity Relationship</a> diagrams, <a href="https://mermaid.js.org/syntax/gantt.html" target="_blank" rel="noreferrer">Gantt charts</a>, <a href="https://mermaid.js.org/syntax/quadrantChart.html" target="_blank" rel="noreferrer">Quadrant charts</a> and <a href="https://mermaid.js.org/syntax/timeline.html" target="_blank" rel="noreferrer">Timelines</a> are converted to Excalidraw elements. Other types are inserted as an image.</div><div class="ttd-dialog-panels"><div class="ttd-dialog-panel"><div class="ttd-dialog-panel-button-container invisible" style="justify-content: flex-start;"></div></div><div class="ttd-dialog-panel"><div class="ttd-dialog-output-wrapper "><div class="ttd-dialog-output-canvas-container"><div class="ttd-dialog-output-canvas-content"><canvas width="90" height="158" dir="ltr"></canvas></div></div></div><div class="ttd-dialog-panel-button-container" style="justify-content: flex-start;"><button type="button" class="excalidraw-button ttd-dialog-panel-button"><div class="">Insert<span><svg aria-hidden="true" focusable="false" role="img" viewBox="0 0 20 20" class="" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.25"><path d="M4.16602 10H15.8327"></path><path d="M12.5 13.3333L15.8333 10"></path><path d="M12.5 6.66666L15.8333 9.99999"></path></g></svg></span></div></button><div class="ttd-dialog-submit-shortcut"><div class="ttd-dialog-submit-shortcut__key">Ctrl</div><div class="ttd-dialog-submit-shortcut__key">Enter</div></div></div></div></div></div></div></div></div></div></div>""
+Received: ""<div class="Modal Dialog ttd-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="Modal__background"></div><div class="Modal__content" style="--max-width: 1520px;" tabindex="0"><div class="Island"><div class="Dialog__content"><div dir="ltr" data-orientation="horizontal" class="ttd-dialog-tabs-root"><p class="dialog-mermaid-title">Mermaid to Excalidraw</p><div data-state="active" data-orientation="horizontal" role="tabpanel" aria-labelledby="radix-:r6:-trigger-mermaid" id="radix-:r6:-content-mermaid" tabindex="0" class="ttd-dialog-content"><div class="ttd-dialog-desc"><a href="https://mermaid.js.org/syntax/flowchart.html" target="_blank" rel="noreferrer">Flowcharts</a>, <a href="https://mermaid.js.org/syntax/sequenceDiagram.html" target="_blank" rel="noreferrer">Sequence</a>, <a href="https://mermaid.js.org/syntax/classDiagram.html" target="_blank" rel="noreferrer">Class</a>, <a href="https://mermaid.js.org/syntax/stateDiagram.html" target="_blank" rel="noreferrer">State</a> and <a href="https://mermaid.js.org/syntax/entityRelationshipDiagram.html" target="_blank" rel="noreferrer">Entity Relationship</a> diagrams, <a href="https://mermaid.js.org/syntax/gantt.html" target="_blank" rel="noreferrer">Gantt charts</a>, <a href="https://mermaid.js.org/syntax/quadrantChart.html" target="_blank" rel="noreferrer">Quadrant charts</a> and <a href="https://mermaid.js.org/syntax/timeline.html" target="_blank" rel="noreferrer">Timelines</a> are converted to Excalidraw elements. Other types are inserted as an image.</div><div class="ttd-dialog-panels"><div class="ttd-dialog-panel"><div class="ttd-dialog-input ttd-dialog-input--loading"><div class="Spinner "><svg viewBox="0 0 100 100" style="width: 1em; height: 1em; --spinner-delay: 0;"><circle cx="50" cy="50" r="46" stroke-width="8" fill="none" stroke-miterlimit="10"></circle></svg></div></div><div class="ttd-dialog-panel-button-container invisible" style="justify-content: flex-start;"></div></div><div class="ttd-dialog-panel"><div class="ttd-dialog-output-wrapper "><div class="ttd-dialog-output-canvas-container"><div class="ttd-dialog-output-canvas-content"><canvas width="90" height="158" dir="ltr"></canvas></div></div></div><div class="ttd-dialog-panel-button-container" style="justify-content: flex-start;"><button type="button" class="excalidraw-button ttd-dialog-panel-button"><div class="">Insert<span><svg aria-hidden="true" focusable="false" role="img" viewBox="0 0 20 20" class="" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.25"><path d="M4.16602 10H15.8327"></path><path d="M12.5 13.3333L15.8333 10"></path><path d="M12.5 6.66666L15.8333 9.99999"></path></g></svg></span></div></button><div class="ttd-dialog-submit-shortcut"><div class="ttd-dialog-submit-shortcut__key">Ctrl</div><div class="ttd-dialog-submit-shortcut__key">Enter</div></div></div></div></div></div></div></div></div></div></div>""
+
+ ❯ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:133:45
+    131|     const dialog = document.querySelector(".ttd-dialog")!;
+    132|     await waitFor(() => expect(dialog.querySelector("canvas")).not.toB…
+    133|     expect(normalizeDialogSnapshot(dialog)).toMatchSnapshot();
+       |                                             ^
+    134|     // flowchart edges as elbow arrows
+    135|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+  Snapshots  2 failed
+
+ FAIL  packages/excalidraw/tests/appState.test.tsx > appState > drag&drop file doesn't reset non-persisted appState
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > placement strategy > 'arrow pointing up binds the text\'s b…'
+
+ FAIL  packages/excalidraw/tests/clipboard.test.tsx > paste routing > should open the charts dialog for a pasted spreadsheet
+
+ FAIL  packages/excalidraw/tests/convertElementType.test.tsx > convert element type > recalculates roundness type when switching between generic shapes
+
+ FAIL  packages/excalidraw/tests/element/distribute.test.tsx > distributing > should distribute selected elements horizontally
+
+ FAIL  packages/excalidraw/tests/element/duplicate.test.tsx > duplicating list items > advances the marker of "(iv) foo"
+
+ FAIL  packages/excalidraw/tests/elementLocking.test.tsx > element locking > click-selecting a locked element is disabled
+
+ FAIL  packages/excalidraw/tests/eyeDropper.test.tsx > eye dropper > keeps the color preview within the editor container
+
+ FAIL  packages/excalidraw/tests/fitToContent.test.tsx > scale-down > should zoom to fit the selected element
+
+ FAIL  packages/excalidraw/tests/image.test.tsx > image insertion > should eventually initialize all dropped images
+
+ FAIL  packages/excalidraw/tests/multiPointCreate.test.tsx > remove shape in non linear elements > rectangle
+
+ FAIL  packages/excalidraw/tests/pan.test.tsx > secondary-button pan > pans past five pixels with no context menu (viewModeEnabled=false)
+
+ FAIL  packages/excalidraw/tests/renderEnvironmentLabels.test.tsx > bound labels re-measured with the host's render environment > when dragging a bound shape
+
+ FAIL  packages/excalidraw/tests/tool.test.tsx > setActiveTool() > should expose setActiveTool on package API
+
+ FAIL  packages/excalidraw/tests/toolDrag.test.tsx > dragging a tool out of the toolbar > previews while dragging without touching the scene, and drops one note
+
+ FAIL  packages/excalidraw/tests/viewMode.test.tsx > view mode > after switching to view mode – cursor type should be pointer
+
+ FAIL  packages/excalidraw/tests/wheel.test.tsx > wheel navigation > pans on plain wheel, horizontally with shift, and zooms on ctrl/cmd+wheel
+
+ FAIL  packages/excalidraw/tests/wrap.test.tsx > wrap (w) > binds a text to the selected container
+
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx > text editor & the world outside it > keeps the edit when the window loses focus
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ Test Files  25 failed | 136 passed (161)
+      Tests  25 failed | 2945 passed | 47 skipped | 1 todo (3018)

@@ -1,0 +1,95 @@
+{
+ "run": "pair6",
+ "ticket": "m016+m521+m063",
+ "fresh": true,
+ "model": "haiku",
+ "plain_done": true,
+ "keel_done": true,
+ "time_plain": 620.6,
+ "time_keel": 79.8,
+ "solved_plain": true,
+ "solved_keel": true,
+ "calls": {
+  "plain": 7,
+  "keel": 13
+ },
+ "checks": {
+  "plain": 3,
+  "keel": 3
+ },
+ "tool_wait": {
+  "plain": 581.7,
+  "keel": 35.6
+ },
+ "machine_seconds": {
+  "plain": 620.6,
+  "keel_whole": 79.8,
+  "keel_in_use": 31.4
+ },
+ "cost_plain": 0.006206,
+ "cost_keel_whole": 0.001596,
+ "cost_keel_per_use": 0.000627,
+ "per_1000": {
+  "plain": 6.21,
+  "keel_whole": 1.6,
+  "keel_per_use": 0.63
+ },
+ "keel_by_how": {
+  "cold": 10,
+  "warm-proc": 3
+ },
+ "plain_by_how": {
+  "cold": 7
+ },
+ "price_per_h": {
+  "small": 0.018,
+  "default": 0.036,
+  "large": 0.072,
+  "xlarge": 0.2
+ },
+ "machines": {
+  "plain": "default",
+  "keel": "large"
+ },
+ "written": 1796310748.7522063,
+ "notes": [
+  "ticket m016+m521+m063 had never been served by live-keel (no memo entry, no session): the first-time number, n=1",
+  "keel check lines (typecheck + lint + full suite in one typed line): 18.6 s, 7.3 s, 2.6 s; plain: 174 s, 195 s, 212 s",
+  "same build as pair5: keeld (memo 13:53 build) + shim deploy, thin keel-run; live-keel was not redeployed",
+  "recorded through the stage path: bash live/demo.sh --fresh in an attached 200x52 terminal, started with ENTER"
+ ],
+ "calls_keel": [
+  {
+   "cmd": "grep -rn \"distributeLibraryItemsOnSquareGrid\" --include=*.ts --include=*.tsx . | grep -v node_modules | head -20; echo ---; grep -n '\"test' package.json",
+   "how": "cold",
+   "wait_s": 3.1
+  },
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"; pnpm test:code 2>&1 | tail -30; echo \"LINT_EXIT=${PIPESTATUS[0]}\"; pnpm test:app --",
+   "how": "warm-proc",
+   "wait_s": 18.6
+  },
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"; pnpm test:code 2>&1 | tail -30; echo \"LINT_EXIT=${PIPESTATUS[0]}\"; pnpm test:app --",
+   "how": "warm-proc",
+   "wait_s": 7.3
+  }
+ ],
+ "calls_plain": [
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"; pnpm test:code 2>&1 | tail -20; echo \"LINT_EXIT=${PIPESTATUS[0]}\"; pnpm test:app --",
+   "how": "cold",
+   "wait_s": 174.1
+  },
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"; pnpm test:code 2>&1 | tail -20; echo \"LINT_EXIT=${PIPESTATUS[0]}\"; pnpm test:app --",
+   "how": "cold",
+   "wait_s": 194.6
+  },
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"; pnpm test:code 2>&1 | tail -20; echo \"LINT_EXIT=${PIPESTATUS[0]}\"; pnpm test:app --",
+   "how": "cold",
+   "wait_s": 211.9
+  }
+ ]
+}

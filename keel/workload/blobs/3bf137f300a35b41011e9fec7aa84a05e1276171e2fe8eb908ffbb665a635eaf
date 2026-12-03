@@ -1,0 +1,51 @@
+435:  editorInterfaceContextInitialValue,
+534:  editorInterface: EditorInterface = editorInterfaceContextInitialValue;
+536:    editorInterfaceContextInitialValue,
+765:      getEditorInterface: () => this.editorInterface,
+828:    this.stylesPanelMode = deriveStylesPanelMode(this.editorInterface);
+2348:            "excalidraw--mobile": this.editorInterface.formFactor === "phone",
+2361:              this.editorInterface.formFactor === "phone" &&
+2403:                <EditorInterfaceContext.Provider value={this.editorInterface}>
+2668:                            editorInterface={this.editorInterface}
+2685:                            this.editorInterface.formFactor === "phone" && (
+3597:          this.editorInterface.formFactor === "phone" ? "lasso" : "selection",
+3709:    const nextEditorInterface = updateObject(this.editorInterface, {
+3710:      desktopUIMode: storedDesktopUIMode ?? this.editorInterface.desktopUIMode,
+3717:    this.editorInterface = nextEditorInterface;
+3747:    this.editorInterface = updateObject(this.editorInterface, {
+3750:    this.reconcileStylesPanelMode(this.editorInterface);
+4642:          this.editorInterface.canFitSidebar &&
+4722:          this.editorInterface.formFactor === "phone" ? "mobile" : "desktop"
+5291:                this.editorInterface.formFactor === "phone"
+6081:      hasBoundingBox([element], this.state, this.editorInterface)
+6447:          this.editorInterface.formFactor === "phone",
+6481:      this.editorInterface.formFactor === "phone",
+6492:      this.editorInterface.formFactor === "phone",
+6557:    if (this.editorInterface.isTouchScreen) {
+7653:      !this.editorInterface.isTouchScreen &&
+7656:      this.editorInterface = updateObject(this.editorInterface, {
+7815:          this.editorInterface.formFactor === "desktop";
+7820:        this.editorInterface.formFactor !== "desktop" &&
+9761:          if (this.editorInterface.isTouchScreen) {
+11265:      this.editorInterface.formFactor === "desktop"
+      viewModeEnabled: this.isInteractionEnabled(props)
+        ? viewModeEnabled
+        : true,
+      activeTool: forcedActiveTool ?? defaultAppState.activeTool,
+      zenModeEnabled,
+      objectsSnapModeEnabled,
+      gridModeEnabled: gridModeEnabled ?? defaultAppState.gridModeEnabled,
+      name,
+      width: this.ownerWindow.innerWidth,
+      height: this.ownerWindow.innerHeight,
+    };
+
+    this.refreshEditorInterface();
+    this.stylesPanelMode = deriveStylesPanelMode(this.editorInterface);
+
+    this.id = nanoid();
+    this.library = new Library(this);
+    this.actionManager = new ActionManager(
+      this.syncActionResult,
+      () => this.state,
+      () => this.scene.getElementsIncludingDeleted(),

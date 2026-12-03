@@ -1,0 +1,873 @@
+{
+ "built": "2026-12-03T15:06:45Z",
+ "wins": [
+  {
+   "id": "warm.vitest_cov",
+   "short": "Tests after an edit, coverage-selected, warm",
+   "claim": "'pnpm test:app' after an edit, served by warm Vitest running only the test files whose v8 coverage touches the edit (183 cases: 123 injected bugs + 60 recorded agent states; files run p50 2, max 116 of 161) vs a cold full run, 16 vCPU",
+   "baseline": 33850,
+   "ours": 6181,
+   "unit": "ms p50",
+   "ratio": 5.476,
+   "equal_outputs": "182/183 same per-test verdicts (exit, FAIL set, totals); 96/183 strictly equal text after normalize",
+   "verdict": "unverified",
+   "result_file": "warm/results/tests-verify-wave2-summary.json",
+   "repro": "python3 warm/vverify.py <cases_dir> <cold_dir> warm/results/tests-verify-wave2.jsonl   # testd vs cold full run (warm/coldrun.py) on xlarge; summary -> warm/results/tests-verify-wave2-summary.json"
+  },
+  {
+   "id": "warm.tsc_body",
+   "short": "Typecheck after an edit, warm tsc",
+   "claim": "pnpm test:typecheck after an edit: warm in-process tsc driver (program kept in memory) vs cold tsc, median of 40 edits (16 vCPU)",
+   "baseline": 11143.5,
+   "ours": 195.0,
+   "unit": "ms",
+   "ratio": 57.146,
+   "equal_outputs": "40/40 byte-identical",
+   "verdict": "win",
+   "result_file": "warm/results/verify-tc-proc-xlarge.jsonl",
+   "repro": "warm/verify.py on an xlarge (40 body edits, cold vs warm) -> warm/results/verify-tc-proc-xlarge.jsonl"
+  },
+  {
+   "id": "rw.lint_first_call",
+   "short": "Lint after an edit, first call",
+   "claim": "pnpm test:code after an edit, FIRST call on that state: keel-lint (certificates per file + import-graph proof for import/no-cycle, warm ESLint only on dirty files) vs real ESLint, median of 307 mutants",
+   "baseline": 58213,
+   "ours": 100,
+   "unit": "ms median",
+   "ratio": 582.13,
+   "equal_outputs": "307/307 byte-identical (stdout, stderr, exit) vs real ESLint",
+   "verdict": "win",
+   "result_file": "rewrite/results/oracle-v3-summary.json",
+   "repro": "on a keel-base sandbox: bash rewrite/oracle.sh 520 12 1 && python3 rewrite/oracle_summary.py rewrite/results/oracle3"
+  },
+  {
+   "id": "native.tsgo",
+   "short": "Typecheck with tsgo (native), when provably equal",
+   "claim": "Typecheck with tsgo (TypeScript 7 native) instead of tsc, cold, default 4 vCPU sandbox, wall s median of 3 (CPU 21.4 -> 8.13 CPU-s). Answered only when a safety rule on tsgo's output allows: 708 of 865 oracle cases (mutants, generated type-breaking edits, recorded agent states)",
+   "baseline": 12.87,
+   "ours": 2.27,
+   "unit": "s",
+   "ratio": 5.67,
+   "equal_outputs": "708/708 answered natively byte-identical to tsc; verdict 865/865",
+   "verdict": "win",
+   "result_file": "native/results/summary.json",
+   "repro": "bash native/bench_cold.sh   # on a default keel-base sandbox; python3 native/summarize.py -> native/results/summary.json; oracle: python3 native/eval_rule.py native/results/oracle-*.jsonl"
+  },
+  {
+   "id": "memo.micro_w3_20",
+   "short": "10 recorded sessions, final fleet (20 large)",
+   "claim": "race micro, 10 real agent sessions (210 calls) on the final fleet (20 x large, build 13:53: warm testd for every test shape incl. cd/CI/bare pnpm test, warm tsc + tsgo hedge, rw eslint shim, config guard, isolation) vs the recorded baseline (10 sandboxes), memo emptied first",
+   "baseline": 4561.5,
+   "ours": 1254.4,
+   "unit": "s tool-wait",
+   "ratio": 3.636,
+   "equal_outputs": "195/210 after fs metadata; 4 full-suite calls with the same Tests summary line but other failing-test names (LOSS); other 124 calls +123 s (one queued loop)",
+   "verdict": "unverified",
+   "result_file": "race/results/micro-20261203T135355Z/table.md",
+   "repro": "KEEL_MEMO=cold KEEL_URL=$(cat memo/url) KEEL_MACHINES=large:20 bash race/micro.sh s016,s001,s008,s502,s012,s003,s002,s504,s006,s004"
+  },
+  {
+   "id": "race.n100_final_cold",
+   "short": "FINAL: 100 agents, keel on 20 large, memo emptied first",
+   "claim": "FINAL N=100 keel side, memo emptied first (cold), real fleet large:20, replayer in race-demo over direct IPv6, baseline = 20261203T121503Z: 1638 like-for-like tool calls, tool-wait summed (server-side ms both sides); 20 x large vs 100 x default (one per agent); sessions finished baseline 100/100, keel 100/100",
+   "baseline": 43173.0,
+   "ours": 30249.9,
+   "unit": "s tool-wait (sum)",
+   "ratio": 1.427,
+   "equal_outputs": "1344/1638 normalised-identical; 1441/1638 after fs metadata; 82 verdict or unexplained",
+   "verdict": "unverified",
+   "result_file": "race/results/20261203T140102Z-keelrerun/table.md",
+   "repro": "python3 race/report.py race/results/20261203T140102Z-keelrerun --keel-machines $(cat race/results/20261203T140102Z-keelrerun/keel-machines.txt)"
+  },
+  {
+   "id": "race.n100_final_cold_cpu",
+   "short": "FINAL: same, CPU-s",
+   "claim": "FINAL N=100 keel side, memo emptied first (cold), real fleet large:20, replayer in race-demo over direct IPv6, baseline = 20261203T121503Z: CPU seconds of the tool processes (rusage), work keel removed minus work it added",
+   "baseline": 124285.3,
+   "ours": 41820.9,
+   "unit": "CPU-s",
+   "ratio": 2.972,
+   "equal_outputs": "see race.n100_final_cold",
+   "verdict": "win",
+   "result_file": "race/results/20261203T140102Z-keelrerun/table.md",
+   "repro": "python3 race/report.py race/results/20261203T140102Z-keelrerun --keel-machines $(cat race/results/20261203T140102Z-keelrerun/keel-machines.txt)"
+  },
+  {
+   "id": "trace.vs_strace",
+   "short": "Read-set tracing, ESLint run: eBPF vs strace",
+   "claim": "Read-set tracing of a full ESLint run (pnpm test:code): eBPF keel-trace vs strace -f --seccomp-bpf (what memo used), wall s, median of 3 vs 1 runs on sb1",
+   "baseline": 96.08,
+   "ours": 41.81,
+   "unit": "s",
+   "ratio": 2.298,
+   "equal_outputs": "lost events 0; read-set: see trace.reads",
+   "verdict": "win",
+   "result_file": "trace/results/sb1/speed.jsonl",
+   "repro": "cd ~/trace && python3 bench.py speed git-status,grep,prettier,vitest-one,tsc,eslint 5 plain,keel,strace   # on a trace- sandbox -> trace/results/<host>/speed.jsonl"
+  },
+  {
+   "id": "sub.clone",
+   "short": "New isolated machine: microVM clone vs boat fork",
+   "claim": "A fresh isolated machine that runs 'true': Firecracker memory clone inside a Boat sandbox vs boat fork --wait (2 forks, median)",
+   "baseline": 8602.0,
+   "ours": 12.35,
+   "unit": "ms",
+   "ratio": 696.518,
+   "equal_outputs": "same exit; clock and kernel RNG reset per job",
+   "verdict": "win",
+   "result_file": "substrate/results/report-latest.md",
+   "repro": "bash substrate/bench.sh <sub-dev sandbox id>   # tables -> substrate/results/report-latest.md"
+  },
+  {
+   "id": "mesh.first_contact",
+   "short": "Warm template on a fresh machine: remote fork vs boat fork",
+   "claim": "First result ('true') from a warm microVM template on a machine that has nothing yet (B, 2.2 ms): remote fork (pages on demand over IPv6 + working-set prefetch) vs boat fork of the template machine + restart celld + first clone",
+   "baseline": 17000.0,
+   "ours": 93.0,
+   "unit": "ms",
+   "ratio": 182.796,
+   "equal_outputs": "-",
+   "verdict": "win",
+   "result_file": "mesh/results/RESULTS.md",
+   "repro": "python3 mesh/remote_fork.py run ...   # on a target sandbox; see mesh/demo.sh and mesh/results/final-first-contact.txt"
+  },
+  {
+   "id": "gen.v3_sessions",
+   "short": "pydantic, 10 sessions, coverage-selected test files",
+   "claim": "pydantic, 10 agent sessions: coverage-per-test-file selection (generic core 96 lines + pytest plugin 54 lines), misses in ONE pytest run, vs one cold sandbox per session (tool-wait sum)",
+   "baseline": 1727.86,
+   "ours": 435.565,
+   "unit": "s tool-wait",
+   "ratio": 3.967,
+   "equal_outputs": "40/40 test verdicts, 80/80 typecheck+lint outputs",
+   "verdict": "win",
+   "result_file": "gen/results/v3/keel.json",
+   "repro": "see gen/results/v3/README"
+  },
+  {
+   "id": "res.w2_full_source_edit",
+   "short": "Full suite, edit to a late-read source file, resume",
+   "claim": "FULL vitest suite (161 files, pnpm test:app --watch=false, 2-vCPU microVM) after a syntax error in a SOURCE file that is first read late (excalidraw-app/data/firebaseSDK.ts, reusable 0.993): resumed from checkpoint 63/63 vs a QUIET cold run (331.2 s; the cold run of this pair, next to 5 other VMs, took 446.5 s). Two more late source files: 211.2 vs 446.2 s, 221.1 vs 445.6 s (same load). Such files are rare: 658 of 985 source files give zero gain",
+   "baseline": 331.2,
+   "ours": 10.58,
+   "unit": "s",
+   "ratio": 31.304,
+   "equal_outputs": "3/3 equal",
+   "verdict": "win",
+   "result_file": "resume/out/w2/ver-vtfull-p-src.txt",
+   "repro": "boat exec bx_p3bfq8sn -- \"cd ~/res && python3 src/verify.py vtfull-p --par 3 --min-fraction 0.2 --tag=-src --src-kind syntaxerror --files /home/user/excalidraw/excalidraw-app/data/firebaseSDK.ts,/home/user/excalidraw/excalidraw-app/collab/Portal.tsx,/home/user/excalidraw/excalidraw-app/data/localStorage.ts\""
+  }
+ ],
+ "losses": [
+  {
+   "id": "warm.vitest_cov_p95",
+   "short": "Same, slowest 5% of edits",
+   "claim": "Same 183 cases, slowest 5%: an edit that coverage links to many test files (p95 87 files) runs them on 2 warm workers, slower than a cold full run on 16 vCPU",
+   "baseline": 39324,
+   "ours": 101790,
+   "unit": "ms p95",
+   "ratio": 0.386,
+   "equal_outputs": "see warm.vitest_cov",
+   "verdict": "loss",
+   "result_file": "warm/results/tests-verify-wave2-summary.json",
+   "repro": "python3 warm/vverify.py <cases_dir> <cold_dir> warm/results/tests-verify-wave2.jsonl   # testd vs cold full run (warm/coldrun.py) on xlarge; summary -> warm/results/tests-verify-wave2-summary.json"
+  },
+  {
+   "id": "race.n100_6large",
+   "short": "End to end, 100 agents, keel on 6 large",
+   "claim": "N=100, keel on 6 large (48 vCPU), memo emptied first, 25-min deadline: 1329 like-for-like tool calls, tool-wait summed (server-side ms both sides); 6 x large vs 100 x default (one per agent); sessions finished baseline 100/100, keel 54/100; keel 27 of 1422 calls ERRORED (excluded from like-for-like, so this row covers less work)",
+   "baseline": 28714.7,
+   "ours": 70590.6,
+   "unit": "s tool-wait (sum)",
+   "ratio": 0.407,
+   "equal_outputs": "1084/1329 normalised-identical; 1169/1329 after fs metadata; 55 verdict or unexplained",
+   "verdict": "loss",
+   "result_file": "race/results/20261203T121503Z/table.md",
+   "repro": "python3 race/report.py race/results/20261203T121503Z --keel-machines $(cat race/results/20261203T121503Z/keel-machines.txt)"
+  },
+  {
+   "id": "race.n100_final_cold_cost",
+   "short": "FINAL: same, $ per run",
+   "claim": "FINAL N=100 keel side, memo emptied first (cold), real fleet large:20, replayer in race-demo over direct IPv6, baseline = 20261203T121503Z: Boat list-price $ of the whole run with recorded think time, 100 x default (one per agent) vs 20 x large",
+   "baseline": 0.4757,
+   "ours": 0.5497,
+   "unit": "$ per run",
+   "ratio": 0.865,
+   "equal_outputs": "see race.n100_final_cold",
+   "verdict": "loss",
+   "result_file": "race/results/20261203T140102Z-keelrerun/table.md",
+   "repro": "python3 race/report.py race/results/20261203T140102Z-keelrerun --keel-machines $(cat race/results/20261203T140102Z-keelrerun/keel-machines.txt)"
+  },
+  {
+   "id": "sub.clone_vs_process",
+   "short": "Isolation price: clone vs plain process (node -e 1)",
+   "claim": "Price of isolation per call vs a plain process on the same sandbox (true: 0.35 -> 12.35 ms; node -e 1: 15.35 -> 97.88 ms; tsc --version: 55.1 -> 283.66 ms): every first write to a guest page is a copy-on-write fault under nested paging",
+   "baseline": 15.35,
+   "ours": 97.88,
+   "unit": "ms (node -e 1)",
+   "ratio": 0.157,
+   "equal_outputs": "same output",
+   "verdict": "loss",
+   "result_file": "substrate/results/report-latest.md",
+   "repro": "bash substrate/bench.sh <sub-dev sandbox id>"
+  },
+  {
+   "id": "wl.memo_ceiling",
+   "short": "Heavy tool time a memo of whole commands could remove",
+   "claim": "Recorded agents rarely repeat a heavy call on the same state: exact repeats 2 call / 85 s (0%); same invocation, pipes stripped: 136 calls / 7205 s (6%). Upper bound of a pure memo: heavy time before vs after",
+   "baseline": 117335.0,
+   "ours": 110130.0,
+   "unit": "s heavy tool time",
+   "ratio": 1.065,
+   "equal_outputs": "-",
+   "verdict": "loss (memo alone)",
+   "result_file": "workload/summary.md",
+   "repro": "python3 workload/summary.py   # rewrites workload/summary.md from workload/traces"
+  },
+  {
+   "id": "live.r1.tool_wait",
+   "short": "Live r1 (wave 2, 6 large): tool-wait",
+   "claim": "LIVE agents, time the agent waits on Bash calls (client side, incl. keel-shell plumbing), sum (10 live Claude Code agents per arm, Haiku, same prompt + mutants, runs r1; plain = one default sandbox per agent, keel = shared keeld fleet)",
+   "baseline": 3679.0,
+   "ours": 7302.7,
+   "unit": "s tool-wait (sum)",
+   "ratio": 0.504,
+   "equal_outputs": "solved by cold recheck: plain 10/10, keel 6/10",
+   "verdict": "loss",
+   "result_file": "live/runs/r1/summary.json",
+   "repro": "python3 live/race.py run --run <new> --mutants <same 10>; python3 live/report.py r1"
+  }
+ ],
+ "races": [
+  {
+   "title": "10 recorded agent sessions, keel on 1 xlarge, no handlers yet (10:33)",
+   "rows": [
+    {
+     "id": "race.n10_xlarge",
+     "short": "End to end, 10 agents, keel on 1 xlarge, no handlers",
+     "claim": "N=10, keel on 1 xlarge, no tool handlers yet: 106 like-for-like tool calls, tool-wait summed (server-side ms both sides); 1 x xlarge vs 10 x default (one per agent); sessions finished baseline 10/10, keel 9/10; keel 48 of 154 calls ERRORED (excluded from like-for-like, so this row covers less work)",
+     "baseline": 2257.0,
+     "ours": 11165.7,
+     "unit": "s tool-wait (sum)",
+     "ratio": 0.202,
+     "equal_outputs": "80/106 normalised-identical; 95/106 after fs metadata; 4 verdict or unexplained",
+     "verdict": "loss",
+     "result_file": "race/results/20261203T103304Z/table.md",
+     "repro": "python3 race/report.py race/results/20261203T103304Z --keel-machines $(cat race/results/20261203T103304Z/keel-machines.txt)"
+    },
+    {
+     "id": "race.n10_xlarge_cpu",
+     "short": "CPU-s of tool processes, that run",
+     "claim": "N=10, keel on 1 xlarge, no tool handlers yet (keel finished only 9/10 sessions, so its $ and CPU cover less work): CPU seconds of the tool processes (rusage), work keel removed minus work it added",
+     "baseline": 13366.5,
+     "ours": 11539.3,
+     "unit": "CPU-s",
+     "ratio": 1.158,
+     "equal_outputs": "see race.n10_xlarge",
+     "verdict": "win",
+     "result_file": "race/results/20261203T103304Z/table.md",
+     "repro": "python3 race/report.py race/results/20261203T103304Z --keel-machines $(cat race/results/20261203T103304Z/keel-machines.txt)"
+    },
+    {
+     "id": "race.n10_xlarge_cost",
+     "short": "Cost of that run (Boat list price)",
+     "claim": "N=10, keel on 1 xlarge, no tool handlers yet (keel finished only 9/10 sessions, so its $ and CPU cover less work): Boat list-price $ of the whole run with recorded think time, 10 x default (one per agent) vs 1 x xlarge",
+     "baseline": 0.0513,
+     "ours": 0.0709,
+     "unit": "$ per run",
+     "ratio": 0.724,
+     "equal_outputs": "see race.n10_xlarge",
+     "verdict": "loss",
+     "result_file": "race/results/20261203T103304Z/table.md",
+     "repro": "python3 race/report.py race/results/20261203T103304Z --keel-machines $(cat race/results/20261203T103304Z/keel-machines.txt)"
+    }
+   ]
+  },
+  {
+   "title": "10 recorded sessions, all handlers, keel on 6 large (11:58)",
+   "rows": [
+    {
+     "id": "race.n10_clean",
+     "short": "End to end, 10 agents, keel on 6 large, all handlers",
+     "claim": "N=10, keel on 6 large, all handlers, memo warm from earlier runs: 210 like-for-like tool calls, tool-wait summed (server-side ms both sides); 6 x large vs 10 x default (one per agent); sessions finished baseline 10/10, keel 10/10",
+     "baseline": 4561.5,
+     "ours": 4608.4,
+     "unit": "s tool-wait (sum)",
+     "ratio": 0.99,
+     "equal_outputs": "173/210 normalised-identical; 196/210 after fs metadata; 3 verdict or unexplained",
+     "verdict": "even",
+     "result_file": "race/results/20261203T115807Z-keelrerun/table.md",
+     "repro": "python3 race/report.py race/results/20261203T115807Z-keelrerun --keel-machines $(cat race/results/20261203T115807Z-keelrerun/keel-machines.txt)"
+    },
+    {
+     "id": "race.n10_clean_cpu",
+     "short": "CPU-s of tool processes, that run",
+     "claim": "N=10, keel on 6 large, all handlers, memo warm from earlier runs: CPU seconds of the tool processes (rusage), work keel removed minus work it added",
+     "baseline": 13366.5,
+     "ours": 10320.1,
+     "unit": "CPU-s",
+     "ratio": 1.295,
+     "equal_outputs": "see race.n10_clean",
+     "verdict": "win",
+     "result_file": "race/results/20261203T115807Z-keelrerun/table.md",
+     "repro": "python3 race/report.py race/results/20261203T115807Z-keelrerun --keel-machines $(cat race/results/20261203T115807Z-keelrerun/keel-machines.txt)"
+    },
+    {
+     "id": "race.n10_clean_cost",
+     "short": "Cost of that run",
+     "claim": "N=10, keel on 6 large, all handlers, memo warm from earlier runs: Boat list-price $ of the whole run with recorded think time, 10 x default (one per agent) vs 6 x large",
+     "baseline": 0.0513,
+     "ours": 0.0955,
+     "unit": "$ per run",
+     "ratio": 0.537,
+     "equal_outputs": "see race.n10_clean",
+     "verdict": "loss",
+     "result_file": "race/results/20261203T115807Z-keelrerun/table.md",
+     "repro": "python3 race/report.py race/results/20261203T115807Z-keelrerun --keel-machines $(cat race/results/20261203T115807Z-keelrerun/keel-machines.txt)"
+    }
+   ]
+  },
+  {
+   "title": "100 recorded sessions, keel on 6 large (12:15)",
+   "rows": [
+    {
+     "id": "race.n100_6large",
+     "short": "End to end, 100 agents, keel on 6 large",
+     "claim": "N=100, keel on 6 large (48 vCPU), memo emptied first, 25-min deadline: 1329 like-for-like tool calls, tool-wait summed (server-side ms both sides); 6 x large vs 100 x default (one per agent); sessions finished baseline 100/100, keel 54/100; keel 27 of 1422 calls ERRORED (excluded from like-for-like, so this row covers less work)",
+     "baseline": 28714.7,
+     "ours": 70590.6,
+     "unit": "s tool-wait (sum)",
+     "ratio": 0.407,
+     "equal_outputs": "1084/1329 normalised-identical; 1169/1329 after fs metadata; 55 verdict or unexplained",
+     "verdict": "loss",
+     "result_file": "race/results/20261203T121503Z/table.md",
+     "repro": "python3 race/report.py race/results/20261203T121503Z --keel-machines $(cat race/results/20261203T121503Z/keel-machines.txt)"
+    },
+    {
+     "id": "race.n100_6large_cpu",
+     "short": "CPU-s of tool processes, that run",
+     "claim": "N=100, keel on 6 large (48 vCPU), memo emptied first, 25-min deadline (keel finished only 54/100 sessions, so its $ and CPU cover less work): CPU seconds of the tool processes (rusage), work keel removed minus work it added",
+     "baseline": 124285.3,
+     "ours": 42061.9,
+     "unit": "CPU-s",
+     "ratio": 2.955,
+     "equal_outputs": "see race.n100_6large",
+     "verdict": "win",
+     "result_file": "race/results/20261203T121503Z/table.md",
+     "repro": "python3 race/report.py race/results/20261203T121503Z --keel-machines $(cat race/results/20261203T121503Z/keel-machines.txt)"
+    },
+    {
+     "id": "race.n100_6large_cost",
+     "short": "Cost of that run (keel finished 54/100 sessions)",
+     "claim": "N=100, keel on 6 large (48 vCPU), memo emptied first, 25-min deadline (keel finished only 54/100 sessions, so its $ and CPU cover less work): Boat list-price $ of the whole run with recorded think time, 100 x default (one per agent) vs 6 x large",
+     "baseline": 0.4757,
+     "ours": 0.1861,
+     "unit": "$ per run",
+     "ratio": 2.556,
+     "equal_outputs": "see race.n100_6large",
+     "verdict": "win",
+     "result_file": "race/results/20261203T121503Z/table.md",
+     "repro": "python3 race/report.py race/results/20261203T121503Z --keel-machines $(cat race/results/20261203T121503Z/keel-machines.txt)"
+    }
+   ]
+  },
+  {
+   "title": "10 live Claude Code agents (Haiku), plain sandbox each vs keel on 6 large (12:46)",
+   "rows": [
+    {
+     "id": "live.r1.tool_wait",
+     "short": "Live r1 (wave 2, 6 large): tool-wait",
+     "claim": "LIVE agents, time the agent waits on Bash calls (client side, incl. keel-shell plumbing), sum (10 live Claude Code agents per arm, Haiku, same prompt + mutants, runs r1; plain = one default sandbox per agent, keel = shared keeld fleet)",
+     "baseline": 3679.0,
+     "ours": 7302.7,
+     "unit": "s tool-wait (sum)",
+     "ratio": 0.504,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 6/10",
+     "verdict": "loss",
+     "result_file": "live/runs/r1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 10>; python3 live/report.py r1"
+    },
+    {
+     "id": "live.r1.wall",
+     "short": "Live r1 (wave 2, 6 large): wall, sum",
+     "claim": "LIVE agents, wall time per agent session, sum (10 live Claude Code agents per arm, Haiku, same prompt + mutants, runs r1; plain = one default sandbox per agent, keel = shared keeld fleet)",
+     "baseline": 4160.4,
+     "ours": 7803.1,
+     "unit": "s wall (sum)",
+     "ratio": 0.533,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 6/10",
+     "verdict": "loss",
+     "result_file": "live/runs/r1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 10>; python3 live/report.py r1"
+    },
+    {
+     "id": "live.r1.solve_rate",
+     "short": "Live r1 (wave 2, 6 large): bugs solved",
+     "claim": "LIVE agents, bugs fixed (failing tests of the mutant pass + tsc clean in a cold recheck on a plain sandbox) (10 live Claude Code agents per arm, Haiku, same prompt + mutants, runs r1; plain = one default sandbox per agent, keel = shared keeld fleet)",
+     "baseline": 10,
+     "ours": 6,
+     "unit": "agents solved",
+     "ratio": null,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 6/10",
+     "verdict": "info",
+     "result_file": "live/runs/r1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 10>; python3 live/report.py r1"
+    },
+    {
+     "id": "live.r1.cost",
+     "short": "Live r1 (wave 2, 6 large): $ per run",
+     "claim": "LIVE agents, sandbox cost at Boat list price: per-agent sandboxes for their sessions vs the whole fleet for the span of the run (10 live Claude Code agents per arm, Haiku, same prompt + mutants, runs r1; plain = one default sandbox per agent, keel = shared keeld fleet)",
+     "baseline": 0.0416,
+     "ours": 0.10821,
+     "unit": "$ per run",
+     "ratio": 0.384,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 6/10",
+     "verdict": "loss",
+     "result_file": "live/runs/r1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 10>; python3 live/report.py r1"
+    }
+   ]
+  },
+  {
+   "title": "10 recorded sessions, wave-3 build, keel on 14 large (12:56)",
+   "rows": [
+    {
+     "id": "race.n10_14large",
+     "short": "End to end, 10 agents, keel on 14 large, wave-3 build",
+     "claim": "N=10 (micro run by memo with race/micro.sh), keel on 14 large, wave-3 build: 210 like-for-like tool calls, tool-wait summed (server-side ms both sides); 14 x large vs 10 x default (one per agent); sessions finished baseline 10/10, keel 10/10",
+     "baseline": 4561.5,
+     "ours": 1900.9,
+     "unit": "s tool-wait (sum)",
+     "ratio": 2.4,
+     "equal_outputs": "177/210 normalised-identical; 200/210 after fs metadata; 1 verdict or unexplained",
+     "verdict": "unverified",
+     "result_file": "race/results/micro-20261203T125636Z/table.md",
+     "repro": "python3 race/report.py race/results/micro-20261203T125636Z --keel-machines $(cat race/results/micro-20261203T125636Z/keel-machines.txt)"
+    }
+   ]
+  },
+  {
+   "title": "10 live Claude Code agents (Haiku, 5 bugs x 2), wave-3 keel on 14 large (13:18)",
+   "rows": [
+    {
+     "id": "live.s1.wall",
+     "short": "Live s1 (wave 3, 14 large): wall, sum",
+     "claim": "LIVE agents, wall time per agent session, sum (run s1: 5 bugs x 2 live Claude Code agents per arm, Haiku, 600 s limit; plain = one default sandbox per agent, keel = wave-3 fleet of 14 large machines shared)",
+     "baseline": 4592.4,
+     "ours": 3429.2,
+     "unit": "s wall (sum)",
+     "ratio": 1.339,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 9/10",
+     "verdict": "win",
+     "result_file": "live/runs/s1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 5 x2>; python3 live/report.py s1 --keel-machines large:14"
+    },
+    {
+     "id": "live.s1.wall_median",
+     "short": "Live s1 (wave 3, 14 large): wall, median",
+     "claim": "LIVE agents, wall time per agent session, median (run s1: 5 bugs x 2 live Claude Code agents per arm, Haiku, 600 s limit; plain = one default sandbox per agent, keel = wave-3 fleet of 14 large machines shared)",
+     "baseline": 486.5,
+     "ours": 301.4,
+     "unit": "s wall (median)",
+     "ratio": 1.614,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 9/10",
+     "verdict": "win",
+     "result_file": "live/runs/s1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 5 x2>; python3 live/report.py s1 --keel-machines large:14"
+    },
+    {
+     "id": "live.s1.tool_wait",
+     "short": "Live s1 (wave 3, 14 large): tool-wait",
+     "claim": "LIVE agents, time waited on Bash calls, sum (run s1: 5 bugs x 2 live Claude Code agents per arm, Haiku, 600 s limit; plain = one default sandbox per agent, keel = wave-3 fleet of 14 large machines shared)",
+     "baseline": 4200.1,
+     "ours": 3052.2,
+     "unit": "s tool-wait (sum)",
+     "ratio": 1.376,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 9/10",
+     "verdict": "win",
+     "result_file": "live/runs/s1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 5 x2>; python3 live/report.py s1 --keel-machines large:14"
+    },
+    {
+     "id": "live.s1.solve_rate",
+     "short": "Live s1 (wave 3, 14 large): bugs solved",
+     "claim": "LIVE agents, bugs fixed (run s1: 5 bugs x 2 live Claude Code agents per arm, Haiku, 600 s limit; plain = one default sandbox per agent, keel = wave-3 fleet of 14 large machines shared)",
+     "baseline": 10,
+     "ours": 9,
+     "unit": "agents solved",
+     "ratio": null,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 9/10",
+     "verdict": "info",
+     "result_file": "live/runs/s1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 5 x2>; python3 live/report.py s1 --keel-machines large:14"
+    },
+    {
+     "id": "live.s1.cost",
+     "short": "Live s1 (wave 3, 14 large): $ per run",
+     "claim": "LIVE agents, sandbox cost at Boat list price: per-agent default sandboxes for their sessions vs the whole 14-machine fleet for the span of the run (keel costs MORE here) (run s1: 5 bugs x 2 live Claude Code agents per arm, Haiku, 600 s limit; plain = one default sandbox per agent, keel = wave-3 fleet of 14 large machines shared)",
+     "baseline": 0.04592,
+     "ours": 0.16809,
+     "unit": "$ per run",
+     "ratio": 0.273,
+     "equal_outputs": "solved by cold recheck: plain 10/10, keel 9/10",
+     "verdict": "loss",
+     "result_file": "live/runs/s1/summary.json",
+     "repro": "python3 live/race.py run --run <new> --mutants <same 5 x2>; python3 live/report.py s1 --keel-machines large:14"
+    }
+   ]
+  },
+  {
+   "title": "Demo pair (live/demo/card.json): two Claude Code terminals, 3-ticket queue",
+   "rows": [
+    {
+     "id": "live.pair5.time",
+     "short": "Demo pair5: time to done",
+     "claim": "Demo pair, time from start key to agent done (demo pair5: two real Claude Code terminals, Haiku, ticket m013+m014+m041 = 3 small fixes, rule \"all three checks after every edit\"; plain = one default sandbox, keel = keel-shell on one large machine; the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2; build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false))",
+     "baseline": 814.2,
+     "ours": 70.1,
+     "unit": "s",
+     "ratio": 11.615,
+     "equal_outputs": "solved by cold recheck on a plain sandbox: plain True, keel True",
+     "verdict": "win",
+     "result_file": "live/runs/pair5/card.json",
+     "repro": "LIVE_RUN=<new> bash live/demo.sh --record"
+    },
+    {
+     "id": "live.pair5.tool_wait",
+     "short": "Demo pair5: tool-wait",
+     "claim": "Demo pair, time the agent waited on tool calls (demo pair5: two real Claude Code terminals, Haiku, ticket m013+m014+m041 = 3 small fixes, rule \"all three checks after every edit\"; plain = one default sandbox, keel = keel-shell on one large machine; the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2; build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false))",
+     "baseline": 711.2,
+     "ours": 22.9,
+     "unit": "s",
+     "ratio": 31.057,
+     "equal_outputs": "solved by cold recheck on a plain sandbox: plain True, keel True",
+     "verdict": "win",
+     "result_file": "live/runs/pair5/card.json",
+     "repro": "LIVE_RUN=<new> bash live/demo.sh --record"
+    },
+    {
+     "id": "live.pair5.machine_seconds",
+     "short": "Demo pair5: machine-seconds",
+     "claim": "Demo pair, machine-seconds: plain holds its sandbox for the session, keel uses the shared machine only while a call runs (demo pair5: two real Claude Code terminals, Haiku, ticket m013+m014+m041 = 3 small fixes, rule \"all three checks after every edit\"; plain = one default sandbox, keel = keel-shell on one large machine; the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2; build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false))",
+     "baseline": 814.2,
+     "ours": 16.6,
+     "unit": "machine-s",
+     "ratio": 49.048,
+     "equal_outputs": "solved by cold recheck on a plain sandbox: plain True, keel True",
+     "verdict": "win",
+     "result_file": "live/runs/pair5/card.json",
+     "repro": "LIVE_RUN=<new> bash live/demo.sh --record"
+    },
+    {
+     "id": "live.pair5.cost_whole",
+     "short": "Demo pair5: $, keel priced as the whole machine",
+     "claim": "Demo pair, compute $ at Boat list price, keel priced as the whole large machine for the session (one agent on it) (demo pair5: two real Claude Code terminals, Haiku, ticket m013+m014+m041 = 3 small fixes, rule \"all three checks after every edit\"; plain = one default sandbox, keel = keel-shell on one large machine; the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2; build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false))",
+     "baseline": 0.008142,
+     "ours": 0.001403,
+     "unit": "$",
+     "ratio": 5.803,
+     "equal_outputs": "solved by cold recheck on a plain sandbox: plain True, keel True",
+     "verdict": "win",
+     "result_file": "live/runs/pair5/card.json",
+     "repro": "LIVE_RUN=<new> bash live/demo.sh --record"
+    },
+    {
+     "id": "live.pair5.cost_per_use",
+     "short": "Demo pair5: $, keel priced per use",
+     "claim": "Demo pair, compute $ at Boat list price, keel priced per use (large price x seconds in use) (demo pair5: two real Claude Code terminals, Haiku, ticket m013+m014+m041 = 3 small fixes, rule \"all three checks after every edit\"; plain = one default sandbox, keel = keel-shell on one large machine; the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2; build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false))",
+     "baseline": 0.008142,
+     "ours": 0.000332,
+     "unit": "$",
+     "ratio": 24.524,
+     "equal_outputs": "solved by cold recheck on a plain sandbox: plain True, keel True",
+     "verdict": "win",
+     "result_file": "live/runs/pair5/card.json",
+     "repro": "LIVE_RUN=<new> bash live/demo.sh --record"
+    }
+   ]
+  },
+  {
+   "title": "10 recorded sessions, final fleet, keel on 20 large (13:54)",
+   "rows": [
+    {
+     "id": "memo.micro_w3_20",
+     "short": "10 recorded sessions, final fleet (20 large)",
+     "claim": "race micro, 10 real agent sessions (210 calls) on the final fleet (20 x large, build 13:53: warm testd for every test shape incl. cd/CI/bare pnpm test, warm tsc + tsgo hedge, rw eslint shim, config guard, isolation) vs the recorded baseline (10 sandboxes), memo emptied first",
+     "baseline": 4561.5,
+     "ours": 1254.4,
+     "unit": "s tool-wait",
+     "ratio": 3.636,
+     "equal_outputs": "195/210 after fs metadata; 4 full-suite calls with the same Tests summary line but other failing-test names (LOSS); other 124 calls +123 s (one queued loop)",
+     "verdict": "unverified",
+     "result_file": "race/results/micro-20261203T135355Z/table.md",
+     "repro": "KEEL_MEMO=cold KEEL_URL=$(cat memo/url) KEEL_MACHINES=large:20 bash race/micro.sh s016,s001,s008,s502,s012,s003,s002,s504,s006,s004"
+    }
+   ]
+  },
+  {
+   "title": "FINAL: 100 recorded sessions, keel side rerun on the final fleet (20 large, by 15:00)",
+   "rows": [
+    {
+     "id": "race.n100_final_cold",
+     "short": "FINAL: 100 agents, keel on 20 large, memo emptied first",
+     "claim": "FINAL N=100 keel side, memo emptied first (cold), real fleet large:20, replayer in race-demo over direct IPv6, baseline = 20261203T121503Z: 1638 like-for-like tool calls, tool-wait summed (server-side ms both sides); 20 x large vs 100 x default (one per agent); sessions finished baseline 100/100, keel 100/100",
+     "baseline": 43173.0,
+     "ours": 30249.9,
+     "unit": "s tool-wait (sum)",
+     "ratio": 1.427,
+     "equal_outputs": "1344/1638 normalised-identical; 1441/1638 after fs metadata; 82 verdict or unexplained",
+     "verdict": "unverified",
+     "result_file": "race/results/20261203T140102Z-keelrerun/table.md",
+     "repro": "python3 race/report.py race/results/20261203T140102Z-keelrerun --keel-machines $(cat race/results/20261203T140102Z-keelrerun/keel-machines.txt)"
+    },
+    {
+     "id": "race.n100_final_cold_cpu",
+     "short": "FINAL: same, CPU-s",
+     "claim": "FINAL N=100 keel side, memo emptied first (cold), real fleet large:20, replayer in race-demo over direct IPv6, baseline = 20261203T121503Z: CPU seconds of the tool processes (rusage), work keel removed minus work it added",
+     "baseline": 124285.3,
+     "ours": 41820.9,
+     "unit": "CPU-s",
+     "ratio": 2.972,
+     "equal_outputs": "see race.n100_final_cold",
+     "verdict": "win",
+     "result_file": "race/results/20261203T140102Z-keelrerun/table.md",
+     "repro": "python3 race/report.py race/results/20261203T140102Z-keelrerun --keel-machines $(cat race/results/20261203T140102Z-keelrerun/keel-machines.txt)"
+    },
+    {
+     "id": "race.n100_final_cold_cost",
+     "short": "FINAL: same, $ per run",
+     "claim": "FINAL N=100 keel side, memo emptied first (cold), real fleet large:20, replayer in race-demo over direct IPv6, baseline = 20261203T121503Z: Boat list-price $ of the whole run with recorded think time, 100 x default (one per agent) vs 20 x large",
+     "baseline": 0.4757,
+     "ours": 0.5497,
+     "unit": "$ per run",
+     "ratio": 0.865,
+     "equal_outputs": "see race.n100_final_cold",
+     "verdict": "loss",
+     "result_file": "race/results/20261203T140102Z-keelrerun/table.md",
+     "repro": "python3 race/report.py race/results/20261203T140102Z-keelrerun --keel-machines $(cat race/results/20261203T140102Z-keelrerun/keel-machines.txt)"
+    }
+   ]
+  }
+ ],
+ "ask_boat": [
+  "1. **A fork that carries memory.** boat fork copies the disk: a fresh machine that runs true takes 8,602 ms by boat fork and 12.35 ms as a memory clone inside a sandbox (`sub.clone`). Inside a sandbox every clone pays nested paging: its first write to a 4 KiB page costs 21.9x the host's own write on Boat and 3.80x on bare metal, 5.76x more (`sub.native_touch_overhead`, `sub.native_first_touch`). The platform could do this natively.",
+  "2. **Fork from the live disk.** boat fork starts from the sandbox's latest snapshot (boat docs, llms-full.txt line 10375), so a template written after that snapshot is not on the fork. Moving a warm template by boat fork + celld restart + first clone took 17,000 ms; pulling its pages over IPv6 took 93 ms (`mesh.first_contact`).",
+  "3. **Snapshots that restore on every CPU model.** A template snapshotted on EPYC fam 26 model 2 (flags la57, pcid) does not restore on model 68: Failed to set KVM vcpu sregs: Invalid argument. Booting the template guest with no5lvl nopcid fixes it: benchp and wtscp restore on both models (every remote run in this file is model 2 -> model 68; the boat fork target is model 2). (`mesh.cpu_model`; celld now boots every template with these args: substrate/results/cross-host-restore-20261203T1236.json).",
+  "4. **A cheaper exec transport.** boat exec of `true` from our box: 100.2 ms p50; keel's own client between two sandboxes over direct IPv6: 24.0 ms p50 (`memo.transport`).",
+  "5. **Sandboxes of one user reachable from each other by default.** Every keel service needed `sudo ufw allow <port>/tcp` on its sandbox before another sandbox could call it (memo/deploy.sh, mesh/publish.sh, burst/setup-worker.sh). A setup step, not a measurement: no claim id."
+ ],
+ "framing": [
+  "Two sentences:",
+  "",
+  "- FASTER because each tool call does a fraction of the work: only the tests an edit can affect run, the type checker is already loaded, lint answers what is proven unchanged.",
+  "- CHEAPER because less work means fewer machine-seconds: a verify loop that holds a plain sandbox for minutes holds a keel machine for seconds, and one warm machine is shared by many agents.",
+  "",
+  "Who it is for: anyone running coding agents on a repo with a slow test suite, where the sandbox spends most of its time re-running checks that barely changed."
+ ],
+ "loop": [
+  "| check after an edit | plain Boat sandbox (default, 4 vCPU), cold | same command cold, in keel's own measurement | keel | claim ids |",
+  "|---|---|---|---|---|",
+  "| full test suite (`pnpm test:app`) | 165.07 s | 33.85 s (16 vCPU) | 6.18 s median (16 vCPU): only the test files whose coverage touches the edit (182/183 same per-test verdicts) | `wl.cold`, `warm.vitest_cov` |",
+  "| typecheck (`pnpm test:typecheck`) | 14.65 s | 11.14 s (16 vCPU) | 0.195 s median: tsc already loaded (40/40 byte-identical) | `wl.cold`, `warm.tsc_body` |",
+  "| lint (`pnpm test:code`), first call after an edit | 59.75 s | 58.21 s | 0.1 s median: answers what is proven unchanged, warm ESLint on edited files (307/307 equal to ESLint) | `wl.cold`, `rw.lint_first_call` |",
+  "",
+  "One full verify after an edit (tests + typecheck + lint, the rows above added up): 239.5 s on a plain sandbox, 6.50 s on keel.",
+  "",
+  "With real agents: the demo pair (two Claude Code terminals, Haiku, a queue of 3 small tickets, all three checks after every edit) took 814.2 -> 70.1 s to done and 711.2 -> 22.9 s waiting on tools (`live.pair5.time`, `live.pair5.tool_wait`; one pair, details and caveats in the Demo section)."
+ ],
+ "depth": [
+  "| layer, top to bottom | what it does | baseline -> keel | claim id |",
+  "|---|---|---|---|",
+  "| Router | finds the one heavy tool call inside the agent's shell line (timeout, pipes, > /tmp/x) and runs the rest for real | 108,516 -> 3,936 ms (sum) (5 real agent command shapes) | `memo.pipe` |",
+  "| Tests chosen by coverage | warm Vitest runs only the test files whose v8 coverage touches the edit (p50 2 of 161 files) | 33,850 -> 6,181 ms p50 | `warm.vitest_cov` |",
+  "| Type checker kept loaded | tsc keeps the program in memory; body edit | 11,143.5 -> 195 ms | `warm.tsc_body` |",
+  "| Native type checker | tsgo (TypeScript 7 preview) where its output equals tsc's, cold | 12.87 -> 2.27 s | `native.tsgo` |",
+  "| Lint proven unchanged | keel-lint (Rust) certifies unchanged files and the import graph; warm ESLint on the rest | 58,213 -> 100 ms median | `rw.lint_first_call` |",
+  "| Read sets, eBPF | keel-trace records what a command reads; full ESLint run traced, strace -> keel-trace | 96.08 -> 41.81 s | `trace.vs_strace` |",
+  "| Firecracker inside a Boat sandbox | a fresh machine cloned with its memory, vs boat fork | 8,602 -> 12.35 ms | `sub.clone` |",
+  "| Many clones | 300 clones, 32 at a time, per isolated copy, vs boat fork | 9.00 -> 0.0191 s per isolated copy | `sub.clone_vs_fork` |",
+  "| Remote fork | a warm template answers on a machine that holds nothing: userfaultfd pages over IPv6, vs boat fork + restart + clone | 17,000 -> 93 ms | `mesh.first_contact` |",
+  "| Resume from a checkpoint | unmodified vitest, full suite, resumed mid-run after an edit to a file it reads late (best case; the median edit gains nothing: res.w2_full_median) | 331.2 -> 10.58 s | `res.w2_full_source_edit` |",
+  "",
+  "Live, below the process: `DEMO_FORK=0 bash substrate/demo.sh` (clones in a sandbox), `bash mesh/demo.sh` (remote fork)."
+ ],
+ "scale": [
+  "- Final run, 100 agents, keel on 20 large machines (160 vCPU against 400), memo emptied first: 43,173 -> 30,249.9 s tool-wait (sum) (1.43x less time; unverified: 1344/1638 normalised-identical; 1441/1638 after fs metadata; 82 verdict or unexplained); CPU 124,285.3 -> 41,820.9 CPU-s (2.97x less); cost of the whole fleet incl. idle 0.4757 -> 0.5497 $ per run (1.16x more); cost per use 0.4317 -> 0.3389 $ per run (1.27x less); per agent session 454 -> 323 s tool-wait per session, mean; run span 1,017 -> 1,339 s (1.32x more) (`race.n100_final_cold`, `race.n100_final_cold_cpu`, `race.n100_final_cold_cost`, `race.n100_final_cold_cost_per_use`, `race.final_per_agent`, `race.n100_final_cold_span`).",
+  "- Same 10 recorded agent sessions, the final fleet, 20 large machines: 4,561.5 -> 1,254.4 s tool-wait (3.64x less; unverified: 195/210 calls equal after fs metadata) (`memo.micro_w3_20`).",
+  "- 100 agents, CPU: 124,285.3 -> 42,061.9 CPU-s (`race.n100_6large_cpu`).",
+  "- 100 agents, cost: 0.4757 -> 0.1861 $ per run (`race.n100_6large_cost`).",
+  "- Second stack, pydantic (Python), coverage-selected test files: 1,727.86 -> 435.56 s tool-wait (`gen.v3_sessions`); cost 0.0174 -> 0.0031 USD (`gen.v3_cost`).",
+  "",
+  "Every race, in time order, losses included (tool-wait = seconds agents waited on tool calls, summed; cost = Boat list price):",
+  "",
+  "- (1) 10 agents, keel on 1 xlarge, no handlers yet: 2,257 -> 11,165.7 s tool-wait (sum) (4.95x more time).",
+  "- (2) 10 agents, all handlers, keel on 6 large: 4,561.5 -> 4,608.4 s tool-wait (sum) (even); cost 0.0513 -> 0.0955 $ per run.",
+  "- (3) 100 agents, keel on 6 large: 28,714.7 -> 70,590.6 s tool-wait (sum) (2.46x more time), CPU 124,285.3 -> 42,061.9 CPU-s (2.96x less), cost 0.4757 -> 0.1861 $ per run (61% less); keel finished 54/100 sessions.",
+  "- (4) 10 live Claude Code agents (Haiku), keel on 6 large: 3,679 -> 7,302.7 s tool-wait (sum) (1.98x more time); bugs solved 10 vs 6 of 10.",
+  "- (5) The same 10 recorded sessions as (2), wave-3 build, keel on 14 large (112 vCPU against 40): 4,561.5 -> 1,900.9 s tool-wait (sum) (2.40x less time; unverified: 177/210 calls equal after fs metadata).",
+  "- (6) 10 live Claude Code agents (Haiku, 5 bugs x 2), wave-3 keel on 14 large: wall 4,592.4 -> 3,429.2 s wall (sum) (1.34x less time), tool-wait 4,200.1 -> 3,052.2 s tool-wait (sum); bugs solved 10 vs 9 of 10; cost 0.04592 -> 0.1681 $ per run.",
+  "- (7) The same 10 recorded sessions, final fleet, keel on 20 large (160 vCPU against 40): 4,561.5 -> 1,254.4 s tool-wait (3.64x less time; unverified: 195/210 calls equal after fs metadata).",
+  "- (8) Final, 100 agents, keel on 20 large (160 vCPU against 400), memo emptied first: 43,173 -> 30,249.9 s tool-wait (sum) (1.43x less time; unverified: 1344/1638 normalised-identical; 1441/1638 after fs metadata; 82 verdict or unexplained), CPU 124,285.3 -> 41,820.9 CPU-s (2.97x less), cost 0.4757 -> 0.5497 $ per run (1.16x more); keel finished 100/100 sessions.",
+  "",
+  "Claim ids: `race.n10_xlarge`, `race.n10_clean`, `race.n100_6large`, `live.r1.tool_wait`, `race.n10_14large`, `live.s1.wall`, `memo.micro_w3_20`, `race.n100_final_cold`."
+ ],
+ "lose5": [
+  "- Edits to code that many tests import: coverage selects many test files, and on the slowest 5% of edits that is slower than one cold run: 39,324 -> 101,790 ms p95 (`warm.vitest_cov_p95`).",
+  "- Config edits: the first call under a new config is the real command (tsgo may answer first when its rule allows); only later calls are served warm with the new settings: 13.71 -> 10.98 s wall median (`cfgtc.first_call`).",
+  "- Cold whole suites on a small shared fleet queue: 100 agents on 48 vCPU against 400: 28,714.7 -> 70,590.6 s tool-wait (sum) (`race.n100_6large`).",
+  "- Paying for a whole fleet, idle time included: 20 large machines for 100 agents cost more than 100 default sandboxes at list price (priced per use, keel costs less: `race.final_cost_per_use`): 0.4757 -> 0.5497 $ per run (`race.n100_final_cold_cost`).",
+  "- A microVM clone per call pays copy-on-write page faults under nested paging, against a plain process: 15.35 -> 97.88 ms (node -e 1) (`sub.clone_vs_process`).",
+  "- A memo of whole commands alone: agents rarely repeat a heavy call on the same files: 117,335 -> 110,130 s heavy tool time (`wl.memo_ceiling`)."
+ ],
+ "demo": [
+  "Recorded demo pair `pair5` (`live/demo/card.json`): ticket m013+m014+m041, model haiku, plain on one default sandbox, keel on one large machine; how keel answered its calls: cold 8, warm-proc 9.",
+  "",
+  "| | plain Boat sandbox | keel |",
+  "|---|---|---|",
+  "| time to done (s) | 814.2 | 70.1 |",
+  "| ticket solved (cold recheck) | yes | yes |",
+  "| checks run | 13 | 12 |",
+  "| Bash calls | 34 | 17 |",
+  "| seconds waited on tools | 711.2 | 22.9 |",
+  "| machine-seconds | 814.2 | 70.1 whole run, 16.6 in use |",
+  "| cost of the pair ($, Boat list price) | 0.008142 | 0.001403 whole run, 0.000332 in use |",
+  "| scaled to 1,000 tasks ($) | 8.14 | 1.4 whole run, 0.33 in use |",
+  "",
+  "keel finished 11.61x sooner on this pair (one pair: a demonstration, not a statistic).",
+  "All recorded demo pairs, same ticket: pair1 1,133.1 -> 526.8 s (2.15x); pair3 684.6 -> 109.1 s (6.28x); pair4 1,019.5 -> 66.1 s (15.42x); pair5 814.2 -> 70.1 s (11.62x) (`live.pair1.time`, `live.pair3.time`, `live.pair4.time`, `live.pair5.time`).",
+  "- Note from live: the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2",
+  "- Note from live: build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false)"
+ ],
+ "demo_card": {
+  "run": "pair5",
+  "ticket": "m013+m014+m041",
+  "model": "haiku",
+  "plain_done": true,
+  "keel_done": true,
+  "time_plain": 814.2,
+  "time_keel": 70.1,
+  "solved_plain": true,
+  "solved_keel": true,
+  "calls": {
+   "plain": 34,
+   "keel": 17
+  },
+  "checks": {
+   "plain": 13,
+   "keel": 12
+  },
+  "tool_wait": {
+   "plain": 711.2,
+   "keel": 22.9
+  },
+  "machine_seconds": {
+   "plain": 814.2,
+   "keel_whole": 70.1,
+   "keel_in_use": 16.6
+  },
+  "cost_plain": 0.008142,
+  "cost_keel_whole": 0.001403,
+  "cost_keel_per_use": 0.000332,
+  "per_1000": {
+   "plain": 8.14,
+   "keel_whole": 1.4,
+   "keel_per_use": 0.33
+  },
+  "keel_by_how": {
+   "cold": 8,
+   "warm-proc": 9
+  },
+  "plain_by_how": {
+   "cold": 34
+  },
+  "price_per_h": {
+   "small": 0.018,
+   "default": 0.036,
+   "large": 0.072,
+   "xlarge": 0.2
+  },
+  "machines": {
+   "plain": "default",
+   "keel": "large"
+  },
+  "written": 1796309768.821295,
+  "notes": [
+   "the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2",
+   "build: live-keel keeld = memo 13:53 build + shim/deploy.sh (tool drop-ins for vitest and tsc, 14:41), client live/keel-run in thin mode (every line sent as typed, no client-side splitting; bare pnpm test still mapped to --watch=false)"
+  ],
+  "calls_keel": [
+   {
+    "cmd": "pnpm exec vitest run packages/excalidraw/tests/element/zindex.test.tsx -t \"send back\" 2>&1 | grep -v \"^$\" | head -60",
+    "how": "warm-proc",
+    "wait_s": 7.0
+   }
+  ],
+  "calls_plain": [
+   {
+    "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"",
+    "how": "cold",
+    "wait_s": 15.2
+   },
+   {
+    "cmd": "pnpm test:code 2>&1 | tail -30; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+    "how": "cold",
+    "wait_s": 50.1
+   },
+   {
+    "cmd": "pnpm test:app --watch=false 2>&1 | tail -60; echo \"TEST_EXIT=${PIPESTATUS[0]}\"",
+    "how": "cold",
+    "wait_s": 143.0
+   },
+   {
+    "cmd": "pnpm test:app --watch=false 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"FAIL |\u2717|\u00d7\" | sort -u | head -30",
+    "how": "cold",
+    "wait_s": 121.9
+   },
+   {
+    "cmd": "pnpm exec vitest run packages/excalidraw/tests/element/zindex.test.tsx -t \"send back\" 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -v \"^\\s*$\" | head -60",
+    "how": "cold",
+    "wait_s": 4.5
+   },
+   {
+    "cmd": "pnpm exec vitest run packages/excalidraw/tests/element/zindex.test.tsx 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"\u2713|\u00d7|FAIL|Tests|expected\" | head -30",
+    "how": "cold",
+    "wait_s": 7.8
+   },
+   {
+    "cmd": "pnpm test:typecheck >/tmp/tc.log 2>&1; echo \"TYPECHECK_EXIT=$?\"; tail -5 /tmp/tc.log",
+    "how": "cold",
+    "wait_s": 11.4
+   },
+   {
+    "cmd": "pnpm test:code >/tmp/lint.log 2>&1; echo \"LINT_EXIT=$?\"; grep -v \"MetaProperty\" /tmp/lint.log | tail -15",
+    "how": "cold",
+    "wait_s": 43.5
+   },
+   {
+    "cmd": "pnpm test:app --watch=false >/tmp/tests.log 2>&1; echo \"TEST_EXIT=$?\"; sed 's/\\x1b\\[[0-9;]*m//g' /tmp/tests.log | grep -E \"^ FAIL|Test Files|Tests  \" | sort -u",
+    "how": "cold",
+    "wait_s": 120.2
+   },
+   {
+    "cmd": "pnpm exec vitest run packages/excalidraw/tests/scene/export.test.ts 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"^ FAIL|\u00d7|Test Files|Tests  |AssertionError\" | he",
+    "how": "cold",
+    "wait_s": 4.9
+   },
+   {
+    "cmd": "pnpm test:typecheck >/tmp/tc.log 2>&1; echo \"TYPECHECK_EXIT=$?\"; tail -5 /tmp/tc.log",
+    "how": "cold",
+    "wait_s": 10.6
+   },
+   {
+    "cmd": "pnpm test:code >/tmp/lint.log 2>&1; echo \"LINT_EXIT=$?\"; grep -v \"MetaProperty\" /tmp/lint.log | tail -15",
+    "how": "cold",
+    "wait_s": 43.3
+   },
+   {
+    "cmd": "pnpm test:app --watch=false >/tmp/tests.log 2>&1; echo \"TEST_EXIT=$?\"; sed 's/\\x1b\\[[0-9;]*m//g' /tmp/tests.log | grep -E \"^ FAIL|Test Files|Tests  \" | sort -u",
+    "how": "cold",
+    "wait_s": 129.2
+   }
+  ]
+ }
+}

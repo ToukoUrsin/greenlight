@@ -1,0 +1,70 @@
+packages/excalidraw/components/App.tsx:540:  private zenModeTransitionTimer = 0;
+packages/excalidraw/components/App.tsx:784:      viewModeEnabled = false,
+packages/excalidraw/components/App.tsx:785:      zenModeEnabled = false,
+packages/excalidraw/components/App.tsx:786:      gridModeEnabled = false,
+packages/excalidraw/components/App.tsx:787:      objectsSnapModeEnabled = false,
+packages/excalidraw/components/App.tsx:815:      viewModeEnabled: this.isInteractionEnabled(props)
+packages/excalidraw/components/App.tsx:816:        ? viewModeEnabled
+packages/excalidraw/components/App.tsx:819:      zenModeEnabled,
+packages/excalidraw/components/App.tsx:820:      objectsSnapModeEnabled,
+packages/excalidraw/components/App.tsx:821:      gridModeEnabled: gridModeEnabled ?? defaultAppState.gridModeEnabled,
+packages/excalidraw/components/App.tsx:1445:   * Returns gridSize taking into account `gridModeEnabled`.
+packages/excalidraw/components/App.tsx:1487:      (this.state.viewModeEnabled ||
+packages/excalidraw/components/App.tsx:1562:      (this.state.viewModeEnabled ||
+packages/excalidraw/components/App.tsx:2258:            pointerEvents: this.state.viewModeEnabled
+packages/excalidraw/components/App.tsx:2346:              this.state.viewModeEnabled ||
+packages/excalidraw/components/App.tsx:2363:              !this.state.viewModeEnabled,
+packages/excalidraw/components/App.tsx:2368:            "excalidraw--zen-mode": this.state.zenModeEnabled,
+packages/excalidraw/components/App.tsx:2433:                              typeof this.props?.zenModeEnabled ===
+packages/excalidraw/components/App.tsx:2434:                                "undefined" && this.state.zenModeEnabled
+packages/excalidraw/components/App.tsx:2443:                              !this.state.zenModeEnabled &&
+packages/excalidraw/components/App.tsx:2470:                            !this.state.viewModeEnabled && <FileDropOverlay />}
+packages/excalidraw/components/App.tsx:3116:      let viewModeEnabled = actionResult?.appState?.viewModeEnabled || false;
+packages/excalidraw/components/App.tsx:3117:      let zenModeEnabled = actionResult?.appState?.zenModeEnabled || false;
+packages/excalidraw/components/App.tsx:3123:      if (typeof this.props.viewModeEnabled !== "undefined") {
+packages/excalidraw/components/App.tsx:3124:        viewModeEnabled = this.props.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3128:      // result and the host-supplied `viewModeEnabled` prop)
+packages/excalidraw/components/App.tsx:3130:        viewModeEnabled = true;
+packages/excalidraw/components/App.tsx:3133:      if (typeof this.props.zenModeEnabled !== "undefined") {
+packages/excalidraw/components/App.tsx:3134:        zenModeEnabled = this.props.zenModeEnabled;
+packages/excalidraw/components/App.tsx:3164:          viewModeEnabled,
+packages/excalidraw/components/App.tsx:3165:          zenModeEnabled,
+packages/excalidraw/components/App.tsx:3201:    return this.isInteractionEnabled() && !this.state.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3314:      if (!this.isInteractionEnabled() || this.state.viewModeEnabled) {
+packages/excalidraw/components/App.tsx:3357:    const viewModePropChanged =
+packages/excalidraw/components/App.tsx:3358:      prevProps.viewModeEnabled !== this.props.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3363:    let nextViewModeEnabled = this.state.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3366:    } else if (viewModePropChanged || interactionEnabledChanged) {
+packages/excalidraw/components/App.tsx:3367:      nextViewModeEnabled = !!this.props.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3369:    if (nextViewModeEnabled !== this.state.viewModeEnabled) {
+packages/excalidraw/components/App.tsx:3370:      this.setState({ viewModeEnabled: nextViewModeEnabled });
+packages/excalidraw/components/App.tsx:409:import { ContextMenu, CONTEXT_MENU_SEPARATOR } from "./ContextMenu";
+packages/excalidraw/components/App.tsx:453:import type { ContextMenuItems } from "./ContextMenu";
+packages/excalidraw/components/App.tsx:503:let invalidateContextMenu = false;
+packages/excalidraw/components/App.tsx:2263:          onContextMenu={this.handleCanvasContextMenu}
+packages/excalidraw/components/App.tsx:2563:                            <ContextMenu
+packages/excalidraw/components/App.tsx:2675:                            onContextMenu={this.handleCanvasContextMenu}
+packages/excalidraw/components/App.tsx:3288:    this.resetContextMenuTimer();
+packages/excalidraw/components/App.tsx:4567:    this.resetContextMenuTimer();
+packages/excalidraw/components/App.tsx:4682:      this.resetContextMenuTimer();
+packages/excalidraw/components/App.tsx:7359:    invalidateContextMenu = true;
+packages/excalidraw/components/App.tsx:7638:    this.maybeOpenContextMenuAfterPointerDownOnTouchDevices(event);
+packages/excalidraw/components/App.tsx:7987:  private maybeOpenContextMenuAfterPointerDownOnTouchDevices = (
+packages/excalidraw/components/App.tsx:7992:      invalidateContextMenu = false;
+packages/excalidraw/components/App.tsx:7998:        invalidateContextMenu = true;
+packages/excalidraw/components/App.tsx:8004:          if (!invalidateContextMenu) {
+packages/excalidraw/components/App.tsx:8005:            this.handleCanvasContextMenu(event);
+packages/excalidraw/components/App.tsx:8012:  private resetContextMenuTimer = () => {
+packages/excalidraw/components/App.tsx:8015:    invalidateContextMenu = false;
+packages/excalidraw/components/App.tsx:10997:  private handleCanvasContextMenu = (
+packages/excalidraw/components/App.tsx:11006:    if (this.pan.consumesContextMenuEvent()) {
+packages/excalidraw/components/App.tsx:11009:    this.openContextMenu({
+packages/excalidraw/components/App.tsx:11021:  public openContextMenu = (pointer: {
+packages/excalidraw/components/App.tsx:11068:    trackEvent("contextMenu", "openContextMenu", type);
+packages/excalidraw/components/App.tsx:11080:          contextMenu: { top, left, items: this.getContextMenuItems(type) },
+packages/excalidraw/components/App.tsx:11212:  private getContextMenuItems = (
+packages/excalidraw/components/App.tsx:11214:  ): ContextMenuItems => {
+packages/excalidraw/components/App.tsx:11215:    const options: ContextMenuItems = [];
+packages/excalidraw/components/App.tsx:11236:        CONTEXT_MENU_SEPARATOR,
+packages/excalidraw/components/App.tsx:11240:        CONTEXT_MENU_SEPARATOR,
+packages/excalidraw/components/App.tsx:11243:        CONTEXT_MENU_SEPARATOR,

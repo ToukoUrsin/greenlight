@@ -1,0 +1,50 @@
+111:export const isLinearElement = <T extends ExcalidrawElement>(
+112-  element?: T | null,
+113-): element is T & ExcalidrawLinearElement => {
+114-  return element != null && isLinearElementType(element.type);
+115-};
+116-
+117:export const isLineElement = <T extends ExcalidrawElement>(
+118-  element?: T | null,
+119-): element is T & ExcalidrawLineElement => {
+120-  return element != null && element.type === "line";
+121-};
+122-
+123:export const isArrowElement = <T extends ExcalidrawElement>(
+124-  element?: T | null,
+125-): element is T & ExcalidrawArrowElement => {
+126-  return element != null && element.type === "arrow";
+127-};
+128-
+129:export const isElbowArrow = <T extends ExcalidrawElement>(
+130-  element?: T,
+131-): element is T & ExcalidrawElbowArrowElement => {
+132-  return isArrowElement(element) && element.elbowed;
+133-};
+134-
+135-/**
+136- * sharp or curved arrow, but not elbow
+137- */
+138:export const isSimpleArrow = <T extends ExcalidrawElement>(
+139-  element?: T,
+140-): element is T & ExcalidrawArrowElement => {
+141-  return isArrowElement(element) && !element.elbowed;
+142-};
+143-
+144-export const isSharpArrow = <T extends ExcalidrawElement>(
+145-  element?: T,
+146-): element is T & ExcalidrawArrowElement => {
+147-  return isArrowElement(element) && !element.elbowed && !element.roundness;
+148-};
+--
+158:export const isLinearElementType = (
+159-  elementType: ElementOrToolType,
+160-): boolean => {
+161-  return (
+162-    elementType === "arrow" || elementType === "line" // || elementType === "freedraw"
+163-  );
+164-};
+165-
+166-export const isBindingElement = <T extends ExcalidrawElement>(
+167-  element?: T | null,
+168-  includeLocked = true,

@@ -1,0 +1,45 @@
+packages/element/src/collision.ts:1:import { invariant, isTransparent, type Bounds } from "@excalidraw/common";
+packages/element/src/collision.ts:64:import { hasBackground } from "./comparisons";
+packages/element/src/collision.ts:92:    (hasBackground(element.type) && !isTransparent(element.backgroundColor)) ||
+packages/element/src/collision.ts:373:  (hasBackground(element.type) && !isTransparent(element.backgroundColor));
+607:export const intersectElementWithLineSegment = (
+608-  element: ExcalidrawElement,
+609-  elementsMap: ElementsMap,
+610-  line: LineSegment<GlobalPoint>,
+611-  offset: number = 0,
+612-  onlyFirst = false,
+613-): GlobalPoint[] => {
+614-  // First check if the line intersects the element's axis-aligned bounding box
+615-  // as it is much faster than checking intersection against the element's shape
+616-  const intersectorBounds = [
+617-    Math.min(line[0][0] - offset, line[1][0] - offset),
+618-    Math.min(line[0][1] - offset, line[1][1] - offset),
+619-    Math.max(line[0][0] + offset, line[1][0] + offset),
+620-    Math.max(line[0][1] + offset, line[1][1] + offset),
+621-  ] as Bounds;
+622-  const elementBounds = getElementBounds(element, elementsMap);
+623-
+624-  if (!doBoundsIntersect(intersectorBounds, elementBounds)) {
+625-    return [];
+626-  }
+627-
+628-  // Do the actual intersection test against the element's shape
+629-  switch (element.type) {
+630-    case "rectangle":
+631-    case "stickynote":
+632-    case "image":
+633-    case "text":
+634-    case "iframe":
+635-    case "embeddable":
+636-    case "frame":
+637-    case "selection":
+638-    case "magicframe":
+639-      return intersectRectanguloidWithLineSegment(
+640-        element,
+641-        elementsMap,
+642-        line,
+643-        offset,
+644-        onlyFirst,
+645-      );
+646-    case "diamond":
+647-      return intersectDiamondWithLineSegment(

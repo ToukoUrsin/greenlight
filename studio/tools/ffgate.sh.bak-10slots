@@ -1,0 +1,12 @@
+#!/bin/bash
+# Greenlight gate (director, 3.12.2026 15:05 EET; Touko: box under load 80).
+# Usage: ffgate.sh CMD ARGS...   At most 10 gated commands at once on this machine, each at nice 10. Others wait (up to 10 min).
+for try in $(seq 1 1200); do
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    exec 8>"/tmp/greenlight-ff-slot-$i"
+    if flock -n 8; then exec nice -n 10 "$@"; fi
+  done
+  sleep 0.5
+done
+exec 8>&-
+exec nice -n 10 "$@"

@@ -1,0 +1,458 @@
+{
+ "generatedAt": "2026-12-03T14:21:44.068Z",
+ "slug": "kakkugalleria",
+ "name": "Kakkugalleria",
+ "note": "The price range 28,50 € - 56,00 € on the tag looks expensive. Just put \"alkaen 28,50 €\" (from 28,50 €).",
+ "noteShort": "Just put \"alkaen 28,50 €\".",
+ "noteFull": "The price range 28,50 € - 56,00 € on the tag looks expensive. Just put \"alkaen 28,50 €\" (from 28,50 €).",
+ "noteFi": "Hintalapussa haarukka 28,50 € - 56,00 € näyttää kalliilta. Laittakaa siihen vain alkaen 28,50 €.",
+ "noteBy": "written by us in the owner's voice to test a real revision; the business did not send it",
+ "noteAt": "2026-12-03T13:41:27.977Z",
+ "lineBefore": "28,50 € - 56,00 €",
+ "lineAfter": "alkaen 28,50 €",
+ "what": "price line",
+ "fact": {
+  "text": "Hintaluokka: 28,50€ - 56,00€",
+  "evidence": "d84",
+  "file": "/bulk3/runs/arctichack/biz/kakkugalleria/deep/evidence.json",
+  "url": "https://kakkugalleria.com/tuote/mustaherukkajuustokakku/"
+ },
+ "path": "note to a Fable 5.2 agent that edited the price line in the film's Remotion code (agent made the edit), render on the GPU farm, ffprobe and frame check",
+ "editedBy": "agent",
+ "agentSays": "`film/src/Film.tsx:163`: `28,50 € - 56,00 €` → `alkaen 28,50 €` (shared by Film and FilmWide; not rendered, and the `crm` skill was not available in this session, so it was not used).",
+ "steps": [
+  {
+   "what": "note from the owner written to note.txt",
+   "startedAt": "2026-12-03T13:41:27.977Z",
+   "endedAt": "2026-12-03T13:41:27.977Z",
+   "seconds": 0
+  },
+  {
+   "what": "agent reads the note and edits the line in the film code (Fable 5.2)",
+   "startedAt": "2026-12-03T13:41:27.978Z",
+   "endedAt": "2026-12-03T13:41:40.446Z",
+   "seconds": 12.5
+  },
+  {
+   "what": "render the edited film on the farm (bundle, 12 chunks, join with the mix)",
+   "startedAt": "2026-12-03T13:41:40.449Z",
+   "endedAt": "2026-12-03T13:43:17.120Z",
+   "seconds": 96.7
+  },
+  {
+   "what": "verify the new film (ffprobe; changed frame differs, untouched frame identical)",
+   "startedAt": "2026-12-03T13:43:17.120Z",
+   "endedAt": "2026-12-03T13:43:18.846Z",
+   "seconds": 1.7
+  }
+ ],
+ "render": {
+  "seconds": 96.6,
+  "bundleSeconds": 26,
+  "chunksSeconds": 69,
+  "joinSeconds": 1.7,
+  "chunks": 12,
+  "frames": 600,
+  "machines": {
+   "arctic-train": 1,
+   "arctic-video": 2,
+   "arctic-ft1": 2,
+   "arctic-ltx1": 4,
+   "arctic-ltx2": 2,
+   "arctic-ft2": 1
+  },
+  "boxChunks": 0,
+  "source": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/render-after.log"
+ },
+ "code": {
+  "file": "film/src/Film.tsx",
+  "linesInFile": 459,
+  "changedLines": 1,
+  "hunks": [
+   {
+    "line": 163,
+    "before": "28,50 € - 56,00 €",
+    "after": "alkaen 28,50 €",
+    "words": [
+     {
+      "t": "+",
+      "s": "alkaen "
+     },
+     {
+      "t": "=",
+      "s": "28,50 €"
+     },
+     {
+      "t": "-",
+      "s": " - 56,00 €"
+     }
+    ]
+   }
+  ]
+ },
+ "totalSeconds": 110.9,
+ "totalDisplay": "1 min 51 s",
+ "measured": "from the note's timestamp to the verified 1080x1920 mp4 (600 frames, 20.0 s, with the mix); the copy of the project and the take before were made before the note and are not counted; the wide 16:9 version was not re-rendered",
+ "before": "./media/studio/revise/before.mp4",
+ "after": "./media/studio/revise/after.mp4",
+ "beforePoster": "./media/studio/revise/before.jpg",
+ "afterPoster": "./media/studio/revise/after.jpg",
+ "beforeDetail": "./media/studio/revise/before-detail.jpg",
+ "afterDetail": "./media/studio/revise/after-detail.jpg",
+ "detailNote": "full-resolution crop (1080x330 at y 1275) of the changed words at the poster frame, for a large view of the change",
+ "detailSize": [
+  1080,
+  330
+ ],
+ "detailRect": {
+  "w": 1080,
+  "h": 330,
+  "x": 0,
+  "y": 1275
+ },
+ "composites": {
+  "dir": "media/studio/revise/",
+  "pair": "pair.mp4",
+  "pairSize": [
+   452,
+   400
+  ],
+  "crops": "crops.mp4",
+  "cropsSize": [
+   654,
+   400
+  ]
+ },
+ "pairNote": "pair.mp4 = take before | take after side by side; crops.mp4 = the changed region (film y 1275 to 1605) of the take before over the same region of the take after; both cut from the same 1.4 s of the two renders",
+ "clip": {
+  "filmStart": 2.8,
+  "seconds": 1.4,
+  "posterAtFilm": 3.93
+ },
+ "changeAt": 0.53,
+ "changeFullAt": 0.77,
+ "changeUntil": 1.67,
+ "verify": {
+  "after": {
+   "w": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "pix": "yuv420p",
+   "fps": "30/1",
+   "frames": 600,
+   "duration": 20
+  },
+  "beforeFrames": 600,
+  "diff": {
+   "tagRegionAtChangedFrame": 4.495,
+   "restOfChangedFrame": 0.486,
+   "untouchedFrame": 0
+  },
+  "frames": {
+   "changed": 118,
+   "untouched": 300
+  },
+  "units": "mean absolute difference of 270x480 gray pixels, 0-255",
+  "ok": true
+ },
+ "beforeIsDeliveredFilm": {
+  "final": "/bulk3/runs/arctichack/biz/kakkugalleria/final.mp4",
+  "finalAt": "2026-12-03T13:44:59.742Z",
+  "frames": [
+   60,
+   118,
+   300,
+   560
+  ],
+  "diffs": [
+   0.31,
+   3.941,
+   9.526,
+   20.353
+  ],
+  "matches": false
+ },
+ "setup": [
+  {
+   "what": "copy the finished film project (Remotion) to a revision folder",
+   "startedAt": "2026-12-03T13:41:27.714Z",
+   "endedAt": "2026-12-03T13:41:27.913Z",
+   "seconds": 0.2
+  },
+  {
+   "what": "take before reused from /bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T133455Z (same project files)",
+   "startedAt": "2026-12-03T13:41:27.932Z",
+   "endedAt": "2026-12-03T13:41:27.977Z",
+   "seconds": 0
+  }
+ ],
+ "source": {
+  "film": "/bulk3/runs/arctichack/biz/kakkugalleria/final.mp4",
+  "originalProject": "/bulk3/runs/arctichack/world/revise/_src-kakkugalleria-final-1324/film",
+  "project": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/film",
+  "before": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/out/before.mp4",
+  "after": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/out/after.mp4",
+  "note": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/note.txt",
+  "diff": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/Film.diff",
+  "agent": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/agent.json",
+  "renderLog": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/render-after.log",
+  "run": "/bulk3/runs/arctichack/world/revise/kakkugalleria-20261203T134127Z/run.json",
+  "fact": "https://kakkugalleria.com/tuote/mustaherukkajuustokakku/ \"Hintaluokka: 28,50€ - 56,00€\" (/bulk3/runs/arctichack/biz/kakkugalleria/deep/evidence.json d84)",
+  "price": "https://kakkugalleria.com/tuote/mustaherukkajuustokakku/ \"Hintaluokka: 28,50€ - 56,00€\" (/bulk3/runs/arctichack/biz/kakkugalleria/deep/evidence.json d84)"
+ },
+ "gaps": [
+  "The note is ours, written in the owner's voice; no client has sent a revision yet.",
+  "\"alkaen\" (from) is our wording; the fact behind it (lowest price 28,50 €) is theirs (d84).",
+  "Only the vertical 9:16 film was re-rendered and timed; the wide 16:9 version shares the code but was not rendered.",
+  "Clips have no sound (the renders carry the mix).",
+  "The take before is not frame-identical to the film delivered now (/bulk3/runs/arctichack/biz/kakkugalleria/final.mp4, 2026-12-03T13:44:59.742Z): the film was revised after this run; rerun the script."
+ ],
+ "bySlug": {
+  "swmsweets": {
+   "generatedAt": "2026-12-03T14:23:18.121Z",
+   "slug": "swmsweets",
+   "name": "Stick With Me Sweets",
+   "note": "On the last card, swap \"Artisanal Chocolates\" for our own line: \"Small Batches Big Flavors\".",
+   "noteShort": "Swap \"Artisanal Chocolates\" for our own line.",
+   "noteFull": "On the last card, swap \"Artisanal Chocolates\" for our own line: \"Small Batches Big Flavors\".",
+   "noteBy": "written by us in the owner's voice to test a real revision; the business did not send it",
+   "noteAt": "2026-12-03T13:56:14.291Z",
+   "lineBefore": "Artisanal Chocolates",
+   "lineAfter": "Small Batches Big Flavors",
+   "what": "end-card headline",
+   "fact": {
+    "text": "Small Batches Big Flavors",
+    "evidence": "e4, e5",
+    "file": "/bulk3/runs/arctichack/biz/swmsweets/dossier.json",
+    "url": "https://swmsweets.com",
+    "caveat": "their own homepage headline as captured 2017-12-13 and 2018-02-22 (dossier facts.tagline); the homepage today reads \"Artisanal Chocolates\" (e7)"
+   },
+   "path": "note to a Fable 5.2 agent that edited the end-card headline in the film's Remotion code (agent made the edit), render on the GPU farm, ffprobe and frame check",
+   "editedBy": "agent",
+   "agentSays": "`film/src/Film.tsx` line 360: \"Artisanal Chocolates\" → \"Small Batches Big Flavors\", font size of that line 98 → 77 (vertical) and 92 → 72 (wide), sized from estimated glyph widths, not measured, so check the fit in the render.",
+   "steps": [
+    {
+     "what": "note from the owner written to note.txt",
+     "startedAt": "2026-12-03T13:56:14.291Z",
+     "endedAt": "2026-12-03T13:56:14.291Z",
+     "seconds": 0
+    },
+    {
+     "what": "agent reads the note and edits the line in the film code (Fable 5.2)",
+     "startedAt": "2026-12-03T13:56:14.292Z",
+     "endedAt": "2026-12-03T13:56:49.373Z",
+     "seconds": 35.1
+    },
+    {
+     "what": "render the edited film on the farm (bundle, 12 chunks, join with the mix)",
+     "startedAt": "2026-12-03T13:56:49.377Z",
+     "endedAt": "2026-12-03T13:57:52.405Z",
+     "seconds": 63
+    },
+    {
+     "what": "verify the new film (ffprobe; changed frame differs, untouched frame identical)",
+     "startedAt": "2026-12-03T13:57:52.405Z",
+     "endedAt": "2026-12-03T13:57:53.808Z",
+     "seconds": 1.4
+    }
+   ],
+   "render": {
+    "seconds": 63,
+    "bundleSeconds": 21.2,
+    "chunksSeconds": 40.4,
+    "joinSeconds": 1.4,
+    "chunks": 12,
+    "frames": 600,
+    "machines": {
+     "arctic-video": 2,
+     "arctic-ltx1": 2,
+     "arctic-ltx2": 2,
+     "arctic-train": 2,
+     "arctic-ft1": 3,
+     "arctic-ft2": 1
+    },
+    "boxChunks": 0,
+    "source": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/render-after.log"
+   },
+   "code": {
+    "file": "film/src/Film.tsx",
+    "linesInFile": 418,
+    "changedLines": 1,
+    "hunks": [
+     {
+      "line": 360,
+      "before": "<Rise at={536} style={{ fontFamily: 'ArcherBold', fontSize: wide ? 92 : 98, color: INK, lineHeight: 1.05, whiteSpace: 'nowrap' }}>Artisanal Chocolates</Rise>",
+      "after": "<Rise at={536} style={{ fontFamily: 'ArcherBold', fontSize: wide ? 72 : 77, color: INK, lineHeight: 1.05, whiteSpace: 'nowrap' }}>Small Batches Big Flavors</Rise>",
+      "words": [
+       {
+        "t": "=",
+        "s": "<Rise at={536} style={{ fontFamily: 'ArcherBold', fontSize: wide ? "
+       },
+       {
+        "t": "-",
+        "s": "92"
+       },
+       {
+        "t": "+",
+        "s": "72"
+       },
+       {
+        "t": "=",
+        "s": " : "
+       },
+       {
+        "t": "-",
+        "s": "98"
+       },
+       {
+        "t": "+",
+        "s": "77"
+       },
+       {
+        "t": "=",
+        "s": ", color: INK, lineHeight: 1.05, whiteSpace: 'nowrap' }}>"
+       },
+       {
+        "t": "-",
+        "s": "Artisanal Chocolates"
+       },
+       {
+        "t": "+",
+        "s": "Small Batches Big Flavors"
+       },
+       {
+        "t": "=",
+        "s": "</Rise>"
+       }
+      ]
+     }
+    ]
+   },
+   "totalSeconds": 99.5,
+   "totalDisplay": "1 min 40 s",
+   "measured": "from the note's timestamp to the verified 1080x1920 mp4 (600 frames, 20.0 s, with the mix); the copy of the project and the take before were made before the note and are not counted; the wide 16:9 version was not re-rendered",
+   "before": "./media/studio/revise/swmsweets-before.mp4",
+   "after": "./media/studio/revise/swmsweets-after.mp4",
+   "beforePoster": "./media/studio/revise/swmsweets-before.jpg",
+   "afterPoster": "./media/studio/revise/swmsweets-after.jpg",
+   "beforeDetail": "./media/studio/revise/swmsweets-before-detail.jpg",
+   "afterDetail": "./media/studio/revise/swmsweets-after-detail.jpg",
+   "detailNote": "full-resolution crop (1080x330 at y 684) of the changed words at the poster frame, for a large view of the change",
+   "detailSize": [
+    1080,
+    330
+   ],
+   "detailRect": {
+    "w": 1080,
+    "h": 330,
+    "x": 0,
+    "y": 684
+   },
+   "composites": {
+    "dir": "media/studio/revise/",
+    "pair": "swmsweets-pair.mp4",
+    "pairSize": [
+     452,
+     400
+    ],
+    "crops": "swmsweets-crops.mp4",
+    "cropsSize": [
+     654,
+     400
+    ]
+   },
+   "pairNote": "pair.mp4 = take before | take after side by side; crops.mp4 = the changed region (film y 684 to 1014) of the take before over the same region of the take after; both cut from the same 6 s of the two renders",
+   "clip": {
+    "filmStart": 14,
+    "seconds": 6,
+    "posterAtFilm": 19.33
+   },
+   "changeAt": 3.57,
+   "changeFullAt": 3.87,
+   "changeUntil": 6,
+   "verify": {
+    "after": {
+     "w": 1080,
+     "h": 1920,
+     "codec": "h264",
+     "pix": "yuv420p",
+     "fps": "30/1",
+     "frames": 600,
+     "duration": 20
+    },
+    "beforeFrames": 600,
+    "diff": {
+     "tagRegionAtChangedFrame": 25.164,
+     "restOfChangedFrame": 0.065,
+     "untouchedFrame": 0
+    },
+    "region": {
+     "y": [
+      660,
+      1040
+     ],
+     "rows": [
+      165,
+      260
+     ]
+    },
+    "frames": {
+     "changed": 580,
+     "untouched": 300
+    },
+    "units": "mean absolute difference of 270x480 gray pixels, 0-255",
+    "ok": true
+   },
+   "beforeIsDeliveredFilm": {
+    "final": "/bulk3/runs/arctichack/biz/swmsweets/final.mp4",
+    "finalAt": "2026-12-03T13:35:35.049Z",
+    "frames": [
+     60,
+     580,
+     300,
+     560
+    ],
+    "diffs": [
+     0,
+     0,
+     0.196,
+     0
+    ],
+    "matches": true
+   },
+   "setup": [
+    {
+     "what": "copy the finished film project (Remotion) to a revision folder",
+     "startedAt": "2026-12-03T13:55:40.122Z",
+     "endedAt": "2026-12-03T13:55:40.208Z",
+     "seconds": 0.1
+    },
+    {
+     "what": "render the unchanged copy on the farm (the take before)",
+     "startedAt": "2026-12-03T13:55:40.225Z",
+     "endedAt": "2026-12-03T13:56:14.291Z",
+     "seconds": 34.1
+    }
+   ],
+   "source": {
+    "film": "/bulk3/runs/arctichack/biz/swmsweets/final.mp4",
+    "originalProject": "/bulk3/runs/arctichack/world/revise/_src-swmsweets-final-1335/film",
+    "project": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/film",
+    "before": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/out/before.mp4",
+    "after": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/out/after.mp4",
+    "note": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/note.txt",
+    "diff": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/Film.diff",
+    "agent": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/agent.json",
+    "renderLog": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/render-after.log",
+    "run": "/bulk3/runs/arctichack/world/revise/swmsweets-20261203T135540Z/run.json",
+    "fact": "https://swmsweets.com \"Small Batches Big Flavors\" (/bulk3/runs/arctichack/biz/swmsweets/dossier.json e4, e5)"
+   },
+   "gaps": [
+    "The note is ours, written in the owner's voice; no client has sent a revision yet.",
+    "\"Small Batches Big Flavors\" is their own line from their 2017-18 homepage (dossier e4, e5); their homepage today reads \"Artisanal Chocolates\" (e7).",
+    "Only the vertical 9:16 film was re-rendered and timed; the wide 16:9 version shares the code but was not rendered.",
+    "Clips have no sound (the renders carry the mix)."
+   ]
+  }
+ }
+}

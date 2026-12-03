@@ -1,0 +1,96 @@
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+   ✓ Test MobileMenu > should set editor interface correctly <D>
+   ✓ Test MobileMenu > should initialize with welcome screen and hide once user interacts <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows 'Group selection' in context menu for multiple selected elements
+AssertionError: expected 18 to be 17 // Object.is equality
+
+- Expected
++ Received
+
+- 17
++ 18
+
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:236:40
+161-      type: "rectangle",
+162-      x: 0,
+163-      y: 0,
+164-      height: 200,
+165-      width: 200,
+166-      backgroundColor: "red",
+167-    });
+168-    API.setElements([rect1, rect2]);
+169-    API.setSelectedElements([rect1]);
+170-
+171-    // lower z-index
+172-    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+173-      button: 2,
+174-      clientX: 100,
+175-      clientY: 100,
+176-    });
+177-    expect(UI.queryContextMenu()).not.toBeNull();
+178-    expect(API.getSelectedElement().id).toBe(rect1.id);
+179-
+180-    // higher z-index
+181-    API.setSelectedElements([rect2]);
+182-    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+183-      button: 2,
+184-      clientX: 100,
+185-      clientY: 100,
+186-    });
+187-    expect(UI.queryContextMenu()).not.toBeNull();
+188-    expect(API.getSelectedElement().id).toBe(rect2.id);
+189-  });
+190-
+191:  it("shows 'Group selection' in context menu for multiple selected elements", () => {
+--
+514-      clientX: 40,
+515-      clientY: 40,
+516-    });
+517-    const contextMenu = UI.queryContextMenu();
+518-    const elementsBefore = h.elements;
+519-    fireEvent.click(queryByText(contextMenu!, "Send to back")!);
+520-    expect(elementsBefore[1].id).toEqual(h.elements[0].id);
+521-  });
+522-
+523-  it("selecting 'Bring to front' in context menu brings element to front", () => {
+524-    UI.clickTool("rectangle");
+525-    mouse.down(10, 10);
+526-    mouse.up(20, 20);
+527-
+528-    UI.clickTool("rectangle");
+529-    mouse.down(10, 10);
+530-    mouse.up(20, 20);
+531-
+532-    mouse.reset();
+533-    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+534-      button: 2,
+535-      clientX: 10,
+536-      clientY: 10,
+537-    });
+538-    const contextMenu = UI.queryContextMenu();
+539-    const elementsBefore = h.elements;
+540-    fireEvent.click(queryByText(contextMenu!, "Bring to front")!);
+541-    expect(elementsBefore[0].id).toEqual(h.elements[1].id);
+542-  });
+543-
+544:  it("selecting 'Group selection' in context menu groups selected elements", () => {
+545-    UI.clickTool("rectangle");
+546-    mouse.down(10, 10);
+547-    mouse.up(20, 20);
+548-
+549-    UI.clickTool("rectangle");
+550-    mouse.down(10, 10);
+551-    mouse.up(20, 20);
+552-
+553-    mouse.reset();
+554-    Keyboard.withModifierKeys({ shift: true }, () => {
+555-      mouse.click(10, 10);
+556-    });
+557-
+558-    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+559-      button: 2,
+560-      clientX: 3,
+561-      clientY: 3,

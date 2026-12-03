@@ -1,0 +1,33 @@
+/* The floating work screens (screens.ts): white cards over the city, the film playing or the real pictures fading into one another, the name, the step.
+   Tokens: world/src/tokens.css (--l-*). Nothing under 18 px. */
+.cs-layer { position: absolute; inset: 0; pointer-events: none; contain: layout style; opacity: 0; transition: opacity .25s ease; z-index: 3; }
+.cs-layer.on { opacity: 1; transition: opacity .6s cubic-bezier(.2,.8,.2,1); }
+.cs-scr { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform, opacity; }
+.cs-stem { position: absolute; left: -1px; bottom: 10px; width: 2px; background: #fff; box-shadow: 0 1px 6px rgba(11,11,12,.45); }
+.cs-panel { position: absolute; left: -16px; bottom: var(--stem); width: 300px; height: 250px; box-sizing: border-box; padding: 8px; background: var(--l-bg, #fff);
+  border: 1px solid var(--l-hair, #E6E7EA); border-radius: var(--l-radius, 16px); box-shadow: var(--l-shadow-2, 0 2px 4px rgba(11,11,12,.06), 0 28px 64px rgba(11,11,12,.14)), var(--l-edge, inset 0 -3px 0 rgba(11,11,12,.06), inset 0 1px 0 rgba(255,255,255,.9)); }
+.cs-scr.left .cs-panel { left: auto; right: -16px; }
+/* the card is a slab, the picture stands off it (depth tokens of tokens.css; flat, so the type stays sharp) */
+.cs-media { position: relative; height: 160px; border-radius: 12px; overflow: hidden; background: var(--l-bg-2, #F6F6F7); box-shadow: var(--l-shadow-2, 0 2px 4px rgba(11,11,12,.06), 0 28px 64px rgba(11,11,12,.14)); }
+.cs-name { height: 38px; padding: 0 8px; font: 600 21px/42px var(--l-title, 'Inter Tight', 'Schibsted Grotesk', sans-serif); letter-spacing: -.012em; color: var(--l-ink, #0B0B0C); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cs-body { position: absolute; inset: 0; animation: cs-in .3s ease both; }
+/* the picture before leaves under the new one, so the card is never empty between two */
+.cs-body.out { animation: cs-out .3s ease-in both; }
+@keyframes cs-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes cs-out { from { opacity: 1 } to { opacity: 0 } }
+.cs-body img, .cs-body video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* real pictures in motion: each pushes in slowly, and several fade into one another (screens.ts moves the class) */
+.cs-k-pic img { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; animation: cs-push 8s ease-in-out infinite alternate; }
+.cs-k-pic img.on { opacity: 1; }
+@keyframes cs-push { from { transform: scale(1) } to { transform: scale(1.12) } }
+/* where it is in the pipeline: Found, Researched, Storyboard, Film */
+.cs-step { display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; }
+.cs-step i { width: 26px; height: 5px; border-radius: 3px; background: var(--l-hair, #E6E7EA); }
+.cs-step i.on { background: var(--l-ink, #0B0B0C); }
+.cs-step span { margin-left: 8px; font: 500 18px/1 var(--l-body, 'Inter', 'Schibsted Grotesk', sans-serif); color: var(--l-ink-2, #5B5F67); }
+/* the film shows its poster until frames really flow */
+.cs-poster { position: absolute; inset: 0; transition: opacity .4s; }
+.cs-body.live .cs-poster { opacity: 0; }
+
+/* one business, one label: the pin that carries a screen shows only its dot */
+.cp-pin.cs-host .cp-card, .cp-pin.cs-host .cp-stem, .cp-pin.cs-host .cp-tag { display: none !important; }

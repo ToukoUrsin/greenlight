@@ -1,0 +1,26 @@
+{
+ "id": "m518",
+ "file": "packages/math/src/angle.ts",
+ "line": 14,
+ "op": "wrong-constant",
+ "description": "wrong-constant at packages/math/src/angle.ts:14: ': ((angle % (2 * Math.PI)) as Radians);' -> ': ((angle % (3 * Math.PI)) as Radians);'",
+ "package": "math",
+ "orig_line": "    : ((angle % (2 * Math.PI)) as Radians);",
+ "new_line": "    : ((angle % (3 * Math.PI)) as Radians);",
+ "failing_tests": [
+  "packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows additional binding behavior should unbind arrow when arrow is rotated"
+ ],
+ "tests_run": [
+  "packages/element/src/__tests__/stickyNote.test.ts",
+  "packages/excalidraw/actions/actionFlip.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/resize.test.tsx",
+  "packages/excalidraw/tests/flip.test.tsx",
+  "packages/excalidraw/tests/rotate.test.tsx",
+  "packages/excalidraw/tests/stickyNotes.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 23.3,
+ "miner_tsc_s": 12.9
+}

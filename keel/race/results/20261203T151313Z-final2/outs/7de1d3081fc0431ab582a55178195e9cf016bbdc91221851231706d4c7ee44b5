@@ -1,0 +1,81 @@
+    event: React.PointerEvent<HTMLElement>,
+    app: LinearElementEditorHost,
+    store: LinearElementEditorStore,
+    scenePointer: { x: number; y: number },
+    linearElementEditor: LinearElementEditor,
+    scene: Scene,
+  ): {
+    didAddPoint: boolean;
+    hitElement: NonDeleted<ExcalidrawElement> | null;
+    /** the pointer went down on the arrow's label, grabbing it for a drag */
+    hitBoundText: boolean;
+    linearElementEditor: LinearElementEditor | null;
+  } {
+    const appState = app.state;
+    const elementsMap = scene.getNonDeletedElementsMap();
+
+    const ret: ReturnType<typeof LinearElementEditor["handlePointerDown"]> = {
+      didAddPoint: false,
+      hitElement: null,
+      hitBoundText: false,
+      linearElementEditor: null,
+    };
+
+    if (!linearElementEditor) {
+      return ret;
+    }
+
+    const { elementId } = linearElementEditor;
+    const element = LinearElementEditor.getElement(elementId, elementsMap);
+
+    if (!element) {
+      return ret;
+    }
+
+    const segmentMidpoint = LinearElementEditor.getSegmentMidpointHitCoords(
+      linearElementEditor,
+      scenePointer,
+      appState,
+      elementsMap,
+    );
+    const point = pointFrom<GlobalPoint>(scenePointer.x, scenePointer.y);
+    let segmentMidpointIndex = null;
+
+    if (segmentMidpoint) {
+      segmentMidpointIndex = LinearElementEditor.getSegmentMidPointIndex(
+        linearElementEditor,
+        appState,
+        segmentMidpoint,
+        elementsMap,
+      );
+    } else if (event.altKey && appState.selectedLinearElement?.isEditing) {
+      if (linearElementEditor.lastUncommittedPoint == null) {
+        scene.mutateElement(element, {
+          points: [
+            ...element.points,
+            LinearElementEditor.createPointAt(
+              element,
+              elementsMap,
+              scenePointer.x,
+              scenePointer.y,
+              event[KEYS.CTRL_OR_CMD] ? null : app.getEffectiveGridSize(),
+            ),
+          ],
+        });
+        ret.didAddPoint = true;
+      }
+      store.scheduleCapture();
+      ret.linearElementEditor = {
+        ...linearElementEditor,
+        initialState: {
+          prevSelectedPointsIndices: linearElementEditor.selectedPointsIndices,
+          lastClickedPoint: -1,
+          origin: point,
+          segmentMidpoint: {
+            value: segmentMidpoint,
+            index: segmentMidpointIndex,
+            added: false,
+          },
+          arrowStartIsInside:
+            !!app.state.newElement &&
+            (app.state.bindMode === "inside" || app.state.bindMode === "skip"),

@@ -1,0 +1,30 @@
+{
+ "id": "m104",
+ "file": "packages/math/src/point.ts",
+ "line": 137,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/math/src/point.ts:137: '(x - cx) * Math.sin(angle) + (y - cy) * Math.cos(angle) + cy,' -> '(x - cx) * Math.sin(angle) - (y - cy) * Math.cos(angle) + cy,'",
+ "package": "math",
+ "orig_line": "    (x - cx) * Math.sin(angle) + (y - cy) * Math.cos(angle) + cy,",
+ "new_line": "    (x - cx) * Math.sin(angle) - (y - cy) * Math.cos(angle) + cy,",
+ "failing_tests": [
+  "packages/element/src/__tests__/stickyNote.test.ts > sticky note text layout keeps the rotated top edge in place while the note grows",
+  "packages/excalidraw/tests/element/bounds.test.ts > getElementBounds curved line",
+  "packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() lets triangle arrowheads cover a short last segment",
+  "packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() grows arrow arrowheads on a short last segment clear of the previous one",
+  "packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon fills a rotated rectangle"
+ ],
+ "tests_run": [
+  "packages/math/tests/point.test.ts",
+  "packages/element/src/__tests__/stickyNote.test.ts",
+  "packages/element/src/__tests__/transform.test.ts",
+  "packages/excalidraw/tests/element/bounds.test.ts",
+  "packages/excalidraw/tests/element/bucketFill.test.ts",
+  "packages/excalidraw/tests/element/shape.test.ts",
+  "packages/excalidraw/tests/element/textElement.test.ts",
+  "packages/excalidraw/tests/scene/export.test.ts"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 6.3,
+ "miner_tsc_s": 11.0
+}

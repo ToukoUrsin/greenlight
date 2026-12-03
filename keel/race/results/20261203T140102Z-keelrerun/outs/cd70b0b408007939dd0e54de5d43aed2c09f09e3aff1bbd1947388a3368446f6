@@ -1,0 +1,112 @@
+          {frameNameJSX}
+        </div>
+      );
+    });
+  };
+
+  private toggleOverscrollBehavior = (event: React.PointerEvent) => {
+    // when pointer inside editor, disable overscroll behavior to prevent
+    // panning to trigger history back/forward on MacOS Chrome
+    this.ownerDocument.documentElement.style.overscrollBehaviorX =
+      event.type === "pointerenter" ? "none" : "auto";
+  };
+
+  public render() {
+    const selectedElements = this.scene.getSelectedElements(this.state);
+    const { renderTopRightUI, renderTopLeftUI, renderCustomStats } = this.props;
+
+    const {
+      elementsMap: renderableElementsMap,
+      visibleElements,
+      canvasNonce,
+      /**
+       * element to draw on the <NewElementCanvas> for optimization purposes.
+       * Can be null even if this.state.newElement defined
+       * (e.g. when its zIndex isn't on top) */
+      newElementCanvasElement,
+    } = this.renderer.getRenderableElements({
+      zoom: this.state.zoom,
+      offsetLeft: this.state.offsetLeft,
+      offsetTop: this.state.offsetTop,
+      scrollX: this.state.scrollX,
+      scrollY: this.state.scrollY,
+      height: this.state.height,
+      width: this.state.width,
+      editingTextElement: this.state.editingTextElement,
+      newElement: this.state.newElement,
+      selectedElements,
+      selectedElementsAreBeingDragged:
+        this.state.selectedElementsAreBeingDragged,
+      frameToHighlight: this.state.frameToHighlight,
+    });
+    this.visibleElements = visibleElements;
+    this.hasRenderableElements = renderableElementsMap.size > 0;
+
+    const allElementsMap = this.scene.getNonDeletedElementsMap();
+
+    // a tool dragged out of the toolbar previews on the new-element canvas
+    // (it is not in the scene until dropped)
+    const previewElement = newElementCanvasElement ?? this.toolDrag.preview;
+
+    const shouldBlockPointerEvents =
+---
+312:  private _getRenderableElements = memoize(
+313-    ({
+314-      canvasNonce,
+315-      zoom,
+316-      offsetLeft,
+317-      offsetTop,
+318-      scrollX,
+319-      scrollY,
+320-      height,
+321-      width,
+322-      editingTextElement,
+323-      newElement,
+324-    }: Omit<
+325-      GetRenderableElementsOpts,
+326-      | "selectedElements"
+327-      | "selectedElementsAreBeingDragged"
+328-      | "frameToHighlight"
+329-    > & {
+330-      canvasNonce: string;
+331-    }) => {
+332-      const elements = this.scene.getNonDeletedElements();
+333-
+334-      const { elementsMap, newElementCanvasElement } =
+335-        this.getRenderableElementsMap({
+336-          elements,
+337-          editingTextElement,
+--
+361:  public getRenderableElements = (opts: GetRenderableElementsOpts) => {
+362-    const { newElement } = opts;
+363-    // A new element being drag-sized is mutated in place without informing
+364-    // the scene, so `sceneNonce` doesn't move. Fold the element's own nonce
+365-    // in where a canvas draws it from the live element but memoizes on this
+366-    // nonce: a framed new element stays in the static canvas' element map
+367-    // (see getRenderableElementsMap), and a new text gets its dashed text box
+368-    // drawn by the interactive canvas (it doubles as `editingTextElement`).
+369-    const canvasNonce = `${this.scene.getSceneNonce()}${
+370-      newElement?.frameId || isTextElement(newElement)
+371-        ? `:${newElement.versionNonce}`
+372-        : ""
+373-    }`;
+374-
+375:    const ret = this._getRenderableElements({
+376-      canvasNonce,
+377-
+378-      // don't spread `opts` because we don't want to memoize on some props
+379-
+380-      zoom: opts.zoom,
+381-      offsetLeft: opts.offsetLeft,
+382-      offsetTop: opts.offsetTop,
+383-      scrollX: opts.scrollX,
+384-      scrollY: opts.scrollY,
+385-      height: opts.height,
+386-      width: opts.width,
+387-      editingTextElement: opts.editingTextElement,
+388-      newElement: opts.newElement,
+389-    });
+390-
+391-    // if we're dragging elements over a frame, reorder the selected elements
+392-    // inside the frame during render (we don't set the `element.frameId` until
+393-    // pointerup else we'd have to painstainly restore the orig index if user

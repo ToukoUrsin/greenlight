@@ -1,0 +1,104 @@
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Popover.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/UserList.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/components/positionElementBesideCursor.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/appState.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.binding.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/distribute.test.tsx (4 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/element/shape.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/library.test.tsx > library > drop library item onto canvas
+Error: Invalid library
+ ❯ Module.parseLibraryJSON packages/excalidraw/data/blob.ts:230:11
+    228|   const data: ImportedLibraryData | undefined = JSON.parse(json);
+    229|   if (!isValidLibrary(data)) {
+    230|     throw new Error("Invalid library");
+       |           ^
+    231|   }
+    232|   const libraryItems = data.libraryItems || data.library;
+ ❯ packages/excalidraw/tests/library.test.tsx:176:26
+
+ FAIL  packages/excalidraw/tests/library.test.tsx > library > import library via drag&drop
+AssertionError: expected [] to deeply equal [ { status: 'unpublished', …(3) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "created": Any<Number>,
+-     "elements": [
+-       ObjectContaining {
+-         "id": "A",
+-       },
+-     ],
+-     "id": Any<String>,
+-     "status": "unpublished",
+-   },
+- ]
++ []
+
+ ❯ packages/excalidraw/tests/library.test.tsx:162:54
+    160|     ]);
+    161|     await waitFor(async () => {
+    162|       expect(await h.app.library.getLatestLibrary()).toEqual([
+       |                                                      ^
+    163|         {
+    164|           status: "unpublished",
+
+ FAIL  packages/excalidraw/tests/library.test.tsx > library > inserting library item should revert to selection tool
+Error: Invalid library
+ ❯ Module.parseLibraryJSON packages/excalidraw/data/blob.ts:230:11
+    228|   const data: ImportedLibraryData | undefined = JSON.parse(json);
+    229|   if (!isValidLibrary(data)) {
+    230|     throw new Error("Invalid library");
+       |           ^
+    231|   }
+    232|   const libraryItems = data.libraryItems || data.library;
+ ❯ packages/excalidraw/tests/library.test.tsx:229:26
+
+ FAIL  packages/excalidraw/tests/library.test.tsx > library menu > should load library from file picker
+Error: Invalid library
+ ❯ Module.parseLibraryJSON packages/excalidraw/data/blob.ts:230:11
+    228|   const data: ImportedLibraryData | undefined = JSON.parse(json);
+    229|   if (!isValidLibrary(data)) {
+    230|     throw new Error("Invalid library");
+       |           ^
+    231|   }
+    232|   const libraryItems = data.libraryItems || data.library;
+ ❯ packages/excalidraw/tests/library.test.tsx:263:26
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  4 failed | 2966 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

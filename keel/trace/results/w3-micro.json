@@ -1,0 +1,115 @@
+{
+ "what": "race/micro.sh, 10 sessions (s016,s001,s008,s502,s012,s003,s002,s504,s006,s004), deadline 420 s, one large sandbox per config, both configs at the same time. async = memo/keeld.py unmodified (untraced miss + background strace --seccomp-bpf re-run). keel-inline = same keeld patched by trace/memo_patch.py, KEEL_TRACER=keel.",
+ "pass1_cold_memo": {
+  "when": "2026-12-03T12:47Z",
+  "async": {
+   "dir": "race/results/micro-20261203T124722Z",
+   "calls": 76,
+   "read_set_memo_hits": 0,
+   "identical_after_fs_metadata": "74/76",
+   "bad": 0,
+   "stats": {
+    "memo_entries": 23,
+    "uncacheable": {
+     "time-in-output": 10,
+     "tmp-io": 13
+    },
+    "shadow_traces": 44,
+    "shadow_cpu_s": 136.4,
+    "shadow_ms": 652589,
+    "parse_ms": 11816
+   }
+  },
+  "keel_inline": {
+   "dir": "race/results/micro-20261203T124719Z",
+   "calls": 90,
+   "read_set_memo_hits": 0,
+   "identical_after_fs_metadata": "86/90",
+   "bad": 1,
+   "bad_note": "s008#3 full vitest, served how=cold (untraced), queued 158 s: 1 extra failing test under load; same call differs on the async keeld in pass 2",
+   "stats": {
+    "memo_entries": 87,
+    "uncacheable": {
+     "time-in-output": 12,
+     "network": 3,
+     "trace-left-processes": 2
+    },
+    "shadow_traces": 0,
+    "shadow_cpu_s": 0,
+    "parse_ms": 1462
+   }
+  }
+ },
+ "pass2_memo_from_pass1_sessions_reset": {
+  "when": "2026-12-03T13:00Z",
+  "async": {
+   "dir": "race/results/micro-20261203T130037Z",
+   "calls": 147,
+   "how": {
+    "cold": 93,
+    "memo": 43,
+    "memo-state": 10,
+    "dedupe": 1
+   },
+   "read_set_memo_hit_rate": 0.293,
+   "identical_after_fs_metadata": "136/147",
+   "bad": 4,
+   "summary": "other 98: base 2s keel 3s (cold57,memo41); test 34: base 2122s keel 1388s (memo-state9,cold23,dedupe1,memo1); typecheck 7: base 116s keel 186s; lint 6: base 53s keel 97s (cold6)"
+  },
+  "keel_inline": {
+   "dir": "race/results/micro-20261203T130034Z",
+   "calls": 170,
+   "how": {
+    "traced": 86,
+    "memo": 64,
+    "memo-state": 12,
+    "cold": 7,
+    "dedupe": 1
+   },
+   "read_set_memo_hit_rate": 0.376,
+   "identical_after_fs_metadata": "159/170",
+   "bad": 3,
+   "summary": "other 107: base 2s keel 6s (traced55,memo52); test 43: base 2489s keel 1299s (memo-state11,memo11,traced19,dedupe1,cold1); typecheck 8: base 116s keel 293s; lint 10: base 259s keel 495s (traced8,cold2)"
+  },
+  "bad_classes_both": "unexplained 2 (s502#8 tsc > /tmp/tsc.log pipeline: 'tsc exit 0' vs '$ tsc') and TEST VERDICT (s008#3) appear on BOTH keelds: not caused by the tracer swap"
+ },
+ "cumulative_stats_after_pass2": {
+  "async": {
+   "by_how": {
+    "cold": 183,
+    "traced": 4,
+    "memo-state": 10,
+    "memo": 43,
+    "dedupe": 1
+   },
+   "shadow_traces": 114,
+   "shadow_cpu_s": 395.1,
+   "shadow_ms": 1703822,
+   "cpu_s_saved": 395.5,
+   "wall_ms_saved": 61075,
+   "uncacheable": {
+    "time-in-output": 21,
+    "tmp-io": 26
+   }
+  },
+  "keel_inline": {
+   "by_how": {
+    "traced": 176,
+    "cold": 25,
+    "memo": 68,
+    "memo-state": 12,
+    "dedupe": 1
+   },
+   "shadow_traces": 0,
+   "shadow_cpu_s": 0,
+   "cpu_s_saved": 856.7,
+   "wall_ms_saved": 209061,
+   "uncacheable": {
+    "time-in-output": 32,
+    "network": 12,
+    "trace-left-processes": 4
+   }
+  }
+ },
+ "caveat": "One run per config; 10 sessions on 8 vCPU queue behind full-suite test slots, so the number of calls finished in 420 s differs (147 vs 170) and the per-tool seconds are not like-for-like between the two configs. Lint and typecheck are slower than the 10-sandbox baseline on both."
+}

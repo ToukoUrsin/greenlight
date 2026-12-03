@@ -1,0 +1,25 @@
+import React from "react";
+import { render } from "@testing-library/react";
+import { vi } from "vitest";
+
+import { Popover } from "./Popover";
+
+const mockPopoverDimensions = (width: number, height: number) => {
+  const getBoundingClientRect = vi
+    .spyOn(HTMLDivElement.prototype, "getBoundingClientRect")
+    .mockReturnValue({
+      left: 0,
+      top: 0,
+      right: width,
+      bottom: height,
+      width,
+      height,
+      x: 0,
+      y: 0,
+      toJSON: () => {},
+    });
+
+  return () => {
+    getBoundingClientRect.mockRestore();
+  };
+};

@@ -1,0 +1,143 @@
+460:  describe("frames", () => {
+461-    const createFrameWithChildren = () => {
+462-      const frame = API.createElement({
+463-        type: "frame",
+464-        id: "frame",
+465-        width: 500,
+466-        height: 500,
+467-      });
+468-      const children = ["a", "b"].map((id, index) =>
+469-        API.createElement({
+470-          type: "rectangle",
+471-          id,
+472-          x: 50 + index * 200,
+473-          y: 50,
+474-          frameId: "frame",
+475-        }),
+476-      );
+477-      API.setElements([...children, frame]);
+478-      return { frame, children };
+479-    };
+480-
+481-    it("removes a selected frame along with its children", () => {
+482-      const { frame, children } = createFrameWithChildren();
+483-      API.setSelectedElements([frame, ...children]);
+484-
+485-      pressW();
+486-
+487-      expect(getElement("frame").isDeleted).toBe(true);
+488-      expect(children.map((child) => getElement(child.id).frameId)).toEqual([
+489-        null,
+490-        null,
+491-      ]);
+492-      expect(selectedIds().sort()).toEqual(["a", "b"]);
+493-    });
+494-
+495-    it("removes the frame when all its children are selected", () => {
+496-      const { children } = createFrameWithChildren();
+497-      API.setSelectedElements(children);
+498-
+499-      API.executeAction(actionWrapSelectionInFrame);
+500-
+501-      expect(getElement("frame").isDeleted).toBe(true);
+502-      expect(getElement("a").frameId).toBe(null);
+503-      expect(selectedIds().sort()).toEqual(["a", "b"]);
+504-    });
+505-
+506-    it("moves some of a frame's children into a new frame", () => {
+507-      const { children } = createFrameWithChildren();
+508-      API.setSelectedElements([children[0]]);
+509-
+510-      pressW();
+511-
+512-      expect(getElement("frame").isDeleted).toBe(false);
+513-      const newFrameId = getElement("a").frameId;
+514-      expect(newFrameId).not.toBe("frame");
+515-      expect(getElement(newFrameId!).type).toBe("frame");
+516-      expect(getElement("b").frameId).toBe("frame");
+517-    });
+518-
+519:    it("drops the point editor of an arrow it frames", () => {
+520-      const arrow = API.createElement({ type: "arrow" });
+521-      API.setElements([arrow]);
+522-      API.setSelectedElements([arrow]);
+523-      act(() => {
+524-        h.setState({
+525-          selectedLinearElement: new LinearElementEditor(
+526-            arrow,
+527-            arrayToMap(h.elements),
+528-          ),
+529-        });
+530-      });
+531-
+532-      pressW();
+533-
+534-      expect(getElement(arrow.id).frameId).toBeTruthy();
+535-      expect(h.state.selectedLinearElement).toBe(null);
+536-    });
+537-
+538:    it("leaves several frames be", () => {
+539:      const frames = [0, 600].map((x, index) =>
+540-        API.createElement({ type: "frame", id: `frame${index}`, x }),
+541-      );
+542:      API.setElements(frames);
+543:      API.setSelectedElements(frames);
+544-
+545-      pressW();
+546-
+547-      expect(h.elements.filter((element) => !element.isDeleted)).toEqual(
+548:        frames,
+549-      );
+550-    });
+551-
+552-    it("wraps shapes with padding, and an image edge to edge", () => {
+553-      const rectangle = API.createElement({
+554-        type: "rectangle",
+555-        x: 100,
+556-        y: 100,
+557-        width: 100,
+558-        height: 100,
+559-      });
+560-      API.setElements([rectangle]);
+561-      API.setSelectedElements([rectangle]);
+562-
+563-      pressW();
+564-
+565-      const frame = getElement(rectangle.id).frameId!;
+566-      expect(getElement(frame)).toMatchObject({ x: 84, y: 84, width: 132 });
+567-
+568-      const image = API.createElement({
+569-        type: "image",
+570-        x: 400,
+571-        y: 100,
+572-        width: 300,
+573-        height: 200,
+574-      });
+575-      const mark = API.createElement({
+576-        type: "rectangle",
+577-        x: 450,
+578-        y: 150,
+579-        width: 50,
+580-        height: 50,
+581-      });
+582-      API.setElements([...h.elements, image, mark]);
+583-      API.setSelectedElements([image, mark]);
+584-
+585-      pressW();
+586-
+587-      expect(getElement(getElement(image.id).frameId!)).toMatchObject({
+588-        x: 400,
+589-        y: 100,
+590-        width: 300,
+591-        height: 200,
+592-      });
+593-    });
+594-
+595:    it("frames the deselected elements within the selection, below the rest", () => {
+596-      const rectangle = (
+597-        id: string,
+598-        x: number,
+599-        y: number,
+HEAD detached at 548eff0c
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)

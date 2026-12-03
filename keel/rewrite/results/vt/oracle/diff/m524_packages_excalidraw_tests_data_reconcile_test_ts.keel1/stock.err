@@ -1,0 +1,55 @@
+
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 2 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/data/reconcile.test.ts[2m > [22melements reconciliation[2m > [22mreconcileElements()
+[31m[1mAssertionError[22m: remote reconciliation: expected [ 'A', 'B', 'C' ] to deeply equal [ 'B', 'A', 'C' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "B",[39m
+[2m    "A",[22m
+[31m+   "B",[39m
+[2m    "C",[22m
+[2m  ][22m
+
+[36m [2m❯[22m test packages/excalidraw/tests/data/reconcile.test.ts:[2m91:10[22m[39m
+    [90m 89| [39m    [35mnew[39m [33mSet[39m([[33m...[39mreconciledIndices])[33m.[39msize[33m,[39m
+    [90m 90| [39m  )[33m;[39m [90m// expect no duplicated indices[39m
+    [90m 91| [39m  assert[33m.[39m[34mdeepEqual[39m(
+    [90m   | [39m         [31m^[39m
+    [90m 92| [39m    reconciledIds[33m,[39m
+    [90m 93| [39m    target[33m.[39m[34mmap[39m((uid) [33m=>[39m {
+[90m [2m❯[22m packages/excalidraw/tests/data/reconcile.test.ts:[2m156:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/data/reconcile.test.ts[2m > [22melements reconciliation[2m > [22mtakes a newer remote copy of the text being edited
+[31m[1mAssertionError[22m: expected [ { id: 'A', version: 2, …(3) } ] to deeply equal [ { id: 'A', version: 3, …(3) } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[2m      "id": "A",[22m
+[2m      "index": "a0",[22m
+[2m      "updated": 1,[22m
+[32m-     "version": 3,[39m
+[32m-     "versionNonce": 51384267,[39m
+[31m+     "version": 2,[39m
+[31m+     "versionNonce": 1504767275,[39m
+[2m    },[22m
+[2m  ][22m
+
+[36m [2m❯[22m packages/excalidraw/tests/data/reconcile.test.ts:[2m317:24[22m[39m
+    [90m315| [39m      { editingTextElement[33m:[39m local } [35mas[39m unknown [35mas[39m [33mAppState[39m[33m,[39m
+    [90m316| [39m    )[33m;[39m
+    [90m317| [39m    [34mexpect[39m(reconciled)[33m.[39m[34mtoEqual[39m([remote])[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m318| [39m    [34mexpect[39m(reconciled[[34m0[39m])[33m.[39mnot[33m.[39m[34mtoBe[39m(local)[33m;[39m
+    [90m319| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+

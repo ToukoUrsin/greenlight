@@ -1,0 +1,101 @@
+            : prev,
+        );
+      },
+      [],
+    );
+
+    const retryLoadingMermaidToExcalidrawLib = useCallback(() => {
+      setMermaidToExcalidrawLib((prev) =>
+        prev.status === "error"
+          ? {
+              ...prev,
+              status: "loading",
+              api: loadMermaidToExcalidrawLib(setLoadError),
+            }
+          : prev,
+      );
+    }, [setLoadError]);
+
+    const { api: mermaidToExcalidrawLibApi } = mermaidToExcalidrawLib;
+    useEffect(() => {
+      const api = mermaidToExcalidrawLibApi;
+      api.then(
+        () => {
+          setMermaidToExcalidrawLib((prev) =>
+            prev.api === api
+              ? { ...prev, status: "loaded", reloadRequired: false }
+              : prev,
+          );
+        },
+        (error: any) => {
+          console.error("Failed to load mermaid-to-excalidraw", error);
+          setLoadError(api);
+        },
+      );
+    }, [mermaidToExcalidrawLibApi, setLoadError]);
+
+    // the lib chunk isn't precached, so a failed load is most likely due to
+    // being offline -> retry automatically once we're back online
+    useEffect(() => {
+      if (mermaidToExcalidrawLib.status !== "error") {
+        return;
+      }
+      return addEventListener(
+        app.ownerWindow,
+        "online",
+        retryLoadingMermaidToExcalidrawLib,
+      );
+    }, [
+      app,
+      mermaidToExcalidrawLib.status,
+      retryLoadingMermaidToExcalidrawLib,
+    ]);
+
+    return (
+      <Dialog
+        className="ttd-dialog"
+        onCloseRequest={() => {
+          app.setOpenDialog(null);
+        }}
+        size={1520}
+        title={false}
+        {...rest}
+        autofocus={false}
+      >
+        <TTDDialogTabs dialog="ttd" tab={tab}>
+          {"__fallback" in rest && rest.__fallback ? (
+            <p className="dialog-mermaid-title">{t("mermaid.title")}</p>
+          ) : (
+            <TTDDialogTabTriggers>
+              <TTDDialogTabTrigger tab="text-to-diagram">
+                <div className="ttd-dialog-tab-trigger__content">
+                  {t("labels.textToDiagram")}
+                  <div className="ttd-dialog-tab-trigger__badge">
+                    {t("chat.aiBeta")}
+                  </div>
+                </div>
+              </TTDDialogTabTrigger>
+              <TTDDialogTabTrigger tab="mermaid">
+                {t("mermaid.label")}
+              </TTDDialogTabTrigger>
+            </TTDDialogTabTriggers>
+          )}
+
+          {!("__fallback" in rest) && (
+            <TTDDialogTab className="ttd-dialog-content" tab="text-to-diagram">
+              <TextToDiagram
+                mermaidToExcalidrawLib={mermaidToExcalidrawLib}
+                onRetryLoad={retryLoadingMermaidToExcalidrawLib}
+                onTextSubmit={rest.onTextSubmit}
+                renderWelcomeScreen={rest.renderWelcomeScreen}
+                renderWarning={rest.renderWarning}
+                persistenceAdapter={rest.persistenceAdapter}
+              />
+            </TTDDialogTab>
+          )}
+          <TTDDialogTab className="ttd-dialog-content" tab="mermaid">
+            <MermaidToExcalidraw
+              mermaidToExcalidrawLib={mermaidToExcalidrawLib}
+              onRetryLoad={retryLoadingMermaidToExcalidrawLib}
+              isActive={tab !== "mermaid"}
+            />

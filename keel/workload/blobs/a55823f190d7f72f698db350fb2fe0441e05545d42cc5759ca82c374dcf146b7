@@ -1,0 +1,71 @@
+      onPointerDown: (cb) => this.onPointerDownEmitter.on(cb),
+      onPointerUp: (cb) => this.onPointerUpEmitter.on(cb),
+      onScrollChange: (cb) => this.onScrollChangeEmitter.on(cb),
+      onUserFollow: (cb) => this.onUserFollowEmitter.on(cb),
+      onStateChange: this.onStateChange,
+      onEvent: this.onEvent,
+    };
+    return api;
+  }
+
+  constructor(props: AppProps) {
+    super(props);
+    const defaultAppState = getDefaultAppState();
+    const {
+      viewModeEnabled = false,
+      zenModeEnabled = false,
+      gridModeEnabled = false,
+      objectsSnapModeEnabled = false,
+      theme = defaultAppState.theme,
+      name = `${t("labels.untitled")}-${getDateTime()}`,
+    } = props;
+
+    // seed the host-forced tool so the first render already has it
+    // (`handleForcedToolChange` keeps it in sync from then on)
+    let forcedActiveTool: AppState["activeTool"] | null = null;
+    if (props.activeTool) {
+      if ((props.activeTool.type as string) === "image") {
+        console.warn(`"image" tool cannot be forced via "props.activeTool"`);
+      } else if (!this.isToolSupported(props.activeTool.type, props)) {
+        console.warn(
+          `"${props.activeTool.type}" tool ("props.activeTool") cannot be activated — disabled via "UIOptions.tools", or not enabled while non-interactive (see "interaction.enabled.tools")`,
+        );
+      } else {
+        forcedActiveTool = updateActiveTool(defaultAppState, props.activeTool);
+      }
+    }
+
+    this.state = {
+      ...defaultAppState,
+      theme,
+      exportWithDarkMode: theme === THEME.DARK,
+      isLoading: true,
+      ...this.getCanvasOffsets(),
+      // non-interactive editor implies view mode so that all edit-mode
+      // gates apply
+      viewModeEnabled: this.isInteractionEnabled(props)
+        ? viewModeEnabled
+        : true,
+      activeTool: forcedActiveTool ?? defaultAppState.activeTool,
+      zenModeEnabled,
+      objectsSnapModeEnabled,
+      gridModeEnabled: gridModeEnabled ?? defaultAppState.gridModeEnabled,
+      name,
+      width: this.ownerWindow.innerWidth,
+      height: this.ownerWindow.innerHeight,
+    };
+
+    this.refreshEditorInterface();
+    this.stylesPanelMode = deriveStylesPanelMode(this.editorInterface);
+
+    this.id = nanoid();
+784:      viewModeEnabled = false,
+785:      zenModeEnabled = false,
+786:      gridModeEnabled = false,
+821:      gridModeEnabled: gridModeEnabled ?? defaultAppState.gridModeEnabled,
+1445:   * Returns gridSize taking into account `gridModeEnabled`.
+3116:      let viewModeEnabled = actionResult?.appState?.viewModeEnabled || false;
+3117:      let zenModeEnabled = actionResult?.appState?.zenModeEnabled || false;
+3124:        viewModeEnabled = this.props.viewModeEnabled;
+3130:        viewModeEnabled = true;
+3134:        zenModeEnabled = this.props.zenModeEnabled;

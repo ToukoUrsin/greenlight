@@ -1,0 +1,22 @@
+packages/excalidraw/components/App.tsx:752:      getSceneElements: this.getSceneElements,
+packages/excalidraw/components/App.tsx:2728:  public getSceneElements = () => {
+packages/excalidraw/components/App.tsx:752:      getSceneElements: this.getSceneElements,
+packages/excalidraw/components/App.tsx-753-      getAppState: () => this.state,
+packages/excalidraw/components/App.tsx-754-      getFiles: () => this.files,
+packages/excalidraw/components/App.tsx-755-      getName: this.getName,
+packages/excalidraw/components/App.tsx-756-      registerAction: (action: Action) => {
+--
+packages/excalidraw/components/App.tsx:2728:  public getSceneElements = () => {
+packages/excalidraw/components/App.tsx-2729-    return this.scene.getNonDeletedElements();
+packages/excalidraw/components/App.tsx-2730-  };
+packages/excalidraw/components/App.tsx-2731-
+packages/excalidraw/components/App.tsx-2732-  public onInsertElements = (elements: readonly ExcalidrawElement[]) => {
+excalidraw-app/collab/Collab.tsx-557-      this.excalidrawAPI.resetScene();
+excalidraw-app/collab/Collab.tsx-558-    } else {
+excalidraw-app/collab/Collab.tsx:559:      const elements = this.excalidrawAPI.getSceneElements().map((element) => {
+excalidraw-app/collab/Collab.tsx-560-        if (isImageElement(element) && element.status === "saved") {
+excalidraw-app/collab/Collab.tsx-561-          return newElementWith(element, { status: "pending" });
+excalidraw-app/collab/Collab.tsx-562-        }
+excalidraw-app/collab/Collab.tsx-563-        return element;
+excalidraw-app/collab/Collab.tsx-564-      });
+excalidraw-app/collab/Collab.tsx-565-      // remove deleted elements from elements array to ensure we don't

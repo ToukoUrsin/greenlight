@@ -1,0 +1,26 @@
+{
+ "id": "m069",
+ "file": "packages/excalidraw/lasso/index.ts",
+ "line": 152,
+ "op": "swapped-args",
+ "description": "swapped-args at packages/excalidraw/lasso/index.ts:152: 'super.addPointToPath(x, y);' -> 'super.addPointToPath(y, x);'",
+ "package": "excalidraw",
+ "orig_line": "    super.addPointToPath(x, y);",
+ "new_line": "    super.addPointToPath(y, x);",
+ "failing_tests": [
+  "packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests None should be selected",
+  "packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests Intersects some, does not enclose/intersect the rest",
+  "packages/excalidraw/tests/lasso.test.tsx > Basic lasso selection tests Intersects some and encloses some",
+  "packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) lasso enclosing one element and cutting through another selects intersected elements as well in 'overlap' mode",
+  "packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) lasso enclosing a single member of a group selects the whole group once all its members are enclosed",
+  "packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) contains an element whose frame-clipped part is enclosed",
+  "packages/excalidraw/tests/selection.test.tsx > lasso reselection should allow ctrl+alt lasso reselection when starting inside the active common bounds"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/lasso.test.tsx",
+  "packages/excalidraw/tests/selection.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 10.4,
+ "miner_tsc_s": 11.5
+}

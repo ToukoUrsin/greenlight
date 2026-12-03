@@ -1,0 +1,127 @@
+== actionToggleStats
+== actionToggleViewMode
+packages/excalidraw/actions/actionToggleViewMode.tsx:16:    predicate: (appState) => !appState.viewModeEnabled,
+packages/excalidraw/actions/actionToggleViewMode.tsx-17-  },
+packages/excalidraw/actions/actionToggleViewMode.tsx-18-  perform(elements, appState) {
+packages/excalidraw/actions/actionToggleViewMode.tsx-19-    return {
+packages/excalidraw/actions/actionToggleViewMode.tsx-20-      appState: {
+packages/excalidraw/actions/actionToggleViewMode.tsx-21-        ...appState,
+packages/excalidraw/actions/actionToggleViewMode.tsx-22-        viewModeEnabled: !this.checked!(appState),
+--
+packages/excalidraw/actions/actionToggleViewMode.tsx:28:  predicate: (elements, appState, appProps, app) => {
+packages/excalidraw/actions/actionToggleViewMode.tsx-29-    return (
+packages/excalidraw/actions/actionToggleViewMode.tsx-30-      typeof appProps.viewModeEnabled === "undefined" &&
+packages/excalidraw/actions/actionToggleViewMode.tsx-31-      app.isInteractionEnabled()
+== actionToggleZenMode
+packages/excalidraw/actions/actionToggleZenMode.tsx:16:    predicate: (appState) => !appState.zenModeEnabled,
+packages/excalidraw/actions/actionToggleZenMode.tsx-17-  },
+packages/excalidraw/actions/actionToggleZenMode.tsx-18-  perform(elements, appState) {
+packages/excalidraw/actions/actionToggleZenMode.tsx-19-    return {
+packages/excalidraw/actions/actionToggleZenMode.tsx-20-      appState: {
+packages/excalidraw/actions/actionToggleZenMode.tsx-21-        ...appState,
+packages/excalidraw/actions/actionToggleZenMode.tsx-22-        zenModeEnabled: !this.checked!(appState),
+--
+packages/excalidraw/actions/actionToggleZenMode.tsx:28:  predicate: (elements, appState, appProps, app) => {
+packages/excalidraw/actions/actionToggleZenMode.tsx-29-    return (
+packages/excalidraw/actions/actionToggleZenMode.tsx-30-      app.editorInterface.formFactor !== "phone" &&
+packages/excalidraw/actions/actionToggleZenMode.tsx-31-      typeof appProps.zenModeEnabled === "undefined"
+== actionToggleGridMode
+packages/excalidraw/actions/actionToggleGridMode.tsx:17:    predicate: (appState) => appState.gridModeEnabled,
+packages/excalidraw/actions/actionToggleGridMode.tsx-18-  },
+packages/excalidraw/actions/actionToggleGridMode.tsx-19-  perform(elements, appState) {
+packages/excalidraw/actions/actionToggleGridMode.tsx-20-    return {
+packages/excalidraw/actions/actionToggleGridMode.tsx-21-      appState: {
+packages/excalidraw/actions/actionToggleGridMode.tsx-22-        ...appState,
+packages/excalidraw/actions/actionToggleGridMode.tsx-23-        gridModeEnabled: !this.checked!(appState),
+--
+packages/excalidraw/actions/actionToggleGridMode.tsx:30:  predicate: (element, appState, props) => {
+packages/excalidraw/actions/actionToggleGridMode.tsx-31-    return props.gridModeEnabled === undefined;
+packages/excalidraw/actions/actionToggleGridMode.tsx-32-  },
+packages/excalidraw/actions/actionToggleGridMode.tsx-33-  keyTest: (event) => event[KEYS.CTRL_OR_CMD] && event.code === CODES.QUOTE,
+== actionToggleObjectsSnapMode
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx:16:    predicate: (appState) => !appState.objectsSnapModeEnabled,
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-17-  },
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-18-  perform(elements, appState) {
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-19-    return {
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-20-      appState: {
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-21-        ...appState,
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-22-        objectsSnapModeEnabled: !this.checked!(appState),
+--
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx:29:  predicate: (elements, appState, appProps) => {
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-30-    return typeof appProps.objectsSnapModeEnabled !== "undefined";
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-31-  },
+packages/excalidraw/actions/actionToggleObjectsSnapMode.tsx-32-  keyTest: (event) =>
+== actionSelectAll
+== actionClipboard
+packages/excalidraw/actions/actionClipboard.tsx:193:  predicate: (elements) => {
+packages/excalidraw/actions/actionClipboard.tsx-194-    return probablySupportsClipboardWriteText && elements.length > 0;
+packages/excalidraw/actions/actionClipboard.tsx-195-  },
+packages/excalidraw/actions/actionClipboard.tsx-196-  keywords: ["svg", "clipboard", "copy"],
+packages/excalidraw/actions/actionClipboard.tsx-197-});
+packages/excalidraw/actions/actionClipboard.tsx-198-
+packages/excalidraw/actions/actionClipboard.tsx-199-export const actionCopyAsPng = register({
+--
+packages/excalidraw/actions/actionClipboard.tsx:255:  predicate: (elements) => {
+packages/excalidraw/actions/actionClipboard.tsx-256-    return probablySupportsClipboardBlob && elements.length > 0;
+packages/excalidraw/actions/actionClipboard.tsx-257-  },
+packages/excalidraw/actions/actionClipboard.tsx-258-  keyTest: (event) => event.code === CODES.C && event.altKey && event.shiftKey,
+== actionToggleMinimap
+packages/excalidraw/actions/actionToggleMinimap.tsx:21:    predicate: (appState) => !appState.minimapEnabled,
+packages/excalidraw/actions/actionToggleMinimap.tsx-22-  },
+packages/excalidraw/actions/actionToggleMinimap.tsx-23-  perform(elements, appState) {
+packages/excalidraw/actions/actionToggleMinimap.tsx-24-    return {
+packages/excalidraw/actions/actionToggleMinimap.tsx-25-      appState: {
+packages/excalidraw/actions/actionToggleMinimap.tsx-26-        ...appState,
+packages/excalidraw/actions/actionToggleMinimap.tsx-27-        minimapEnabled: !this.checked!(appState),
+--
+packages/excalidraw/actions/actionToggleMinimap.tsx:33:  predicate: (elements, appState, appProps, app) =>
+packages/excalidraw/actions/actionToggleMinimap.tsx-34-    // not part of the host's UI (`ui={false}`, `ui.enabled`, or
+packages/excalidraw/actions/actionToggleMinimap.tsx-35-    // `ui.disabled.minimap`)
+packages/excalidraw/actions/actionToggleMinimap.tsx-36-    app.isUIControlEnabled("minimap") &&
+== actionToggleArrowBinding
+packages/excalidraw/actions/actionToggleArrowBinding.tsx:11:    predicate: (appState) => appState.bindingPreference === "disabled",
+packages/excalidraw/actions/actionToggleArrowBinding.tsx-12-  },
+packages/excalidraw/actions/actionToggleArrowBinding.tsx-13-  perform(elements, appState) {
+packages/excalidraw/actions/actionToggleArrowBinding.tsx-14-    const newPreference =
+packages/excalidraw/actions/actionToggleArrowBinding.tsx-15-      appState.bindingPreference === "enabled" ? "disabled" : "enabled";
+packages/excalidraw/actions/actionToggleArrowBinding.tsx-16-    return {
+packages/excalidraw/actions/actionToggleArrowBinding.tsx-17-      appState: {
+== actionToggleMidpointSnapping
+packages/excalidraw/actions/actionToggleMidpointSnapping.tsx:11:    predicate: (appState) => !appState.isMidpointSnappingEnabled,
+packages/excalidraw/actions/actionToggleMidpointSnapping.tsx-12-  },
+packages/excalidraw/actions/actionToggleMidpointSnapping.tsx-13-  perform(elements, appState) {
+packages/excalidraw/actions/actionToggleMidpointSnapping.tsx-14-    return {
+packages/excalidraw/actions/actionToggleMidpointSnapping.tsx-15-      appState: {
+packages/excalidraw/actions/actionToggleMidpointSnapping.tsx-16-        ...appState,
+packages/excalidraw/actions/actionToggleMidpointSnapping.tsx-17-        isMidpointSnappingEnabled: !this.checked!(appState),
+== actionUnlockAllElements
+259:  copyText,
+260-  actionCopyStyles,
+261-  actionCut,
+262-  actionDeleteSelected,
+263-  actionDuplicateSelection,
+264-  actionFinalize,
+265-  actionFlipHorizontal,
+266-  actionFlipVertical,
+267-  actionGroup,
+268-  actionPasteStyles,
+269-  actionSelectAll,
+270-  actionSendBackward,
+271-  actionSendToBack,
+--
+11239:        copyText,
+11240-        CONTEXT_MENU_SEPARATOR,
+11241-        actionSelectAll,
+11242-        actionUnlockAllElements,
+11243-        CONTEXT_MENU_SEPARATOR,
+11244-        actionToggleGridMode,
+11245-        actionToggleObjectsSnapMode,
+11246-        actionToggleArrowBinding,
+11247-        actionToggleMidpointSnapping,
+11248-        actionToggleZenMode,
+11249-        actionToggleViewMode,
+11250-        actionToggleMinimap,
+11251-        actionToggleStats,
+--
+11258:    options.push(copyText);
+11259-

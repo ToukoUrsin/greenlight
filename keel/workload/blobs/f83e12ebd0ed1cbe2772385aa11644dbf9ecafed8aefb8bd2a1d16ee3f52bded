@@ -1,0 +1,73 @@
+    return (
+      this.props.UIOptions.getFormFactor?.(editorWidth, editorHeight) ??
+      getFormFactor(editorWidth, editorHeight)
+    );
+  };
+
+  public refreshEditorInterface = () => {
+    const container = this.excalidrawContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const { width: editorWidth, height: editorHeight } =
+      container.getBoundingClientRect();
+
+    const storedDesktopUIMode = loadDesktopUIModePreference();
+    const userAgentDescriptor = createUserAgentDescriptor(
+      typeof navigator !== "undefined" ? navigator.userAgent : "",
+    );
+    // allow host app to control formFactor and desktopUIMode via props
+    const sidebarBreakpoint =
+      this.props.UIOptions.dockedSidebarBreakpoint != null
+        ? this.props.UIOptions.dockedSidebarBreakpoint
+        : MQ_RIGHT_SIDEBAR_MIN_WIDTH;
+    const nextEditorInterface = updateObject(this.editorInterface, {
+      desktopUIMode: storedDesktopUIMode ?? this.editorInterface.desktopUIMode,
+      formFactor: this.getFormFactor(editorWidth, editorHeight),
+      userAgent: userAgentDescriptor,
+      canFitSidebar: editorWidth > sidebarBreakpoint,
+      isLandscape: editorWidth > editorHeight,
+    });
+
+    this.editorInterface = nextEditorInterface;
+    this.reconcileStylesPanelMode(nextEditorInterface);
+  };
+
+  private reconcileStylesPanelMode = (nextEditorInterface: EditorInterface) => {
+    const nextStylesPanelMode = deriveStylesPanelMode(nextEditorInterface);
+    if (nextStylesPanelMode === this.stylesPanelMode) {
+      return;
+    }
+
+    const prevStylesPanelMode = this.stylesPanelMode;
+    this.stylesPanelMode = nextStylesPanelMode;
+
+    // the panel footprint differs between modes (compact vs full), so a
+81:  getFormFactor,
+82-  deriveStylesPanelMode,
+83-  isIOS,
+84-  isBrave,
+85-  type EditorInterface,
+86-  type StylesPanelMode,
+87-  loadDesktopUIModePreference,
+88-  setDesktopUIMode,
+89-  oneOf,
+90-  getStrokeWidthByKey,
+91-} from "@excalidraw/common";
+92-
+93-import {
+94-  getCommonBounds,
+95-  bindOrUnbindBindingElements,
+96-  getElbowDragEnclosingIds,
+97-  getHoveredElementForBinding,
+98-  isBindingEnabled,
+99-  updateBoundElements,
+100-  getFrameArrowIdsToReattach,
+101-  isBoundToElementNotIn,
+102-  moveFrameArrows,
+103-  LinearElementEditor,
+104-  newElementWith,
+105-  newFrameElement,
+106-  newFreeDrawElement,
+--

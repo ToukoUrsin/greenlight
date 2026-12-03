@@ -1,0 +1,70 @@
+packages/excalidraw/tests/renderOverrides.test.tsx
+packages/excalidraw/renderOverrides.ts
+packages/excalidraw/components/App.tsx
+---
+    expect(submit(new Map([[element.id, {}]]))).toBe(cleared);
+    expect(renders).toHaveBeenCalledTimes(1);
+    expect(rendering).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("detects caller mutations and complete replacements in a reused map", async () => {
+    const { element, submit, rendering } = await setup();
+    const value = { opacity: 25, offset: { x: 10, y: 20 } };
+    const input: Map<string, ElementRenderOverride> = new Map([
+      [element.id, value],
+    ]);
+    const first = submit(input);
+    rendering.mockClear();
+
+    value.opacity = 60;
+    value.offset.x = 30;
+    const changed = submit(input);
+    expect(changed).not.toBe(first);
+    expect(changed.get(element.id)).toEqual({
+      opacity: 60,
+      offset: { x: 30, y: 20 },
+    });
+    expect(first.get(element.id)).toEqual({
+      opacity: 25,
+      offset: { x: 10, y: 20 },
+    });
+    input.set(element.id, { opacity: 60 });
+    expect(submit(input).get(element.id)).toEqual({ opacity: 60 });
+    input.delete(element.id);
+    input.set("future", { opacity: 60 });
+    expect([...submit(input)]).toEqual([["future", { opacity: 60 }]]);
+    input.clear();
+    expect(submit(input).size).toBe(0);
+    expect(rendering).toHaveBeenCalledTimes(4);
+  });
+
+  it("preserves a pending visual update when followed by an equivalent snapshot", async () => {
+    const { element, rendering, onChange } = await setup();
+    const input = new Map([[element.id, { opacity: 50 }]]);
+    act(() => {
+      h.app.api.setElementRenderOverrides(input);
+      h.app.api.setElementRenderOverrides(new Map(input));
+    });
+    expect(rendering).toHaveBeenCalledTimes(1);
+    expect(
+      rendering.mock.lastCall![0].renderConfig.elementRenderOverrides?.get(
+        element.id,
+      ),
+    ).toEqual({ opacity: 50 });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it.each(["opacity", "translation", "unknown", "empty"])(
+    "does not repaint for unrelated updates with a %s snapshot",
+    async (kind) => {
+      const { element, submit, rendering } = await setup();
+      submit(
+        new Map([
+          [
+            kind === "unknown" ? "unknown" : element.id,
+            kind === "translation"
+              ? { offset: { x: 10, y: 0 } }
+              : kind === "empty"
+              ? {}
+              : { opacity: 0 },

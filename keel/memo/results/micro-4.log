@@ -1,0 +1,63 @@
+micro: keel side of s016,s502,s012 vs baseline from 20261203T103304Z -> /home/ubuntu/work/keel/race/results/micro-20261203T115408Z (deadline 420 s)
+(deadline reached: partial)
+## 12:01 UTC micro-20261203T115408Z handlers: [{"name": "warm-test", "pattern": "^(?:timeout \\d+[smh]? )?(?:pnpm (?:run )?test:app|npx vitest|pnpm vitest|pnpm exec vitest|(?:\\./)?node_modules/\\.bin/vitest)(?=(?: [\\w./@+-]+)*? (?:run|--run|--watch=false)(?: |$))(?: (?:run|--run|--watch=false|[\\w./@+][\\w./@+-]*))*(?: 2>&1)?(?: \\| (?:tail|h
+
+### Calls finished on both sides (30): the like-for-like comparison
+
+| metric | baseline | keel |
+|---|---|---|
+| tool calls (errors) | 30 (0) | 30 (0) |
+| **total tool-wait s** | **579.4** | **1067.6** |
+| raw client wall s (incl. transport) | 588.9 | 1070.2 |
+| transport s = client wall - server ms (excluded above, both sides) | 9.5 | 2.6 |
+| identical to recorded output / compared | 12 / 30 (mismatch 18) | 10 / 30 (mismatch 20) |
+| same exit code | 30 / 30 | 30 / 30 |
+| served how | cold 30 | cold 12, memo 16, warm-proc 2 |
+| lint p50 / p95 s (n) | 40.42 / 107.55 (3) | 67.23 / 121.22 (3) |
+| other p50 / p95 s (n) | 0.01 / 0.01 (20) | 0.00 / 130.75 (20) |
+| test p50 / p95 s (n) | 119.96 / 139.00 (4) | 173.80 / 237.34 (4) |
+| typecheck p50 / p95 s (n) | 11.32 / 13.16 (3) | 2.68 / 26.72 (3) |
+
+### By tool and how keel served it (like-for-like calls)
+
+| tool | how | calls | baseline s | keel s | keel - baseline s |
+|---|---|---|---|---|---|
+| lint | cold | 3 | 149.6 | 190.9 | +41.3 **loss** |
+| other | cold | 5 | 0.1 | 176.1 | +176.0 **loss** |
+| other | memo | 15 | 0.1 | 131.1 | +131.0 **loss** |
+| test | cold | 3 | 275.3 | 366.4 | +91.1 **loss** |
+| test | warm-proc | 1 | 120.0 | 173.8 | +53.8 **loss** |
+| typecheck | cold | 1 | 13.2 | 26.7 | +13.6 **loss** |
+| typecheck | memo | 1 | 10.0 | 0.0 | -9.9 |
+| typecheck | warm-proc | 1 | 11.3 | 2.7 | -8.6 |
+
+### keel vs baseline on the same calls
+
+normalised output identical: **21 / 30**, same exit code: 30 / 30
+
+| class of difference | calls | example |
+|---|---|---|
+| fs-metadata (ls -l link count/size/mtime: overlay vs checkout) | 5 | s016 #1 `ls -la && cat package.json \| head -60 && ls node_m`  |
+| same failing tests + summary; only which lines an unordered vitest stream put inside the agent's tail/head window | 2 | s016 #7 `npx vitest --watch=false packages/excalidraw/tests`  |
+| fs-metadata (mtime-dependent: find -newer / ls -t lists files by mtime; overlay vs checkout mtimes) | 1 | s016 #2 `sed -n 60,200p package.json; cat AGENTS.md; ls -la`  |
+| TEST VERDICT differs | 1 | s502 #7 `timeout 600 node_modules/.bin/vitest --run package` FAIL only on baseline -; only on keel -; summary ['Tests  280 passed \| 1 skipped (281)'] / ['Test Files  7 passed (7)'] |
+
+Identical after also dropping fs metadata (ls -l, mtime-ordered lists): **27 / 30**; unexplained or verdict-changing differences: **1**
+
+### Why slow: the 10 like-for-like calls with the largest keel - baseline (queue = keeld time not spent running the command)
+
+| call | tool | how | baseline s | keel s | keel run s | keel queue s | cmd |
+|---|---|---|---|---|---|---|---|
+| s012#1 | other | cold | 0.0 | 173.9 | 0.0 | 173.9 | `ls -la && cat package.json \| head -80 && ls packages excalid` |
+| s012#5 | other | memo | 0.0 | 130.7 | - | - | `grep -rn "queryStatsProperty" packages/excalidraw/tests/help` |
+| s502#3 | test | cold | 118.5 | 237.3 | 69.7 | 167.7 | `timeout 900 node_modules/.bin/vitest --run 2>&1 \| tail -150` |
+| s016#3 | test | warm-proc | 120.0 | 173.8 | - | - | `timeout 600000 npx vitest --watch=false 2>&1 \| tail -120` |
+| s016#10 | lint | cold | 40.4 | 67.2 | 67.1 | 0.1 | `npx eslint --max-warnings=0 --resolve-plugins-relative-to no` |
+| s016#8 | lint | cold | 107.5 | 121.2 | 79.9 | 41.4 | `npx eslint --max-warnings=0 --ext .js,.ts,.tsx packages/exca` |
+| s016#7 | typecheck | cold | 13.2 | 26.7 | 26.7 | 0.0 | `npx vitest --watch=false packages/excalidraw/tests/library.t` |
+| s502#7 | test | cold | 17.8 | 23.7 | 23.5 | 0.1 | `timeout 600 node_modules/.bin/vitest --run packages/excalidr` |
+| s502#1 | other | cold | 0.0 | 2.0 | 0.0 | 1.9 | `ls -la && (git status 2>&1 \| head -20) && cat package.json \|` |
+| s016#9 | lint | cold | 1.6 | 2.4 | 2.4 | 0.0 | `npx eslint --max-warnings=0 --resolve-plugins-relative-to no` |
+
+
+SUMMARY 12:01 micro 20261203T115408Z: 30 calls, identical 21 (bad 1); lint 3: base 150s keel 191s (cold3); other 20: base 0s keel 307s (cold5,memo15); test 4: base 395s keel 540s (warm-proc1,cold3); typecheck 3: base 34s keel 29s (warm-proc1,cold1,memo1)

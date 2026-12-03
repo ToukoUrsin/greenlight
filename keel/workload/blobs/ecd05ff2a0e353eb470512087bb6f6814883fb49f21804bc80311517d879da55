@@ -1,0 +1,50 @@
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > isBindingEnabled defaults to true
+ FAIL  packages/excalidraw/tests/history.test.tsx > image insertion > should eventually initialize all dropped images
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection > should allow adding to selection via box-select when holding shift
+ FAIL  packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > start text editing > should prefer editing selected text element (non-bindable container present)
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > should be able to open font picker
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow segment move > can move the second segment of a fully connected elbow arrow
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > adding elements to frames > should treat an element fully containing a frame as overlapping the frame
+ FAIL  packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+--
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > singleplayer undo/redo > should support linear element creation and points manipulation through the editor
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched
+Expected: "35"
+Received: "2"
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+--
+ FAIL  packages/excalidraw/components/FontPicker/FontPicker.test.tsx > FontPicker > list > loading more > keeps what got loaded, and loading at the list's end, when the picker reopens
+TestingLibraryElementError: Unable to find an element with the text: Available fonts. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+ ❯ waitForWrapper node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1940:22
+    1938|         );
+    1939|         fireEvent.click(screen.getByTestId("font-family-show-fonts"));
+    1940|         await screen.findByText("Available fonts");
+       |                      ^
+    1941| 
+    1942|         expect(getGroupFamilies("Available fonts").slice(-2)).toEqual([
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯

@@ -1,0 +1,106 @@
+ RUN  v3.0.6 /work/ws/bd8bc0a6d8d3/excalidraw
+ ❯ packages/element/src/__tests__/stickyNote.test.ts (48 tests | 1 failed) <D>
+   ✓ sticky note text layout > preserves rounded corners with reduced radius
+   × sticky note text layout > uses reduced rounded corners for binding intersections <D>
+     → Cannot read properties of undefined (reading '0')
+   ✓ sticky note text layout > preserves roughness for render-only shape variation
+   ✓ sticky note text layout > respects user font size below the sticky note minimum font size
+   ✓ sticky note text layout > normalizes non-finite and out-of-range font ceilings
+   ✓ sticky note text layout > terminates the font fit for pathological font ceilings
+   ✓ sticky note text layout > downscales font to fit the base size before growing height
+   ✓ sticky note text layout > grows downward at min font and shrinks back to base when text is deleted
+   ✓ sticky note text layout > keeps the bottom edge anchored when a north resize is content-pinned
+   ✓ sticky note text layout > keeps the requested height as the base when a corner drag is content-pinned
+   ✓ sticky note text layout > scales the note, its base height and its font ceiling on a proportional resize
+   ✓ sticky note text layout > keeps the base height on a width-only drag of a content-grown note
+   ✓ sticky note text layout > restores the gesture-start base height and ceiling when Shift is released mid-gesture
+   ✓ sticky note text layout > flips a rotated note without promoting its grown height or losing the label's angle
+   ✓ sticky note text layout > syncs the base height of an empty note on a multi-select resize
+   ✓ sticky note text layout > keeps the center on an Alt (center) resize that is content-pinned
+   ✓ sticky note text layout > scales the label's ceiling on a proportional multi-select resize
+   ✓ sticky note text layout > uses the requested height as the base on a free multi-select resize of an empty note
+   ✓ sticky note text layout > restores everything when a proportional gesture returns to scale 1
+   ✓ sticky note text layout > keeps the rotated top edge in place while the note grows
+   ✓ sticky note text layout > fits in a handful of measurements: a warm keystroke in ≤ 2, a cold search in ≤ 12
+   ✓ sticky note text layout > measures the fit through the given render environment
+   ✓ sticky note text layout > honors a lowered ceiling even when the old fitted size still fits
+   ✓ sticky note text layout > keeps odd and fractional ceilings reachable and stays on the ceiling-anchored grid
+   ✓ sticky note text layout > sizes the minimum note to fit one line at the ceiling
+   ✓ sticky note text layout > never resizes a note below one line at its ceiling plus the footer
+   ✓ sticky note text layout > flips a proportional corner resize over the far side, like a rectangle
+   ✓ sticky note text layout > keeps a proportional shrink below the minimum proportional
+   ✓ sticky note text layout > flips a free edge resize over the far side
+   ✓ sticky note text layout > applies the minimum to a flipped size's magnitude
+   ✓ sticky note text layout > centers a middle-aligned label in the whole note, footer ignored, at angle 0
+   ✓ sticky note text layout > centers a middle-aligned label in the whole note, footer ignored, at angle 0.7853981633974483
+   ✓ sticky note text layout > centers a middle-aligned label in the whole note, footer ignored, at angle 1.5707963267948966
+   ✓ sticky note text layout > pushes a middle-aligned label up only once centering would overlap the footer
+   ✓ sticky note text layout > keeps bottom-aligned text above the date footer at angle 0
+   ✓ sticky note text layout > keeps bottom-aligned text above the date footer at angle 0.7853981633974483
+   ✓ sticky note text layout > keeps bottom-aligned text above the date footer at angle 1.5707963267948966
+   ✓ sticky note creation date > formats an absolute date, short while the year is the current one
+   ✓ sticky note creation date > hides an unknown or invalid timestamp: null
+   ✓ sticky note creation date > hides an unknown or invalid timestamp: NaN
+   ✓ sticky note creation date > hides an unknown or invalid timestamp: Infinity
+   ✓ sticky note creation date > hides an unknown or invalid timestamp: 8640000000000001
+   ✓ sticky note creation date > picks the footer form by width bucket, without measuring
+   ✓ sticky note creation date > reserves the footer below the label body
+   ✓ sticky note ink > is a no-op when the note and its label agree
+   ✓ sticky note ink > follows whichever side changed
+   ✓ sticky note ink > lets the label win when both changed or the data drifted
+   ✓ sticky note ink > gives a transparent label the note's color
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/element/src/__tests__/stickyNote.test.ts > sticky note text layout > uses reduced rounded corners for binding intersections
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ packages/element/src/__tests__/stickyNote.test.ts:152:12
+    150|     )[0];
+    151|
+    152|     expect(intersection[0]).toBeLessThan(getStickyNoteCornerRadius(sti…
+       |            ^
+    153|     expect(intersection[1]).toBeLessThan(getStickyNoteCornerRadius(sti…
+128:  it("uses reduced rounded corners for binding intersections", () => {
+129-    const sticky = newStickyNoteElement({
+130-      type: "stickynote",
+131-      x: 0,
+132-      y: 0,
+133-      width: DEFAULT_STICKY_NOTE_SIZE,
+134-      height: DEFAULT_STICKY_NOTE_SIZE,
+135-      roundness: { type: ROUNDNESS.PROPORTIONAL_RADIUS },
+136-    });
+137-    const elementsMap = arrayToMap([sticky]);
+138-    const intersection = intersectElementWithLineSegment(
+139-      sticky,
+140-      elementsMap,
+141-      lineSegment<GlobalPoint>(
+142-        pointFrom<GlobalPoint>(
+143-          sticky.x + sticky.width / 2,
+144-          sticky.y + sticky.height / 2,
+145-        ),
+146-        pointFrom<GlobalPoint>(sticky.x - 10, sticky.y - 10),
+147-      ),
+148-      0,
+149-      true,
+150-    )[0];
+151-
+152-    expect(intersection[0]).toBeLessThan(getStickyNoteCornerRadius(sticky));
+153-    expect(intersection[1]).toBeLessThan(getStickyNoteCornerRadius(sticky));
+154-  });
+155-
+156-  it("preserves roughness for render-only shape variation", () => {
+157-    const sticky = newStickyNoteElement({
+158-      type: "stickynote",
+159-      x: 0,
+160-      y: 0,
+161-      width: DEFAULT_STICKY_NOTE_SIZE,
+162-      height: DEFAULT_STICKY_NOTE_SIZE,
+163-      roughness: 2,
+164-    });
+165-
+166-    expect(sticky.roughness).toBe(2);
+167-  });
+168-
+169-  it("respects user font size below the sticky note minimum font size", () => {
+170-    const fontSize = STICKY_NOTE_MIN_FONT_SIZE - 1;
+171-    const { scene, textId } = createStickyWithText("short");
+172-    const text = getBoundText(scene, textId);
+173-

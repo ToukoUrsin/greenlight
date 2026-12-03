@@ -1,0 +1,173 @@
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/common/tests/queue.test.ts (2 tests) <D>
+ ✓ packages/common/tests/url.test.tsx (1 test) <D>
+ ✓ packages/element/tests/selection.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/actions/actionElementLock.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/clients.test.ts (8 tests) <D>
+ ✓ packages/excalidraw/tests/colorTopPicks.test.ts (2 tests) <D>
+ ✓ packages/excalidraw/tests/convertElementType.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/element/flowchart.test.ts (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/embeddable.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/fontTopPicks.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/freedrawMode.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape finalize funnel > blocks undo while a sketch is in progress
+AssertionError: expected { id: 'id315', type: 'arrow', …(32) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "angle": 0,
+  "backgroundColor": "transparent",
+  "boundElements": null,
+  "created": 1,
+  "customData": undefined,
+  "elbowed": false,
+  "endArrowhead": "arrow",
+  "endBinding": null,
+  "fillStyle": "solid",
+  "frameId": null,
+  "groupIds": [],
+  "height": 0,
+  "id": "id315",
+  "index": null,
+  "isDeleted": false,
+  "link": null,
+  "locked": false,
+  "opacity": 70,
+  "points": [
+    [
+      0,
+      0,
+    ],
+    [
+      520,
+      -500,
+    ],
+  ],
+  "roughness": 1,
+  "roundness": null,
+  "seed": 1,
+  "startArrowhead": null,
+  "startBinding": null,
+  "strokeColor": "#1e1e1e",
+  "strokeStyle": "solid",
+  "strokeWidth": 2,
+  "type": "arrow",
+  "updated": 1,
+  "version": 1,
+  "versionNonce": 0,
+  "width": 0,
+  "x": 100,
+  "y": 600,
+}
+
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:575:32
+    573|       [620, 100],
+    574|     ]);
+    575|     expect(h.state.newElement).toBeNull();
+       |                                ^
+    576|
+    577|     Keyboard.withModifierKeys({ ctrl: true }, () => {
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > allows sketching consecutive shapes without reselecting the tool
+AssertionError: expected 'arrow' to be 'ellipse' // Object.is equality
+
+Expected: "ellipse"
+Received: "arrow"
+
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:350:32
+    348|     expect(h.elements).toHaveLength(2);
+    349|     expect(h.elements[0].type).toBe("rectangle");
+    350|     expect(h.elements[1].type).toBe("ellipse");
+       |                                ^
+    351|     expect(h.state.activeTool.type).toBe("autoshape");
+    352|   });
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > converts a sketched circle into an ellipse element
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:134:24
+    132|     sketch(circlePath(300, 300, 80));
+    133|
+    134|     expect(h.elements).toHaveLength(1);
+       |                        ^
+    135|     expect(h.elements[0].type).toBe("ellipse");
+    136|   });
+
+ FAIL  packages/excalidraw/tests/drawShape.test.tsx > autoshape tool > keeps inside-bindings for an arrow sketched within a single shape
+{
+  message: '',
+  actual: 'null',
+  expected: 'undefined',
+  showDiff: false,
+  stackStr: 'AssertionError: \n' +
+    '    at <ROOT>/packages/excalidraw/tests/drawShape.test.tsx:264:5\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:174:14\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:558:28\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:61:24\n' +
+    '    at new Promise (<anonymous>)\n' +
+    '    at runWithTimeout (<ROOT>/node_modules/@vitest/runner/dist/index.js:41:12)\n' +
+    '    at runTest (<ROOT>/node_modules/@vitest/runner/dist/index.js:1137:17)\n' +
+    '    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)\n' +
+    '    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)\n' +
+    '    at runFiles (<ROOT>/node_modules/@vitest/runner/dist/index.js:1348:5)',
+  nameStr: 'AssertionError',
+  name: 'AssertionError',
+  ok: false,
+  stack: 'AssertionError: \n' +
+    '    at <ROOT>/packages/excalidraw/tests/drawShape.test.tsx:264:5\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:174:14\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:558:28\n' +
+    '    at <ROOT>/node_modules/@vitest/runner/dist/index.js:61:24\n' +
+    '    at new Promise (<anonymous>)\n' +
+    '    at runWithTimeout (<ROOT>/node_modules/@vitest/runner/dist/index.js:41:12)\n' +
+    '    at runTest (<ROOT>/node_modules/@vitest/runner/dist/index.js:1137:17)\n' +
+    '    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)\n' +
+    '    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)\n' +
+    '    at runFiles (<ROOT>/node_modules/@vitest/runner/dist/index.js:1348:5)',
+  stacks: [
+    {
+      method: '',
+      file: '<ROOT>/packages/excalidraw/tests/drawShape.test.tsx',
+      line: 264,
+      column: 5
+    }
+  ]
+}
+ ❯ packages/excalidraw/tests/drawShape.test.tsx:264:5
+    262|
+    263|     const arrow = h.elements.find((element) => element.type === "arrow…
+    264|     assert(isArrowElement(arrow));
+       |     ^
+    265|
+    266|     expect(arrow.startBinding?.mode).toBe("inside");
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  4 failed | 2966 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

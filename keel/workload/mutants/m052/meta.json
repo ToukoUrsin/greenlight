@@ -1,0 +1,39 @@
+{
+ "id": "m052",
+ "file": "packages/element/src/duplicate.ts",
+ "line": 273,
+ "op": "swapped-args",
+ "description": "swapped-args at packages/element/src/duplicate.ts:273: 'duplicateIdToOrigId.set(newElement.id, element.id);' -> 'duplicateIdToOrigId.set(element.id, newElement.id);'",
+ "package": "element",
+ "orig_line": "        duplicateIdToOrigId.set(newElement.id, element.id);",
+ "new_line": "        duplicateIdToOrigId.set(element.id, newElement.id);",
+ "failing_tests": [
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frame children frame child selected",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frame children frame text container selected (rectangle selected)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frame children frame bound text selected (container not selected)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frame children frame text container selected (text not exists)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frame children frame bound text selected (container not exists)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating frame children frame bound container selected (text has no frameId)",
+  "packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element selecting 'Duplicate' in context menu duplicates element",
+  "packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element selecting 'Send backward' in context menu sends element backward",
+  "packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element selecting 'Bring forward' in context menu brings element forward",
+  "packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element selecting 'Send to back' in context menu sends element to back",
+  "packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element selecting 'Bring to front' in context menu brings element to front",
+  "packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element selecting 'Group selection' in context menu groups selected elements",
+  "packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element selecting 'Ungroup selection' in context menu ungroups selected group",
+  "packages/excalidraw/tests/element/duplicate.test.tsx > group-related duplication alt-duplicating within group away outside frame"
+ ],
+ "tests_run": [
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+  "packages/excalidraw/tests/clipboard.test.tsx",
+  "packages/excalidraw/tests/contextmenu.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/duplicate.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+  "packages/excalidraw/tests/element/zindex.test.tsx",
+  "packages/excalidraw/tests/fileDrop.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 21.2,
+ "miner_tsc_s": 13.0
+}

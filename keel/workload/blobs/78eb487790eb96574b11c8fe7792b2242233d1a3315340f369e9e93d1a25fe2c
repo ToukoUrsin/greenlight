@@ -1,0 +1,98 @@
+  public refreshEditorInterface = () => {
+    const container = this.excalidrawContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const { width: editorWidth, height: editorHeight } =
+      container.getBoundingClientRect();
+
+    const storedDesktopUIMode = loadDesktopUIModePreference();
+    const userAgentDescriptor = createUserAgentDescriptor(
+      typeof navigator !== "undefined" ? navigator.userAgent : "",
+    );
+    // allow host app to control formFactor and desktopUIMode via props
+    const sidebarBreakpoint =
+      this.props.UIOptions.dockedSidebarBreakpoint != null
+        ? this.props.UIOptions.dockedSidebarBreakpoint
+        : MQ_RIGHT_SIDEBAR_MIN_WIDTH;
+    const nextEditorInterface = updateObject(this.editorInterface, {
+      desktopUIMode: storedDesktopUIMode ?? this.editorInterface.desktopUIMode,
+      formFactor: this.getFormFactor(editorWidth, editorHeight),
+      userAgent: userAgentDescriptor,
+      canFitSidebar: editorWidth > sidebarBreakpoint,
+      isLandscape: editorWidth > editorHeight,
+    });
+
+    this.editorInterface = nextEditorInterface;
+    this.reconcileStylesPanelMode(nextEditorInterface);
+  };
+
+  private reconcileStylesPanelMode = (nextEditorInterface: EditorInterface) => {
+    const nextStylesPanelMode = deriveStylesPanelMode(nextEditorInterface);
+    if (nextStylesPanelMode === this.stylesPanelMode) {
+      return;
+    }
+
+    const prevStylesPanelMode = this.stylesPanelMode;
+    this.stylesPanelMode = nextStylesPanelMode;
+
+    // the panel footprint differs between modes (compact vs full), so a
+81:  getFormFactor,
+82-  deriveStylesPanelMode,
+83-  isIOS,
+84-  isBrave,
+85-  type EditorInterface,
+86-  type StylesPanelMode,
+87-  loadDesktopUIModePreference,
+88-  setDesktopUIMode,
+89-  oneOf,
+90-  getStrokeWidthByKey,
+91-} from "@excalidraw/common";
+92-
+93-import {
+--
+765:      getEditorInterface: () => this.editorInterface,
+766-      updateFrameRendering: this.updateFrameRendering,
+767-      toggleSidebar: this.toggleSidebar,
+768-      onChange: (cb) => this.onChangeEmitter.on(cb),
+769-      onIncrement: (cb) => this.store.onStoreIncrementEmitter.on(cb),
+770-      onPointerDown: (cb) => this.onPointerDownEmitter.on(cb),
+771-      onPointerUp: (cb) => this.onPointerUpEmitter.on(cb),
+772-      onScrollChange: (cb) => this.onScrollChangeEmitter.on(cb),
+773-      onUserFollow: (cb) => this.onUserFollowEmitter.on(cb),
+774-      onStateChange: this.onStateChange,
+775-      onEvent: this.onEvent,
+776-    };
+777-    return api;
+--
+3684:  private getFormFactor = (editorWidth: number, editorHeight: number) => {
+3685-    return (
+3686:      this.props.UIOptions.getFormFactor?.(editorWidth, editorHeight) ??
+3687:      getFormFactor(editorWidth, editorHeight)
+3688-    );
+3689-  };
+3690-
+3691-  public refreshEditorInterface = () => {
+3692-    const container = this.excalidrawContainerRef.current;
+3693-    if (!container) {
+3694-      return;
+3695-    }
+3696-
+3697-    const { width: editorWidth, height: editorHeight } =
+3698-      container.getBoundingClientRect();
+3699-
+--
+3711:      formFactor: this.getFormFactor(editorWidth, editorHeight),
+3712-      userAgent: userAgentDescriptor,
+3713-      canFitSidebar: editorWidth > sidebarBreakpoint,
+3714-      isLandscape: editorWidth > editorHeight,
+3715-    });
+3716-
+3717-    this.editorInterface = nextEditorInterface;
+3718-    this.reconcileStylesPanelMode(nextEditorInterface);
+3719-  };
+3720-
+3721-  private reconcileStylesPanelMode = (nextEditorInterface: EditorInterface) => {
+3722-    const nextStylesPanelMode = deriveStylesPanelMode(nextEditorInterface);
+3723-    if (nextStylesPanelMode === this.stylesPanelMode) {

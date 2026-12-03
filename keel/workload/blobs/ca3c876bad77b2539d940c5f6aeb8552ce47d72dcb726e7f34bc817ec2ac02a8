@@ -1,0 +1,75 @@
+          </div>
+          <Button
+            onPointerDown={(e) => e.preventDefault()}
+            onSelect={() => {
+              setSearchInputValue("");
+            }}
+            style={{ width: "auto", marginTop: "1rem" }}
+          >
+            {t("library.search.clearSearch")}
+          </Button>
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <div
+      className="library-menu-items-container"
+      style={
+        pendingElements.length ||
+        unpublishedItems.length ||
+        publishedItems.length
+          ? { justifyContent: "flex-start" }
+          : { borderBottom: 0 }
+      }
+    >
+      <div className="library-menu-items-header">
+        {!IS_LIBRARY_EMPTY || (
+          <TextField
+            ref={searchInputRef}
+            type="search"
+            className={clsx("library-menu-items-container__search", {
+              hideCancelButton: editorInterface.formFactor !== "phone",
+            })}
+            placeholder={t("library.search.inputPlaceholder")}
+            value={searchInputValue}
+            onChange={(value) => setSearchInputValue(value)}
+            onKeyDown={(event) => {
+              // clear the search ourselves and stop the event, or the
+              // sidebar's Escape listener closes an undocked sidebar
+              if (event.key === KEYS.ESCAPE && searchInputValue) {
+                event.preventDefault();
+                event.stopPropagation();
+                setSearchInputValue("");
+              }
+            }}
+          />
+        )}
+        <LibraryDropdownMenu
+          selectedItems={selectedItems}
+          onSelectItems={onSelectItems}
+          className="library-menu-dropdown-container--in-heading"
+        />
+      </div>
+      <Stack.Col
+        className="library-menu-items-container__items"
+        align="start"
+        gap={1}
+        style={{
+          flex: publishedItems.length > 0 ? 1 : "0 1 auto",
+          margin: IS_LIBRARY_EMPTY ? "auto" : 0,
+        }}
+        ref={libraryContainerRef}
+      >
+        {isLoading && (
+          <div
+            style={{
+              position: "absolute",
+              top: "var(--container-padding-y)",
+              right: "var(--container-padding-x)",
+              transform: "translateY(50%)",
+----
+packages/excalidraw/components/LibraryMenuItems.tsx:409:              // sidebar's Escape listener closes an undocked sidebar
+packages/excalidraw/components/LibraryMenuItems.tsx:410:              if (event.key === KEYS.ESCAPE && searchInputValue) {
+packages/excalidraw/components/LibraryMenu.tsx:280:          event.key === KEYS.ESCAPE &&

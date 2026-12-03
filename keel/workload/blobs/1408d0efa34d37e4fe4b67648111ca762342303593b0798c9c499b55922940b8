@@ -1,0 +1,46 @@
+1706:describe("select single element on the scene", () => {
+1707-  beforeAll(() => {
+1708-    mockBoundingClientRect();
+1709-  });
+1710-
+1711-  afterAll(() => {
+1712-    restoreOriginalGetBoundingClientRect();
+1713-  });
+1714-
+1715-  it("rectangle", async () => {
+1716-    const { getByToolName, container } = await render(
+1717-      <Excalidraw handleKeyboardGlobally={true} />,
+1718-    );
+1719-    const canvas = container.querySelector("canvas.interactive")!;
+1720-    {
+1721-      // create element
+1722-      const tool = getByToolName("rectangle");
+1723-      fireEvent.click(tool);
+1724-      fireEvent.pointerDown(canvas, { clientX: 30, clientY: 20 });
+1725-      fireEvent.pointerMove(canvas, { clientX: -1000, clientY: -1000 });
+1726-      fireEvent.pointerMove(canvas, { clientX: 60, clientY: 70 });
+1727-      fireEvent.pointerUp(canvas);
+1728-      fireEvent.keyDown(document, {
+1729-        key: KEYS.ESCAPE,
+1730-      });
+1731-    }
+1732-
+1733-    const tool = getByToolName("selection");
+1734-    fireEvent.click(tool);
+1735-    // click on a line on the rectangle
+1736-    fireEvent.pointerDown(canvas, { clientX: 45, clientY: 20 });
+1737-    fireEvent.pointerUp(canvas);
+1738-
+1739-    expect(renderInteractiveScene).toHaveBeenCalledTimes(8);
+1740-    expect(renderStaticScene).toHaveBeenCalledTimes(7);
+1741-    expect(h.state.selectionElement).toBeNull();
+1742-    expect(h.elements.length).toEqual(1);
+1743-    expect(h.state.selectedElementIds[h.elements[0].id]).toBeTruthy();
+1744-
+1745-    h.elements.forEach((element) => expect(element).toMatchSnapshot());
+1746-  });
+1747-
+1748-  it("diamond", async () => {
+1749-    const { getByToolName, container } = await render(
+1750-      <Excalidraw handleKeyboardGlobally={true} />,
+1751-    );

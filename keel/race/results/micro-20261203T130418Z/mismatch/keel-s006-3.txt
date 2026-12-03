@@ -1,0 +1,92 @@
+An update (setState, replaceState, or forceUpdate) was scheduled from inside an update function. Update functions should be pure, with zero side-effects. Consider using componentDidUpdate or a callback.
+
+Please update the following component: App
+
+ ✓ packages/excalidraw/tests/regressionTests.test.tsx (51 tests) <D>
+ ✓ packages/excalidraw/tests/renderCaches.test.ts (4 tests) <D>
+ ✓ packages/excalidraw/tests/renderOverrides.test.tsx (54 tests) <D>
+ ✓ packages/excalidraw/tests/rotate.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/tests/scene/export.test.ts (44 tests) <D>
+ ✓ packages/excalidraw/tests/scroll.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/scrollConstraints.test.tsx (40 tests) <D>
+ ✓ packages/excalidraw/tests/search.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/selection.test.tsx (68 tests | 1 skipped) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/stickyNotes.test.tsx (37 tests) <D>
+ ✓ packages/excalidraw/tests/tool.test.tsx (21 tests) <D>
+ ✓ packages/excalidraw/tests/toolDrag.test.tsx (5 tests) <D>
+ ✓ packages/excalidraw/tests/tooltip.test.tsx (8 tests) <D>
+ ✓ packages/excalidraw/tests/viewMode.test.tsx (6 tests) <D>
+ ✓ packages/excalidraw/tests/viewport.test.ts (6 tests) <D>
+ ✓ packages/excalidraw/tests/wheel.test.tsx (26 tests) <D>
+ ✓ packages/excalidraw/tests/wrap.test.tsx (24 tests) <D>
+ ✓ packages/excalidraw/tests/zoomMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx (12 tests) <D>
+ ✓ packages/excalidraw/wysiwyg/textWysiwyg.test.tsx (164 tests | 1 skipped) <D>
+ ✓ packages/math/tests/curve.test.ts (6 tests) <D>
+ ✓ packages/math/tests/ellipse.test.ts (8 tests) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/pca.test.ts (16 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/polygon.test.ts (11 tests) <D>
+ ✓ packages/math/tests/range.test.ts (7 tests) <D>
+ ✓ packages/math/tests/segment.test.ts (5 tests) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ✓ packages/utils/tests/export.test.ts (19 tests) <D>
+ ✓ packages/utils/tests/utils.unmocked.test.ts (2 tests | 1 skipped) <D>
+ ❯ packages/excalidraw/tests/renderEnvironmentLabels.test.tsx (6 tests | 1 failed) <D>
+   ✓ bound labels re-measured with the host's render environment > when nudging a bound shape with the arrow keys
+   ✓ bound labels re-measured with the host's render environment > when aligning bound shapes
+   ✓ bound labels re-measured with the host's render environment > when undoing and redoing a drag of a bound shape
+   × mermaid labels measured with the host's render environment > when inserting from the mermaid dialog <D>
+     → expected null not to be null
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/MermaidToExcalidraw.test.tsx > Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:132:68
+    130|   it("should open mermaid popup when active tool is mermaid", async ()…
+    131|     const dialog = document.querySelector(".ttd-dialog")!;
+    132|     await waitFor(() => expect(dialog.querySelector("canvas")).not.toB…
+       |                                                                    ^
+    133|     expect(normalizeDialogSnapshot(dialog)).toMatchSnapshot();
+    134|     // flowchart edges as elbow arrows
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/MermaidToExcalidraw.test.tsx > Test <MermaidToExcalidraw/> > should show a load error when a diagram chunk fails to load
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:177:13
+    175|       expect(
+    176|         dialog.querySelector('[data-testid="ttd-dialog-output-load-err…
+    177|       ).not.toBeNull(),
+       |             ^
+    178|     );
+    179|     expect(
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/renderEnvironmentLabels.test.tsx > mermaid labels measured with the host's render environment > when inserting from the mermaid dialog
+AssertionError: expected null not to be null
+ ❯ packages/excalidraw/tests/renderEnvironmentLabels.test.tsx:208:68
+    206|     );
+    207|     const dialog = document.querySelector(".ttd-dialog")!;
+    208|     await waitFor(() => expect(dialog.querySelector("canvas")).not.toB…
+       |                                                                    ^
+    209|
+    210|     fireEvent.click(
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+  Snapshots  1 obsolete
+             ↳ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx
+               · Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid 1
+
+ Test Files  2 failed | 159 passed (161)
+      Tests  3 failed | 2967 passed | 47 skipped | 1 todo (3018)

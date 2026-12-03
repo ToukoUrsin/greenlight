@@ -1,0 +1,81 @@
+  2400	  element?: ExcalidrawBindableElement | null,
+  2401	  elementsMap?: ElementsMap,
+  2402	  isDragging?: boolean,
+  2403	  isBindingEnabled = true,
+  2404	  isMidpointSnappingEnabled = true,
+  2405	): GlobalPoint => {
+  2406	  if (isDragging) {
+  2407	    if (isBindingEnabled && element && elementsMap) {
+  2408	      return bindPointToSnapToElementOutline(
+  2409	        arrow,
+  2410	        element,
+  2411	        startOrEnd,
+  2412	        elementsMap,
+  2413	        zoom,
+  2414	        undefined,
+  2415	        isMidpointSnappingEnabled,
+  2416	      );
+  2417	    }
+  2418	
+  2419	    return initialPoint;
+  2420	  }
+  2421	
+  2422	  if (element) {
+  2423	    return getGlobalFixedPointForBindableElement(
+  2424	      fixedPointRatio || [0, 0],
+  2425	      element,
+  2426	      elementsMap ?? arrayToMap([element]),
+  2427	    );
+  2428	  }
+  2429	
+  2430	  return initialPoint;
+  2431	};
+  2432	
+  2433	const getBindPointHeading = (
+  2434	  p: GlobalPoint,
+  2435	  otherPoint: GlobalPoint,
+  2436	  hoveredElement: ExcalidrawBindableElement | null | undefined,
+  2437	  elementsMap: ElementsMap,
+  2438	  zoom?: ElementsState["zoom"],
+  2439	): Heading =>
+  2440	  getHeadingForElbowArrowSnap(
+  2441	    p,
+  2442	    otherPoint,
+  2443	    hoveredElement,
+  2444	    hoveredElement &&
+  2445	      aabbForElement(
+  2446	        hoveredElement,
+  2447	        elementsMap,
+  2448	        Array(4).fill(distanceToElement(hoveredElement, elementsMap, p)) as [
+  2449	          number,
+  2450	          number,
+  2451	          number,
+  2452	          number,
+  2453	        ],
+  2454	      ),
+  2455	    p,
+  2456	    elementsMap,
+  2457	    zoom,
+  2458	  );
+  2459	
+  2460	const getHoveredElement = (
+  2461	  origPoint: GlobalPoint,
+  2462	  elementsMap: NonDeletedSceneElementsMap,
+  2463	  elements: readonly Ordered<NonDeletedExcalidrawElement>[],
+  2464	  zoom: ElementsState["zoom"],
+  2465	) => {
+  2466	  return getHoveredElementForBinding(origPoint, elements, elementsMap, zoom);
+  2467	};
+  2468	
+  2469	const gridAddressesEqual = (a: GridAddress, b: GridAddress): boolean =>
+  2470	  a[0] === b[0] && a[1] === b[1];
+  2471	
+  2472	export const validateElbowPoints = <P extends GlobalPoint | LocalPoint>(
+  2473	  points: readonly P[],
+  2474	  tolerance: number = DEDUP_TRESHOLD,
+  2475	) =>
+  2476	  points
+  2477	    .slice(1)
+  2478	    .map(
+  2479	      (p, i) =>
+  2480	        Math.abs(p[0] - points[i][0]) < tolerance ||

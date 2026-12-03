@@ -1,0 +1,24 @@
+          pointerDownState.lastCoords.y = pointerCoords.y;
+          this.maybeDragNewGenericElement(pointerDownState, event);
+          this.lassoTrail.endPath();
+        } else {
+          this.lassoTrail.addPointToPath(
+            pointerCoords.x,
+            pointerCoords.y,
+            event.shiftKey,
+          );
+        }
+      } else {
+        // It is very important to read this.state within each move event,
+        // otherwise we would read a stale one!
+              // Close any open dialogs that might interfere with lasso selection
+              if (this.app.state.openDialog?.name === "elementLinkSelector") {
+                this.app.setOpenDialog(null);
+              }
+              this.app.lassoTrail.startPath(
+                pointerDownState.origin.x,
+                pointerDownState.origin.y,
+                event.shiftKey,
+              );
+              this.app.setActiveTool({ type: "lasso", fromSelection: true });
+              return false;

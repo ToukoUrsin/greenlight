@@ -1,0 +1,131 @@
+packages/excalidraw/types.ts:1523:  setElementRenderOverrides: InstanceType<
+packages/excalidraw/types.ts:1525:  >["setElementRenderOverrides"];
+packages/excalidraw/tests/renderOverrides.test.tsx:50:describe("setElementRenderOverrides", () => {
+packages/excalidraw/tests/renderOverrides.test.tsx:59:      act(() => h.app.api.setElementRenderOverrides(snapshot));
+packages/excalidraw/tests/renderOverrides.test.tsx:191:      h.app.api.setElementRenderOverrides(input);
+packages/excalidraw/tests/renderOverrides.test.tsx:192:      h.app.api.setElementRenderOverrides(new Map(input));
+packages/excalidraw/tests/renderOverrides.test.tsx:257:      h.app.api.setElementRenderOverrides(
+packages/excalidraw/tests/renderOverrides.test.tsx:306:      api.setElementRenderOverrides(new Map([[element.id, { opacity: 0 }]])),
+packages/excalidraw/tests/pixelSnap.test.tsx:223:              window.h.app.api.setElementRenderOverrides(
+packages/excalidraw/tests/pixelSnap.test.tsx:232:            act(() => window.h.app.api.setElementRenderOverrides(null));
+---
+751:      setElementRenderOverrides: this.setElementRenderOverrides,
+752-      getSceneElements: this.getSceneElements,
+753-      getAppState: () => this.state,
+754-      getFiles: () => this.files,
+755-      getName: this.getName,
+756-      registerAction: (action: Action) => {
+757-        this.actionManager.registerAction(action);
+758-      },
+759-      refresh: this.refresh,
+760-      setToast: this.setToast,
+761-      id: this.id,
+762-      setActiveTool: this.setActiveTool,
+763-      setCursor: this.cursor.set,
+764-      resetCursor: this.cursor.reset,
+765-      getEditorInterface: () => this.editorInterface,
+766-      updateFrameRendering: this.updateFrameRendering,
+767-      toggleSidebar: this.toggleSidebar,
+768-      onChange: (cb) => this.onChangeEmitter.on(cb),
+769-      onIncrement: (cb) => this.store.onStoreIncrementEmitter.on(cb),
+770-      onPointerDown: (cb) => this.onPointerDownEmitter.on(cb),
+771-      onPointerUp: (cb) => this.onPointerUpEmitter.on(cb),
+772-      onScrollChange: (cb) => this.onScrollChangeEmitter.on(cb),
+773-      onUserFollow: (cb) => this.onUserFollowEmitter.on(cb),
+774-      onStateChange: this.onStateChange,
+775-      onEvent: this.onEvent,
+776-    };
+777-    return api;
+778-  }
+779-
+780-  constructor(props: AppProps) {
+781-    super(props);
+782-    const defaultAppState = getDefaultAppState();
+783-    const {
+784-      viewModeEnabled = false,
+785-      zenModeEnabled = false,
+786-      gridModeEnabled = false,
+787-      objectsSnapModeEnabled = false,
+788-      theme = defaultAppState.theme,
+789-      name = `${t("labels.untitled")}-${getDateTime()}`,
+790-    } = props;
+791-
+792-    // seed the host-forced tool so the first render already has it
+793-    // (`handleForcedToolChange` keeps it in sync from then on)
+794-    let forcedActiveTool: AppState["activeTool"] | null = null;
+795-    if (props.activeTool) {
+796-      if ((props.activeTool.type as string) === "image") {
+797-        console.warn(`"image" tool cannot be forced via "props.activeTool"`);
+798-      } else if (!this.isToolSupported(props.activeTool.type, props)) {
+799-        console.warn(
+800-          `"${props.activeTool.type}" tool ("props.activeTool") cannot be activated — disabled via "UIOptions.tools", or not enabled while non-interactive (see "interaction.enabled.tools")`,
+801-        );
+802-      } else {
+803-        forcedActiveTool = updateActiveTool(defaultAppState, props.activeTool);
+804-      }
+805-    }
+806-
+807-    this.state = {
+808-      ...defaultAppState,
+809-      theme,
+810-      exportWithDarkMode: theme === THEME.DARK,
+811-      isLoading: true,
+--
+4955:   * see {@link ExcalidrawImperativeAPI.setElementRenderOverrides} for details
+4956-   */
+4957:  public setElementRenderOverrides = (
+4958-    overrides: ElementRenderOverrides | null,
+4959-  ) => {
+4960-    if (this.unmounted) {
+4961-      return;
+4962-    }
+4963-    const nextOverrides = copyElementRenderOverrides(overrides);
+4964-    // clearing an already clear snapshot is the one cheap no-op worth having
+4965-    if (!nextOverrides.size && !this.elementRenderOverrides.size) {
+4966-      return;
+4967-    }
+4968-    this.elementRenderOverrides = nextOverrides;
+4969-    this.elementRenderOffsets = getElementRenderOffsets(
+4970-      this.elementRenderOverrides,
+4971-      this.elementRenderOffsets,
+4972-    );
+4973-    this.renderOverridesUpdatePending = true;
+4974-    // Preserve AppState identity and explicitly request a visual-only commit.
+4975-    this.forceUpdate();
+4976-  };
+4977-
+4978-  public applyDeltas = (
+4979-    deltas: StoreDelta[],
+4980-    options?: ApplyToOptions,
+4981-  ): [SceneElementsMap, AppState, boolean] => {
+4982-    // squash all deltas together, starting with a fresh new delta instance
+4983-    const aggregatedDelta = StoreDelta.squash(...deltas);
+4984-
+4985-    // create new instance of elements map & appState, so we don't accidentaly mutate existing ones
+4986-    const nextAppState = { ...this.state };
+4987-    const nextElements = new Map(
+4988-      this.scene.getElementsMapIncludingDeleted(),
+4989-    ) as SceneElementsMap;
+4990-
+4991-    return StoreDelta.applyTo(aggregatedDelta, nextElements, nextAppState, {
+4992-      ...options,
+4993-      // labels re-laid out by the deltas are measured with the host's metrics
+4994-      renderEnvironment: options?.renderEnvironment ?? this.renderEnvironment,
+4995-    });
+4996-  };
+4997-
+4998-  public mutateElement = <TElement extends Mutable<ExcalidrawElement>>(
+4999-    element: TElement,
+5000-    updates: ElementUpdate<TElement>,
+5001-    informMutation = true,
+5002-  ) => {
+5003-    return this.scene.mutateElement(element, updates, {
+5004-      informMutation,
+5005-      isDragging: false,
+5006-    });
+5007-  };
+5008-
+5009-  public triggerRender = (
+5010-    /** force always re-renders canvas even if no change */
+5011-    force?: boolean,
+5012-  ) => {

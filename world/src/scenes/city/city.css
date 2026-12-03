@@ -1,0 +1,75 @@
+/* Lane city. Brand: web/BRAND.md (obsidian, warm paper type, one green for live). Projector: nothing a judge reads under 20 px. */
+@font-face { font-family: 'Schibsted Grotesk'; src: url('./fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: block; }
+@font-face { font-family: 'Schibsted Grotesk'; src: url('./fonts/schibsted-grotesk-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: block; unicode-range: U+0100-024F, U+1E00-1EFF; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('./fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('./fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('./fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: block; }
+
+.city-root { position: absolute; inset: 0; overflow: hidden; background: #0B0D0C; }
+.city-gl { position: absolute; inset: 0; }
+
+
+
+
+.go { color: #2BE47A; }
+/* one square per business read: grey runs no ads, paper runs ads, green has a video ad (the same colours as the pins) */
+/* Pins (pins.ts): white over the city. Tokens: world/src/tokens.css (--l-*). Nothing a judge reads under 18 px. */
+.cp-layer { position: absolute; inset: 0; pointer-events: none; contain: layout style; }
+.cp-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform, opacity; display: none; }
+.cp-pin.cov { visibility: hidden; }
+.cp-dot { position: absolute; left: 0; top: -24px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50% 50% 50% 0; transform-origin: 0 100%; transform: rotate(-45deg); background: radial-gradient(circle at 50% 24%, #F47A70 0%, var(--l-pin, #E0352B) 46%, #B3241C 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), -3px 3px 7px rgba(11,11,12,.4); }
+.cp-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: inset 0 1px 1px rgba(11,11,12,.25); }
+.cp-pin.hero .cp-dot { transform: rotate(-45deg) scale(1.4); }
+/* its shadow on the roof */
+.cp-ring { position: absolute; left: -11px; top: -4px; width: 22px; height: 9px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(11,11,12,.55), rgba(11,11,12,0) 70%); z-index: -1; }
+.cp-pin.hero .cp-ring { transform: scale(1.4); }
+/* far away on the horizon: smaller */
+.cp-pin.far .cp-dot { transform: rotate(-45deg) scale(.5); }
+.cp-pin.far .cp-ring { transform: scale(.5); }
+.cp-pin.far .cp-stem { bottom: 17px; }
+.cp-layer[data-mode='focus'] .cp-dot { transform: rotate(-45deg) scale(1.4); }
+.cp-layer[data-mode='dots'] .cp-dot { left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; transform: none; box-shadow: 0 0 0 1.5px #fff, 0 2px 6px rgba(11,11,12,.4); }
+.cp-layer[data-mode='dots'] .cp-dot::after, .cp-layer[data-mode='dots'] .cp-ring { display: none; }
+.cp-stem { position: absolute; left: -1px; bottom: 32px; width: 2px; height: 0; background: #fff; box-shadow: 0 1px 6px rgba(11,11,12,.45); display: none; transition: opacity .5s ease var(--d, 0ms); }
+.cp-pin.stem-on .cp-stem { display: block; }
+.cp-pin.hero .cp-stem { bottom: 44px; }
+.cp-pin.down .cp-stem, .cp-pin.hero.down .cp-stem { bottom: auto; top: 10px; }
+@keyframes cp-in { from { opacity: 0; translate: 0 20px } }
+@keyframes cp-in2 { from { opacity: 0; translate: 0 20px } }
+/* every pin carries its real picture, round */
+.cp-tag { position: absolute; left: 0; top: 0; width: 44px; height: 44px; box-sizing: border-box; display: none; border-radius: 50%; border: 2px solid #fff; background: var(--l-bg-2, #F6F6F7); overflow: hidden; box-shadow: 0 1px 2px rgba(11,11,12,.2), 0 8px 22px rgba(11,11,12,.4); transition: opacity .5s ease var(--d, 0ms), filter .5s ease var(--d, 0ms), border-color .5s ease var(--d, 0ms); }
+.cp-pin.tag-on .cp-tag { display: block; animation: cp-in .6s cubic-bezier(.2,.8,.2,1) backwards; }
+.cp-pin.tag-on.f2 .cp-tag { animation-name: cp-in2; }
+.cp-timg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cp-pin .cp-noimg { display: grid; place-items: center; font: 600 20px/1 var(--l-title, 'Inter Tight', 'Schibsted Grotesk', sans-serif); color: var(--l-ink, #0B0B0C); background: var(--l-bg-2, #F6F6F7); border-radius: 50%; }
+/* two at most carry their name: a white chip, a slab like the cards (depth tokens of tokens.css) */
+.cp-card { position: absolute; left: 0; top: 0; height: 48px; box-sizing: border-box; display: none; align-items: center; gap: 10px; padding: 0 18px 0 4px; background: var(--l-bg, #fff); border: 1px solid var(--l-hair, #E6E7EA); border-radius: 24px; white-space: nowrap; overflow: hidden; box-shadow: var(--l-shadow-1, 0 1px 2px rgba(11,11,12,.05), 0 18px 48px rgba(11,11,12,.10)), var(--l-edge, inset 0 -3px 0 rgba(11,11,12,.06), inset 0 1px 0 rgba(255,255,255,.9)); transition: opacity .5s ease var(--d, 0ms), filter .5s ease var(--d, 0ms), border-color .5s ease var(--d, 0ms); }
+.cp-pin.card-on .cp-card { display: flex; animation: cp-in .6s cubic-bezier(.2,.8,.2,1) backwards; }
+.cp-pin.card-on.f2 .cp-card { animation-name: cp-in2; }
+.cp-img { flex: none; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; display: block; margin-right: 2px; }
+.cp-name { transition: color .5s ease var(--d, 0ms); flex: 1 1 auto; min-width: 0; font: 600 20px/1.2 var(--l-title, 'Inter Tight', 'Schibsted Grotesk', sans-serif); letter-spacing: -.012em; color: var(--l-ink, #0B0B0C); overflow: hidden; text-overflow: ellipsis; }
+/* ads beat: the few that already have a video ad turn ink, a white play mark in place of the dot, a quarter larger; everyone else stays red. Each pin changes after its own delay (--d): a wave */
+.cp-dot { transition: transform .5s cubic-bezier(.2,.8,.2,1) var(--d, 0ms); }
+.cp-dot::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 50% 24%, #4A4A4F 0%, var(--l-ink, #0B0B0C) 55%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); opacity: 0; transition: opacity .5s ease var(--d, 0ms); }
+.cp-dot::after { transition: opacity .3s ease var(--d, 0ms); }
+.cp-play { position: absolute; left: -5px; top: -28px; width: 13px; height: 14px; background: #fff; clip-path: polygon(8% 0, 100% 50%, 8% 100%); opacity: 0; transition: opacity .5s ease var(--d, 0ms); }
+.cp-layer[data-mode='ads'] .cp-pin.video-ad .cp-dot { transform: rotate(-45deg) scale(1.25); }
+.cp-layer[data-mode='ads'] .cp-pin.video-ad .cp-dot::before { opacity: 1; }
+.cp-layer[data-mode='ads'] .cp-pin.video-ad .cp-dot::after { opacity: 0; }
+.cp-layer[data-mode='ads'] .cp-pin.video-ad .cp-play { opacity: 1; }
+.cp-layer[data-mode='ads'] .cp-pin.video-ad .cp-ring { transform: scale(1.25); }
+.cp-layer[data-mode='ads'] .cp-pin.video-ad .cp-stem { bottom: 40px; }
+.cp-layer[data-mode='ads'] .cp-pin.video-ad.down .cp-stem { bottom: auto; }
+/* the start: Startup Sauna */
+.cp-mark { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3000; will-change: transform; }
+.cp-mark-dot { position: absolute; left: 0; top: -32px; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50% 50% 50% 0; transform-origin: 0 100%; transform: rotate(-45deg); background: radial-gradient(circle at 50% 24%, #F47A70 0%, var(--l-pin, #E0352B) 46%, #B3241C 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), -3px 3px 8px rgba(11,11,12,.4); }
+.cp-mark-dot::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; }
+.cp-mark-ring { display: none; }
+.cp-mark-stem { position: absolute; left: -1px; bottom: 44px; width: 2px; height: 88px; background: #fff; box-shadow: 0 1px 6px rgba(11,11,12,.45); }
+.cp-mark-card { position: absolute; left: -26px; bottom: 132px; white-space: nowrap; padding: 14px 24px 16px; background: var(--l-bg, #fff); border: 1px solid var(--l-hair, #E6E7EA); border-radius: var(--l-radius, 16px); box-shadow: var(--l-shadow, 0 12px 40px rgba(11,11,12,.08)), 0 12px 32px rgba(11,11,12,.34); animation: cp-in .6s cubic-bezier(.2,.8,.2,1) backwards; }
+.cp-mark-card b { display: block; font: 600 28px/1.1 var(--l-title, 'Inter Tight', 'Schibsted Grotesk', sans-serif); letter-spacing: -.02em; color: var(--l-ink, #0B0B0C); }
+.cp-mark-card span:empty { display: none; }
+.cp-mark-card span { display: block; margin-top: 5px; font: 400 20px/1.2 var(--l-body, 'Inter', 'Schibsted Grotesk', sans-serif); color: var(--l-ink-2, #5B5F67); }
+/* the map credit: a licence requirement, quiet but readable */
+.city-attrib { position: absolute; right: 14px; bottom: 10px; font: 400 13px/1.3 var(--l-body, 'Inter', 'Schibsted Grotesk', sans-serif); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.75); pointer-events: none; z-index: 5; text-align: right; }
+.city-attrib img { height: 13px; vertical-align: middle; }

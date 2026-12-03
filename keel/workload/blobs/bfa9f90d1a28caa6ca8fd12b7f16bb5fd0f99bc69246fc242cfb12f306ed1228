@@ -1,0 +1,116 @@
+== actionSelectAll.ts
+== actionToggleGridMode.tsx
+17:    predicate: (appState) => appState.gridModeEnabled,
+18-  },
+19-  perform(elements, appState) {
+20-    return {
+21-      appState: {
+22-        ...appState,
+23-        gridModeEnabled: !this.checked!(appState),
+24-        objectsSnapModeEnabled: false,
+25-      },
+26-      captureUpdate: CaptureUpdateAction.EVENTUALLY,
+27-    };
+28-  },
+29-  checked: (appState) => appState.gridModeEnabled,
+30:  predicate: (element, appState, props) => {
+31-    return props.gridModeEnabled === undefined;
+32-  },
+33-  keyTest: (event) => event[KEYS.CTRL_OR_CMD] && event.code === CODES.QUOTE,
+34-});
+== actionToggleZenMode.tsx
+16:    predicate: (appState) => !appState.zenModeEnabled,
+17-  },
+18-  perform(elements, appState) {
+19-    return {
+20-      appState: {
+21-        ...appState,
+22-        zenModeEnabled: !this.checked!(appState),
+23-      },
+24-      captureUpdate: CaptureUpdateAction.EVENTUALLY,
+25-    };
+26-  },
+27-  checked: (appState) => appState.zenModeEnabled,
+28:  predicate: (elements, appState, appProps, app) => {
+29-    return (
+30-      app.editorInterface.formFactor !== "phone" &&
+31-      typeof appProps.zenModeEnabled === "undefined"
+32-    );
+33-  },
+34-  keyTest: (event) =>
+35-    !event[KEYS.CTRL_OR_CMD] && event.altKey && matchKey(event, KEYS.Z),
+36-});
+== actionToggleObjectsSnapMode.tsx
+16:    predicate: (appState) => !appState.objectsSnapModeEnabled,
+17-  },
+18-  perform(elements, appState) {
+19-    return {
+20-      appState: {
+21-        ...appState,
+22-        objectsSnapModeEnabled: !this.checked!(appState),
+23-        gridModeEnabled: false,
+24-      },
+25-      captureUpdate: CaptureUpdateAction.EVENTUALLY,
+26-    };
+27-  },
+28-  checked: (appState) => appState.objectsSnapModeEnabled,
+29:  predicate: (elements, appState, appProps) => {
+30-    return typeof appProps.objectsSnapModeEnabled === "undefined";
+31-  },
+32-  keyTest: (event) =>
+33-    !event[KEYS.CTRL_OR_CMD] && event.altKey && event.code === CODES.S,
+34-});
+== actionClipboard.tsx
+193:  predicate: (elements) => {
+194-    return probablySupportsClipboardWriteText && elements.length > 0;
+195-  },
+196-  keywords: ["svg", "clipboard", "copy"],
+197-});
+198-
+199-export const actionCopyAsPng = register({
+200-  name: "copyAsPng",
+201-  label: "labels.copyAsPng",
+202-  icon: pngIcon,
+203-  trackEvent: { category: "element" },
+204-  perform: async (elements, appState, _data, app) => {
+205-    if (!app.canvas) {
+--
+255:  predicate: (elements) => {
+256-    return probablySupportsClipboardBlob && elements.length > 0;
+257-  },
+258-  keyTest: (event) => event.code === CODES.C && event.altKey && event.shiftKey,
+259-  keywords: ["png", "clipboard", "copy"],
+260-});
+261-
+262-export const copyText = register({
+263-  name: "copyText",
+264-  label: "labels.copyText",
+265-  trackEvent: { category: "element" },
+266-  perform: (elements, appState, _, app) => {
+267-    const selectedElements = app.scene.getSelectedElements({
+--
+281:  predicate: (elements, appState, _, app) => {
+282-    return (
+== actionToggleViewMode.tsx
+16:    predicate: (appState) => !appState.viewModeEnabled,
+17-  },
+18-  perform(elements, appState) {
+19-    return {
+20-      appState: {
+21-        ...appState,
+22-        viewModeEnabled: !this.checked!(appState),
+23-      },
+24-      captureUpdate: CaptureUpdateAction.EVENTUALLY,
+25-    };
+26-  },
+27-  checked: (appState) => appState.viewModeEnabled,
+28:  predicate: (elements, appState, appProps, app) => {
+29-    return (
+30-      typeof appProps.viewModeEnabled !== "undefined" &&
+31-      app.isInteractionEnabled()
+32-    );
+33-  },
+34-  keyTest: (event) =>
+35-    !event[KEYS.CTRL_OR_CMD] && event.altKey && event.code === CODES.R,
+36-});
+== actionToggleStats.tsx

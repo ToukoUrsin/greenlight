@@ -1,0 +1,60 @@
+total 1096
+drwxrwxrwx 2 user user   4096 Dec  3 13:03 .
+drwxrwxrwx 4 user user   4096 Dec  3 12:33 ..
+-rw-rw-rw- 1 user user 131816 Dec  3 12:33 woff2-bindings.ts
+-rw-rw-rw- 1 user user   2672 Dec  3 12:33 woff2-loader.ts
+-rw-rw-rw- 1 user user 972017 Dec  3 13:03 woff2-wasm.ts
+woff2-loader.ts:11:import binary from "./woff2-wasm";
+woff2-loader.ts:14: * Lazy loads wasm and respective bindings for woff2 compression and decompression.
+woff2-loader.ts:18:let loadedWasm: ReturnType<typeof load> | null = null;
+woff2-loader.ts:30:    // the vector lives in the wasm module's memory, which no garbage
+woff2-loader.ts:36:// TODO: consider adding support for fetching the wasm from an URL (external CDN, data URL, etc.)
+woff2-loader.ts:43:      // initializing the module manually, so that we could pass in the wasm binary
+woff2-loader.ts:45:      bindings({ wasmBinary: binary }).then(
+woff2-loader.ts:77:  if (!loadedWasm) {
+woff2-loader.ts:78:    loadedWasm = load();
+woff2-loader.ts:81:  return loadedWasm;
+woff2-wasm.ts:6:* The following wasm module is generated with `scripts/buildWasm.js` and encoded as base64.
+woff2-bindings.ts:326:    const asm2wasmImports = {
+woff2-bindings.ts:339:    let wasmBinary;
+woff2-bindings.ts:340:    if (Module.wasmBinary) {
+woff2-bindings.ts:341:      wasmBinary = Module.wasmBinary;
+woff2-bindings.ts:343:    if (!Object.getOwnPropertyDescriptor(Module, "wasmBinary")) {
+woff2-bindings.ts:344:      Object.defineProperty(Module, "wasmBinary", {
+woff2-bindings.ts:347:          abort("Module.wasmBinary has been replaced with plain wasmBinary");
+woff2-bindings.ts:370:    let wasmMemory;
+woff2-bindings.ts:371:    const wasmTable = new WebAssembly.Table({
+woff2-bindings.ts:477:              )} encountered when deserializing a UTF-8 string on the asm.js/wasm heap to a JS string!`,
+woff2-bindings.ts:534:              )} encountered when serializing a JS string to an UTF-8 string on the asm.js/wasm heap! (Valid unicode code points should be in range 0-0x1FFFFF).`,
+woff2-bindings.ts:645:    if (Module.wasmMemory) {
+woff2-bindings.ts:646:      wasmMemory = Module.wasmMemory;
+woff2-bindings.ts:648:      wasmMemory = new WebAssembly.Memory({
+woff2-bindings.ts:652:    if (wasmMemory) {
+woff2-bindings.ts:653:      buffer = wasmMemory.buffer;
+woff2-bindings.ts:907:    let wasmBinaryFile = "woff2.wasm";
+woff2-bindings.ts:908:    if (!isDataURI(wasmBinaryFile)) {
+woff2-bindings.ts:909:      wasmBinaryFile = locateFile(wasmBinaryFile);
+woff2-bindings.ts:913:        if (wasmBinary) {
+woff2-bindings.ts:914:          return new Uint8Array(wasmBinary);
+woff2-bindings.ts:917:          return readBinary(wasmBinaryFile);
+woff2-bindings.ts:919:        throw "both async and sync fetching of the wasm failed";
+woff2-bindings.ts:926:        !wasmBinary &&
+woff2-bindings.ts:930:        return fetch(wasmBinaryFile, { credentials: "same-origin" })
+woff2-bindings.ts:933:              throw `failed to load wasm binary file at '${wasmBinaryFile}'`;
+woff2-bindings.ts:945:    function createWasm() {
+woff2-bindings.ts:951:        asm2wasm: asm2wasmImports,
+woff2-bindings.ts:956:        removeRunDependency("wasm-instantiate");
+woff2-bindings.ts:958:      addRunDependency("wasm-instantiate");
+woff2-bindings.ts:974:            err(`failed to asynchronously prepare wasm: ${reason}`);
+woff2-bindings.ts:980:          !wasmBinary &&
+woff2-bindings.ts:982:          !isDataURI(wasmBinaryFile) &&
+woff2-bindings.ts:989:          fetch(wasmBinaryFile, { credentials: "same-origin" }).then(
+woff2-bindings.ts:993:                err(`wasm streaming compile failed: ${reason}`);
+woff2-bindings.ts:1003:      if (Module.instantiateWasm) {
+woff2-bindings.ts:1005:          const exports = Module.instantiateWasm(info, receiveInstance);
+woff2-bindings.ts:1008:          err(`Module.instantiateWasm callback failed with error: ${e}`);
+woff2-bindings.ts:1015:    Module.asm = createWasm;
+woff2-bindings.ts:2932:        wasmMemory.grow((size - buffer.byteLength + 65535) >> 16);
+woff2-bindings.ts:2933:        updateGlobalBufferAndViews(wasmMemory.buffer);
+woff2-bindings.ts:3081:      memory: wasmMemory,
+woff2-bindings.ts:3097:      table: wasmTable,

@@ -1,0 +1,18 @@
+done
+    action: CaptureUpdateActionType,
+    elements: SceneElementsMap | undefined,
+    appState: HistoryAppState | ObservedAppState | undefined,
+  ) {
+    if (!elements && !appState) {
+      return null;
+    }
+
+    const prevSnapshot = this.snapshot;
+    const nextSnapshot = this.snapshot.maybeClone(action, elements, appState);
+
+    if (prevSnapshot === nextSnapshot) {
+      return null;
+    }
+
+    return nextSnapshot;
+  }

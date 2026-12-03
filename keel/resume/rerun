@@ -1,0 +1,12 @@
+#!/bin/bash
+# resume/rerun ID [--weak] [--rule vitest-env] [--min-fraction F] --edit GUESTPATH=LOCALFILE [--edit ...]
+# re-ask the recorded command after an edit (ids on the sandbox: lua-s prettier tsc vt3s vt2s)
+# prints the Tool-handler result shape: {"exit","ms","how":"resume|cold-vm|memo","detail":{checkpoint, reusable_fraction, ...}}
+. "$(dirname "$0")/lib.sh"
+id=$1; shift; args=""; n=0
+while [ $# -gt 0 ]; do case $1 in
+  --weak) args="$args --weak"; shift;;
+  --rule|--min-fraction) args="$args $1 $2"; shift 2;;
+  --edit) p=${2%%=*}; f=${2#*=}; n=$((n+1)); boat scp "$f" "$SB":/tmp/keel-cli-edit-$n >/dev/null; args="$args --edit $p=/tmp/keel-cli-edit-$n"; shift 2;;
+  *) echo "bad arg $1"; exit 2;; esac; done
+bx "cd ~/res && python3 src/keelres.py rerun $id $args"

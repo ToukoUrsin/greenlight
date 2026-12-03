@@ -1,0 +1,281 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/export.test.tsx > export > decodes an SVG payload padded with whitespace
+Error: FAILED
+ ❯ Module.decodeSvgBase64Payload packages/excalidraw/data/encode.ts:469:13
+    467|     } catch (error: any) {
+    468|       console.error(error);
+    469|       throw new Error("FAILED");
+       |             ^
+    470|     }
+    471|   }
+ ❯ packages/excalidraw/tests/export.test.tsx:99:23
+
+ FAIL  packages/excalidraw/tests/export.test.tsx > export > export embedded png and reimport
+AssertionError: expected [ { id: 'id2', type: 'image', …(30) } ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   ObjectContaining {
+-     "text": "😀",
+-     "type": "text",
++   {
++     "angle": 0,
++     "backgroundColor": "transparent",
++     "boundElements": null,
++     "created": 1,
++     "crop": null,
++     "customData": undefined,
++     "fileId": null,
++     "fillStyle": "solid",
++     "frameId": null,
++     "groupIds": [],
++     "height": 100,
++     "id": "id2",
++     "index": "a0",
++     "isDeleted": false,
++     "link": null,
++     "locked": false,
++     "opacity": 100,
++     "roughness": 1,
++     "roundness": null,
++     "scale": [
++       1,
++       1,
++     ],
++     "seed": 798597111,
++     "status": "pending",
++     "strokeColor": "transparent",
++     "strokeStyle": "solid",
++     "strokeWidth": 2,
++     "type": "image",
++     "updated": 1,
++     "version": 2,
++     "versionNonce": 1749663481,
++     "width": 100,
++     "x": -50,
++     "y": -50,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/export.test.tsx:65:26
+     63|
+     64|     await waitFor(() => {
+     65|       expect(h.elements).toEqual([
+       |                          ^
+     66|         expect.objectContaining({ type: "text", text: "😀" }),
+     67|       ]);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/export.test.tsx > export > exporting svg containing transformed images
+Error: Snapshot `export > exporting svg containing transformed images > svg export output 1` mismatched
+
+- Expected
++ Received
+
+  "<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 201.06601717798213 261.4213562373095" width="201.06601717798213" height="261.4213562373095"><!-- svg-source:excalidraw --><metadata></metadata><defs><symbol id="image-file_A"><image <TOKEN:16653:858239aca8062738> preserveAspectRatio="none" width="100%" height="100%"></image></symbol><style class="style-fonts">
+-       </style></defs><g transform="translate(30.710678118654755 30.710678118654755) rotate(315 50 50)" data-id="id12"><use href="#image-file_A" width="100" height="100" opacity="1"></use></g><g transform="translate(130.71067811865476 30.710678118654755) rotate(45 25 25)" data-id="id13"><use href="#image-file_A" width="50" height="50" opacity="1" transform="translate(25 25) scale(-1 1) translate(-25 -25)"></use></g><g transform="translate(30.710678118654755 130.71067811865476) rotate(45 50 50)" data-id="id14"><use href="#image-file_A" width="100" height="100" opacity="1" transform="translate(50 50) scale(1 -1) translate(-50 -50)"></use></g><g transform="translate(130.71067811865476 130.71067811865476) rotate(315 25 25)" data-id="id15"><use href="#image-file_A" width="50" height="50" opacity="1" transform="translate(25 25) scale(-1 -1) translate(-25 -25)"></use></g></svg>"
++       </style></defs><g transform="translate(30.710678118654755 30.710678118654755) rotate(315 50 50)" data-id="id10"><use href="#image-file_A" width="100" height="100" opacity="1"></use></g><g transform="translate(130.71067811865476 30.710678118654755) rotate(45 25 25)" data-id="id11"><use href="#image-file_A" width="50" height="50" opacity="1" transform="translate(25 25) scale(-1 1) translate(-25 -25)"></use></g><g transform="translate(30.710678118654755 130.71067811865476) rotate(45 50 50)" data-id="id12"><use href="#image-file_A" width="100" height="100" opacity="1" transform="translate(50 50) scale(1 -1) translate(-50 -50)"></use></g><g transform="translate(130.71067811865476 130.71067811865476) rotate(315 25 25)" data-id="id13"><use href="#image-file_A" width="50" height="50" opacity="1" transform="translate(25 25) scale(-1 -1) translate(-25 -25)"></use></g></svg>"
+
+ ❯ packages/excalidraw/tests/export.test.tsx:291:21
+    289|     // in case of regressions, save the SVG to a file and visually com…
+    290|     // src/tests/fixtures/svg-image-exporting-reference.svg
+    291|     expect(svgText).toMatchSnapshot(`svg export output`);
+       |                     ^
+    292|   });
+    293| });
+
+ FAIL  packages/excalidraw/tests/export.test.tsx > export > import embedded png (v2)
+AssertionError: expected [ { id: 'id5', type: 'image', …(30) } ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   ObjectContaining {
+-     "text": "😀",
+-     "type": "text",
++   {
++     "angle": 0,
++     "backgroundColor": "transparent",
++     "boundElements": null,
++     "created": 1,
++     "crop": null,
++     "customData": undefined,
++     "fileId": null,
++     "fillStyle": "solid",
++     "frameId": null,
++     "groupIds": [],
++     "height": 100,
++     "id": "id5",
++     "index": "a0",
++     "isDeleted": false,
++     "link": null,
++     "locked": false,
++     "opacity": 100,
++     "roughness": 1,
++     "roundness": null,
++     "scale": [
++       1,
++       1,
++     ],
++     "seed": 201748537,
++     "status": "pending",
++     "strokeColor": "transparent",
++     "strokeStyle": "solid",
++     "strokeWidth": 2,
++     "type": "image",
++     "updated": 1,
++     "version": 2,
++     "versionNonce": 1912769495,
++     "width": 100,
++     "x": -50,
++     "y": -50,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/export.test.tsx:182:26
+    180|     ]);
+    181|     await waitFor(() => {
+    182|       expect(h.elements).toEqual([
+       |                          ^
+    183|         expect.objectContaining({ type: "text", text: "😀" }),
+    184|       ]);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/export.test.tsx > export > import embedded svg (legacy v1)
+AssertionError: expected [ { id: 'id6', type: 'image', …(30) } ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   ObjectContaining {
+-     "text": "test",
+-     "type": "text",
++   {
++     "angle": 0,
++     "backgroundColor": "transparent",
++     "boundElements": null,
++     "created": 1,
++     "crop": null,
++     "customData": undefined,
++     "fileId": null,
++     "fillStyle": "solid",
++     "frameId": null,
++     "groupIds": [],
++     "height": 100,
++     "id": "id6",
++     "index": "a0",
++     "isDeleted": true,
++     "link": null,
++     "locked": false,
++     "opacity": 100,
++     "roughness": 1,
++     "roundness": null,
++     "scale": [
++       1,
++       1,
++     ],
++     "seed": 214988281,
++     "status": "pending",
++     "strokeColor": "transparent",
++     "strokeStyle": "solid",
++     "strokeWidth": 2,
++     "type": "image",
++     "updated": 1,
++     "version": 3,
++     "versionNonce": 1031956279,
++     "width": 100,
++     "x": -50,
++     "y": -50,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/export.test.tsx:196:26
+    194|     ]);
+    195|     await waitFor(() => {
+    196|       expect(h.elements).toEqual([
+       |                          ^
+    197|         expect.objectContaining({ type: "text", text: "test" }),
+    198|       ]);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/export.test.tsx > export > import embedded svg (v2)
+AssertionError: expected [ { id: 'id8', type: 'image', …(30) } ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   ObjectContaining {
+-     "text": "😀",
+-     "type": "text",
++   {
++     "angle": 0,
++     "backgroundColor": "transparent",
++     "boundElements": null,
++     "created": 1,
++     "crop": null,
++     "customData": undefined,
++     "fileId": null,
++     "fillStyle": "solid",
++     "frameId": null,
++     "groupIds": [],
++     "height": 100,
++     "id": "id8",
++     "index": "a0",
++     "isDeleted": true,
++     "link": null,
++     "locked": false,
++     "opacity": 100,
++     "roughness": 1,
++     "roundness": null,
++     "scale": [
++       1,
++       1,
++     ],
++     "seed": 1948075383,
++     "status": "pending",
++     "strokeColor": "transparent",
++     "strokeStyle": "solid",
++     "strokeWidth": 2,
++     "type": "image",
++     "updated": 1,
++     "version": 3,
++     "versionNonce": 1602919001,
++     "width": 100,
++     "x": -50,
++     "y": -50,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/export.test.tsx:210:26
+    208|     ]);
+    209|     await waitFor(() => {
+    210|       expect(h.elements).toEqual([
+       |                          ^
+    211|         expect.objectContaining({ type: "text", text: "😀" }),
+    212|       ]);
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+ FAIL  packages/excalidraw/tests/export.test.tsx > export > test encoding/decoding scene for SVG export
+Error: FAILED
+ ❯ Module.decodeSvgBase64Payload packages/excalidraw/data/encode.ts:469:13
+    467|     } catch (error: any) {
+    468|       console.error(error);
+    469|       throw new Error("FAILED");
+       |             ^
+    470|     }
+    471|   }
+ ❯ packages/excalidraw/tests/export.test.tsx:80:7

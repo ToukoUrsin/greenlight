@@ -1,0 +1,46 @@
+456:  it("installs a scroll lock and prevents keyboard panning out of the box", async () => {
+457-    await render(<Excalidraw handleKeyboardGlobally={true} />);
+458-    await waitFor(() => expect(h.state.width).toBe(200));
+459-
+460-    React.act(() => {
+461-      h.app.viewport.setViewport({
+462-        target: [0, 0, 1000, 1000],
+463-        fit: "scale-down",
+464-        animation: false,
+465-        lock: { scroll: true, overscroll: false },
+466-      });
+467-    });
+468-
+469-    expect(h.state.scrollConstraints).not.toBe(null);
+470-
+471-    // hammer page-down (pans down) far past the box; scroll must stay clamped
+472-    for (let i = 0; i < 20; i++) {
+473-      Keyboard.keyPress(KEYS.PAGE_DOWN);
+474-    }
+475-    expect(h.state.scrollY).toBeGreaterThanOrEqual(h.state.height - 1000);
+476-
+477-    // clearing the lock lets it scroll freely again
+478-    React.act(() => {
+479-      h.app.viewport.setViewport(null);
+480-    });
+481-    expect(h.state.scrollConstraints).toBe(null);
+482-    const before = h.state.scrollY;
+483-    Keyboard.keyPress(KEYS.PAGE_DOWN);
+484-    expect(h.state.scrollY).toBeLessThan(before);
+485-  });
+486-
+1:import React from "react";
+2:import { vi } from "vitest";
+4:import { KEYS, MAX_ZOOM } from "@excalidraw/common";
+6:import { Excalidraw } from "../index";
+7:import {
+14:import { getNormalizedZoom } from "../scene";
+15:import { snapBackToConstraints } from "../components/App.viewport";
+16:import {
+21:import { AnimationController, type AnimationKey } from "../renderer/animation";
+23:import { API } from "./helpers/api";
+24:import { Keyboard, Pointer } from "./helpers/ui";
+25:import {
+28:  render,
+32:import { GlobalTestState } from "./test-utils";
+34:import type { AppState, ScrollConstraints } from "../types";

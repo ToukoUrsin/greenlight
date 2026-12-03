@@ -1,0 +1,47 @@
+const checkElementsBoundingBox = async (
+  element1: ExcalidrawElement,
+  element2: ExcalidrawElement,
+  toleranceInPx: number = 0,
+) => {
+  const elementsMap = arrayToMap([element1, element2]);
+  const [x1, y1, x2, y2] = getElementAbsoluteCoords(element1, elementsMap);
+
+  const [x12, y12, x22, y22] = getElementAbsoluteCoords(element2, elementsMap);
+
+  await waitFor(() => {
+    // Check if width and height did not change
+    expect(x2 - x1).toBeCloseTo(x22 - x12, -1);
+    expect(y2 - y1).toBeCloseTo(y22 - y12, -1);
+  });
+};
+
+const checkHorizontalFlip = async (toleranceInPx: number = 0.00001) => {
+  const originalElement = cloneJSON(h.elements[0]);
+  API.executeAction(actionFlipHorizontal);
+  const newElement = h.elements[0];
+  await checkElementsBoundingBox(originalElement, newElement, toleranceInPx);
+};
+
+const checkTwoPointsLineHorizontalFlip = async () => {
+  const originalElement = cloneJSON(h.elements[0]) as ExcalidrawLinearElement;
+  API.executeAction(actionFlipHorizontal);
+  const newElement = h.elements[0] as ExcalidrawLinearElement;
+  await waitFor(() => {
+    expect(originalElement.points[0][0]).toBeCloseTo(
+      -newElement.points[0][0],
+      5,
+    );
+    expect(originalElement.points[0][1]).toBeCloseTo(
+      newElement.points[0][1],
+      5,
+    );
+    expect(originalElement.points[1][0]).toBeCloseTo(
+      -newElement.points[1][0],
+      5,
+    );
+----
+packages/excalidraw/actions/index.ts:70:export { actionFlipHorizontal, actionFlipVertical } from "./actionFlip";
+packages/excalidraw/components/App.tsx:265:  actionFlipHorizontal,
+packages/excalidraw/components/App.tsx:266:  actionFlipVertical,
+packages/excalidraw/components/App.tsx:11302:      actionFlipHorizontal,
+packages/excalidraw/components/App.tsx:11303:      actionFlipVertical,

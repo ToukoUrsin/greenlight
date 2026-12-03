@@ -1,0 +1,36 @@
+packages/element/src/textElement.ts:487:export const isValidTextContainer = (element: {
+packages/element/src/textElement.ts-488-  type: ExcalidrawElementType;
+packages/element/src/textElement.ts-489-}): element is ExcalidrawTextContainer =>
+packages/element/src/textElement.ts-490-  VALID_CONTAINER_TYPES.has(element.type);
+packages/element/src/textElement.ts-491-
+packages/element/src/textElement.ts-492-export const computeContainerDimensionForBoundText = (
+packages/element/src/textElement.ts-493-  dimension: number,
+packages/element/src/textElement.ts-494-  containerType: ExtractSetType<typeof VALID_CONTAINER_TYPES>,
+packages/element/src/textElement.ts-495-) => {
+packages/element/src/textElement.ts-496-  dimension = Math.ceil(dimension);
+packages/element/src/textElement.ts-497-  const padding = BOUND_TEXT_PADDING * 2;
+packages/element/src/textElement.ts-498-
+packages/element/src/textElement.ts-499-  if (containerType === "ellipse") {
+packages/element/src/textElement.ts-500-    return Math.round(((dimension + padding) / Math.sqrt(2)) * 2);
+packages/element/src/textElement.ts-501-  }
+              this.scene.getNonDeletedElementsMap(),
+            );
+            const sceneX = midPoint.x;
+            const sceneY = midPoint.y;
+            this.text.startTextEditing({
+              sceneX,
+              sceneY,
+              container,
+            });
+            event.preventDefault();
+            return;
+          } else if (isFrameLikeElement(selectedElement)) {
+            this.setState({
+              editingFrame: selectedElement.id,
+            });
+          }
+        }
+      }
+
+      if (event.key === KEYS.SPACE && gesture.pointers.size === 0) {
+        this.pan.setSpaceHeld(true);

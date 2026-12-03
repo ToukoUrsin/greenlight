@@ -1,0 +1,75 @@
+{
+ "when": "2026-12-03T13:16:08Z",
+ "url": "https://box-node-cd4823bdfa7254b1-8780.on.boat.dev",
+ "rows": [
+  {
+   "case": "append to a tmp file",
+   "cmd": "echo x >> /tmp/app.txt; echo done",
+   "stored": true,
+   "uncacheable": null,
+   "fresh_session": "memo",
+   "fresh_equal_cold": true,
+   "after_prep": "echo pre > /tmp/app.txt",
+   "changed_session": "memo",
+   "miss_on": null,
+   "cold_output_differs": false,
+   "SOUND": true,
+   "state_after_equal_cold": true,
+   "replayed_state_equal_cold": true
+  },
+  {
+   "case": "existence probe",
+   "cmd": "test -e /tmp/flag && echo yes || echo no",
+   "stored": true,
+   "uncacheable": null,
+   "fresh_session": "memo",
+   "fresh_equal_cold": true,
+   "after_prep": "touch /tmp/flag",
+   "changed_session": "miss",
+   "miss_on": "/tmp/flag",
+   "cold_output_differs": true,
+   "SOUND": true
+  },
+  {
+   "case": "listing",
+   "cmd": "ls /tmp",
+   "stored": true,
+   "uncacheable": null,
+   "fresh_session": "memo",
+   "fresh_equal_cold": true,
+   "after_prep": "touch /tmp/extra",
+   "changed_session": "miss",
+   "miss_on": "/tmp",
+   "cold_output_differs": true,
+   "SOUND": true
+  },
+  {
+   "case": "read a tmp file",
+   "cmd": "cat /tmp/in.txt 2>&1; echo rc=$?",
+   "stored": true,
+   "uncacheable": null,
+   "fresh_session": "memo",
+   "fresh_equal_cold": true,
+   "after_prep": "echo data > /tmp/in.txt",
+   "changed_session": "miss",
+   "miss_on": "/tmp/in.txt",
+   "cold_output_differs": true,
+   "SOUND": true
+  },
+  {
+   "case": "O_EXCL create",
+   "cmd": "set -C; echo 1 > /tmp/lock && echo got || echo busy",
+   "stored": true,
+   "uncacheable": null,
+   "fresh_session": "memo",
+   "fresh_equal_cold": true,
+   "after_prep": "touch /tmp/lock",
+   "changed_session": "miss",
+   "miss_on": "/tmp/lock",
+   "cold_output_differs": true,
+   "SOUND": true
+  }
+ ],
+ "sound": 5,
+ "cases": 5
+}

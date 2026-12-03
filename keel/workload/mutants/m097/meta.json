@@ -1,0 +1,31 @@
+{
+ "id": "m097",
+ "file": "packages/element/src/groups.ts",
+ "line": 265,
+ "op": "off-by-one",
+ "description": "off-by-one at packages/element/src/groups.ts:265: 'positionOfEditingGroupId > -1 ? positionOfEditingGroupId : groupIds.length;' -> 'positionOfEditingGroupId > -1 ? positionOfEditingGroupId : groupIds.length - 1;'",
+ "package": "element",
+ "orig_line": "    positionOfEditingGroupId > -1 ? positionOfEditingGroupId : groupIds.length;",
+ "new_line": "    positionOfEditingGroupId > -1 ? positionOfEditingGroupId : groupIds.length - 1;",
+ "failing_tests": [
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating groups duplicate group containing frame (children don't have groupIds set)",
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx > actionDuplicateSelection duplicating groups duplicate group containing frame (children have groupIds)",
+  "packages/excalidraw/tests/element/duplicate.test.tsx > duplicating multiple elements should duplicate all group ids should regenerate all group ids and keep them consistent across elements",
+  "packages/excalidraw/tests/element/duplicate.test.tsx > duplicating multiple elements should duplicate all group ids should keep and regenerate ids of groups even if invalid",
+  "packages/excalidraw/tests/element/duplicate.test.tsx > duplication z-order duplication z order with alt+drag with grouped elements should consider the group together when determining z-index",
+  "packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation duplicating elements should retain zindex integrity"
+ ],
+ "tests_run": [
+  "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+  "packages/excalidraw/tests/clipboard.test.tsx",
+  "packages/excalidraw/tests/contextmenu.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/duplicate.test.tsx",
+  "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+  "packages/excalidraw/tests/element/zindex.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 19.4,
+ "miner_tsc_s": 10.7
+}

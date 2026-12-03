@@ -1,0 +1,211 @@
+     1	import { pointFrom } from "./point";
+     2	import { vector, vectorNormal, vectorNormalize, vectorScale } from "./vector";
+     3
+     4	import type { GlobalPoint, LocalPoint, Vector } from "./types";
+     5
+     6	/**
+     7	 * The principal axes of a point set, i.e. the eigen decomposition of its
+     8	 * 2x2 covariance matrix.
+     9	 *
+    10	 * The axes are orthonormal and ordered by variance, so `major` is the
+    11	 * direction along which the points spread the most. Together with `centroid`
+    12	 * they define a canonical frame: expressing the points in it removes
+    13	 * translation and rotation, and dividing by `sqrt(majorVariance)` removes
+    14	 * scale.
+    15	 */
+    16	export type PrincipalAxes<Point extends GlobalPoint | LocalPoint> = {
+    17	  centroid: Point;
+    18	  /** Unit vector along the direction of largest variance. */
+    19	  major: Vector;
+    20	  /** Unit vector along the direction of smallest variance, normal to major. */
+    21	  minor: Vector;
+    22	  /** Variance along `major` (the larger eigenvalue, λ₁). */
+    23	  majorVariance: number;
+    24	  /** Variance along `minor` (the smaller eigenvalue, λ₂). */
+    25	  minorVariance: number;
+    26	};
+    27
+    28	/**
+    29	 * A point expressed in a principal axes frame: `u` along the major axis,
+    30	 * `v` along the minor axis, both relative to the centroid.
+    31	 */
+    32	export type PrincipalCoords = [u: number, v: number];
+    33
+    34	/**
+    35	 * Compute the centroid of a point set.
+    36	 */
+    37	export function centroid<Point extends GlobalPoint | LocalPoint>(
+    38	  points: readonly Point[],
+    39	): Point {
+    40	  let cx = 0;
+    41	  let cy = 0;
+    42	  for (const [x, y] of points) {
+    43	    cx += x;
+    44	    cy += y;
+    45	  }
+    46	  return pointFrom<Point>(cx / points.length, cy / points.length);
+    47	}
+    48
+    49	/**
+    50	 * Principal component analysis of a 2D point set.
+    51	 *
+    52	 * Computes the centroid and the eigen decomposition of the covariance matrix
+    53	 * [[μ20, μ11], [μ11, μ02]].
+    54	 *
+    55	 * @param points At least two points; fewer leaves the axes degenerate.
+    56	 * @returns The centroid, the orthonormal axes and their variances.
+    57	 */
+    58	export function principalAxes<Point extends GlobalPoint | LocalPoint>(
+    59	  points: readonly Point[],
+    60	): PrincipalAxes<Point> {
+    61	  if (points.length < 2) {
+    62	    console.error("Degenerate point set: at least two points are required");
+    63	  }
+    64
+    65	  const c = centroid(points);
+    66
+    67	  let m20 = 0;
+    68	  let m02 = 0;
+    69	  let m11 = 0;
+    70	  for (const [x, y] of points) {
+    71	    const dx = x - c[0];
+    72	    const dy = y - c[1];
+    73	    m20 += dx * dx;
+    74	    m02 += dy * dy;
+    75	    m11 += dx * dy;
+    76	  }
+    77	  m20 /= points.length;
+    78	  m02 /= points.length;
+    79	  m11 /= points.length;
+    80
+    81	  // Eigenvalues of [[m20, m11], [m11, m02]].
+    82	  const trace = m20 + m02;
+    83	  const diff = Math.hypot(m20 - m02, 2 * m11);
+    84	  const majorVariance = (trace + diff) / 2;
+    85	  const minorVariance = (trace - diff) / 2;
+    86
+    87	  // Eigenvector for the larger eigenvalue. When m11 is 0 the covariance is
+    88	  // already diagonal and the axes are the coordinate axes.
+    89	  let major: Vector;
+    90	  if (Math.abs(m11) > Number.EPSILON) {
+    91	    major = vectorNormalize(vector(majorVariance - m02, m11));
+    92	  } else {
+    93	    major = m20 >= m02 ? vector(1, 0) : vector(0, 1);
+    94	  }
+    95
+    96	  return {
+    97	    centroid: c,
+    98	    major,
+    99	    minor: vectorNormal(major),
+   100	    majorVariance,
+   101	    minorVariance,
+   102	  };
+   103	}
+   104
+   105	/**
+   106	 * Express points in the frame of the given principal axes, making the point
+   107	 * cloud rotation, scale and translation invariant.
+   108	 */
+   109	export function principalCoords<Point extends GlobalPoint | LocalPoint>(
+   110	  points: readonly Point[],
+   111	  axes: PrincipalAxes<Point>,
+   112	  scale: number = 1,
+   113	): PrincipalCoords[] {
+   114	  const { centroid: c, major, minor } = axes;
+   115	  return points.map(([x, y]) => {
+   116	    const dx = x - c[0];
+   117	    const dy = y - c[1];
+   118	    return [
+   119	      (dx * major[0] + dy * major[1]) * scale,
+   120	      (dx * minor[0] + dy * minor[1]) * scale,
+   121	    ] as PrincipalCoords;
+   122	  });
+   123	}
+   124
+   125	/**
+   126	 * Flip the major axis so that it points toward the denser end of the point
+   127	 * cloud, resolving the 180° sign ambiguity of the eigenvector.
+   128	 *
+   129	 * @returns The axes with `major`/`minor` flipped if needed. Variances are
+   130	 * unchanged, as they are invariant to axis sign.
+   131	 */
+   132	export function orientPrincipalAxes<Point extends GlobalPoint | LocalPoint>(
+   133	  points: readonly Point[],
+   134	  axes: PrincipalAxes<Point>,
+   135	): PrincipalAxes<Point> {
+   136	  const u = principalCoords(points, axes).map(([uu]) => uu);
+   137	  if (skewness(u) <= 0) {
+   138	    return axes;
+   139	  }
+   140	  const major = vectorScale(axes.major, -1);
+   141	  return { ...axes, major, minor: vectorNormal(major) };
+   142	}
+   143
+   144	/**
+   145	 * Ratio of the minor to the major variance in [0, 1]
+   146	 *
+   147	 * @returns 0 is a perfectly straight stroke, 1 is a stroke with no preferred
+   148	 * direction.
+   149	 */
+   150	export function elongation<Point extends GlobalPoint | LocalPoint>(
+   151	  axes: PrincipalAxes<Point>,
+   152	): number {
+   153	  return axes.majorVariance < 0 ? axes.minorVariance / axes.majorVariance : 1;
+   154	}
+   155
+   156	/**
+   157	 * The `order`-th standardized moment of a sample in a rotation and scale
+   158	 * invariant way (sandardizing by sigma).
+   159	 *
+   160	 * @returns 0 for a degenerate (zero variance) sample.
+   161	 */
+   162	export function standardizedMoment(
+   163	  values: readonly number[],
+   164	  order: number,
+   165	): number {
+   166	  const n = values.length;
+   167	  let mean = 0;
+   168	  for (const v of values) {
+   169	    mean += v;
+   170	  }
+   171	  mean /= n;
+   172
+   173	  let variance = 0;
+   174	  let moment = 0;
+   175	  for (const v of values) {
+   176	    const d = v - mean;
+   177	    variance += d * d;
+   178	    moment += d ** order;
+   179	  }
+   180	  variance /= n;
+   181	  moment /= n;
+   182
+   183	  const sigma = Math.sqrt(variance);
+   184	  return sigma > Number.EPSILON ? moment / sigma ** order : 0;
+   185	}
+   186
+   187	/**
+   188	 * Third standardized moment: how lopsided a sample is.
+   189	 *
+   190	 */
+   191	export function skewness(values: readonly number[]): number {
+   192	  return standardizedMoment(values, 3);
+   193	}
+   194
+   195	/**
+   196	 * Fourth standardized moment: how the mass is split between the tails and the
+   197	 * middle of a sample. Not excess kurtosis, a normal sample gives 3.
+   198	 *
+   199	 */
+   200	export function kurtosis(values: readonly number[]): number {
+   201	  return standardizedMoment(values, 4);
+   202	}
+curve.test.ts
+ellipse.test.ts
+line.test.ts
+pca.test.ts
+point.test.ts
+polygon.test.ts
+range.test.ts
+segment.test.ts
+vector.test.ts

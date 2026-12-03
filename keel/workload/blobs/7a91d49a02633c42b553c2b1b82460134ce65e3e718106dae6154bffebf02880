@@ -1,0 +1,46 @@
+1554:    it("shows a pending search as such", async () => {
+1555-      await openAndSearch(
+1556-        {
+1557-          "test.provider": {
+1558-            icon: <span />,
+1559-            resolve,
+1560-            availableFonts: [],
+1561-            search: () => new Promise(() => {}),
+1562-          },
+1563-        },
+1564-        "rovoto",
+1565-      );
+1566-
+1567-      expect(screen.getByText("Searching…")).not.toBeNull();
+1568-    });
+1569-
+1570-    it("keeps focus in the popup after a keep-open selection while editing", async () => {
+1571-      vi.spyOn(document.fonts, "check").mockReturnValue(false);
+1572-      vi.spyOn(document.fonts, "load").mockResolvedValue([]);
+1573-      vi.spyOn(console, "error").mockImplementation(() => {});
+1574-      // a retry is the selection which keeps the popup open
+1575-      let isOffline = true;
+1576-      const { queryByTestId } = await render(
+1577-        <Excalidraw
+1578-          handleKeyboardGlobally={true}
+1579-          fontProviders={{
+1580-            "test.provider": {
+1581-              icon: <span />,
+1582-              resolve: async (familyName) => {
+1583-                if (isOffline) {
+1584-                  throw new Error("offline");
+1585-                }
+1586-                return resolve(familyName);
+1587-              },
+1588-              availableFonts: ["Foo"],
+1589-            },
+1590-          }}
+1591-        />,
+1592-      );
+1593-      const flushTimers = () =>
+1594-        act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+1595-      // as a real click, which the text editor tells apart from leaving it
+1596-      const press = (target: Element) => {
+1597-        fireEvent.pointerDown(target);
+1598-        fireEvent.pointerUp(target);
+1599-        fireEvent.click(target);

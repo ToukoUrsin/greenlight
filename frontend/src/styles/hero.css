@@ -1,0 +1,301 @@
+/* The landing page's hero film: large, turned a little in space, and the visitor gives it the green
+   light. Imported by components/GreenlightHero.tsx only. Tokens come from paper.css; the film frame,
+   the wipe and the green line are paper.css rules that Film.tsx already depends on. */
+
+.gh {
+  --gh-h: min(64vh, 700px);
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.gh-stage {
+  position: relative;
+  width: min(100%, calc(var(--gh-h) * 9 / 16));
+  perspective: 1400px;
+  /* Room for the button that hangs over the film's lower edge. */
+  padding-bottom: 34px;
+}
+
+/* The green light itself: off until the visitor says yes, then it comes on behind the film. */
+.gh-glow {
+  position: absolute;
+  inset: -16% -34% -6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(43, 228, 122, 0.6), rgba(43, 228, 122, 0.16) 55%, rgba(43, 228, 122, 0) 72%);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 900ms var(--ease), transform 1200ms var(--ease);
+  pointer-events: none;
+}
+
+.gh.is-lit .gh-glow {
+  opacity: 0.75;
+  transform: scale(1);
+}
+
+/* Turned away while it waits, facing you once it is yours. --px and --py follow the pointer. */
+.gh-tilt {
+  --rx: 5deg;
+  --ry: -13deg;
+  --lean: 7deg;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx) - var(--py) * var(--lean))) rotateY(calc(var(--ry) + var(--px) * var(--lean)));
+  transition: transform 520ms var(--ease);
+  will-change: transform;
+}
+
+.gh.is-lit .gh-tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lean: 3deg;
+}
+
+.gh .film-frame,
+.gh .film-wrap .sweep-clip {
+  border-radius: 20px;
+}
+
+.gh .film-frame {
+  box-shadow: 0 0 0 1px rgba(11, 13, 12, 0.08), 0 70px 90px -50px rgba(11, 13, 12, 0.7), 0 30px 40px -30px rgba(11, 13, 12, 0.35);
+  transition: box-shadow 900ms var(--ease);
+}
+
+.gh.is-lit .film-frame {
+  box-shadow: 0 0 0 1px rgba(11, 13, 12, 0.08), 0 60px 90px -50px rgba(6, 60, 30, 0.6), 0 0 70px -10px rgba(43, 228, 122, 0.55);
+}
+
+/* A band of light that crosses the film as it turns. */
+.gh-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0) 62%);
+  background-size: 260% 100%;
+  background-position: calc(50% - var(--px, 0) * 45%) 0;
+  mix-blend-mode: screen;
+  transition: background-position 520ms var(--ease);
+  pointer-events: none;
+}
+
+.gh-sound {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 4;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(11, 13, 12, 0.6);
+  color: #F3F1EA;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 160ms;
+  pointer-events: none;
+}
+
+/* Before the green light the film's own preview chip sits top left, so the hint waits until after. */
+.gh.is-lit .film-wrap:hover .gh-sound {
+  opacity: 1;
+}
+
+/* The one green button on the page. It stands off the film, so it moves against it as the film turns. */
+.gh .gh-go,
+.gh-yes {
+  position: absolute;
+  left: 50%;
+  bottom: -32px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 0 34px;
+  border-radius: 999px;
+  font: 800 19px/1.1 var(--sans);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transform: translateX(-50%) translateZ(70px);
+}
+
+/* Black until pressed: the green is the light that comes on, not the button that asks for it. */
+.gh .gh-go {
+  background: var(--ink);
+  color: #FFFFFF;
+  box-shadow: 0 18px 34px -14px rgba(11, 11, 12, 0.45), 0 0 0 0 rgba(11, 11, 12, 0.22);
+  animation: gh-breathe 2400ms ease-in-out infinite;
+  transition: filter 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.gh .gh-go:hover {
+  filter: brightness(1.06);
+  transform: translateX(-50%) translateZ(70px) scale(1.03);
+}
+
+.gh .gh-go:active {
+  transform: translateX(-50%) translateZ(70px) scale(0.98);
+}
+
+.gh .gh-go:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@keyframes gh-breathe {
+  0%, 100% { box-shadow: 0 18px 34px -14px rgba(11, 11, 12, 0.45), 0 0 0 0 rgba(11, 11, 12, 0.2); }
+  50% { box-shadow: 0 18px 34px -14px rgba(11, 11, 12, 0.45), 0 0 0 14px rgba(11, 11, 12, 0); }
+}
+
+.gh-yes {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 18px 34px -14px rgba(11, 13, 12, 0.7);
+  /* It arrives as the green line reaches the far edge, not before. */
+  animation: gh-arrive 620ms var(--ease) 950ms both;
+}
+
+.gh-yes i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--go);
+  box-shadow: 0 0 12px rgba(43, 228, 122, 0.9);
+}
+
+@keyframes gh-arrive {
+  from { opacity: 0; transform: translateX(-50%) translateZ(70px) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateZ(70px); }
+}
+
+.gh-cap {
+  width: min(100%, calc(var(--gh-h) * 9 / 16 + 80px));
+  margin-top: 26px;
+  text-align: center;
+}
+
+.gh-who {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.gh-who strong {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.gh-note {
+  margin: 6px auto 0;
+  max-width: 26em;
+  /* Room for the longer line that follows the green light, so nothing beside the film moves. */
+  min-height: calc(1.45em * 3);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.gh.is-lit .gh-note {
+  color: var(--ink-2);
+}
+
+.gh .gh-again {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+/* On a phone the film comes straight after the headline, so the first screen holds the film and its button. */
+@media (max-width: 860px) {
+  .gh {
+    --gh-h: min(55vh, 480px);
+  }
+
+  .ld-hero.has-gh {
+    gap: 0;
+  }
+
+  .ld-hero.has-gh .ld-hero-text {
+    display: contents;
+  }
+
+  .ld-hero.has-gh h1 {
+    order: 0;
+  }
+
+  .ld-hero.has-gh .gh {
+    order: 1;
+    margin-top: 30px;
+  }
+
+  .ld-hero.has-gh .ld-lead {
+    order: 2;
+    margin-top: 34px;
+  }
+
+  .ld-hero.has-gh .ld-actions {
+    order: 3;
+  }
+
+  .ld-hero.has-gh .ld-note {
+    order: 4;
+  }
+
+  /* No pointer to follow: the film sways slowly on its own while it waits. */
+  .gh-tilt {
+    --ry: -9deg;
+    --rx: 3deg;
+    animation: gh-sway 7s ease-in-out infinite;
+  }
+
+  .gh.is-lit .gh-tilt {
+    animation: none;
+  }
+
+  .gh .gh-go,
+  .gh-yes {
+    min-height: 58px;
+    padding: 0 26px;
+    font-size: 17px;
+  }
+
+  .gh-sound {
+    display: none;
+  }
+}
+
+@keyframes gh-sway {
+  0%, 100% { transform: rotateX(3deg) rotateY(-9deg); }
+  50% { transform: rotateX(2deg) rotateY(-4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gh-tilt,
+  .gh.is-lit .gh-tilt {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lean: 0deg;
+    animation: none;
+    transition: none;
+  }
+
+  .gh .gh-go,
+  .gh-yes {
+    animation: none;
+  }
+
+  .gh-glow {
+    transition: none;
+  }
+}

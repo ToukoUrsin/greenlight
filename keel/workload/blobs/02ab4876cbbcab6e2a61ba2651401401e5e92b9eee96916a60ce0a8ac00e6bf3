@@ -1,0 +1,59 @@
+packages/excalidraw/tests/scene/export.test.ts:26:import { registerFontResolvers } from "../../fonts";
+packages/excalidraw/tests/scene/export.test.ts:449:describe("registerFontResolvers", () => {
+packages/excalidraw/tests/scene/export.test.ts:466:    fontResolvers?: Parameters<typeof registerFontResolvers>[0],
+packages/excalidraw/tests/scene/export.test.ts:481:      config: { skipInliningFonts: true, fontResolvers },
+packages/excalidraw/tests/scene/export.test.ts:487:    const unregister = registerFontResolvers({ "test.registered": resolver });
+packages/excalidraw/tests/scene/export.test.ts:520:        fontResolvers: { "test.deleted": resolver },
+packages/excalidraw/tests/scene/export.test.ts:530:    const unregister = registerFontResolvers({ "test.override": registered });
+packages/excalidraw/tests/scene/export.test.ts:541:    const unregister = registerFontResolvers({ "test.shared": resolver });
+packages/excalidraw/tests/scene/export.test.ts:547:    expect(otherCopy.registerFontResolvers).not.toBe(registerFontResolvers);
+packages/excalidraw/tests/scene/export.test.ts:548:    expect(otherCopy.getExportFontResolvers()).toMatchObject({
+packages/excalidraw/tests/scene/export.test.ts:552:    expect(otherCopy.getExportFontResolvers()).not.toHaveProperty(
+packages/excalidraw/tests/scene/export.test.ts:558:    expect(() => registerFontResolvers({ acme: createResolver() })).toThrow(
+packages/excalidraw/tests/scene/export.test.ts:806:            fontResolvers: {
+packages/excalidraw/tests/scene/export.test.ts:849:          fontResolvers: {
+packages/excalidraw/scene/export.ts:67:import { Fonts, getExportFontResolvers } from "../fonts";
+packages/excalidraw/scene/export.ts:360:   * `registerFontResolvers()`. What is passed here wins over a registered
+packages/excalidraw/scene/export.ts:370:  fontResolvers?: FontResolvers;
+packages/excalidraw/scene/export.ts:591:  const fontResolvers = getExportFontResolvers(cfg.fontResolvers);
+packages/excalidraw/scene/export.ts:599:  const fonts = new Fonts(new Scene(), fontResolvers, undefined, {
+packages/excalidraw/scene/export.ts:610:  if (Object.keys(fontResolvers).length) {
+packages/excalidraw/scene/export.ts:999:  | "fontResolvers"
+excalidraw-app/data/googleFonts.tsx:12:  registerFontResolvers,
+excalidraw-app/data/googleFonts.tsx:23:registerFontResolvers({ [GOOGLE_FONT_PROVIDER_KEY]: resolveGoogleFont });
+packages/excalidraw/index.tsx:582:export { registerFontResolvers } from "./fonts/resolvers";
+packages/excalidraw/actions/actionClipboard.tsx:157:          fontResolvers: app.fonts.instance.fontResolvers,
+packages/excalidraw/actions/actionClipboard.tsx:225:        fontResolvers: app.fonts.instance.fontResolvers,
+packages/excalidraw/actions/actionExport.tsx:283:            app.fonts.instance.fontResolvers,
+packages/excalidraw/components/ImageExportDialog.tsx:64:  fontResolvers: FontResolvers;
+packages/excalidraw/components/ImageExportDialog.tsx:75:  fontResolvers,
+packages/excalidraw/components/ImageExportDialog.tsx:151:        fontResolvers,
+packages/excalidraw/components/ImageExportDialog.tsx:199:    fontResolvers,
+packages/excalidraw/components/ImageExportDialog.tsx:405:  fontResolvers,
+packages/excalidraw/components/ImageExportDialog.tsx:414:  fontResolvers: FontResolvers;
+packages/excalidraw/components/ImageExportDialog.tsx:435:        fontResolvers={fontResolvers}
+packages/excalidraw/fonts/google/index.ts:41:export { registerFontResolvers } from "../resolvers";
+packages/excalidraw/fonts/google/index.ts:274: * among an export's `fontResolvers` under {@link GOOGLE_FONT_PROVIDER_KEY}.
+packages/excalidraw/fonts/google/index.ts:495: * registerFontResolvers({ [GOOGLE_FONT_PROVIDER_KEY]: google.resolve });
+packages/excalidraw/fonts/Fonts.ts:220:  public readonly fontResolvers: FontResolvers;
+packages/excalidraw/fonts/Fonts.ts:243:    fontResolvers: FontResolvers = {},
+packages/excalidraw/fonts/Fonts.ts:254:    for (const provider of Object.keys(fontResolvers)) {
+packages/excalidraw/fonts/Fonts.ts:258:    this.fontResolvers = fontResolvers;
+packages/excalidraw/fonts/Fonts.ts:263:    this.hasResolvers = Object.keys(fontResolvers).length > 0;
+packages/excalidraw/fonts/Fonts.ts:428:    Object.hasOwn(this.fontResolvers, providerId)
+packages/excalidraw/fonts/Fonts.ts:429:      ? this.fontResolvers[providerId]
+packages/excalidraw/fonts/Fonts.ts:748:   * resolvers over by itself (`registerFontResolvers`).
+packages/excalidraw/fonts/Fonts.ts:771:        `Excalidraw: no font resolver for "${family}", so its text is exported in a fallback font. Register one for the "${parsed.providerId}" provider with \`registerFontResolvers()\`, or pass it in \`config.fontResolvers\`.`,
+packages/excalidraw/components/App.tsx:2754:        fontResolvers: this.fonts.instance.fontResolvers,
+packages/excalidraw/fonts/resolvers.ts:18:const REGISTRY_KEY = Symbol.for("excalidraw.fontResolvers");
+packages/excalidraw/fonts/resolvers.ts:25: * to remember `config.fontResolvers` - without a resolver, text in a custom
+packages/excalidraw/fonts/resolvers.ts:34: * - A resolver passed to an export in `config.fontResolvers` wins over a
+packages/excalidraw/fonts/resolvers.ts:42:export const registerFontResolvers = (
+packages/excalidraw/fonts/resolvers.ts:62:export const getExportFontResolvers = (
+packages/excalidraw/components/LayerUI.tsx:264:        fontResolvers={app.fonts.instance.fontResolvers}
+packages/excalidraw/data/resave.ts:21:  fontResolvers: FontResolvers,
+packages/excalidraw/data/resave.ts:48:    fontResolvers,
+packages/excalidraw/data/index.ts:115:    fontResolvers,
+packages/excalidraw/data/index.ts:123:    fontResolvers?: FontResolvers;
+packages/excalidraw/data/index.ts:134:    fontResolvers,
+packages/utils/src/index.ts:8:export { registerFontResolvers } from "@excalidraw/excalidraw/fonts/resolvers";

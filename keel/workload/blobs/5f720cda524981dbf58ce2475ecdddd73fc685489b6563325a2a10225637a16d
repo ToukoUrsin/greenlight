@@ -1,0 +1,83 @@
+0
+import { isRenderThrottlingEnabled } from "../reactUtils";
+
+/** String keys are shared process-wide; symbols are created per owning
+ * instance, which lets concurrent instances run the same named animation
+ * independently. */
+export type AnimationKey = string | symbol;
+
+export type Animation<R extends object> = (params: {
+  deltaTime: number;
+  state?: R;
+}) => R | null | undefined;
+
+type AnimationRecord = {
+  animation: Animation<any>;
+  lastTime: number;
+  state: any;
+  scheduler: AnimationScheduler;
+};
+
+export type AnimationScheduler = Pick<
+  Window,
+  | "requestAnimationFrame"
+  | "cancelAnimationFrame"
+  | "setTimeout"
+  | "clearTimeout"
+>;
+
+type ScheduledFrame =
+  | { id: number; type: "raf" }
+  | { id: number; type: "timeout" };
+
+export class AnimationController {
+  private static scheduledFrames = new Map<
+    AnimationScheduler,
+    ScheduledFrame
+  >();
+  private static animations = new Map<AnimationKey, AnimationRecord>();
+  private static readonly schedulerCleanups = new WeakMap<Window, void>();
+
+  static start<R extends object>(
+    key: AnimationKey,
+    animation: Animation<R>,
+    scheduler: AnimationScheduler = window,
+  ) {
+    if (AnimationController.animations.has(key)) {
+      return;
+    }
+
+    const record: AnimationRecord = {
+      animation,
+      lastTime: 0,
+      state: undefined,
+      scheduler,
+    };
+    AnimationController.animations.set(key, record);
+
+    let initialState: R | null | undefined;
+    try {
+      initialState = animation({
+        deltaTime: 0,
+        state: undefined,
+      });
+    } catch (error) {
+      if (AnimationController.animations.get(key) === record) {
+        AnimationController.animations.delete(key);
+        AnimationController.cancelScheduledFrameIfIdle(record.scheduler);
+      }
+      throw error;
+    }
+
+    // The initial callback may synchronously cancel this animation or replace
+    // it with another animation under the same key. Never resurrect or
+    // overwrite it after control returns.
+    if (AnimationController.animations.get(key) !== record) {
+      return;
+    }
+
+    if (!initialState) {
+      AnimationController.animations.delete(key);
+      AnimationController.cancelScheduledFrameIfIdle(record.scheduler);
+packages/excalidraw/components/SVGLayer.tsx:17:        trail.start(svgRef.current);
+packages/excalidraw/components/SVGLayer.tsx:23:        trail.stop();

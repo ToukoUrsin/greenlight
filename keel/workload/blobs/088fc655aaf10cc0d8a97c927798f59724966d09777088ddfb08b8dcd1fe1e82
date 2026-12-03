@@ -1,0 +1,36 @@
+      strokeColor: COLOR_PALETTE.blue[4],
+      backgroundColor: "transparent",
+      strokeStyle: "solid",
+    });
+  });
+
+  it("wraps texts, keeping labeled containers selected to unwrap next", () => {
+    const [rectangle, label] = createLabeled("rectangle", "rect");
+    const text = API.createElement({ type: "text", id: "text", x: 300 });
+    API.setElements([rectangle, label, text]);
+    API.setSelectedElements([rectangle, text]);
+
+    pressW();
+
+    const containerId = getElement<ExcalidrawTextElement>("text").containerId!;
+    expect(containerId).toBeTruthy();
+    expect(selectedIds().sort()).toEqual([containerId, "rect"].sort());
+
+    pressW();
+
+    // only the container it made is removed
+    expect(getElement(containerId).isDeleted).toBe(true);
+    expect(getElement("rect").isDeleted).toBe(false);
+    expect(getElement<ExcalidrawTextElement>("rect-label").containerId).toBe(
+      null,
+    );
+    expect(getElement<ExcalidrawTextElement>("text").containerId).toBe(null);
+    expect(selectedIds().sort()).toEqual(["rect", "rect-label", "text"]);
+
+    pressW();
+
+    expect(getElement(containerId).isDeleted).toBe(false);
+    expect(getElement<ExcalidrawTextElement>("text").containerId).toBe(
+      containerId,
+    );
+    expect(getElement<ExcalidrawTextElement>("rect-label").containerId).toBe(

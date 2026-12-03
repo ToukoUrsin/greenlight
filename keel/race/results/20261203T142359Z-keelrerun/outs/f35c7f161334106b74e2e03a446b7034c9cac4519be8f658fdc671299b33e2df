@@ -1,0 +1,30 @@
+6:        if (this.state.viewModeEnabled && !oneOf(shape, ["laser", "hand"])) {
+8:        }
+10:        if (shape) {
+11:          if (this.state.activeTool.type !== shape) {
+19:              })`,
+21:          }
+22:          if (shape === "arrow" && this.state.activeTool.type === "arrow") {
+29:            this.setState({ currentItemArrowType: nextArrowType });
+31:          } else if (shape === "arrow" || shape === "line") {
+36:          }
+38:          if (
+43:          } else if (
+49:            });
+50:          } else {
+51:            this.setActiveTool({ type: shape }, { toggle: true });
+52:          }
+57:        } else if (event.key === KEYS.Q) {
+61:        }
+62:      }
+64:      if (this.state.viewModeEnabled) {
+66:      }
+68:      if (event[KEYS.CTRL_OR_CMD] && !event.repeat) {
+69:        if (getFeatureFlag("COMPLEX_BINDINGS")) {
+71:        }
+76:          });
+77:        });
+83:        maybeHandleArrowPointlikeDrag({ app: this, event });
+84:      }
+86:      if (isArrowKey(event.key)) {
+91:        });

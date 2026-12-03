@@ -1,0 +1,31 @@
+815:      viewModeEnabled: this.isInteractionEnabled(props)
+880:  public isInteractionEnabled(
+973:    if (this.isInteractionEnabled(props)) {
+880:  public isInteractionEnabled(
+881-    props: Pick<AppProps, "interaction"> = this.props,
+882-  ): boolean {
+883-    return props.interaction !== false && typeof props.interaction !== "object";
+884-  }
+885-
+886-  /**
+887-   * Whether element links render their link icon and are clickable.
+888-   * True when fully interactive, or when `interaction: { enabled: { links:
+889-   * true } }`
+890-   * (in which case clicking anywhere on a linked element opens the link,
+891-   * same as in view mode).
+892-   */
+893-  public isLinksEnabled(
+894-    props: Pick<AppProps, "interaction"> = this.props,
+895-  ): boolean {
+896-    if (typeof props.interaction === "object" && props.interaction !== null) {
+897-      return (
+898-        props.interaction.enabled?.links === true ||
+899-        props.interaction.enabled?.interactiveContent === true
+900-      );
+901-    }
+902-    return props.interaction !== false;
+903-  }
+904-
+905-  /**
+packages/excalidraw/components/App.pan.ts
+packages/excalidraw/components/App.tsx

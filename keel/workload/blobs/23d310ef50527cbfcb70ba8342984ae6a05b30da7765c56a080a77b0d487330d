@@ -1,0 +1,30 @@
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:136:    const { results: searchResults, isSearching } = useFontSearch({
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:576:          placeholder={t(isSearching ? "fontList.searching" : "fontList.empty")}
+packages/excalidraw/components/FontPicker/FontPicker.test.tsx:1567:      expect(screen.getByText("Searching…")).not.toBeNull();
+packages/excalidraw/locales/en.json:763:    "searching": "Searching…",
+1395:    const openAndSearch = async (
+1396-      providers: Record<string, FontProvider>,
+1397-      query: string,
+1398-      elements?: ExcalidrawElement[],
+1399-    ) => {
+1400-      const { queryByTestId } = await render(
+1401-        <Excalidraw
+1402-          handleKeyboardGlobally={true}
+1403-          fontProviders={providers}
+1404-          initialData={{ elements }}
+1405-        />,
+1406-      );
+1407-      Keyboard.keyPress(KEYS.T);
+1408-      fireEvent.click(queryByTestId("font-family-show-fonts")!);
+1409-      const input = document.querySelector<HTMLInputElement>(
+1410-        ".properties-content .QuickSearch__input",
+1411-      )!;
+1412-      fireEvent.input(input, { target: { value: query } });
+1413-      return input;
+1414-    };
+1415-
+1416-    const rowValues = () =>
+1417-      Array.from(
+1418-        document.querySelectorAll<HTMLButtonElement>(
+1419-          ".properties-content .dropdown-menu.fonts button[value]",
+1420-        ),

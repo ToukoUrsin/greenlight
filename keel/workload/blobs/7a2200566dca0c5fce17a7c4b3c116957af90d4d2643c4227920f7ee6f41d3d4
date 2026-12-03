@@ -1,0 +1,110 @@
+1140-   ✓ headless (server-side) export > renders a scene with no browser globals, through an injected environment <D>
+1141- ❯ packages/excalidraw/tests/arrowBinding.test.tsx (24 tests | 4 failed) <D>
+1142:   × Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > isBindingEnabled defaults to true <D>
+1143-     → still loading
+1144:   ✓ Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > checked() reflects the current bindingPreference value <D>
+1145:   × Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > executing the action toggles binding from enabled → disabled <D>
+1146-     → expected true to be false // Object.is equality
+1147:   × Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > executing the action toggles binding from disabled → enabled <D>
+1148-     → expected false to be true // Object.is equality
+1149:   × Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > checked() returns false after action disables binding <D>
+1150-     → expected true to be false // Object.is equality
+1151-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Arrow drawing with binding disabled > arrow startBinding is set when binding is enabled <D>
+1152-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Arrow drawing with binding disabled > arrow has no startBinding when binding is disabled <D>
+1153-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Arrow drawing with binding disabled > arrow has no endBinding when binding is disabled <D>
+1154-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Arrow drawing with binding disabled > re-enabling binding via action causes new arrows to bind again <D>
+1155-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Arrow drawing with binding disabled > elbow arrow does not snap to rectangle when binding is disabled <D>
+1156-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Midpoint snapping > does not snap to midpoint when midpoint snapping is turned off <D>
+1157-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Midpoint snapping > does not snap an angle-locked elbow binding to midpoint on finalize <D>
+1158-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Grid binding interactions > does not snap angle-locked binding to grid when grid mode is disabled <D>
+1159-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Grid binding interactions > uses the incoming direction to choose the grid axis for rotated bindables <D>
+1160-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding preference is disabled > Ctrl keydown temporarily enables binding when preference is disabled <D>
+1161-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding preference is disabled > Ctrl keyup restores isBindingEnabled to false after the temporary toggle <D>
+1162-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding preference is disabled > full round-trip: off → Ctrl down → on → Ctrl up → off <D>
+1163-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding preference is disabled > full round-trip can be repeated after Ctrl release resets state <D>
+1164-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding starts ON > Ctrl keydown temporarily disables binding when it was on <D>
+1165-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > Ctrl key toggle when binding starts ON > Ctrl keyup restores isBindingEnabled to true after the temporary toggle <D>
+1166-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > event.repeat guard > Ctrl keydown with repeat=true does not toggle binding (preference: disabled) <D>
+1167-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > event.repeat guard > Ctrl keydown with repeat=true does not toggle binding (default: on) <D>
+1168-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > event.repeat guard > pressing another key while Ctrl held does not change binding state <D>
+1169-   ✓ Arrow binding – non-default case (bindingPreference: disabled) > View-mode guard > Ctrl keydown in viewMode does not toggle isBindingEnabled
+1170- ✓ packages/excalidraw/tests/element/align.test.tsx (50 tests) <D>
+1171-   ✓ aligning > aligns two objects correctly to the top <D>
+1172-   ✓ aligning > aligns two objects correctly to the bottom <D>
+1173-   ✓ aligning > aligns two objects correctly to the left <D>
+1174-   ✓ aligning > aligns two objects correctly to the right <D>
+--
+1929-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+1930-
+1931: FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > isBindingEnabled defaults to true
+1932- FAIL  packages/excalidraw/tests/element/distribute.test.tsx > distributing > should distribute selected elements horizontally
+1933- FAIL  packages<ROOT>/packages/events.test.tsx > event callbacks > should resolve editor:mount/editor:initialize when subscribed before mount
+1934-Error: still loading
+1935- ❯ packages/excalidraw/tests/test-utils.ts:108:13
+1936-    106|     // (later we may switch this with proper event listener)
+1937-    107|     if (window.h.state.isLoading) {
+1938-    108|       throw new Error("still loading");
+1939-       |             ^
+1940-    109|     }
+1941-    110|   });
+1942- ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+1943- ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+1944- ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+1945-
+1946-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+1947-
+1948: FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > executing the action toggles binding from enabled → disabled
+1949-AssertionError: expected true to be false // Object.is equality
+1950-
+1951-- Expected
+1952-+ Received
+1953-
+1954-- false
+1955-+ true
+1956-
+1957- ❯ packages/excalidraw/tests/arrowBinding.test.tsx:103:40
+1958-    101|       expect(h.state.isBindingEnabled).toBe(true);
+1959:    102|       API.executeAction(actionToggleArrowBinding);
+1960-    103|       expect(h.state.isBindingEnabled).toBe(false);
+1961-       |                                        ^
+1962-    104|       expect(h.state.bindingPreference).toBe("disabled");
+1963-    105|     });
+1964-
+1965-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+1966-
+1967: FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > actionToggleArrowBinding > executing the action toggles binding from disabled → enabled
+1968-AssertionError: expected false to be true // Object.is equality
+1969-
+1970-- Expected
+1971-+ Received
+1972-
+packages/excalidraw/tests/arrowBinding.test.tsx:60:describe("Arrow binding – non-default case (bindingPreference: disabled)", () => {
+packages/excalidraw/tests/arrowBinding.test.tsx:86:    it("isBindingEnabled defaults to true", () => {
+packages/excalidraw/tests/arrowBinding.test.tsx:87:      expect(h.state.isBindingEnabled).toBe(true);
+packages/excalidraw/tests/arrowBinding.test.tsx:90:    it("checked() reflects the current bindingPreference value", () => {
+packages/excalidraw/tests/arrowBinding.test.tsx:94:        bindingPreference: "disabled",
+packages/excalidraw/tests/arrowBinding.test.tsx:95:        isBindingEnabled: false,
+packages/excalidraw/tests/arrowBinding.test.tsx:101:      expect(h.state.isBindingEnabled).toBe(true);
+packages/excalidraw/tests/arrowBinding.test.tsx:103:      expect(h.state.isBindingEnabled).toBe(false);
+packages/excalidraw/tests/arrowBinding.test.tsx:104:      expect(h.state.bindingPreference).toBe("disabled");
+packages/excalidraw/tests/arrowBinding.test.tsx:109:        bindingPreference: "disabled",
+packages/excalidraw/tests/arrowBinding.test.tsx:110:        isBindingEnabled: false,
+packages/excalidraw/tests/arrowBinding.test.tsx:114:      expect(h.state.isBindingEnabled).toBe(true);
+packages/excalidraw/tests/arrowBinding.test.tsx:115:      expect(h.state.bindingPreference).toBe("enabled");
+packages/excalidraw/tests/arrowBinding.test.tsx:125:  // Arrow does not bind when isBindingEnabled is false
+packages/excalidraw/tests/arrowBinding.test.tsx:145:      expect(h.state.isBindingEnabled).toBe(true);
+packages/excalidraw/tests/arrowBinding.test.tsx:175:        bindingPreference: "disabled",
+packages/excalidraw/tests/arrowBinding.test.tsx:176:        isBindingEnabled: false,
+packages/excalidraw/tests/arrowBinding.test.tsx:206:        bindingPreference: "disabled",
+packages/excalidraw/tests/arrowBinding.test.tsx:207:        isBindingEnabled: false,
+packages/excalidraw/tests/arrowBinding.test.tsx:239:      expect(h.state.isBindingEnabled).toBe(true);
+packages/excalidraw/tests/arrowBinding.test.tsx:267:        bindingPreference: "disabled",
+packages/excalidraw/tests/arrowBinding.test.tsx:268:        isBindingEnabled: false,
+packages/excalidraw/tests/arrowBinding.test.tsx:271:      expect(h.state.isBindingEnabled).toBe(false);
+packages/excalidraw/tests/arrowBinding.test.tsx:514:        bindingPreference: "disabled",
+packages/excalidraw/tests/arrowBinding.test.tsx:515:        isBindingEnabled: false,
+packages/excalidraw/tests/arrowBinding.test.tsx:520:      expect(h.state.isBindingEnabled).toBe(true);
+packages/excalidraw/tests/arrowBinding.test.tsx:523:    it("Ctrl keyup restores isBindingEnabled to false after the temporary toggle", () => {
+packages/excalidraw/tests/arrowBinding.test.tsx:525:        bindingPreference: "disabled",
+packages/excalidraw/tests/arrowBinding.test.tsx:526:        isBindingEnabled: false,
+packages/excalidraw/tests/arrowBinding.test.tsx:530:      expect(h.state.isBindingEnabled).toBe(true);

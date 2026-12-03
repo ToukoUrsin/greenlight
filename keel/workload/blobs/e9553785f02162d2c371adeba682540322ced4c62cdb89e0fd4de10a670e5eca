@@ -1,0 +1,73 @@
+packages/excalidraw/components/App.selectionTool.ts:993:          dragSelectedElements(
+----
+      this.app.state.selectedLinearElement.elementId ===
+        pointerDownState.hit.element?.id;
+
+    if (
+      (hasHitASelectedElement ||
+        pointerDownState.hit.hasHitCommonBoundingBoxOfSelectedElements) &&
+      !isSelectingPointsInLineEditor &&
+      !pointerDownState.drag.blockDragging
+    ) {
+      const selectedElements = this.app.scene.getSelectedElements(
+        this.app.state,
+      );
+      if (
+        selectedElements.length > 0 &&
+        selectedElements.every((element) => element.locked)
+      ) {
+        return true;
+      }
+
+      // an alt-drag duplicates only once it's a deliberate drag, leaving
+      // alt-clicks to cycle the selection
+      if (
+        event.altKey &&
+        !pointerDownState.drag.hasOccurred &&
+        pointDistance(
+          pointFrom(pointerDownState.origin.x, pointerDownState.origin.y),
+          pointFrom(pointerCoords.x, pointerCoords.y),
+        ) *
+          this.app.state.zoom.value <
+          DRAGGING_THRESHOLD
+      ) {
+        return true;
+      }
+
+      const selectedElementsHasAFrame = selectedElements.some((e) =>
+        isFrameLikeElement(e),
+      );
+      const frameToHighlight = selectedElementsHasAFrame
+        ? null
+        : this.app.getTopLayerFrameAtSceneCoords(pointerCoords, {
+            currentFrameId: getCommonFrameId(selectedElements),
+            excludeElementIds: this.app.state.selectedElementIds,
+          });
+      // Only update the state if there is a difference
+      this.app.updateFrameToHighlight(frameToHighlight);
+
+      // Marking that click was used for dragging to check
+      // if elements should be deselected on pointerup
+      pointerDownState.drag.hasOccurred = true;
+
+      // prevent immediate dragging during lasso selection to avoid element displacement
+      // only allow dragging if we're not in the middle of lasso selection
+      // (on mobile, allow dragging if we hit an element)
+      if (
+        this.app.state.activeTool.type === "lasso" &&
+        this.app.lassoTrail.hasCurrentTrail &&
+        !(
+          this.app.editorInterface.formFactor !== "desktop" &&
+          pointerDownState.hit.element
+        ) &&
+        !this.app.state.activeTool.fromSelection
+      ) {
+        return true;
+      }
+
+      // Clear lasso trail when starting to drag selected elements with lasso tool
+      // Only clear if we're actually dragging (not during lasso selection)
+      if (
+        this.app.state.activeTool.type === "lasso" &&
+        selectedElements.length > 0 &&
+        pointerDownState.drag.hasOccurred &&

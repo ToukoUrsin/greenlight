@@ -1,0 +1,24 @@
+packages/excalidraw/tests/element/linearElementEditor.test.tsx:128:  const enterLineEditingMode = (
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-129-    line: ExcalidrawLinearElement,
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-130-    selectProgrammatically = false,
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-131-  ) => {
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-132-    if (selectProgrammatically) {
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-133-      API.setSelectedElements([line] as NonDeletedExcalidrawElement[]);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-134-    } else {
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-135-      mouse.clickAt(p1[0], p1[1]);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-136-    }
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-137-    Keyboard.withModifierKeys({ ctrl: true }, () => {
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-138-      Keyboard.keyPress(KEYS.ENTER);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-139-    });
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-140-    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-141-    expect(h.state.selectedLinearElement?.elementId).toEqual(line.id);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-142-  };
+--
+packages/excalidraw/tests/element/linearElementEditor.test.tsx:498:    enterLineEditingMode(arrow);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-499-
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-500-    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-501-    expect(h.state.selectedLinearElement?.elementId).toEqual(arrow.id);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-502-
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-503-    mouse.doubleClick();
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-504-    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+packages/excalidraw/tests/element/linearElementEditor.test.tsx-505-    expect(h.state.selectedLinearElement?.elementId).toEqual(arrow.id);

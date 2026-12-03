@@ -1,0 +1,38 @@
+{
+ "id": "m078",
+ "file": "packages/common/src/points.ts",
+ "line": 37,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/common/src/points.ts:37: 'const newCoordinate = point[dimension] * scale;' -> 'const newCoordinate = point[dimension] / scale;'",
+ "package": "common",
+ "orig_line": "    const newCoordinate = point[dimension] * scale;",
+ "new_line": "    const newCoordinate = point[dimension] / scale;",
+ "failing_tests": [
+  "packages/excalidraw/tests/stickyNotes.test.tsx > sticky notes bound arrows are not moved twice when they are part of a multi-select resize",
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements Test bound text element should resize and position the bound text and bounding box correctly when 3 pointer arrow element resized",
+  "packages/excalidraw/tests/element/resize.test.tsx > line element resizes",
+  "packages/excalidraw/tests/element/resize.test.tsx > line element flips while resizing",
+  "packages/excalidraw/tests/element/resize.test.tsx > line element resizes with locked aspect ratio",
+  "packages/excalidraw/tests/element/resize.test.tsx > line element resizes from center",
+  "packages/excalidraw/tests/element/resize.test.tsx > freedraw element resizes",
+  "packages/excalidraw/tests/element/resize.test.tsx > freedraw element flips while resizing",
+  "packages/excalidraw/tests/element/resize.test.tsx > freedraw element resizes with locked aspect ratio",
+  "packages/excalidraw/tests/element/resize.test.tsx > freedraw element resizes from center",
+  "packages/excalidraw/tests/element/resize.test.tsx > line element resizes",
+  "packages/excalidraw/tests/element/resize.test.tsx > line element resizes from center",
+  "packages/excalidraw/tests/element/resize.test.tsx > arrow element resizes with a label",
+  "packages/excalidraw/tests/element/resize.test.tsx > multiple selection resizes with labeled arrows",
+  "packages/excalidraw/tests/element/resize.test.tsx > multiple selection flips while resizing"
+ ],
+ "tests_run": [
+  "packages/excalidraw/actions/actionFlip.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+  "packages/excalidraw/tests/element/resize.test.tsx",
+  "packages/excalidraw/tests/flip.test.tsx",
+  "packages/excalidraw/tests/stickyNotes.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 20.7,
+ "miner_tsc_s": 13.0
+}

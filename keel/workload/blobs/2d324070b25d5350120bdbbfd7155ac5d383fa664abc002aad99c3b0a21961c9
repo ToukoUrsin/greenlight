@@ -1,0 +1,60 @@
+packages/excalidraw/components/Modal.tsx:24:    className: "excalidraw-modal-container",
+2552:                                          errorMessage:
+2761:        this.setState({ errorMessage: error.message });
+2828:        errorMessage: "No diagram to code plugin found",
+            : null;
+      }
+
+      this.setState((prevAppState) => {
+        const actionAppState = actionResult.appState || {};
+
+        return {
+          ...prevAppState,
+          ...actionAppState,
+          // NOTE this will prevent opening context menu using an action
+          // or programmatically from the host, so it will need to be
+          // rewritten later
+          contextMenu: null,
+          editingTextElement,
+          viewModeEnabled,
+          zenModeEnabled,
+          theme,
+          name,
+          errorMessage,
+        };
+      });
+
+      didUpdate = true;
+    }
+
+    if (!didUpdate) {
+      this.scene.triggerUpdate();
+    }
+  });
+
+  public scheduleCapture = () => this.store.scheduleCapture();
+
+  // Lifecycle
+
+  private onBlur = withBatchedUpdates(() => {
+    this.pan.setSpaceHeld(false);
+import Trans from "./Trans";
+
+const BraveMeasureTextError = () => {
+  return (
+    <div data-testid="brave-measure-text-error">
+      <p>
+        <Trans
+          i18nKey="errors.brave_measure_text_error.line1"
+          bold={(el) => <span style={{ fontWeight: 600 }}>{el}</span>}
+        />
+      </p>
+      <p>
+        <Trans
+          i18nKey="errors.brave_measure_text_error.line2"
+          bold={(el) => <span style={{ fontWeight: 600 }}>{el}</span>}
+        />
+      </p>
+      <p>
+        <Trans
+          i18nKey="errors.brave_measure_text_error.line3"

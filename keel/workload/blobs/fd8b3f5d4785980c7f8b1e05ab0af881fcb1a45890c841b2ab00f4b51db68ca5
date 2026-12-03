@@ -1,0 +1,50 @@
+74:const StatsRow = ({
+75-  children,
+76-  columns = 1,
+77-  heading,
+78-  style,
+79-  ...rest
+80-}: {
+81-  children: React.ReactNode;
+82-  columns?: number;
+83-  heading?: boolean;
+84-  style?: React.CSSProperties;
+85-} & React.HTMLAttributes<HTMLDivElement>) => (
+86-  <div
+87-    className={clsx("exc-stats__row", { "exc-stats__row--heading": heading })}
+88-    style={{
+89-      gridTemplateColumns: `repeat(${columns}, 1fr)`,
+90-      ...style,
+91-    }}
+92-    {...rest}
+93-  >
+94-    {children}
+95-  </div>
+96-);
+97:StatsRow.displayName = "StatsRow";
+98-
+99:const StatsRows = ({
+100-  children,
+101-  order,
+102-  style,
+103-  ...rest
+104-}: {
+105-  children: React.ReactNode;
+106-  order?: number;
+107-  style?: React.CSSProperties;
+108-} & React.HTMLAttributes<HTMLDivElement>) => (
+109-  <div className="exc-stats__rows" style={{ order, ...style }} {...rest}>
+110-    {children}
+111-  </div>
+112-);
+113:StatsRows.displayName = "StatsRows";
+114-
+115:Stats.StatsRow = StatsRow;
+116:Stats.StatsRows = StatsRows;
+117-
+118-export const StatsInner = memo(
+119-  ({
+120-    app,
+121-    onClose,
+122-    renderCustomStats,
+123-    selectedElements,

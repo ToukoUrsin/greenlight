@@ -1,0 +1,30 @@
+== 0. celld on bx_apt88n8f
+celld up
+42
+   [fresh clone: 10097 ms total = restore 8137.977 ms + command 777.358 ms | exit 0 | 12.7 MB written | memory backing 4k]
+   (first clone, as seen from here through boat exec: 10337 ms)
+
+== (a) the platform way: boat fork of one sandbox, until a command has run in the fork
+   skipped (DEMO_FORK=0). Recorded: 4.5-10.7 s per fork (substrate/results/fork-*.json)
+
+== (b) 300 isolated microVM clones on one sandbox, each starts a real process: node -e 'console.log(i*i, pid, ...)' with its own i
+   100 clones done, 3.2 s
+   200 clones done, 6.0 s
+   300 clones done, 8.5 s
+   300 clones, 300 correct outputs, 8.5 s wall = 35 clones/s (32 at a time)
+   per clone: p50 741 ms end to end with 32 running at once (the command itself 610 ms)
+   RAM written per clone, MB, by template memory backing (hugetlb copies whole 2 MiB pages): {'hugetlb': 118.0, 'thp': 12.5}; clones per backing: {'hugetlb': 147, 'thp': 153}
+   peak extra RAM for all running clones together: 0.64 GB
+   clones started a second time after a celld error: 6 (errors injected on purpose: 6)
+
+== (b2) 300 clones of a VM in which node was ALREADY RUNNING at snapshot time; each clone evaluates its own input (same JS)
+   100 clones done, 1.8 s
+   200 clones done, 3.5 s
+   300 clones done, 4.6 s
+   300 clones, 300 correct outputs, 4.6 s wall = 66 clones/s (32 at a time)
+   per clone: p50 410 ms end to end with 32 running at once (the command itself 207 ms)
+   RAM written per clone, MB, by template memory backing (hugetlb copies whole 2 MiB pages): {'thp': 3.2, '4k': 3.2, 'hugetlb': 74.0}; clones per backing: {'thp': 61, '4k': 120, 'hugetlb': 119}
+   peak extra RAM for all running clones together: 0.81 GB
+   clones started a second time after a celld error: 6 (errors injected on purpose: 6)
+
+== SAY THIS: (platform fork not measured in this run.) keel made 300 isolated microVM clones on one sandbox in 8.5 s, each ran its own node process: 28 ms each, 118.0 MB (hugetlb) / 12.5 MB (thp) of RAM each. With node already running in the snapshot: 300 clones in 4.6 s, 15 ms each, 3.2 MB (4k) / 74.0 MB (hugetlb) / 3.2 MB (thp) each.

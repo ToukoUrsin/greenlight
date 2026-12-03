@@ -1,0 +1,146 @@
+import { pointFrom, pointRotateRads } from "@excalidraw/math";
+
+import {
+  getBoundTextElement,
+  getNonDeletedElements,
+  isBindingElement,
+  unbindBindingElement,
+} from "@excalidraw/element";
+import { isFrameLikeElement } from "@excalidraw/element";
+
+import {
+  getSelectedGroupIds,
+  getElementsInGroup,
+  isInGroup,
+} from "@excalidraw/element";
+
+import { getFrameChildren } from "@excalidraw/element";
+
+import {
+  getFrameArrowIdsToReattach,
+  moveFrameArrows,
+  removeArrowsWithoutEndInFrame,
+  updateBindings,
+} from "@excalidraw/element";
+import { DRAGGING_THRESHOLD } from "@excalidraw/common";
+
+import type { Radians } from "@excalidraw/math";
+
+import type {
+  ElementsMap,
+  ExcalidrawElement,
+  NonDeletedExcalidrawElement,
+} from "@excalidraw/element/types";
+
+import type { RenderEnvironment, Scene } from "@excalidraw/element";
+
+import type { AppState } from "../../types";
+
+export type StatsInputProperty =
+  | "x"
+  | "y"
+  | "width"
+  | "height"
+  | "angle"
+  | "fontSize"
+  | "gridStep";
+
+export const SMALLEST_DELTA = 0.01;
+export const STEP_SIZE = 10;
+
+export const isPropertyEditable = (
+  element: ExcalidrawElement,
+  property: keyof ExcalidrawElement,
+) => {
+  if (property === "angle" && isFrameLikeElement(element)) {
+    return false;
+  }
+  return true;
+};
+
+export const getStepSizedValue = (value: number, stepSize: number) => {
+  const v = value + stepSize / 2;
+  return v - (v % stepSize);
+};
+
+export type AtomicUnit = Record<string, true>;
+export const getElementsInAtomicUnit = (
+  atomicUnit: AtomicUnit,
+  elementsMap: ElementsMap,
+  originalElementsMap?: ElementsMap,
+) => {
+  return Object.keys(atomicUnit)
+    .map((id) => ({
+      original: (originalElementsMap ?? elementsMap).get(id),
+      latest: elementsMap.get(id),
+    }))
+    .filter((el) => el.original !== undefined && el.latest !== undefined) as {
+    original: NonDeletedExcalidrawElement;
+    latest: NonDeletedExcalidrawElement;
+  }[];
+        spellCheck="false"
+        onKeyDown={(event) => {
+          if (editable) {
+            const eventTarget = event.currentTarget;
+            if (
+              eventTarget instanceof ownerWindow.HTMLInputElement &&
+              event.key === KEYS.ENTER
+            ) {
+              handleInputValue(eventTarget.value, elements, appState);
+              app.focusContainer();
+            }
+          }
+        }}
+        ref={inputRef}
+        value={inputValue}
+        onChange={(event) => {
+          stateRef.current.updatePending = true;
+          setInputValue(event.target.value);
+        }}
+        onFocus={(event) => {
+          event.target.select();
+          stateRef.current.originalElements = elements;
+          stateRef.current.originalAppState = cloneJSON(appState);
+        }}
+        onBlur={(event) => {
+          if (!inputValue) {
+            setInputValue(value.toString());
+          } else if (editable) {
+            handleInputValue(
+              event.target.value,
+              stateRef.current.originalElements,
+203-
+204-    // properties
+205-    ["X", "Y", "W", "H", "A"].forEach((label) => () => {
+206-      expect(
+207-        stats!.querySelector?.(`.drag-input-container[data-testid="${label}"]`),
+208-      ).toBeDefined();
+209-    });
+210-  });
+211-
+212-  it("should be able to edit all properties for a general element", () => {
+213-    const rectangle = h.elements[0];
+214-    const initialX = rectangle.x;
+215-    const initialY = rectangle.y;
+216-
+217-    testInputProperty(rectangle, "width", "W", 200, 100);
+218-    testInputProperty(rectangle, "height", "H", 100, 200);
+219-    testInputProperty(rectangle, "x", "X", initialX, 230);
+220-    testInputProperty(rectangle, "y", "Y", initialY, 220);
+221-    testInputProperty(rectangle, "angle", "A", 0, 45);
+222-  });
+223-
+224-  it("should keep only two decimal places", () => {
+225-    const rectangle = h.elements[0];
+226-    const rectangleId = rectangle.id;
+227-
+228-    const input = UI.queryStatsProperty("W")?.querySelector(
+229-      ".drag-input",
+230-    ) as HTMLInputElement;
+231-    expect(input).toBeDefined();
+232-    expect(input.value).toBe(rectangle.width.toString());
+233:    UI.updateInput(input, "123.123");
+234-    expect(h.elements.length).toBe(1);
+235-    expect(rectangle.id).toBe(rectangleId);
+236:    expect(input.value).toBe("123.12");
+237:    expect(rectangle.width).toBe(123.12);

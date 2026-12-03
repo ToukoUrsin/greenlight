@@ -1,0 +1,71 @@
+          ] as [number, number][]
+        ).map(([x, y]) => pointFrom<GlobalPoint>(x, y)),
+      );
+
+      expect(selectedIds()).toEqual(["member1", "member2"]);
+    });
+  });
+
+  it("contains an element whose frame-clipped part is enclosed", () => {
+    act(() => {
+      h.elements = [
+        API.createElement({
+          type: "frame",
+          id: "frame",
+          x: 0,
+          y: 0,
+          width: 200,
+          height: 200,
+        }),
+        // NOTE: overflows the frame to the right, so only the x = 150 to 200
+        // part of it is visible
+        API.createElement({
+          type: "rectangle",
+          id: "overflowing",
+          x: 150,
+          y: 50,
+          width: 100,
+          height: 50,
+          frameId: "frame",
+        }),
+      ];
+    });
+
+    // NOTE: wraps the visible part of the rectangle, while its right edge cuts
+    // through the clipped-away part of it
+    const LASSO: GlobalPoint[] = (
+      [
+        [140, 40],
+        [210, 40],
+        [210, 110],
+        [140, 110],
+        [140, 40],
+      ] as [number, number][]
+    ).map(([x, y]) => pointFrom<GlobalPoint>(x, y));
+
+    expect(h.state.boxSelectionMode).toBe("contain");
+
+    drawLasso(LASSO);
+
+    expect(selectedIds()).toEqual(["overflowing"]);
+  });
+
+  it("contains elements without an outline, such as a freedraw dot", () => {
+    act(() => {
+      h.elements = [
+        API.createElement({
+packages/excalidraw/lasso/utils.ts:92:    // Only the visible (frame-clipped) portion of an element is relevant for
+packages/excalidraw/lasso/utils.ts:93:    // selection, so everything outside of its frame is disregarded below
+packages/excalidraw/lasso/utils.ts:152: * The bounds an element is clipped to by the frame containing it, or `null`
+packages/excalidraw/lasso/utils.ts:160:  const frame = getContainingFrame(element, elementsMap);
+packages/excalidraw/lasso/utils.ts:162:  if (!frame || !isFrameClippable(element, elementsMap)) {
+packages/excalidraw/lasso/utils.ts:166:  const frameBounds = getElementBounds(frame, elementsMap);
+packages/excalidraw/lasso/utils.ts:168:  // nothing is clipped away from an element fitting inside its frame
+packages/excalidraw/lasso/utils.ts:169:  if (boundsContainBounds(frameBounds, elementBounds)) {
+packages/excalidraw/lasso/utils.ts:173:  return elementOverlapsWithFrame(element, frame, elementsMap)
+packages/excalidraw/lasso/utils.ts:174:    ? frameBounds
+packages/excalidraw/lasso/utils.ts:190: * together with its label's, clipped to the element's containing frame.
+packages/excalidraw/lasso/utils.ts:370:  // hits on the part of the element clipped away by its frame are invisible,
+packages/excalidraw/lasso/index.ts:105:      // remove all children of selected frames
+index.ts
+utils.ts

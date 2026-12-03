@@ -1,0 +1,45 @@
+\begin{table}[tbp]\centering\small
+\caption{Round 2 gate on 24 held-out product shots (base critic score 0.4901; round-2 critic AUC 0.607 [0.563, 0.651], 90\% interval, 1,146 clips). Source: the lane's \texttt{ads-round2/gate.json}, 13:56 UTC.}\label{tab:round2gate}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccccc}\toprule
+Candidate & critic & $\Delta$ (se) & up/down & $\Delta$ fidelity & $\Delta$ motion & pass\\\midrule
+Slider at strength 1.5 & 0.4932 & +0.0031 (0.0027) & 13/11 & $-$0.0057 & +0.0084 & no\\
+Slider (hard labels), $+1$ & 0.4931 & +0.0030 (0.0022) & 14/10 & $-$0.0020 & +0.0052 & no\\
+Offline NFT, soft within-brand labels & 0.4928 & +0.0026 (0.0023) & 14/10 & +0.0015 & +0.0018 & no\\
+Offline NFT, shuffled labels (control) & 0.4920 & +0.0018 (0.0021) & 14/10 & +0.0101 & $-$0.0060 & no\\
+$S + (P_s - N_s)$ & 0.4912 & +0.0011 (0.0025) & 11/11 & $-$0.0022 & +0.0026 & no\\
+Slider at strength 2 & 0.4909 & +0.0008 (0.0021) & 13/11 & $-$0.0057 & +0.0083 & no\\
+$P_s$ (from $S$, 240 performers) & 0.4908 & +0.0007 (0.0025) & 11/13 & +0.0142 & $-$0.0025 & no\\
+Diffusion-DPO & 0.4903 & +0.0002 (0.0029) & 11/13 & +0.0035 & +0.0010 & no\\
+$S + (R1_s - R2_s)$, random-label control & 0.4904 & +0.0002 (0.0023) & 12/12 & +0.0025 & +0.0025 & no\\
+C (outcome tag, 480 clips) & 0.4900 & $-$0.0002 (0.0029) & 10/14 & +0.0096 & $-$0.0041 & no\\
+$S + 2(P_s - N_s)$ & 0.4895 & $-$0.0006 (0.0028) & 14/10 & $-$0.0053 & +0.0017 & no\\
+$S$ (round-1 R, random labels) & 0.4887 & $-$0.0014 (0.0021) & 10/14 & +0.0025 & $-$0.0002 & no\\
+Offline NFT (soft labels) at strength 2 & 0.4884 & $-$0.0017 (0.0013) & 9/14 & $-$0.0018 & +0.0029 & no\\
+\bottomrule\end{tabular}}\end{table}
+
+\begin{table}[tbp]\centering\small
+\caption{Held-out implicit preference: AUC that an adapter lowers the loss of unseen performers more than of unseen non-performers (54 performers, 48 non-performers, 40 brands; 95\% brand-bootstrap interval; 0.5 = no preference). Mean score = base loss minus adapter loss. Contrast rows score per clip the loss under the second adapter minus the first. Source: the lane's \texttt{ads-round2/pref/README.md}.}\label{tab:pref}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lcccc}\toprule
+Adapter & AUC & 95\% CI & mean score P & mean score N\\\midrule
+Diffusion-DPO & 0.387 & [0.254, 0.522] & 0.00043 & 0.00088\\
+$N_s$ & 0.395 & [0.268, 0.522] & 0.00077 & 0.00172\\
+$P_s$ (from $S$, 240 performers) & 0.364 & [0.243, 0.484] & 0.00059 & 0.00215\\
+Round 1 $P-0.5N$ & 0.400 & [0.272, 0.531] & 0.00021 & 0.00087\\
+Round 1 $P-N$ & 0.387 & [0.258, 0.519] & -0.00103 & -0.00066\\
+Round 1 N & 0.450 & [0.329, 0.567] & 0.00067 & 0.00137\\
+Round 1 P & 0.387 & [0.263, 0.507] & 0.00063 & 0.00178\\
+Round 1 $2P-N$ & 0.384 & [0.257, 0.515] & -0.00118 & -0.00006\\
+$S$ (round-1 R, random labels) & 0.391 & [0.256, 0.527] & 0.00049 & 0.00130\\
+$S + (P_s - N_s)$ & 0.365 & [0.260, 0.484] & -0.00027 & 0.00120\\
+Slider (hard labels), $+1$ & 0.509 & [0.368, 0.639] & -0.00012 & 0.00027\\
+Slider at $-1$ & 0.388 & [0.265, 0.508] & -0.00030 & -0.00053\\
+Offline NFT, soft within-brand labels, $+1$ & 0.429 & [0.327, 0.544] & -- & --\\
+Offline NFT at $-1$ & 0.511 & [0.392, 0.607] & -- & --\\
+Offline NFT, shuffled labels (control) & 0.547 & [0.421, 0.654] & -- & --\\
+\midrule
+Round 1 P vs Round 1 N & 0.426 & [0.303, 0.543] & -0.00004 & 0.00041\\
+$P_s$ vs $N_s$ & 0.374 & [0.287, 0.479] & -0.00018 & 0.00042\\
+Slider at $+1$ vs Slider at $-1$ & 0.562 & [0.433, 0.692] & 0.00018 & 0.00080\\
+$P_s$ vs $S$ & 0.352 & [0.246, 0.488] & 0.00009 & 0.00085\\
+$N_s$ vs $S$ & 0.488 & [0.366, 0.619] & 0.00028 & 0.00042\\
+\bottomrule\end{tabular}}\end{table}

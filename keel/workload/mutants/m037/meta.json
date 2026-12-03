@@ -1,0 +1,22 @@
+{
+ "id": "m037",
+ "file": "packages/excalidraw/drawShapeTrail.ts",
+ "line": 47,
+ "op": "swapped-args",
+ "description": "swapped-args at packages/excalidraw/drawShapeTrail.ts:47: 'this.trail.startPath(x, y);' -> 'this.trail.startPath(y, x);'",
+ "package": "excalidraw",
+ "orig_line": "    this.trail.startPath(x, y);",
+ "new_line": "    this.trail.startPath(y, x);",
+ "failing_tests": [
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool converts a sketched circle into an ellipse element",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool keeps inside-bindings for an arrow sketched within a single shape",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape tool allows sketching consecutive shapes without reselecting the tool",
+  "packages/excalidraw/tests/drawShape.test.tsx > autoshape finalize funnel blocks undo while a sketch is in progress"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/drawShape.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 8.8,
+ "miner_tsc_s": 12.7
+}

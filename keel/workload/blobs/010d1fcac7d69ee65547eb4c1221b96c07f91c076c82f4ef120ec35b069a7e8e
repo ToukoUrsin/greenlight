@@ -1,0 +1,47 @@
+ RUN  v3.0.6 /home/user/ws/s024-58d87999/excalidraw
+
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx (17 tests | 1 failed | 16 skipped) 555ms
+   × contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements 554ms
+     → Snapshot `contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] appState 1` mismatched
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/contextmenu.test.tsx > contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements
+Error: Snapshot `contextMenu element > shows 'Ungroup selection' in context menu for group inside selected elements > [end of test] appState 1` mismatched
+
+- Expected
++ Received
+
+@@ -975,15 +975,15 @@
+    "scrollY": 0,
+    "scrolledOutside": false,
+    "searchMatches": null,
+    "selectedElementIds": {
+      "id0": true,
+-     "id3": true,
++     "id1": true,
+    },
+    "selectedElementsAreBeingDragged": false,
+    "selectedGroupIds": {
+-     "id12": true,
++     "id4": true,
+    },
+    "selectedLinearElement": null,
+    "selectionElement": null,
+    "shouldCacheIgnoreZoom": false,
+    "showHints": true,
+
+ ❯ checkpoint packages/excalidraw/tests/contextmenu.test.tsx:36:19
+     34|     `[${name}] number of renders`,
+     35|   );
+     36|   expect(h.state).toMatchSnapshot(`[${name}] appState`);
+       |                   ^
+     37|   expect(h.elements.length).toMatchSnapshot(`[${name}] number of eleme…
+     38|   h.elements.forEach((element, i) =>
+ ❯ packages/excalidraw/tests/contextmenu.test.tsx:77:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+  Snapshots  1 failed
+ Test Files  1 failed (1)

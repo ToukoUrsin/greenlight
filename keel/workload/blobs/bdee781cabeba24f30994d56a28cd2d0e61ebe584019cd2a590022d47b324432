@@ -1,0 +1,101 @@
+class MinimapRenderer {
+  private context: Context2D;
+  /**
+   * The elements rendered with `layerTransform`, so that viewport-only
+   * changes (panning, zooming) don't redraw every element.
+   */
+  private layer: MinimapCanvas;
+  private layerContext: Context2D;
+  private layerTransform: MinimapTransform | null = null;
+
+  private records: Float32Array = new Float32Array(0);
+  private contentBounds: Bounds | null = null;
+  private viewport: MinimapViewport | null = null;
+  private lockedTransform: MinimapTransform | null = null;
+
+  constructor(private canvas: MinimapCanvas, private config: MinimapConfig) {
+    this.context = canvas.getContext("2d") as Context2D;
+    this.layer =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(1, 1)
+        : (canvas as HTMLCanvasElement).ownerDocument.createElement("canvas");
+    this.layerContext = this.layer.getContext("2d") as Context2D;
+    this.resize();
+  }
+
+  setConfig(config: MinimapConfig) {
+    this.config = config;
+    this.resize();
+  }
+
+  setElements(records: Float32Array) {
+    this.records = records;
+    this.contentBounds = getRecordsBounds(records);
+    this.layerTransform = null;
+  }
+
+  setViewport(viewport: MinimapViewport) {
+    this.viewport = viewport;
+  }
+
+  getContentBounds() {
+    return this.contentBounds;
+  }
+
+  setLockedTransform(transform: MinimapTransform | null) {
+    this.lockedTransform = transform;
+  }
+
+  private resize() {
+    const { width, height, devicePixelRatio } = this.config;
+    for (const canvas of [this.canvas, this.layer]) {
+      canvas.width = Math.max(1, Math.round(width * devicePixelRatio));
+      canvas.height = Math.max(1, Math.round(height * devicePixelRatio));
+    }
+....
+
+      i += MINIMAP_BOX_RECORD_SIZE;
+    }
+
+    this.layerTransform = transform;
+  }
+
+  render(): MinimapTransform {
+    const transform = this.getTransform();
+    const context = this.context;
+    if (!context) {
+      return transform;
+    }
+
+    if (!isSameTransform(this.layerTransform, transform)) {
+      this.renderLayer(transform);
+    }
+
+    const { devicePixelRatio, colors } = this.config;
+
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    context.drawImage(this.layer, 0, 0);
+
+    if (this.viewport) {
+      const { x, y, width, height } = getMinimapViewportRect(
+        this.viewport,
+        transform,
+      );
+      const size = Math.max(
+        width / this.config.width,
+        height / this.config.height,
+      );
+      const translucency = Math.min(
+        Math.max(
+          (size - VIEWPORT_OPAQUE_SIZE) /
+            (VIEWPORT_TRANSLUCENT_SIZE - VIEWPORT_OPAQUE_SIZE),
+          0,
+        ),
+        1,
+      );
+
+      context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      context.globalAlpha = 1 - translucency * (1 - VIEWPORT_ALPHA);
+      context.fillStyle = colors.viewport;
+      context.beginPath();

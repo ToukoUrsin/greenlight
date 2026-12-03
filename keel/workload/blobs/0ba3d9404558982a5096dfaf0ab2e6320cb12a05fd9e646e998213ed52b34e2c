@@ -1,0 +1,18 @@
+    if (inside) {
+      clipped.push(
+        lineSegment(
+          pointFrom<GlobalPoint>(x1 + t0 * dx, y1 + t0 * dy),
+          pointFrom<GlobalPoint>(x1 + t1 * dx, y1 + t1 * dy),
+        ),
+      );
+    }
+  }
+
+  return clipped;
+};
+
+/**
+ * In "contain" mode a group is only selected if every one of its members is,
+ * mirroring marquee selection.
+ *
+ * NOTE: currently we only support top-level group handling since we don't

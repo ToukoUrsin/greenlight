@@ -1,0 +1,102 @@
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+  });
+
+  const connect = (diamondY: number) => {
+    // the rectangle's right side's middle is at y = 127.5
+    UI.createElement("rectangle", { x: 0, y: 100, width: 120, height: 55 });
+    UI.createElement("diamond", {
+      x: 220,
+      y: diamondY,
+      width: 200,
+      height: 124,
+    });
+    UI.clickTool("arrow");
+    UI.clickOnTestId("elbow-arrow");
+    mouse.reset();
+    mouse.moveTo(120, 127.5);
+    mouse.click();
+    mouse.moveTo(320, diamondY);
+    mouse.click();
+
+    return h.elements.find(
+      (element) => element.type === "arrow",
+    ) as ExcalidrawElbowArrowElement;
+  };
+
+  it("connects elements closer than the padding with a single corner", () => {
+    // 40px from the rectangle's side to the diamond's top: no step to the
+    // padding around the diamond on the way
+    const arrow = connect(167.5);
+
+    expect(arrow.points).toCloselyEqualPoints([
+      [0, 0],
+      [195, 0],
+      [195, 34.15],
+    ]);
+  });
+
+  it("routes around the elements when a single corner doesn't fit", () => {
+    const arrow = connect(167.5);
+
+    // the rectangle below the diamond's top: the corner would be inside it
+    UI.clickTool("selection");
+    mouse.reset();
+    mouse.moveTo(60, 100);
+    mouse.down();
+    mouse.moveTo(60, 180);
+    mouse.up();
+
+    expect(arrow.points.length).toBeGreaterThan(3);
+  });
+
+    startHeading,
+    endDonglePosition,
+    endGlobalPoint,
+    endHeading,
+    commonBounds,
+    hoveredStartElement,
+    hoveredEndElement,
+    boundsOverlap,
+    startElementBounds,
+    endElementBounds,
+  };
+};
+
+/** Whether an axis-aligned segment passes through `bounds` */
+const segmentCrossesBounds = (a: GlobalPoint, b: GlobalPoint, bounds: Bounds) =>
+  doBoundsIntersect(
+    [
+      Math.min(a[0], b[0]),
+      Math.min(a[1], b[1]),
+      Math.max(a[0], b[0]),
+      Math.max(a[1], b[1]),
+packages/element/src/arrowEndpointText.ts:31:  compareHeading,
+packages/element/src/arrowEndpointText.ts:214:  if (compareHeading(heading, HEADING_RIGHT)) {
+packages/element/src/arrowEndpointText.ts:224:  if (compareHeading(heading, HEADING_LEFT)) {
+packages/element/src/arrowEndpointText.ts:234:  if (compareHeading(heading, HEADING_DOWN)) {
+packages/element/src/heading.ts:59:) => headingIsHorizontal(headingForPoint<P>(p, o));
+packages/element/src/heading.ts:61:export const compareHeading = (a: Heading, b: Heading) =>
+packages/element/src/heading.ts:64:export const headingIsHorizontal = (a: Heading) =>
+packages/element/src/heading.ts:65:  compareHeading(a, HEADING_RIGHT) || compareHeading(a, HEADING_LEFT);
+packages/element/src/heading.ts:67:export const headingIsVertical = (a: Heading) => !headingIsHorizontal(a);
+packages/element/src/heading.ts:283:export const flipHeading = (h: Heading): Heading =>
+packages/element/src/binding.ts:47:  headingIsHorizontal,
+packages/element/src/binding.ts:2063:    const isHorizontal = headingIsHorizontal(
+packages/element/src/elbowArrow.ts:36:  compareHeading,
+packages/element/src/elbowArrow.ts:37:  flipHeading,
+packages/element/src/elbowArrow.ts:43:  headingIsHorizontal,
+packages/element/src/elbowArrow.ts:144:          compareHeading(currentSegmentIsHorizontal, prevSegmentIsHorizontal)
+packages/element/src/elbowArrow.ts:412:      if (compareHeading(prevHeading, nextHeading)) {
+packages/element/src/elbowArrow.ts:421:      } else if (compareHeading(prevHeading, flipHeading(nextHeading))) {
+packages/element/src/elbowArrow.ts:497:    const startIsHorizontal = headingIsHorizontal(startHeading);
+packages/element/src/elbowArrow.ts:499:      ? compareHeading(startHeading, HEADING_RIGHT)
+packages/element/src/elbowArrow.ts:500:      : compareHeading(startHeading, HEADING_DOWN);
+packages/element/src/elbowArrow.ts:523:    const endIsHorizontal = headingIsHorizontal(endHeading);
+packages/element/src/elbowArrow.ts:525:      ? compareHeading(endHeading, HEADING_RIGHT)
+packages/element/src/elbowArrow.ts:526:      : compareHeading(endHeading, HEADING_DOWN);
+packages/element/src/elbowArrow.ts:624:      ? headingIsHorizontal(startHeading)
+packages/element/src/elbowArrow.ts:649:    const endIsHorizontal = headingIsHorizontal(endHeading);
+packages/element/src/elbowArrow.ts:742:    const startIsHorizontal = headingIsHorizontal(startHeading);
+packages/element/src/elbowArrow.ts:743:    const secondIsHorizontal = headingIsHorizontal(
+packages/element/src/elbowArrow.ts:749:        ? compareHeading(startHeading, HEADING_RIGHT)
+packages/element/src/elbowArrow.ts:750:        : compareHeading(startHeading, HEADING_DOWN);

@@ -1,0 +1,52 @@
+275:export const getSelectedElementsByGroup = (
+276-  selectedElements: NonDeletedExcalidrawElement[],
+277-  elementsMap: ElementsMap,
+278-  appState: Readonly<
+279-    Pick<ElementsState, "selectedGroupIds" | "editingGroupId">
+280-  >,
+281-): NonDeletedExcalidrawElement[][] => {
+282-  const buckets: Map<string, NonDeletedExcalidrawElement[]> = new Map();
+283-  const selectedGroupIds = getSelectedGroupIds(appState);
+284-  const isSingleSelectedGroupCase =
+285-    selectedGroupIds.length === 1 &&
+286-    selectedElements.every((element) => isSelectedViaGroup(appState, element));
+287-
+288-  selectedElements.forEach((element) => {
+289-    // skip dependent boundTextElements, they are appended after their container
+290-    if (isBoundToContainer(element)) {
+291-      return;
+292-    }
+293-
+294-    let bucketKey: string;
+295-    const selectedGroupId = getSelectedGroupIdForElement(
+296-      element,
+297-      appState.selectedGroupIds,
+298-    );
+299-
+300-    if (!selectedGroupId) {
+301-      bucketKey = `${element.id}_element`;
+302-    } else {
+303-      // if only one group is selected, grouping is based on inner hierarchy
+304-      const keyIndex = isSingleSelectedGroupCase
+305-        ? element.groupIds.indexOf(selectedGroupId) - 1
+306-        : element.groupIds.indexOf(selectedGroupId);
+307-
+308-      // edge case: single selected group where element is non member of inner group
+309-      bucketKey =
+310-        keyIndex < 0
+311-          ? `${element.id}_element`
+312-          : `${element.groupIds[keyIndex]}_group`;
+313-    }
+314-
+315-    const currentBucketMembers = buckets.get(bucketKey) ?? [];
+316-    const boundTextElement = getBoundTextElement(element, elementsMap);
+317-
+318-    // preserve boundtext after container ordering
+319-    buckets.set(bucketKey, [
+320-      ...currentBucketMembers,
+321-      element,
+322-      ...(boundTextElement ? [boundTextElement] : []),
+323-    ]);
+324-  });
+325-  return [...buckets.values()];
+326-};

@@ -1,0 +1,85 @@
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/22]⎯
+
+ FAIL  packages/element/src/__tests__/transform.test.ts > Test Transform > should route elbow arrows extended onto elements as to elements sized to fit their labels after them as to those before them
+AssertionError: expected [ [ +0, +0 ], [ +0, -67.005 ], …(3) ] to have a length of 2 but got 5
+
+- Expected
++ Received
+
+- 2
++ 5
+
+ ❯ packages/element/src/__tests__/transform.test.ts:2005:33
+    2003|       expect(arrowFirst.endBinding).toEqual(rectangleFirst.endBinding);
+    2004|       expect(arrowFirst.points).toEqual(rectangleFirst.points);
+    2005|       expect(arrowFirst.points).toHaveLength(2);
+       |                                 ^
+    2006|     }
+    2007|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/22]⎯
+
+ FAIL  packages/excalidraw/tests/element/elbowArrow.test.tsx > elbow arrow segment move > can move the second segment of a fully connected elbow arrow
+Error:  The provided array of points are not close enough.
+
+- Expected
++ Received
+
+  [
+    isBindingEnabled?: boolean;
+    isMidpointSnappingEnabled?: boolean;
+    startInside?: boolean;
+    endInside?: boolean;
+  },
+): ElementUpdate<ExcalidrawElbowArrowElement> => {
+  if (arrow.points.length < 2) {
+    return { points: updates.points ?? arrow.points };
+  }
+
+  if (!import.meta.env.PROD) {
+    invariant(
+      !updates.points || updates.points.length >= 2,
+      "Updated point array length must match the arrow point length, contain " +
+        "exactly the new start and end points or not be specified at all (i.e. " +
+        "you can't add new points between start and end manually to elbow arrows)",
+    );
+
+    invariant(
+      !arrow.fixedSegments ||
+        arrow.fixedSegments
+          .map((s) => s.start[0] === s.end[0] || s.start[1] === s.end[1])
+          .every(Boolean),
+      "Fixed segments must be either horizontal or vertical",
+    );
+
+    invariant(
+      !updates.fixedSegments ||
+        updates.fixedSegments
+          .map((s) => s.start[0] === s.end[0] || s.start[1] === s.end[1])
+          .every(Boolean),
+  // (see https://github.com/microsoft/TypeScript/issues/21732)
+  const { points, fixedSegments, fileId } = updates as any;
+
+  if (
+    isElbowArrow(element) &&
+    (Object.keys(updates).length === 0 || // normalization case
+      typeof points !== "undefined" || // repositioning
+      typeof fixedSegments !== "undefined") // segment fixing
+  ) {
+    updates = {
+      ...updates,
+      angle: 0 as Radians,
+      ...updateElbowArrowPoints(
+        {
+          ...(element as ExcalidrawElbowArrowElement),
+          x: updates.x ?? element.x,
+          y: updates.y ?? element.y,
+        },
+        elementsMap as NonDeletedSceneElementsMap,
+        updates as ElementUpdate<ExcalidrawElbowArrowElement>,
+        options,
+      ),
+    };
+  } else if (typeof points !== "undefined") {
+    updates = { ...getSizeFromPoints(points), ...updates };
+  }

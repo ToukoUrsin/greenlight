@@ -1,0 +1,95 @@
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <div
+      className="library-menu-items-container"
+      style={
+        pendingElements.length ||
+        unpublishedItems.length ||
+        publishedItems.length
+          ? { justifyContent: "flex-start" }
+          : { borderBottom: 0 }
+      }
+    >
+      <div className="library-menu-items-header">
+        {!IS_LIBRARY_EMPTY || (
+          <TextField
+            ref={searchInputRef}
+            type="search"
+            className={clsx("library-menu-items-container__search", {
+              hideCancelButton: editorInterface.formFactor !== "phone",
+            })}
+            placeholder={t("library.search.inputPlaceholder")}
+            value={searchInputValue}
+            onChange={(value) => setSearchInputValue(value)}
+            onKeyDown={(event) => {
+              // clear the search ourselves and stop the event, or the
+              // sidebar's Escape listener closes an undocked sidebar
+              if (event.key === KEYS.ESCAPE && searchInputValue) {
+                event.preventDefault();
+                event.stopPropagation();
+                setSearchInputValue("");
+              }
+            }}
+          />
+        )}
+        <LibraryDropdownMenu
+          selectedItems={selectedItems}
+          onSelectItems={onSelectItems}
+          className="library-menu-dropdown-container--in-heading"
+        />
+      </div>
+      <Stack.Col
+        className="library-menu-items-container__items"
+        align="start"
+        gap={1}
+        style={{
+          flex: publishedItems.length > 0 ? 1 : "0 1 auto",
+          margin: IS_LIBRARY_EMPTY ? "auto" : 0,
+        }}
+        ref={libraryContainerRef}
+      >
+        {isLoading && (
+          <div
+            style={{
+              position: "absolute",
+              top: "var(--container-padding-y)",
+              right: "var(--container-padding-x)",
+              transform: "translateY(50%)",
+----
+99:  const [searchInputValue, setSearchInputValue] = useState("");
+103:  const IS_SEARCHING = !IS_LIBRARY_EMPTY && !!searchInputValue.trim();
+106:    const searchQuery = deburr(searchInputValue.trim().toLowerCase());
+107:    if (!searchQuery) {
+114:        itemName.trim() && deburr(itemName.toLowerCase()).includes(searchQuery)
+117:  }, [libraryItems, searchInputValue]);
+259:  const searchInputRef = useRef<HTMLInputElement>(null);
+263:      searchInputRef.current?.focus();
+339:        {t("library.search.heading")}
+369:            {t("library.search.noResults")}
+378:            {t("library.search.clearSearch")}
+399:            ref={searchInputRef}
+400:            type="search"
+401:            className={clsx("library-menu-items-container__search", {
+404:            placeholder={t("library.search.inputPlaceholder")}
+405:            value={searchInputValue}
+408:              // clear the search ourselves and stop the event, or the
+410:              if (event.key === KEYS.ESCAPE && searchInputValue) {
+----
+ugrep: warning: packages/excalidraw/components/Sidebar.tsx: No such file or directory
+packages/excalidraw/components/LibraryMenu.tsx:280:          event.key === KEYS.ESCAPE &&
+packages/excalidraw/components/App.tsx:2184:              if (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) {
+packages/excalidraw/components/App.tsx:5096:          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+packages/excalidraw/components/App.tsx:5119:          (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) &&
+packages/excalidraw/components/App.tsx:5197:          event.key !== KEYS.ESCAPE) ||
+packages/excalidraw/components/App.tsx:5264:        event.key === KEYS.ESCAPE
+packages/excalidraw/components/EyeDropper.tsx:203:      if (event.key === KEYS.ESCAPE) {
+packages/excalidraw/components/FileDropOverlay.tsx:90:      if (event.key === KEYS.ESCAPE) {
+packages/excalidraw/components/ElementLinkDialog.tsx:101:        event.key === KEYS.ESCAPE
+packages/excalidraw/components/SearchMenu.tsx:279:        event.key === KEYS.ESCAPE &&
+----
+packages/excalidraw/tests/library.test.tsx:294:        ".library-menu-items-container__search input",
+packages/excalidraw/components/LibraryMenuItems.tsx:401:            className={clsx("library-menu-items-container__search", {

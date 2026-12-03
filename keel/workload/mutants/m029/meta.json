@@ -1,0 +1,23 @@
+{
+ "id": "m029",
+ "file": "packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts",
+ "line": 108,
+ "op": "logic-flip",
+ "description": "logic-flip at packages/excalidraw/components/ColorPicker/keyboardNavHandlers.ts:108: 'if (r == null || excludedColors?.includes(r)) {' -> 'if (r == null && excludedColors?.includes(r)) {'",
+ "package": "excalidraw",
+ "orig_line": "    if (r == null || excludedColors?.includes(r)) {",
+ "new_line": "    if (r == null && excludedColors?.includes(r)) {",
+ "failing_tests": [
+  "packages/excalidraw/tests/colorPickerHotkeys.test.ts > color picker hotkeys reports an excluded (hidden) entry's hotkey as handled without selecting it",
+  "packages/excalidraw/tests/colorPickerHotkeys.test.ts > color picker hotkeys reports a hotkey past the end of a short custom palette as handled"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/colorPickerHotkeys.test.ts",
+  "packages/excalidraw/tests/actionStyles.test.tsx",
+  "packages/excalidraw/tests/bucketFill.test.tsx",
+  "packages/excalidraw/tests/crossDocument.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 9.2,
+ "miner_tsc_s": 12.2
+}

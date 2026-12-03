@@ -1,0 +1,15 @@
+38:    "lint-staged": "12.3.7",
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+92:    "fix:code": "pnpm test:code --fix",
+93:    "fix:other": "pnpm prettier --write",
+94:    "fix": "pnpm fix:other && pnpm fix:code",
+$ tsc
+TYPECHECK_EXIT=0
+ESLINT_EXIT=0
+Checking formatting...
+[warn] packages/excalidraw/subset/harfbuzz/harfbuzz-wasm.ts
+[warn] Code style issues found in the above file(s). Forgot to run Prettier?

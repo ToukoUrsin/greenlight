@@ -1,0 +1,26 @@
+import React from "react";
+import { describe, it, expect } from "vitest";
+import { Excalidraw } from "../../index";
+import { API } from "../../tests/helpers/api";
+import { render, fireEvent } from "../../tests/test-utils";
+import { UI } from "../../tests/helpers/ui";
+import { queryByTestId } from "@testing-library/react";
+import { GlobalTestState } from "../../tests/testState";
+
+describe("dbg", () => {
+  it("frame", async () => {
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+    API.setElements([]);
+    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, { button: 2, clientX: 1, clientY: 1 });
+    const contextMenu = UI.queryContextMenu();
+    fireEvent.click(queryByTestId(contextMenu!, "stats")!);
+    const frame = API.createElement({ id: "id0", type: "frame", x: 150, width: 150 });
+    API.setElements([frame]);
+    API.setAppState({ selectedElementIds: { [frame.id]: true } });
+    const st = UI.queryStats();
+    console.log("SELECTED", JSON.stringify((window as any).h.state.selectedElementIds));
+    console.log("STATS", !!st, st?.innerHTML.slice(0, 1500));
+    expect(1).toBe(1);
+  });
+});
+function h() { return (window as any).h; }

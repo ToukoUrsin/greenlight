@@ -1,0 +1,61 @@
+8:  type EditorInterface,
+9-} from "@excalidraw/common";
+10-
+11-import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
+12-
+13-import { getDefaultAppState } from "../appState";
+14-
+15-import type { ActionManager } from "../actions/manager";
+16-
+17-import type {
+18-  AppClassProperties,
+19-  AppProps,
+20-  AppState,
+--
+28:export const editorInterfaceContextInitialValue: EditorInterface = {
+29-  formFactor: "desktop",
+30-  desktopUIMode: "full",
+31-  userAgent: createUserAgentDescriptor(
+32-    typeof navigator !== "undefined" ? navigator.userAgent : "",
+33-  ),
+34-  isTouchScreen: false,
+35-  canFitSidebar: false,
+36-  isLandscape: true,
+37-};
+38-
+39:export const EditorInterfaceContext = React.createContext<EditorInterface>(
+40-  editorInterfaceContextInitialValue,
+41-);
+42-
+43-export const ExcalidrawContainerContext = React.createContext<{
+44-  container: HTMLDivElement | null;
+45-  id: string | null;
+46-}>({ container: null, id: null });
+47-
+48-export const ExcalidrawElementsContext = React.createContext<
+49-  readonly NonDeletedExcalidrawElement[]
+50->([]);
+51-
+--
+80:export const useEditorInterface = () =>
+81:  useContext<EditorInterface>(EditorInterfaceContext);
+82-
+83-export const useStylesPanelMode = () =>
+84:  deriveStylesPanelMode(useEditorInterface());
+85-
+86-export const useExcalidrawContainer = () =>
+87-  useContext(ExcalidrawContainerContext);
+88-
+89-export const useExcalidrawElements = () =>
+90-  useContext(ExcalidrawElementsContext);
+91-
+92-export const useExcalidrawAppState = () =>
+93-  useContext(ExcalidrawAppStateContext);
+94-
+95-export const useExcalidrawSetAppState = () =>
+96-  useContext(ExcalidrawSetAppStateContext);
+--
+106:EditorInterfaceContext.displayName = "EditorInterfaceContext";
+107-ExcalidrawContainerContext.displayName = "ExcalidrawContainerContext";
+108-ExcalidrawElementsContext.displayName = "ExcalidrawElementsContext";
+App.context.ts

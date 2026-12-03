@@ -1,0 +1,138 @@
+      }
+      if (!ret) {
+        return;
+      }
+
+      if (ret.type === MIME_TYPES.excalidraw) {
+        if (insertPosition) {
+          this.addElementsFromPasteOrLibrary({
+            elements: ret.data.elements,
+            files: ret.data.files,
+            position: insertPosition,
+            retainSeed: true,
+            preserveFrameChildrenOrder: true,
+          });
+          return;
+        }
+        // restore the fractional indices by mutating elements
+        syncInvalidIndices(elements.concat(ret.data.elements));
+
+        // don't capture and only update the store snapshot for old elements,
+        // otherwise we would end up with duplicated fractional indices on undo
+        this.store.scheduleMicroAction({
+          action: CaptureUpdateAction.NEVER,
+          elements,
+          appState: undefined,
+        });
+
+        this.setState({ isLoading: true });
+        this.syncActionResult({
+          ...ret.data,
+          appState: {
+            ...(ret.data.appState || this.state),
+            isLoading: false,
+          },
+          replaceFiles: true,
+          // a dropped scene's custom fonts are resolved by no one else
+          loadFonts: true,
+          captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+        });
+        return true;
+      } else if (ret.type === MIME_TYPES.excalidrawlib) {
+        await this.library
+          .updateLibrary({
+            libraryItems: file,
+            merge: true,
+            openLibraryMenu: true,
+          })
+          .catch((error) => {
+            console.error(error);
+            this.setState({ errorMessage: t("errors.importLibraryError") });
+          });
+      }
+    } catch (error: any) {
+      this.setState({ isLoading: false, errorMessage: error.message });
+    }
+  };
+
+  private handleCanvasContextMenu = (
+    event: React.MouseEvent<HTMLElement | HTMLCanvasElement>,
+  ) => {
+    // Always suppress the native menu over the canvas.
+----
+        },
+      );
+    }
+
+    if (this.props.theme) {
+      this.setState({ theme: this.props.theme });
+    }
+    if (!this.state.isLoading) {
+      this.setState({ isLoading: true });
+    }
+    let initialData = null;
+    try {
+      if (typeof this.props.initialData === "function") {
+        initialData = (await this.props.initialData()) || null;
+      } else {
+        initialData = (await this.props.initialData) || null;
+      }
+      if (initialData?.libraryItems) {
+        this.library
+          .updateLibrary({
+            libraryItems: initialData.libraryItems,
+            merge: true,
+          })
+          .catch((error) => {
+            console.error(error);
+          });
+      }
+    } catch (error: any) {
+      console.error(error);
+      initialData = {
+        appState: {
+          errorMessage:
+            error.message ||
+            "Encountered an error during importing or restoring scene data",
+        },
+      };
+    }
+    const restoredElements = restoreElements(initialData?.elements, null, {
+      repairBindings: true,
+      deleteInvisibleElements: true,
+    });
+    let restoredAppState = restoreAppState(initialData?.appState, null);
+    const activeTool = restoredAppState.activeTool;
+
+    if (!restoredAppState.preferredSelectionTool.initialized) {
+      restoredAppState.preferredSelectionTool = {
+        type:
+          this.editorInterface.formFactor === "phone" ? "lasso" : "selection",
+        initialized: true,
+      };
+    }
+
+    restoredAppState = {
+      ...restoredAppState,
+      theme: this.props.theme || restoredAppState.theme,
+      // we're falling back to current (pre-init) state when deciding
+      // whether to open the library, to handle a case where we
+      // update the state outside of initialData (e.g. when loading the app
+      // with a library install link, which should auto-open the library)
+      openSidebar: restoredAppState?.openSidebar || this.state.openSidebar,
+      activeTool:
+        activeTool.type === "image" ||
+        activeTool.type === "lasso" ||
+        activeTool.type === "selection"
+          ? {
+              ...activeTool,
+              type: restoredAppState.preferredSelectionTool.type,
+            }
+          : restoredAppState.activeTool,
+      isLoading: false,
+      toast: this.state.toast,
+    };
+
+    const viewportAppState = {
+      ...restoredAppState,
+      width: this.state.width,

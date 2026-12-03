@@ -1,0 +1,57 @@
+60:  isImageElement,
+180:      const { nextWidth, nextHeight, flipByX, flipByY, originalBoundingBox } =
+203:          flipByX,
+204:          flipByY,
+305:  // We only use width to scale font on resize
+787:  const flipFactorX = nextWidth < 0 ? -1 : 1;
+788:  const flipFactorY = nextHeight < 0 ? -1 : 1;
+822:      // Both dimensions must use the same scale even at the minimum size.
+823:      const scale = Math.max(
+827:      nextWidth = origElement.width * scale;
+828:      nextHeight = origElement.height * scale;
+863:  nextWidth *= flipFactorX;
+864:  nextHeight *= flipFactorY;
+921:  if ("scale" in latestElement && "scale" in origElement) {
+923:      scale: [
+925:        (Math.sign(nextWidth) || origElement.scale[0]) * origElement.scale[0],
+926:        (Math.sign(nextHeight) || origElement.scale[1]) * origElement.scale[1],
+1008:        flipFactorY < 0,
+1060:  // It's important we set the initial scale value based on the width and height at resize start,
+1186:  const scale =
+1202:    nextWidth = width * scale * Math.sign(pointerX - anchorX);
+1203:    nextHeight = height * scale * Math.sign(pointerY - anchorY);
+1225:  const [flipByX, flipByY] = flipConditionsMap[handleDirection].map(
+1233:    flipByX,
+1234:    flipByY,
+1247:    flipByX = false,
+1248:    flipByY = false,
+1258:    flipByX?: boolean;
+1259:    flipByY?: boolean;
+1269:    flipByX === undefined &&
+1270:    flipByY === undefined
+1370:    let scale: number;
+1373:      scale =
+1378:      scale = Math.max(
+1411:      scaleX = scale;
+1412:      scaleY = scale;
+1418:     *    (could be x, y, or both) indicated by `flipFactorX` & `flipFactorY`
+1423:    const [flipFactorX, flipFactorY] = [flipByX ? -1 : 1, flipByY ? -1 : 1];
+1432:        scale?: ExcalidrawImageElement["scale"];
+1449:        (orig.angle * flipFactorX * flipFactorY) as Radians,
+1456:      const shiftX = flipByX && !isLinearOrFreeDraw ? width : 0;
+1457:      const shiftY = flipByY && !isLinearOrFreeDraw ? height : 0;
+1458:      const x = anchorX + flipFactorX * (offsetX * scaleX + shiftX);
+1459:      const y = anchorY + flipFactorY * (offsetY * scaleY + shiftY);
+1463:        width * flipFactorX,
+1464:        height * flipFactorY,
+1484:              flipByX
+1487:              flipByY
+1497:              flipByX
+1500:              flipByY
+1515:      if (isImageElement(orig)) {
+1516:        update.scale = [
+1517:          orig.scale[0] * flipFactorX,
+1518:          orig.scale[1] * flipFactorY,
+1537:          const newFontSize = boundTextElement.fontSize * scale;
+1578:              flip: flipByX || flipByY,
+1620:          flipByY,

@@ -1,0 +1,78 @@
+export const SANS_SERIF_GENERIC_FONT = "sans-serif";
+export const MONOSPACE_GENERIC_FONT = "monospace";
+
+export const FONT_FAMILY_GENERIC_FALLBACKS = {
+  [SANS_SERIF_GENERIC_FONT]: 998,
+  [MONOSPACE_GENERIC_FONT]: 999,
+};
+
+export const FONT_FAMILY_FALLBACKS = {
+  [CJK_HAND_DRAWN_FALLBACK_FONT]: 100,
+  ...FONT_FAMILY_GENERIC_FALLBACKS,
+  [WINDOWS_EMOJI_FALLBACK_FONT]: 1000,
+};
+
+export function getGenericFontFamilyFallback(
+  fontFamily: FontFamily,
+): keyof typeof FONT_FAMILY_GENERIC_FALLBACKS {
+  switch (fontFamily) {
+    case FONT_FAMILY.Cascadia:
+    case FONT_FAMILY["Comic Shanns"]:
+      return MONOSPACE_GENERIC_FONT;
+
+    default:
+      return SANS_SERIF_GENERIC_FONT;
+  }
+}
+
+export const getFontFamilyFallbacks = (
+  fontFamily: FontFamily,
+): Array<keyof typeof FONT_FAMILY_FALLBACKS> => {
+  const genericFallbackFont = getGenericFontFamilyFallback(fontFamily);
+
+  switch (fontFamily) {
+    case FONT_FAMILY.Excalifont:
+      return [
+        CJK_HAND_DRAWN_FALLBACK_FONT,
+        genericFallbackFont,
+        WINDOWS_EMOJI_FALLBACK_FONT,
+      ];
+    default:
+      return [genericFallbackFont, WINDOWS_EMOJI_FALLBACK_FONT];
+  }
+};
+
+export const THEME = {
+  LIGHT: "light",
+  DARK: "dark",
+} as const;
+
+export const DARK_THEME_FILTER = "invert(93%) hue-rotate(180deg)";
+
+packages/common/src/constants.ts:181:export const isCustomFontFamily = (
+packages/common/src/constants.ts-182-  fontFamily: FontFamily,
+packages/common/src/constants.ts-183-): fontFamily is CustomFontFamily => typeof fontFamily === "string";
+packages/common/src/constants.ts-184-
+packages/common/src/constants.ts-185-/** whether the family is a built-in one (see {@link FONT_FAMILY}) */
+packages/common/src/constants.ts-186-export const isBuiltInFontFamily = (
+packages/common/src/constants.ts-187-  fontFamily: FontFamily,
+packages/common/src/constants.ts-188-): fontFamily is number => typeof fontFamily === "number";
+packages/common/src/constants.ts-189-
+packages/common/src/constants.ts-190-/**
+packages/common/src/constants.ts-191- * Parse a provider-qualified custom font family, i.e. "google:Roboto". Splits
+packages/common/src/constants.ts-192- * on the first separator, so family names may contain one themselves.
+packages/common/src/constants.ts-193- *
+--
+packages/common/src/constants.ts:262:export const getCustomFontCSSFamily = (fontFamily: string): string => {
+packages/common/src/constants.ts-263-  let cssFamily = cssFontFamilies.get(fontFamily);
+packages/common/src/constants.ts-264-
+packages/common/src/constants.ts-265-  if (cssFamily === undefined) {
+packages/common/src/constants.ts-266-    const familyName =
+packages/common/src/constants.ts-267-      parseProviderFontFamily(fontFamily)?.familyName ?? fontFamily;
+packages/common/src/constants.ts-268-    const slug = familyName
+packages/common/src/constants.ts-269-      .toLowerCase()
+packages/common/src/constants.ts-270-      .replace(/[^a-z0-9]+/g, "-")
+packages/common/src/constants.ts-271-      .slice(0, CSS_FONT_FAMILY_SLUG_LENGTH)
+packages/common/src/constants.ts-272-      .replace(/^-+|-+$/g, "");
+packages/common/src/constants.ts-273-
+packages/common/src/constants.ts-274-    cssFamily = `${CSS_FONT_FAMILY_PREFIX}${

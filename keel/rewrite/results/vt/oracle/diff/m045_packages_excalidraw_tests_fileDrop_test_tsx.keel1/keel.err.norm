@@ -1,0 +1,133 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/fileDrop.test.tsx > dropping scenes > Shift-drop adds the scene embedded in a png
+AssertionError: expected { id: 'id16', type: 'image', …(30) } to match object { type: 'text', text: '😀' }
+(31 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "text": "😀",
+-   "type": "text",
++   "type": "image",
+  }
+
+ ❯ packages/excalidraw/tests/fileDrop.test.tsx:269:29
+    267|       await waitFor(() => expect(h.elements).toHaveLength(2));
+    268|       expect(h.elements[0].id).toBe("existing");
+    269|       expect(h.elements[1]).toMatchObject({ type: "text", text: "😀" }…
+       |                             ^
+    270|     },
+    271|   );
+
+ FAIL  packages/excalidraw/tests/fileDrop.test.tsx > dropping scenes > Shift-drop adds the scene embedded in a svg
+AssertionError: expected { id: 'id18', type: 'image', …(30) } to match object { type: 'text', text: '😀' }
+(31 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "text": "😀",
+-   "type": "text",
++   "type": "image",
+  }
+
+ ❯ packages/excalidraw/tests/fileDrop.test.tsx:269:29
+    267|       await waitFor(() => expect(h.elements).toHaveLength(2));
+    268|       expect(h.elements[0].id).toBe("existing");
+    269|       expect(h.elements[1]).toMatchObject({ type: "text", text: "😀" }…
+       |                             ^
+    270|     },
+    271|   );
+
+ FAIL  packages/excalidraw/tests/fileDrop.test.tsx > dropping scenes > toasts how to undo when a scene embedded in an image replaces the scene
+AssertionError: expected [ { id: 'existing', …(27) }, …(1) ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+-   ObjectContaining {
+-     "text": "😀",
+-     "type": "text",
++   {
++     "angle": 0,
++     "backgroundColor": "transparent",
++     "boundElements": [],
++     "created": 1,
++     "customData": undefined,
++     "fillStyle": "solid",
++     "frameId": null,
++     "groupIds": [],
++     "height": 100,
++     "id": "existing",
++     "index": "a0",
++     "isDeleted": false,
++     "link": null,
++     "locked": false,
++     "opacity": 100,
++     "roughness": 1,
++     "roundness": null,
++     "seed": 1,
++     "strokeColor": "#1e1e1e",
++     "strokeStyle": "solid",
++     "strokeWidth": 2,
++     "type": "rectangle",
++     "updated": 1,
++     "version": 2,
++     "versionNonce": 1183969336,
++     "width": 100,
++     "x": 0,
++     "y": 0,
++   },
++   {
++     "angle": 0,
++     "backgroundColor": "transparent",
++     "boundElements": null,
++     "created": 1,
++     "crop": null,
++     "customData": undefined,
++     "fileId": null,
++     "fillStyle": "solid",
++     "frameId": null,
++     "groupIds": [],
++     "height": 100,
++     "id": "id7",
++     "index": "a1",
++     "isDeleted": false,
++     "link": null,
++     "locked": false,
++     "opacity": 100,
++     "roughness": 1,
++     "roundness": null,
++     "scale": [
++       1,
++       1,
++     ],
++     "seed": 1616324920,
++     "status": "pending",
++     "strokeColor": "transparent",
++     "strokeStyle": "solid",
++     "strokeWidth": 2,
++     "type": "image",
++     "updated": 1,
++     "version": 2,
++     "versionNonce": 1391797832,
++     "width": 100,
++     "x": 150,
++     "y": 150,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/fileDrop.test.tsx:229:26
+    227|     drag(GlobalTestState.interactiveCanvas, "drop", { files: [file] });
+    228|     await waitFor(() =>
+    229|       expect(h.elements).toEqual([
+       |                          ^
+    230|         expect.objectContaining({ type: "text", text: "😀" }),
+    231|       ]),
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16

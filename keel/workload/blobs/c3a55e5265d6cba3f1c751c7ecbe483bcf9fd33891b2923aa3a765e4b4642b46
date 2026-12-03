@@ -1,0 +1,63 @@
+unmountComponent();
+
+const renderInteractiveScene = vi.spyOn(
+  InteractiveCanvas,
+  "renderInteractiveScene",
+);
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+
+beforeEach(() => {
+  localStorage.clear();
+  renderInteractiveScene.mockClear();
+  renderStaticScene.mockClear();
+  reseed(7);
+});
+
+const { h } = window;
+
+describe("move element", () => {
+  it("rectangle", async () => {
+    const { getByToolName, container } = await render(<Excalidraw />);
+    const canvas = container.querySelector("canvas.interactive")!;
+
+    {
+      // create element
+      const tool = getByToolName("rectangle");
+      fireEvent.click(tool);
+      fireEvent.pointerDown(canvas, { clientX: 30, clientY: 20 });
+      fireEvent.pointerMove(canvas, { clientX: 60, clientY: 70 });
+      fireEvent.pointerUp(canvas);
+
+      expect(renderInteractiveScene.mock.calls.length).toMatchInlineSnapshot(
+        `5`,
+      );
+      expect(renderStaticScene.mock.calls.length).toMatchInlineSnapshot(`5`);
+      expect(h.state.selectionElement).toBeNull();
+      expect(h.elements.length).toEqual(1);
+      expect(h.state.selectedElementIds[h.elements[0].id]).toBeTruthy();
+      expect([h.elements[0].x, h.elements[0].y]).toEqual([30, 20]);
+
+      renderInteractiveScene.mockClear();
+      renderStaticScene.mockClear();
+----
+packages/common/src/constants.ts:33:export const DRAGGING_THRESHOLD = 10; // px
+packages/excalidraw/components/App.toolDrag.ts:3:  DRAGGING_THRESHOLD,
+packages/excalidraw/components/App.toolDrag.ts:93: * moved `DRAGGING_THRESHOLD`, so a plain click still selects the tool. The
+packages/excalidraw/components/App.toolDrag.ts:148:      if (moved < DRAGGING_THRESHOLD) {
+packages/excalidraw/components/App.tsx:21:  DRAGGING_THRESHOLD,
+packages/excalidraw/components/App.tsx:1546:    if (draggedDistance > DRAGGING_THRESHOLD) {
+packages/excalidraw/components/App.tsx:6468:    if (!this.hitLinkElement || draggedDistance > DRAGGING_THRESHOLD) {
+packages/excalidraw/components/App.tsx:9860:          newElement.width * zoom < DRAGGING_THRESHOLD &&
+packages/excalidraw/components/App.tsx:9861:          newElement.height * zoom < DRAGGING_THRESHOLD;
+packages/element/src/dragElements.ts:6:  DRAGGING_THRESHOLD,
+packages/element/src/dragElements.ts:151:        DRAGGING_THRESHOLD ||
+packages/excalidraw/components/App.arrowText.ts:1:import { CURSOR_TYPE, DRAGGING_THRESHOLD } from "@excalidraw/common";
+packages/excalidraw/components/App.arrowText.ts:217:        DRAGGING_THRESHOLD / this.app.state.zoom.value
+packages/excalidraw/components/App.selectionTool.ts:3:  DRAGGING_THRESHOLD,
+packages/excalidraw/components/App.selectionTool.ts:604:        DRAGGING_THRESHOLD
+packages/excalidraw/components/App.selectionTool.ts:789:          DRAGGING_THRESHOLD
+packages/excalidraw/components/Stats/utils.ts:25:import { DRAGGING_THRESHOLD } from "@excalidraw/common";
+packages/excalidraw/components/Stats/utils.ts:135:      Math.abs(newTopLeftX - originalElement.x) < DRAGGING_THRESHOLD &&
+packages/excalidraw/components/Stats/utils.ts:136:      Math.abs(newTopLeftY - originalElement.y) < DRAGGING_THRESHOLD
+packages/element/src/linearElementEditor.ts:22:  DRAGGING_THRESHOLD,
+packages/element/src/linearElementEditor.ts:1851:      dist < DRAGGING_THRESHOLD / appState.zoom.value

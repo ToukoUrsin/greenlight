@@ -1,0 +1,81 @@
+packages/excalidraw/index.tsx:541:export { zoomToFitBounds, DEFAULT_OVERSCROLL } from "./viewport";
+packages/excalidraw/types.ts:387:  scrollConstraints: ScrollConstraints | null;
+packages/excalidraw/types.ts:790:     * mode. Respects `appState.scrollConstraints` if set, so it composes
+packages/excalidraw/viewport.ts:41:export const DEFAULT_OVERSCROLL = 150;
+packages/excalidraw/viewport.ts:94:     * `true` (default) uses {@link DEFAULT_OVERSCROLL}, `false` disables
+packages/excalidraw/viewport.ts:141: * Clamps a proposed scroll/zoom against the active lock (`scrollConstraints`).
+packages/excalidraw/viewport.ts:149:    "scrollX" | "scrollY" | "zoom" | "width" | "height" | "scrollConstraints"
+packages/excalidraw/viewport.ts:153:  const { scrollConstraints, width, height } = state;
+packages/excalidraw/viewport.ts:155:  if (!scrollConstraints) {
+packages/excalidraw/viewport.ts:159:  const minZoom = scrollConstraints.lockZoom
+packages/excalidraw/viewport.ts:160:    ? scrollConstraints.zoom
+packages/excalidraw/viewport.ts:166:  if (!scrollConstraints.lockScroll) {
+packages/excalidraw/viewport.ts:175:  const offsets = scrollConstraints.offsets;
+packages/excalidraw/viewport.ts:184:      scrollConstraints.x,
+packages/excalidraw/viewport.ts:185:      scrollConstraints.width,
+packages/excalidraw/viewport.ts:193:      scrollConstraints.y,
+packages/excalidraw/viewport.ts:194:      scrollConstraints.height,
+packages/excalidraw/viewport.ts:252:  if (!state.scrollConstraints?.lockScroll || (!overscrollX && !overscrollY)) {
+packages/excalidraw/viewport.ts:264:    state.scrollConstraints.overscroll,
+packages/excalidraw/actions/actionCanvas.tsx:263:    const nextZoom = appState.scrollConstraints?.lockZoom
+packages/excalidraw/actions/actionCanvas.tsx:264:      ? appState.scrollConstraints.zoom
+packages/excalidraw/actions/actionCanvas.tsx:311:  scrollConstraints: NonNullable<AppState["scrollConstraints"]>,
+packages/excalidraw/actions/actionCanvas.tsx:314:    scrollConstraints.x,
+packages/excalidraw/actions/actionCanvas.tsx:315:    scrollConstraints.y,
+packages/excalidraw/actions/actionCanvas.tsx:316:    scrollConstraints.x + scrollConstraints.width,
+packages/excalidraw/actions/actionCanvas.tsx:317:    scrollConstraints.y + scrollConstraints.height,
+packages/excalidraw/actions/actionCanvas.tsx:340:      : appState.scrollConstraints
+packages/excalidraw/actions/actionCanvas.tsx:341:      ? getScrollConstraintsBounds(appState.scrollConstraints)
+packages/excalidraw/actions/actionCanvas.tsx:383:      : appState.scrollConstraints
+packages/excalidraw/actions/actionCanvas.tsx:384:      ? getScrollConstraintsBounds(appState.scrollConstraints)
+packages/excalidraw/actions/actionCanvas.tsx:420:    const bounds = appState.scrollConstraints
+packages/excalidraw/actions/actionCanvas.tsx:421:      ? getScrollConstraintsBounds(appState.scrollConstraints)
+packages/excalidraw/components/App.viewport.ts:32:  DEFAULT_OVERSCROLL,
+packages/excalidraw/components/App.viewport.ts:188:    return DEFAULT_OVERSCROLL;
+packages/excalidraw/components/App.viewport.ts:217: * scroll/zoom, plus the scroll lock to install — or `scrollConstraints: null`
+packages/excalidraw/components/App.viewport.ts:228:): Viewport & { scrollConstraints: ScrollConstraints | null } => {
+packages/excalidraw/components/App.viewport.ts:232:    return { ...viewport, scrollConstraints: null };
+packages/excalidraw/components/App.viewport.ts:236:  const scrollConstraints: ScrollConstraints = {
+packages/excalidraw/components/App.viewport.ts:249:    ...constrainScrollState({ ...appState, ...viewport, scrollConstraints }),
+packages/excalidraw/components/App.viewport.ts:250:    scrollConstraints,
+packages/excalidraw/components/App.viewport.ts:378:    "scrollX" | "scrollY" | "zoom" | "width" | "height" | "scrollConstraints"
+packages/excalidraw/components/App.viewport.ts:389:        | "scrollConstraints"
+packages/excalidraw/components/App.viewport.ts:427:        if (!currentState.scrollConstraints) {
+packages/excalidraw/components/App.viewport.ts:455:    target: Viewport & Pick<AppState, "scrollConstraints">;
+packages/excalidraw/components/App.viewport.ts:486:    return !!this.activeTransition?.target.scrollConstraints;
+packages/excalidraw/components/App.viewport.ts:753:        scrollConstraints: null,
+packages/excalidraw/components/App.viewport.ts:818:    if (this.app.state.scrollConstraints) {
+packages/excalidraw/components/App.viewport.ts:819:      this.app.setState({ scrollConstraints: null });
+packages/excalidraw/components/App.viewport.ts:889:      if (!nextState.scrollConstraints) {
+packages/excalidraw/components/App.viewport.ts:895:      const overscroll = zoomed ? 0 : nextState.scrollConstraints.overscroll;
+packages/excalidraw/components/App.viewport.ts:908:      prevState.scrollConstraints
+packages/excalidraw/components/App.viewport.ts:936:    if (!this.app.state.scrollConstraints) {
+packages/excalidraw/components/App.tsx:908:   * { navigation: true } }`. Respects `appState.scrollConstraints`.
+packages/excalidraw/components/App.tsx:3227:   * horizontally with shift. Respects `appState.scrollConstraints`
+packages/excalidraw/components/App.tsx:4706:      this.state.scrollConstraints
+packages/excalidraw/components/App.wheel.ts:155:        const minZoom = state.scrollConstraints?.lockZoom
+packages/excalidraw/components/App.wheel.ts:156:          ? state.scrollConstraints.zoom
+packages/excalidraw/components/Minimap/minimap-controller.chunk.ts:493:    const isLocked = !!this.app.state.scrollConstraints?.lockScroll;
+packages/excalidraw/appState.ts:114:    scrollConstraints: null,
+packages/excalidraw/appState.ts:271:  scrollConstraints: { browser: false, export: false, server: false },
+---
+
+    const install = (overscroll?: boolean | number) => {
+      React.act(() => {
+        h.app.viewport.setViewport({
+          target: [0, 0, 1000, 1000],
+          fit: "scale-down",
+          animation: false,
+          lock: { scroll: true, overscroll },
+        });
+      });
+    };
+
+    install(undefined);
+    expect(h.state.scrollConstraints?.overscroll).toBe(DEFAULT_OVERSCROLL);
+
+    install(true);
+    expect(h.state.scrollConstraints?.overscroll).toBe(DEFAULT_OVERSCROLL);
+
+    install(false);
+    expect(h.state.scrollConstraints?.overscroll).toBe(0);

@@ -1,0 +1,95 @@
+Angle.tsx
+CanvasGrid.tsx
+Collapsible.tsx
+Dimension.tsx
+DragInput.scss
+DragInput.tsx
+FontSize.tsx
+index.tsx
+MultiAngle.tsx
+MultiDimension.tsx
+MultiFontSize.tsx
+MultiPosition.tsx
+Position.tsx
+Stats.scss
+stats.test.tsx
+utils.ts
+import { degreesToRadians, pointFrom, pointRotateRads } from "@excalidraw/math";
+import { act, fireEvent, queryByTestId } from "@testing-library/react";
+import React from "react";
+import { vi } from "vitest";
+
+import { setDateTimeForTests, reseed } from "@excalidraw/common";
+
+import { isInGroup } from "@excalidraw/element";
+
+import { isTextElement } from "@excalidraw/element";
+
+import type { Degrees } from "@excalidraw/math";
+
+import type {
+  ExcalidrawElement,
+  ExcalidrawLinearElement,
+  ExcalidrawTextElement,
+  NonDeletedExcalidrawElement,
+} from "@excalidraw/element/types";
+
+import { Excalidraw, getCommonBounds } from "../../index";
+import { actionGroup } from "../../actions";
+import { t } from "../../i18n";
+import * as StaticScene from "../../renderer/staticScene";
+import { API } from "../../tests/helpers/api";
+import { Keyboard, Pointer, UI } from "../../tests/helpers/ui";
+import { getTextEditor, updateTextEditor } from "../../tests/queries/dom";
+import {
+  mockBoundingClientRect,
+  render,
+  restoreOriginalGetBoundingClientRect,
+} from "../../tests/test-utils";
+import { GlobalTestState } from "../../tests/testState";
+
+import { getStepSizedValue } from "./utils";
+
+const { h } = window;
+const mouse = new Pointer("mouse");
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+let stats: HTMLElement | null = null;
+let elementStats: HTMLElement | null | undefined = null;
+
+const testInputProperty = (
+  element: ExcalidrawElement,
+  property: "x" | "y" | "width" | "height" | "angle" | "fontSize",
+  label: string,
+  initialValue: number,
+  nextValue: number,
+) => {
+  const input = UI.queryStatsProperty(label)?.querySelector(
+    ".drag-input",
+  ) as HTMLInputElement;
+  expect(input).toBeDefined();
+  expect(input.value).toBe(initialValue.toString());
+  UI.updateInput(input, String(nextValue));
+  if (property === "angle") {
+    expect(element[property]).toBe(
+      degreesToRadians(Number(nextValue) as Degrees),
+    );
+  } else if (property === "fontSize" && isTextElement(element)) {
+    expect(element[property]).toBe(Number(nextValue));
+  } else if (property !== "fontSize") {
+    expect(element[property]).toBe(Number(nextValue));
+  }
+};
+
+describe("step sized value", () => {
+  it("should return edge values correctly", () => {
+    const steps = [10, 15, 20, 25, 30];
+    const values = [10, 15, 20, 25, 30];
+
+    steps.forEach((step, idx) => {
+      expect(getStepSizedValue(values[idx], step)).toEqual(values[idx]);
+    });
+  });
+
+  it("step sized value lies in the middle", () => {
+    let stepSize = 15;
+    let values = [7.5, 9, 12, 14.99, 15, 22.49];

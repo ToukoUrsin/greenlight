@@ -1,0 +1,21 @@
+          AllowedExcalidrawActiveTools[nextAppState.activeTool.type]
+          ? nextAppState.activeTool
+          : { type: "selection" },
+      ),
+      lastActiveTool: null,
+      locked: nextAppState.activeTool.locked ?? false,
+    },
+    // Migrates from previous version where appState.zoom was a number
+    zoom: {
+      value: getNormalizedZoom(
+        isFiniteNumber(appState.zoom)
+          ? appState.zoom
+          : appState.zoom?.value ?? defaultAppState.zoom.value,
+      ),
+    },
+    openSidebar:
+      // string (legacy)
+      typeof (appState.openSidebar as any as string) === "string"
+        ? { name: DEFAULT_SIDEBAR.name }
+        : nextAppState.openSidebar,
+    gridSize: getNormalizedGridSize(

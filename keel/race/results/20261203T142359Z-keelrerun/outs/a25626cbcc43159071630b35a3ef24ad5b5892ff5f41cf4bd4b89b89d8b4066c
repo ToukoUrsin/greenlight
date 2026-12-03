@@ -1,0 +1,42 @@
+1:409:import { ContextMenu, CONTEXT_MENU_SEPARATOR } from "./ContextMenu";
+2:453:import type { ContextMenuItems } from "./ContextMenu";
+3:503:let invalidateContextMenu = false;
+4:2263:          onContextMenu={this.handleCanvasContextMenu}
+5:2457:                          <div className="excalidraw-contextMenuContainer" />
+6:2562:                          {this.isDefaultUIEnabled() && this.state.contextMenu && (
+7:2563:                            <ContextMenu
+8:2564:                              items={this.state.contextMenu.items}
+9:2565:                              top={this.state.contextMenu.top}
+10:2566:                              left={this.state.contextMenu.left}
+11:2569:                                this.setState({ contextMenu: null }, () => {
+12:2675:                            onContextMenu={this.handleCanvasContextMenu}
+13:3115:    if (actionResult.appState || editingTextElement || this.state.contextMenu) {
+14:3162:          contextMenu: null,
+15:3288:    this.resetContextMenuTimer();
+16:3320:      contextMenu: null,
+17:4567:    this.resetContextMenuTimer();
+18:4682:      this.resetContextMenuTimer();
+19:7252:        !this.state.contextMenu &&
+20:7359:    invalidateContextMenu = true;
+21:7572:    // since contextMenu options are potentially evaluated on each render,
+22:7573:    // and an contextMenu action may depend on selection state, we must
+23:7574:    // close the contextMenu before we update the selection on pointerDown
+24:7576:    if (this.state.contextMenu) {
+25:7577:      this.setState({ contextMenu: null });
+26:7638:    this.maybeOpenContextMenuAfterPointerDownOnTouchDevices(event);
+27:7987:  private maybeOpenContextMenuAfterPointerDownOnTouchDevices = (
+28:7992:      invalidateContextMenu = false;
+29:7998:        invalidateContextMenu = true;
+30:8004:          if (!invalidateContextMenu) {
+31:8005:            this.handleCanvasContextMenu(event);
+32:8012:  private resetContextMenuTimer = () => {
+33:8015:    invalidateContextMenu = false;
+34:10997:  private handleCanvasContextMenu = (
+35:11006:    if (this.pan.consumesContextMenuEvent()) {
+36:11009:    this.openContextMenu({
+37:11021:  public openContextMenu = (pointer: {
+38:11068:    trackEvent("contextMenu", "openContextMenu", type);
+39:11080:          contextMenu: { top, left, items: this.getContextMenuItems(type) },
+40:11212:  private getContextMenuItems = (
+packages/excalidraw/components/App.tsx
+packages/excalidraw/components/ContextMenu.tsx

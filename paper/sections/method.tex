@@ -1,0 +1,69 @@
+\section{From outcomes to weights}\label{sec:method}
+
+\subsection{Setting and the constraint that shapes everything}
+The generator is a rectified-flow video transformer (LTX-2.3, 22B parameters) that predicts a velocity $\vv_\theta(\x_t, c, t)$ for a noised latent $\x_t = (1-t)\x_0 + t\boldsymbol{\epsilon}$ with target $\vv = \boldsymbol{\epsilon} - \x_0$, conditioned on a caption $c$ and, in our image-to-video use, a clean first frame. We fine-tune low-rank adapters (LoRA, rank 32, on the self- and cross-attention projections of the video branch) on the \emph{dev} checkpoint with the official trainer~\cite{lightricks2026ltxtrainer}, and serve on the \emph{distilled} checkpoint, which samples in a few steps \emph{without classifier-free guidance}. Write $\vv_0$ for the frozen base and $\Delta_\phi = \vv_{\theta_0+\phi} - \vv_0$ for what an adapter $\phi$ adds.
+
+Distilled, guidance-free serving removes three tools at once: a negative prompt does nothing, classifier or critic guidance has no sampling step to act in, and ``guidance strength'' exists only as the scale at which an adapter is loaded. Whatever the non-performing ads teach must therefore be written into the weights at training time. This is also the direction of recent work that moves guidance into training~\cite{tang2025modelguidance,zheng2026diffusionnft}.
+
+Each training clip $i$ comes with a brand $b_i$, a caption $c_i$ written by a vision model that never saw the label, and an outcome score $s_i$: $\log$ of days the advertiser kept the ad running (Ad Library) or $\log$ of views over the account's median (TikTok). The fixed rule of Section~\ref{sec:data} maps $s_i$ to a label $y_i\in\{+,-\}$ or leaves it out.
+
+\paragraph{Compute.} All outcome fine-tuning in this paper ran on rented Verda cloud GPUs (Table~\ref{tab:verda}): five machines, four with one NVIDIA B200 (180~GB) each and one with four NVIDIA RTX PRO 6000 (96~GB), eight GPUs in all, up between 11:09 and 14:12 UTC on 3 December 2026 for 20.6 GPU-hours (8.5 on B200, 12.1 on RTX PRO 6000) and USD 123.4, data preparation and evaluation included. One LoRA of 400 to 600 steps takes 19 to 48 minutes on one GPU and costs USD 2 to 7. All machines and their volumes were deleted when the runs were collected; the weights are kept and none is served, because none passed its gate (Section~\ref{sec:exp}).
+
+\begin{table}[tbp]\centering\small
+\caption{The Verda machines of the outcome fine-tunes, 3 December 2026 (UTC). Hours run from creation to deletion and include data work and evaluation, not only training. Source: the lane's \texttt{ads-round1/machines.json}.}\label{tab:verda}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{llcccl}\toprule
+Machine & GPUs & USD/h & up (UTC) & hours & used for\\\midrule
+1 & 1 $\times$ NVIDIA B200 180 GB & 10.19 & 11:09--13:59 & 2.8 & round 1 P; evaluation\\
+2 & 1 $\times$ NVIDIA B200 180 GB & 10.19 & 11:39--13:59 & 2.3 & round 1 N; evaluation\\
+3 & 1 $\times$ NVIDIA B200 180 GB & 10.19 & 12:10--14:08 & 2.0 & round 2\\
+4 & 4 $\times$ NVIDIA RTX PRO 6000 96 GB & 12.16 & 11:11--14:12 & 3.0 & data; round 1 C, R, P-wide; Wan 2.2\\
+5 & 1 $\times$ NVIDIA B200 180 GB & 10.19 & 12:20--13:41 & 1.3 & Diffusion-DPO, Diffusion-KTO\\
+\midrule
+Total & 8 GPUs & & & 11.5 & 20.6 GPU-hours, USD 123.4\\
+\bottomrule\end{tabular}}\end{table}
+
+\subsection{One family of objectives}
+Every way the outcome can enter training that we consider is a weighted flow-matching regression, sometimes against a frozen reference:
+\begin{enumerate}
+\item \textbf{SFT on performers (P).} $\mathcal{L}_P=\E_{y=+}\|\vv_0+\Delta_\phi-\vv\|^2$. Learns ``what long-running ads look like'', including everything they share with stopped ones.
+\item \textbf{Reward-weighted regression (RWR).} $\mathcal{L}=\E\,[w(s)\,\|\vv_0+\Delta_\phi-\vv\|^2]$ with $w$ increasing in $s$~\cite{lee2023aligning}; the flow version is Flow-RWR~\cite{liu2025videoalign}. In a trainer without per-sample weights it is implemented by repeating clips.
+\item \textbf{Outcome-conditioned captions (C).} Prefix each caption with its outcome (``High-performing ad shot.'' / ``Low-performing ad shot.'') and serve with the positive prefix. Without CFG at serving, the prefix acts only through what the conditional model learned, not through a guided difference.
+\item \textbf{Difference adapter (D).} Train $\Delta_P$ on performers and $\Delta_N$ on non-performers separately, serve $\Delta_D=\Delta_P-a\,\Delta_N$ by concatenating ranks, as in task arithmetic~\cite{ilharco2023taskarithmetic}. Intended: what both sides share cancels.
+\item \textbf{Contrastive adapter (slider / offline NFT).} One adapter is applied at $+\beta$ on performers and $-\beta$ on non-performers:
+\begin{equation}\label{eq:nft}
+\mathcal{L}_{\mathrm{NFT}}(\phi)=\E\Big[r\,\|\vv_0+\beta\Delta_\phi-\vv\|^2+(1-r)\,\|\vv_0-\beta\Delta_\phi-\vv\|^2\Big],\qquad r\in[0,1].
+\end{equation}
+With $\vv^{\mathrm{old}}=\vv_0$ this is exactly the loss of Diffusion Negative-aware Fine-Tuning~\cite{zheng2026diffusionnft} (their Eq.~5, with implicit positive and negative policies $(1\mp\beta)\vv^{\mathrm{old}}\pm\beta\vv_\theta$) used offline on real ads instead of online on the model's own samples; with $\beta=1$ and $r\in\{0,1\}$ it is a slider adapter in the sense of concept sliders~\cite{gandikota2023sliders}, trained on data. DiffusionNFT is CFG-free by construction.
+\item \textbf{Preference losses.} Diffusion-DPO~\cite{wallace2024diffusiondpo} and its flow version Flow-DPO~\cite{liu2025videoalign} on within-brand pairs $(\x^w,\x^l)$, with the frozen base as reference and the same noise and time for both members; Diffusion-KTO~\cite{li2024diffusionkto} on unpaired labels, which is the form our data actually have.
+\end{enumerate}
+
+\subsection{What the contrastive adapter learns}
+\begin{proposition}\label{prop:nft}
+For fixed $(\x_t,c,t)$, the minimiser of \eqref{eq:nft} over an unconstrained $\Delta$ is
+\[
+\Delta^\star(\x_t,c,t)=\frac{1}{\beta}\,\E\big[(2r-1)\,(\vv-\vv_0(\x_t,c,t))\,\big|\,\x_t,c,t\big].
+\]
+\end{proposition}
+\begin{proof}
+With $\boldsymbol{e}=\vv-\vv_0$, the integrand is $r\|\beta\Delta-\boldsymbol{e}\|^2+(1-r)\|\beta\Delta+\boldsymbol{e}\|^2=\beta^2\|\Delta\|^2-2\beta(2r-1)\langle\Delta,\boldsymbol{e}\rangle+\|\boldsymbol{e}\|^2$; take the conditional expectation and set the gradient in $\Delta$ to zero.
+\end{proof}
+\begin{corollary}[label imbalance leaks into the adapter]\label{cor:imb}
+If the outcome carries no information about the clip ($r\perp\x_0\mid c$), then $\Delta^\star=\frac{2\bar r-1}{\beta}\,\E[\vv-\vv_0\mid\x_t,c,t]$: the slider reduces to plain fine-tuning on real ads, scaled by the label imbalance. In our round-2 set $\bar r=781/1146=0.68$, so $2\bar r-1=0.36$.
+\end{corollary}
+\begin{corollary}[within-brand centring isolates the contrast]\label{cor:centre}
+If $r$ is centred within brand, $\E[2r-1\mid b]=0$, the leaked term vanishes inside every brand and only what co-varies with the outcome survives: $\Delta^\star=\frac1\beta\,\mathrm{Cov}(2r-1,\vv-\vv_0\mid\x_t,c,t)$ up to between-brand terms. With balanced binary labels this equals $\frac{1}{2\beta}(\E[\boldsymbol{e}\mid+]-\E[\boldsymbol{e}\mid-])$, the function-space version of the difference adapter $\Delta_P-\Delta_N$.
+\end{corollary}
+Two practical consequences follow. First, a slider or NFT run must be compared against the \emph{same run with labels shuffled within brand}; otherwise Corollary~\ref{cor:imb} lets a ``fine-tuned on real ads'' effect pass as an outcome effect. Second, the difference adapter and the contrastive adapter target the same function, but D gets there by subtracting two independently trained low-rank updates. The ads-train lane measured the cosine between those updates at $0.012$ over 384 layers (Section~\ref{sec:exp}). Low weight cosine does not by itself show that the two adapters share nothing in \emph{function} space (a 22B-parameter network has many weight directions with the same effect), so we propose measuring the cosine of $\Delta_P(\x_t)$ and $\Delta_N(\x_t)$ on held-out inputs; training the contrast jointly as in \eqref{eq:nft} avoids the question.
+
+\paragraph{Soft, within-brand outcome probabilities.} DiffusionNFT maps a raw reward to an optimality probability by centring it within the group of samples drawn for one prompt and clipping, $r=\tfrac12+\tfrac12\,\mathrm{clip}((s-\bar s_{\text{group}})/Z,-1,1)$~\cite{zheng2026diffusionnft}. For real ads the natural group is the brand: it holds the product, the budget, the audience and the account's habits fixed. We therefore propose $r_i=\tfrac12+\tfrac12\,\mathrm{clip}((s_i-\bar s_{b_i})/Z,-1,1)$ with $s=\log$ days (or $\log$ views ratio), which satisfies Corollary~\ref{cor:centre} by construction and also admits the ads between 8 and 29 days that the binary rule discards.
+
+\subsection{Why not a language-model judge}
+The first fine-tune in this project selected its training clips with a blind vision-language judge. It changed the judge's own score from 5.51 to 5.46 on 24 held-out inputs (judge repeat noise 0.28; 7 better, 10 the same, 7 worse) and moved product fidelity from 5.58 to 5.08 while motion rose from 5.79 to 6.13. A judge is a model of what a model thinks an ad should look like; optimising it adds that model's taste, and its blind spots, to the generator. The signal we want is what a buyer or a viewer did. The advertiser's decision to keep paying for an ad is the closest public proxy, and our own opens, watch-throughs and payments (Section~\ref{sec:loop}) are the real thing.
+
+\subsection{Evaluating without sales}\label{sec:eval}
+We use three measurements, none of which is a judge.
+\begin{enumerate}
+\item \textbf{Held-out implicit preference.} For a held-out clip, the implicit reward of an adapter is the drop in denoising error it brings over the base, $R_\phi(\x_0,c)=\E_{t,\boldsymbol\epsilon}\big[\|\vv_0-\vv\|^2-\|\vv_0+\Delta_\phi-\vv\|^2\big]$, estimated with matched noise. If the adapter learned what separates performers, $R_\phi$ is larger on held-out brands' performers than on their non-performers. We report that AUC with a brand-bootstrap interval, against the shuffled-label control. This is the quantity Diffusion-DPO and KTO optimise, measured on brands the model never saw, and it needs no generation.
+\item \textbf{Outcome critic on generated shots.} A classifier fitted on real ad clips (CLIP ViT-L/14 frame embeddings, logistic regression, brands held out) scores generated clips for held-out product photos with fixed seeds. Its own brand-held-out AUC is 0.607 (90\% interval 0.563--0.651) on 1,146 real clips, so it can only detect large shifts, and it is never used as a training reward.
+\item \textbf{Fidelity and motion guards.} Embedding similarity to the input product photo and a motion amount, both against the base on the same seeds. A candidate that wins by moving less (the low-motion bias of video DPO reported by DenseDPO~\cite{wu2025densedpo}) or by changing the product is rejected.
+\end{enumerate}

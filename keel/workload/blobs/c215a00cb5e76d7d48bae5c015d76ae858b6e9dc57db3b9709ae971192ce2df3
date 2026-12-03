@@ -1,0 +1,18 @@
+118:/** Resolves a `setViewport` target to a scene-coordinate box. */
+170:      "supplied element target(s) for setViewport contain deleted or non-existent elements which have been filtered out",
+217: * scroll/zoom, plus the scroll lock to install — or `scrollConstraints: null`
+218: * to clear a previous lock when none is requested. */
+226:    lock,
+227:  }: Pick<SetViewportOptions, "fit" | "lock"> & { offsets?: Offsets },
+231:  if (!lock?.scroll && !lock?.zoom) {
+241:    lockScroll: !!lock.scroll,
+242:    lockZoom: !!lock.zoom,
+244:    overscroll: resolveOverscroll(lock.overscroll),
+371: * overscrolled) position back inside the lock box via the shared
+373: * there is no lock).
+483:  /** Whether a programmatic transition into a locked viewport currently owns
+747:  setViewport = (opts: SetViewportOptions | null) => {
+759:    const { target, fit, lock, animation } = opts;
+787:      { fit, offsets, lock },
+815:    // The old lock has been superseded. Keep the new lock pending outside
+866:    // a user gesture interrupting an animated `setViewport` takes over from

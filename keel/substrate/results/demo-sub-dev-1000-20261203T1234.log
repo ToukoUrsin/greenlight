@@ -1,0 +1,42 @@
+== 0. celld on bx_bb6r92te
+celld already up
+42
+   [fresh clone: 97 ms total = restore 2.359 ms + command 88.771 ms | exit 0 | 12.6 MB written | memory backing thp]
+   (first clone, as seen from here through boat exec: 216 ms)
+
+== (a) the platform way: boat fork of one sandbox, until a command has run in the fork
+   skipped (DEMO_FORK=0). Recorded: 4.5-10.7 s per fork (substrate/results/fork-*.json)
+
+== (b) 1000 isolated microVM clones on one sandbox, each starts a real process: node -e 'console.log(i*i, pid, ...)' with its own i
+   100 clones done, 2.4 s
+   200 clones done, 4.6 s
+   300 clones done, 6.7 s
+   400 clones done, 8.6 s
+   500 clones done, 10.5 s
+   600 clones done, 12.5 s
+   700 clones done, 14.4 s
+   800 clones done, 16.4 s
+   900 clones done, 18.2 s
+  1000 clones done, 20.0 s
+   1000 clones, 1000 correct outputs, 20.0 s wall = 50 clones/s (32 at a time)
+   per clone: p50 335 ms end to end with 32 running at once (the command itself 289 ms)
+   RAM written per clone, MB, by template memory backing (hugetlb copies whole 2 MiB pages): {'hugetlb': 118.0, 'thp': 12.5}; clones per backing: {'hugetlb': 683, 'thp': 317}
+   peak extra RAM for all running clones together: 0.41 GB
+
+== (b2) 1000 clones of a VM in which node was ALREADY RUNNING at snapshot time; each clone evaluates its own input (same JS)
+   100 clones done, 1.1 s
+   200 clones done, 1.9 s
+   300 clones done, 2.8 s
+   400 clones done, 3.6 s
+   500 clones done, 4.5 s
+   600 clones done, 5.4 s
+   700 clones done, 6.2 s
+   800 clones done, 7.1 s
+   900 clones done, 8.0 s
+  1000 clones done, 8.7 s
+   1000 clones, 1000 correct outputs, 8.7 s wall = 114 clones/s (32 at a time)
+   per clone: p50 205 ms end to end with 32 running at once (the command itself 145 ms)
+   RAM written per clone, MB, by template memory backing (hugetlb copies whole 2 MiB pages): {'hugetlb': 74.0, 'thp': 3.2}; clones per backing: {'hugetlb': 556, 'thp': 444}
+   peak extra RAM for all running clones together: 0.14 GB
+
+== SAY THIS: (platform fork not measured in this run.) keel made 1000 isolated microVM clones on one sandbox in 20.0 s, each ran its own node process: 20 ms each, 118.0 MB (hugetlb) / 12.5 MB (thp) of RAM each. With node already running in the snapshot: 1000 clones in 8.7 s, 9 ms each, 74.0 MB (hugetlb) / 3.2 MB (thp) each.

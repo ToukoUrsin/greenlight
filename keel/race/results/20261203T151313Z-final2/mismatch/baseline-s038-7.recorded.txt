@@ -1,0 +1,108 @@
+import type { ChartElements, Spreadsheet } from "./charts.types";
+
+export const renderRadarChart = (
+  spreadsheet: Spreadsheet,
+  x: number,
+  y: number,
+  colorSeed?: number,
+  renderEnvironment?: RenderEnvironment,
+): ChartElements | null => {
+  if (!isSpreadsheetValidForChartType(spreadsheet, "radar")) {
+    return null;
+  }
+
+  const labels =
+    spreadsheet.labels ??
+    spreadsheet.series[0].values.map((_, index) => `Value ${index + 1}`);
+
+  const series = spreadsheet.series;
+  const { normalize, renderSteps } = getRadarValueScale(series, labels.length);
+  const colorOffset = getColorOffset(colorSeed);
+  const backgroundColor = getBackgroundColor(colorOffset);
+  const seriesColors = getSeriesColors(colorOffset, series.length);
+  const { chartWidth, chartHeight } = getRadarDimensions();
+  const centerX = x + chartWidth / 2;
+  const centerY = y - chartHeight / 2;
+  const radius = BAR_HEIGHT / 2;
+  const angles = labels.map(
+    (_, index) => -Math.PI / 2 + (Math.PI * 2 * index) / labels.length,
+  );
+
+  const { axisLabels, axisLabelTopY, axisLabelBottomY } = createRadarAxisLabels(
+    labels,
+    angles,
+    centerX,
+    centerY,
+    radius,
+    backgroundColor,
+    renderEnvironment,
+  );
+
+packages/excalidraw/charts/charts.helpers.ts:73:const getSpreadsheetDimensionCount = (spreadsheet: Spreadsheet) =>
+packages/excalidraw/charts/charts.helpers.ts:74:  spreadsheet.labels?.length ?? spreadsheet.series[0]?.values.length ?? 0;
+packages/excalidraw/charts/charts.helpers.ts:77:  spreadsheet: Spreadsheet | null,
+packages/excalidraw/charts/charts.helpers.ts:80:  if (!spreadsheet) {
+packages/excalidraw/charts/charts.helpers.ts:84:  const dimensionCount = getSpreadsheetDimensionCount(spreadsheet);
+packages/excalidraw/charts/charts.helpers.ts:142:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/charts.helpers.ts:146:    (layout.slotWidth + layout.gap) * spreadsheet.series[0].values.length +
+packages/excalidraw/charts/charts.helpers.ts:161:  paletteSize: number,
+packages/excalidraw/charts/charts.helpers.ts:164:  return Math.min(absoluteDistance, paletteSize - absoluteDistance);
+packages/excalidraw/charts/charts.helpers.ts:167:export const getSeriesColors = (
+packages/excalidraw/charts/charts.helpers.ts:175:  const paletteSize = bgColors.length;
+packages/excalidraw/charts/charts.helpers.ts:176:  const startIndex = ((colorOffset % paletteSize) + paletteSize) % paletteSize;
+packages/excalidraw/charts/charts.helpers.ts:178:  const maxUniqueColors = Math.min(seriesCount, paletteSize);
+packages/excalidraw/charts/charts.helpers.ts:180:    Array.from({ length: paletteSize }, (_, index) => index).filter(
+packages/excalidraw/charts/charts.helpers.ts:192:        getCircularDistance(candidateIndex, selectedIndex, paletteSize),
+packages/excalidraw/charts/charts.helpers.ts:220:export const getColorOffset = (colorSeed?: number) => {
+packages/excalidraw/charts/charts.helpers.ts:225:  if (typeof colorSeed !== "number" || !Number.isFinite(colorSeed)) {
+packages/excalidraw/charts/charts.helpers.ts:229:  const seedText = colorSeed.toString();
+packages/excalidraw/charts/charts.helpers.ts:754:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/charts.helpers.ts:775:    spreadsheet.labels?.map((label, index) => {
+packages/excalidraw/charts/charts.helpers.ts:814:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/charts.helpers.ts:819:  maxValue = Math.max(...spreadsheet.series[0].values),
+packages/excalidraw/charts/charts.helpers.ts:846:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/charts.helpers.ts:852:  const { chartWidth, chartHeight } = getChartDimensions(spreadsheet, layout);
+packages/excalidraw/charts/charts.helpers.ts:890:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/charts.helpers.ts:895:  maxValue = Math.max(...spreadsheet.series[0].values),
+packages/excalidraw/charts/charts.helpers.ts:899:  const { chartWidth, chartHeight } = getChartDimensions(spreadsheet, layout);
+packages/excalidraw/charts/charts.helpers.ts:901:  const title = spreadsheet.title
+packages/excalidraw/charts/charts.helpers.ts:905:        text: spreadsheet.title,
+packages/excalidraw/charts/charts.helpers.ts:935:      spreadsheet,
+packages/excalidraw/charts/charts.helpers.ts:943:      spreadsheet,
+packages/excalidraw/charts/charts.helpers.ts:951:    ...chartLines(spreadsheet, x, y, backgroundColor, layout),
+packages/excalidraw/charts/charts.line.ts:21:  getSeriesColors,
+packages/excalidraw/charts/charts.line.ts:27:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/charts.line.ts:30:  colorSeed?: number,
+packages/excalidraw/charts/charts.line.ts:33:  const series = spreadsheet.series;
+packages/excalidraw/charts/charts.line.ts:36:  const colorOffset = getColorOffset(colorSeed);
+packages/excalidraw/charts/charts.line.ts:38:  const seriesColors = getSeriesColors(series.length, colorOffset);
+packages/excalidraw/charts/charts.line.ts:109:    spreadsheet,
+packages/excalidraw/charts/charts.line.ts:119:    spreadsheet,
+packages/excalidraw/charts/charts.line.ts:130:  const { chartWidth } = getChartDimensions(spreadsheet, layout);
+packages/excalidraw/charts/charts.parse.ts:132:  // Copy/paste from excel, spreadsheets, TSV, CSV, semicolon-separated.
+packages/excalidraw/charts/charts.radar.ts:37:  getSeriesColors,
+packages/excalidraw/charts/charts.radar.ts:44:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/charts.radar.ts:47:  colorSeed?: number,
+packages/excalidraw/charts/charts.radar.ts:50:  if (!isSpreadsheetValidForChartType(spreadsheet, "radar")) {
+packages/excalidraw/charts/charts.radar.ts:55:    spreadsheet.labels ??
+packages/excalidraw/charts/charts.radar.ts:56:    spreadsheet.series[0].values.map((_, index) => `Value ${index + 1}`);
+packages/excalidraw/charts/charts.radar.ts:58:  const series = spreadsheet.series;
+packages/excalidraw/charts/charts.radar.ts:60:  const colorOffset = getColorOffset(colorSeed);
+packages/excalidraw/charts/charts.radar.ts:62:  const seriesColors = getSeriesColors(colorOffset, series.length);
+packages/excalidraw/charts/charts.radar.ts:88:  const titleText = spreadsheet.title
+packages/excalidraw/charts/charts.radar.ts:90:        spreadsheet.title,
+packages/excalidraw/charts/charts.radar.ts:109:        originalText: spreadsheet.title ?? titleText,
+packages/excalidraw/charts/index.ts:28:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/index.ts:31:  colorSeed?: number,
+packages/excalidraw/charts/index.ts:35:    return renderLineChart(spreadsheet, x, y, colorSeed, renderEnvironment);
+packages/excalidraw/charts/index.ts:38:    return renderRadarChart(spreadsheet, x, y, colorSeed, renderEnvironment);
+packages/excalidraw/charts/index.ts:40:  return renderBarChart(spreadsheet, x, y, colorSeed, renderEnvironment);
+packages/excalidraw/charts/charts.bar.ts:17:  getSeriesColors,
+packages/excalidraw/charts/charts.bar.ts:23:  spreadsheet: Spreadsheet,
+packages/excalidraw/charts/charts.bar.ts:26:  colorSeed?: number,
+packages/excalidraw/charts/charts.bar.ts:29:  const series = spreadsheet.series;
+packages/excalidraw/charts/charts.bar.ts:37:  const colorOffset = getColorOffset(colorSeed);
+packages/excalidraw/charts/charts.bar.ts:39:  const seriesColors = getSeriesColors(series.length, colorOffset);
+packages/excalidraw/charts/charts.bar.ts:82:    spreadsheet,
+packages/excalidraw/charts/charts.bar.ts:92:    spreadsheet,
+packages/excalidraw/charts/charts.bar.ts:103:  const { chartWidth } = getChartDimensions(spreadsheet, layout);

@@ -1,0 +1,137 @@
+  private getContextMenuItems = (
+    type: "canvas" | "element",
+  ): ContextMenuItems => {
+    const options: ContextMenuItems = [];
+
+    options.push(actionCopyAsPng, actionCopyAsSvg);
+
+    // canvas contextMenu
+    // -------------------------------------------------------------------------
+
+    if (type === "canvas") {
+      if (this.state.viewModeEnabled) {
+        return [
+          ...options,
+          actionToggleGridMode,
+          actionToggleZenMode,
+          actionToggleViewMode,
+          actionToggleMinimap,
+          actionToggleStats,
+        ];
+      }
+
+      return [
+        actionPaste,
+        CONTEXT_MENU_SEPARATOR,
+        actionCopyAsPng,
+        actionCopyAsSvg,
+        copyText,
+        CONTEXT_MENU_SEPARATOR,
+        actionSelectAll,
+        actionUnlockAllElements,
+        CONTEXT_MENU_SEPARATOR,
+        actionToggleGridMode,
+        actionToggleObjectsSnapMode,
+        actionToggleArrowBinding,
+        actionToggleMidpointSnapping,
+        actionToggleZenMode,
+        actionToggleViewMode,
+        actionToggleMinimap,
+        actionToggleStats,
+      ];
+    }
+
+    // element contextMenu
+    // -------------------------------------------------------------------------
+
+    options.push(copyText);
+
+    if (this.state.viewModeEnabled) {
+      return [actionCopy, ...options];
+    }
+
+    const zIndexActions: ContextMenuItems =
+      this.editorInterface.formFactor === "desktop"
+        ? [
+            CONTEXT_MENU_SEPARATOR,
+            actionSendBackward,
+            actionBringForward,
+            actionSendToBack,
+            actionBringToFront,
+          ]
+        : [];
+
+    return [
+      CONTEXT_MENU_SEPARATOR,
+      actionCut,
+      actionCopy,
+      actionPaste,
+      CONTEXT_MENU_SEPARATOR,
+      actionSelectAllElementsInFrame,
+      actionRemoveAllElementsFromFrame,
+      actionWrapSelectionInFrame,
+      CONTEXT_MENU_SEPARATOR,
+      actionToggleCropEditor,
+      CONTEXT_MENU_SEPARATOR,
+      ...options,
+      CONTEXT_MENU_SEPARATOR,
+      actionCopyStyles,
+      actionPasteStyles,
+      CONTEXT_MENU_SEPARATOR,
+      actionGroup,
+      actionTextAutoResize,
+      actionUnbindText,
+      actionBindText,
+      actionWrapTextInContainer,
+      actionUngroup,
+      CONTEXT_MENU_SEPARATOR,
+      actionAddToLibrary,
+      ...zIndexActions,
+----
+import { isTextElement } from "@excalidraw/element";
+import { getTextFromElements } from "@excalidraw/element";
+
+import { CODES, KEYS, isFirefox } from "@excalidraw/common";
+
+  },
+  // don't supply a shortcut since we handle this conditionally via onCopy event
+  keyTest: undefined,
+});
+
+export const actionPaste = register({
+  name: "paste",
+  label: "labels.paste",
+  trackEvent: { category: "element" },
+  perform: async (elements, appState, data, app) => {
+    let types;
+    try {
+      types = await readSystemClipboard();
+    } catch (error: any) {
+      if (error.name === "AbortError" || error.name === "NotAllowedError") {
+        // user probably aborted the action. Though not 100% sure, it's best
+        // to not annoy them with an error message.
+        return false;
+      }
+
+      console.error(`actionPaste ${error.name}: ${error.message}`);
+----
+58:describe("contextMenu element", () => {
+83:  it("shows context menu for canvas", () => {
+84:    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+89:    const contextMenu = UI.queryContextMenu();
+91:      "paste",
+100:    expect(contextMenu).not.toBeNull();
+103:        contextMenu?.querySelector(`li[data-testid="${shortcutName}"]`),
+113:    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+118:    const contextMenu = UI.queryContextMenu();
+119:    const contextMenuOptions =
+120:      contextMenu?.querySelectorAll(".context-menu li");
+124:      "paste",
+127:      "pasteStyles",
+142:    expect(contextMenu).not.toBeNull();
+143:    expect(contextMenuOptions?.length).toBe(expectedContextMenuItems.length);
+146:        contextMenu?.querySelector(`li[data-testid="${item}"]`),
+172:    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+182:    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+206:    fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+212:    const contextMenu = UI.queryContextMenu();

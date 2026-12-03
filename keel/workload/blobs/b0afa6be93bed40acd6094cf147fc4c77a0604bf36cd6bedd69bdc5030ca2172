@@ -1,0 +1,66 @@
+38:    "lint-staged": "12.3.7",
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+92:    "fix:code": "pnpm test:code --fix",
+93:    "fix:other": "pnpm prettier --write",
+94:    "fix": "pnpm fix:other && pnpm fix:code",
+ ✓ excalidraw-app/tests/LanguageList.test.tsx (1 test) <D>
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/appRoutes.test.ts (1 test) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/excalidraw/components/Toast.test.tsx (2 tests) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/hooks/useSyncExternalStore.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/hooks/useToolbarFolding.test.ts (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/line.test.ts (3 tests) <D>
+ ✓ packages/math/tests/point.test.ts (1 test) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > fits cardinality markers to a short last segment, scaling their parts together
+AssertionError: expected 1.5052101708715748 to be close to 1.126982031308532, received difference is 0.3782281395630429, but expected 0.005
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:318:41
+    316|     expect(crowsFootLength).toBeLessThanOrEqual(lastSegmentLength);
+    317|     // same proportions as at full size
+    318|     expect(barLength / crowsFootLength).toBeCloseTo(
+       |                                         ^
+    319|       (2 *
+    320|         getArrowheadSize("cardinality_one") *
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > grows arrow arrowheads on a short last segment clear of the previous one
+AssertionError: expected 3.9145519710572305 to be greater than 5.25
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:278:34
+    276|     const [, tipY, x1, y1, x2, y2] = getEndArrowheadPoints("arrow");
+    277|
+    278|     expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength * 0…
+       |                                  ^
+    279|     for (const sideEnd of [pointFrom(x1, y1), pointFrom(x2, y2)]) {
+    280|       // stroke width
+
+ FAIL  packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() > lets triangle arrowheads cover a short last segment
+AssertionError: expected 6.8809551932036435 to be greater than 7
+ ❯ packages/excalidraw/tests/element/bounds.test.ts:272:34
+    270|
+    271|     // the last segment points down
+    272|     expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength);
+       |                                  ^
+    273|   });
+    274|
+
+ Test Files  1 failed | 160 passed (161)
+      Tests  3 failed | 2967 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.
+[ELIFECYCLE] Command failed with exit code 1.

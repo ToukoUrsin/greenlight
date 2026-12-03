@@ -1,0 +1,9 @@
+     1	import { useRef } from "react";
+     2
+     3	export const useStable = <T extends Record<string, any>>(value: T) => {
+     4	  const ref = useRef<T>(value);
+     5	  Object.assign(ref.current, value);
+     6	  return ref.current;
+     7	};
+useCallbackRefState.ts
+useStableCallback.ts

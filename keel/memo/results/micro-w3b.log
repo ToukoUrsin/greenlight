@@ -1,0 +1,68 @@
+micro: keel side of s016,s001,s008,s502,s012,s003,s002,s504,s006,s004 vs baseline from 20261203T103304Z -> /home/ubuntu/work/keel/race/results/micro-20261203T130418Z (deadline 420 s)
+(deadline reached: partial)
+## 13:11 UTC micro-20261203T130418Z handlers: [{"name": "memo-test-1", "pattern": "^(?:timeout \\d+[smh]? )?(?:pnpm (?:run )?test:app|npx vitest|pnpm vitest|pnpm exec vitest|(?:\\./)?node_modules/\\.bin/vitest)(?=(?: [\\w./@+-]+)*? (?:run|--run|--watch=false)(?: |$))(?: (?:run|--run|--watch=false|[\\w./@+][\\w./@+-]*))*(?: 2>&1)?(?: \\| (?:tail
+
+### Calls finished on both sides (177): the like-for-like comparison
+
+| metric | baseline | keel |
+|---|---|---|
+| tool calls (errors) | 177 (0) | 177 (0) |
+| **total tool-wait s** | **3476.5** | **1885.1** |
+| raw client wall s (incl. transport) | 3550.1 | 1901.2 |
+| transport s = client wall - server ms (excluded above, both sides) | 73.5 | 16.2 |
+| identical to recorded output / compared | 79 / 177 (mismatch 98) | 79 / 177 (mismatch 98) |
+| same exit code | 175 / 177 | 175 / 177 |
+| served how | cold 177 | cold 8, traced 147, warm-proc 22 |
+| format p50 / p95 s (n) | 166.85 / 166.85 (1) | 59.02 / 59.02 (1) |
+| install p50 / p95 s (n) | 0.58 / 1.12 (2) | 0.93 / 1.68 (2) |
+| lint p50 / p95 s (n) | 3.32 / 107.55 (14) | 0.79 / 74.07 (14) |
+| other p50 / p95 s (n) | 0.01 / 0.04 (108) | 0.10 / 0.21 (108) |
+| test p50 / p95 s (n) | 14.22 / 191.90 (43) | 10.25 / 123.33 (43) |
+| typecheck p50 / p95 s (n) | 13.16 / 27.64 (9) | 0.93 / 30.47 (9) |
+
+### By tool and how keel served it (like-for-like calls)
+
+| tool | how | calls | baseline s | keel s | keel - baseline s |
+|---|---|---|---|---|---|
+| format | cold | 1 | 166.8 | 59.0 | -107.8 |
+| install | traced | 2 | 1.7 | 2.6 | +0.9 **loss** |
+| lint | cold | 2 | 228.6 | 177.8 | -50.8 |
+| lint | traced | 12 | 146.0 | 95.8 | -50.2 |
+| other | traced | 108 | 2.0 | 12.6 | +10.7 **loss** |
+| test | cold | 5 | 879.4 | 740.2 | -139.2 |
+| test | traced | 22 | 655.9 | 565.3 | -90.6 |
+| test | warm-proc | 16 | 1277.8 | 181.7 | -1096.1 |
+| typecheck | traced | 3 | 40.8 | 44.6 | +3.8 **loss** |
+| typecheck | warm-proc | 6 | 77.6 | 5.4 | -72.2 |
+
+### keel vs baseline on the same calls
+
+normalised output identical: **143 / 177**, same exit code: 177 / 177
+
+| class of difference | calls | example |
+|---|---|---|
+| fs-metadata (ls -l link count/size/mtime: overlay vs checkout) | 21 | s502 #1 `ls -la && (git status 2>&1 \| head -20) && cat pack`  |
+| same failing tests + summary; only which lines an unordered vitest stream put inside the agent's tail/head window | 8 | s008 #3 `timeout 580000 npx vitest run --watch=false 2>&1 \|`  |
+| TEST VERDICT differs | 2 | s006 #3 `timeout 900 node_modules/.bin/vitest run 2>&1 \| ta` FAIL only on baseline ['Test <MermaidToExcalidraw/> > should open mermaid popup when active tool is mermaid <D>', 'Test <MermaidToExcalidraw/> > should show a load error when a diagram chunk fails to load <D>']; only on keel ["mermaid labels measured with the host's render environment > when inserting from the mermaid dialog <D>"]; summary ['Tests  3 failed \| 2967 passed \| 47 skipped \| 1 todo (3018)'] / ['Tests  3 failed \| 2967 passed \| 47 skipped \| 1 todo (3018)'] |
+| fs-metadata (mtime-dependent: find -newer / ls -t lists files by mtime; overlay vs checkout mtimes) | 2 | s004 #31 `find . -path ./node_modules -prune -o \( -name "*.`  |
+| grep -n line numbers inside a log the agent wrote (log line order of an unordered stream); text equal | 1 | s001 #5 `grep -n -A40 "Failed Tests 1" /tmp/testrun1.log \| `  |
+
+Identical after also dropping fs metadata (ls -l, mtime-ordered lists): **166 / 177**; unexplained or verdict-changing differences: **2**
+
+### Why slow: the 10 like-for-like calls with the largest keel - baseline (queue = keeld time not spent running the command)
+
+| call | tool | how | baseline s | keel s | keel run s | keel queue s | cmd |
+|---|---|---|---|---|---|---|---|
+| s006#13 | test | traced | 5.7 | 115.6 | 8.8 | 106.8 | `cp packages/excalidraw/components/TTDDialog/common.ts /tmp/c` |
+| s002#2 | test | cold | 151.4 | 246.5 | 125.0 | 121.5 | `grep -E '"(test[^"]*\|lint[^"]*\|fix)"' package.json; timeout ` |
+| s001#3 | test | cold | 216.8 | 261.0 | 127.3 | 133.7 | `timeout 580 pnpm test:app --run 2>&1 \| sed 's/\x1b\[[0-9;]*m` |
+| s016#10 | lint | traced | 40.4 | 72.4 | 71.4 | 0.9 | `npx eslint --max-warnings=0 --resolve-plugins-relative-to no` |
+| s016#7 | typecheck | traced | 13.2 | 30.5 | 29.4 | 1.1 | `npx vitest --watch=false packages/excalidraw/tests/library.t` |
+| s003#7 | test | traced | 7.2 | 21.3 | 20.4 | 0.9 | `timeout 600 npx vitest run packages/excalidraw/tests/element` |
+| s003#21 | test | traced | 5.8 | 17.7 | 17.5 | 0.3 | `timeout 600 npx vitest run packages/excalidraw/tests/drawSha` |
+| s004#4 | test | traced | 14.2 | 22.5 | 22.1 | 0.4 | `timeout 300 pnpm vitest run packages/excalidraw/tests/arrowE` |
+| s004#5 | test | traced | 22.5 | 28.9 | 28.6 | 0.3 | `timeout 300 pnpm vitest run packages/excalidraw/tests/arrowE` |
+| s004#17 | test | traced | 8.0 | 14.2 | 13.9 | 0.2 | `timeout 300 pnpm vitest run packages/excalidraw/tests/arrowE` |
+
+
+SUMMARY 13:11 micro 20261203T130418Z: 177 calls, identical 143 (bad 2); format 1: base 167s keel 59s (cold1); install 2: base 2s keel 3s (traced2); lint 14: base 375s keel 274s (traced12,cold2); other 108: base 2s keel 13s (traced108); test 43: base 2813s keel 1487s (warm-proc16,traced22,cold5); typecheck 9: base 118s keel 50s (traced3,warm-proc6)

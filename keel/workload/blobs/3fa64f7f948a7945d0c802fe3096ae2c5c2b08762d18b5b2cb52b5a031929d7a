@@ -1,0 +1,164 @@
+38:    "lint-staged": "12.3.7",
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+92:    "fix:code": "pnpm test:code --fix",
+93:    "fix:other": "pnpm prettier --write",
+94:    "fix": "pnpm fix:other && pnpm fix:code",
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen bottom left [33m1901[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen bottom center [33m2219[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest container-bound text[2m > [22mshould align correctly[2m > [22mwhen bottom right [33m1950[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mTest theme change[2m > [22mshould update textarea color when theme changes to dark mode and back [33m657[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'left' anchor when unwrapping [33m381[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'right' anchor when unwrapping [33m383[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'center' anchor when unwrapping [33m417[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'top' anchor when unwrapping [33m380[2mms[22m[39m
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'bottom' anchor when unwrapping
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the 'middle' anchor when unwrapping
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the anchor of a rotated left text where it's drawn when (un)wrapping
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the anchor of a rotated center text where it's drawn when (un)wrapping [33m325[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mkeeps the anchor of a rotated right text where it's drawn when (un)wrapping [33m446[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22munwraps a text clicked on its handle [33m535[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22munwraps the text being edited clicked on its handle, still editing it [33m593[2mms[22m[39m
+   [33m[2m✓[22m[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mtoggles auto-resizing of the selected texts with Alt+W, wrapping at the max width at most [33m311[2mms[22m[39m
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mtells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined)
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mtells Alt+W from Alt+Z (zen mode) on 'AZERTY' (undefined)
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mtells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mtells Alt+W from Alt+Z (zen mode) on 'macOS' (undefined)
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mhints at Alt+W for a selected wrapped text, and while editing a text
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mtoggles auto-resizing of the text being edited with Alt+W
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mleaves the canvas no cursor of the text's own while it's edited
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mgives the canvas, from over the editor, the cursor of where the pointer would leave it
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22mresizes a text dragged by its side while editing it
+   [32m✓[39m textWysiwyg[2m > [22mautoResize handle[2m > [22msnaps the dragged side of a text being edited to other elements
+   [32m✓[39m textWysiwyg[2m > [22mhistory[2m > [22mdoes not open a history entry until the text is submitted
+   [32m✓[39m textWysiwyg[2m > [22mhistory[2m > [22mremoves a plain text in a single undo
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 36 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/actions/actionDeleteSelected.test.tsx[2m > [22mdeleting selected elements when frame selected should keep children + select them[2m > [22mframe only
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[2m > [22mbinding text to an arrow endpoint[2m > [22mhover affordance[2m > [22mhighlights a free arrow endpoint while the text tool is active
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/bucketFill.test.tsx[2m > [22mbucket fill tool[2m > [22muses the paint droplet as the bucket fill cursor hotspot
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/clipboard.test.tsx[2m > [22mgeneral paste behavior[2m > [22mshould randomize seed on paste
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/drawShape.test.tsx[2m > [22mautoshape tool[2m > [22mconverts a sketched rectangle into a rectangle element
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/flip.test.tsx[2m > [22mrectangle[2m > [22mflips an unrotated rectangle horizontally correctly
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/history.test.tsx[2m > [22mimage insertion[2m > [22mshould eventually initialize all dropped images
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/interactivity.test.tsx[2m > [22mbaseline (interactive & ui enabled by default)[2m > [22muser input mechanisms used in this suite actually affect the editor
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/lasso.test.tsx[2m > [22mBasic lasso selection tests[2m > [22mNone should be selected
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/multiPointCreate.test.tsx[2m > [22mremove shape in non linear elements[2m > [22mrectangle
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/onDuplicate.test.tsx[2m > [22mprops.onDuplicate returning new objects for duplicates[2m > [22mduplicate action
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/pan.test.tsx[2m > [22msecondary-button pan[2m > [22mpans past five pixels with no context menu (viewModeEnabled=false)
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mdraw every type of shape
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/renderEnvironmentLabels.test.tsx[2m > [22mbound labels re-measured with the host's render environment[2m > [22mwhen dragging a bound shape
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/renderOverrides.test.tsx[2m > [22msetElementRenderOverrides[2m > [22mcopies and replaces the complete snapshot, including omitted fields
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/scrollConstraints.test.tsx[2m > [22msetViewport lock (integration)[2m > [22minstalls a scroll lock and prevents keyboard panning out of the box
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/selection.test.tsx[2m > [22mbox-selection[2m > [22mshould allow adding to selection via box-select when holding shift
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/stickyNotes.test.tsx[2m > [22msticky notes[2m > [22mkeeps arrows bound to a note attached while typing grows it
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/toolDrag.test.tsx[2m > [22mdragging a tool out of the toolbar[2m > [22mpreviews while dragging without touching the scene, and drops one note
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/wysiwyg/textWysiwyg.test.tsx[2m > [22mtextWysiwyg[2m > [22mstart text editing[2m > [22mshould prefer editing selected text element (non-bindable container present)
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/FontPicker/FontPicker.test.tsx[2m > [22mFontPicker[2m > [22mshould be able to open font picker
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/hoc/withInternalFallback.test.tsx[2m > [22mTest internal component fallback rendering[2m > [22mshould render only one menu per excalidraw instance (custom menu first scenario)
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/align.test.tsx[2m > [22maligning[2m > [22maligns two objects correctly to the top
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/binding.test.tsx[2m > [22mbinding for simple arrows[2m > [22mwhen both endpoints are bound inside the same element[2m > [22mshould create an `inside` binding
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/duplicate.test.tsx[2m > [22mgroup-related duplication[2m > [22maction-duplicating within group
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/elbowArrow.test.tsx[2m > [22melbow arrow segment move[2m > [22mcan move the second segment of a fully connected elbow arrow
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/flowchart.test.tsx[2m > [22mflow chart creation[2m > [22mcreate multiple successor nodes at once
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/frame.test.tsx[2m > [22madding elements to frames[2m > [22mshould treat an element fully containing a frame as overlapping the frame
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/linearElementEditor.test.tsx[2m > [22mTest Linear Elements[2m > [22mshould normalize the element points at creation
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/resize.test.tsx[2m > [22mgeneric element[2m > [22mresizes[2m > [22mwith handle 'n'
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/zindex.test.tsx[2m > [22mz-index manipulation[2m > [22msend back
+[31m[1mError[22m: still loading[39m
+[36m [2m❯[22m packages/excalidraw/tests/test-utils.ts:[2m108:13[22m[39m
+    [90m106| [39m    [90m// (later we may switch this with proper event listener)[39m
+    [90m107| [39m    [35mif[39m (window[33m.[39mh[33m.[39mstate[33m.[39misLoading) {
+    [90m108| [39m      [35mthrow[39m [35mnew[39m [33mError[39m([32m"still loading"[39m)[33m;[39m
+    [90m   | [39m            [31m^[39m
+    [90m109| [39m    }
+    [90m110| [39m  })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/regressionTests.test.tsx[2m > [22mregression tests[2m > [22mdraw every type of shape
+[31m[1mError[22m: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched[39m
+
+Expected: [32m"35"[39m
+Received: [31m"2"[39m
+
+[36m [2m❯[22m checkpoint packages/excalidraw/tests/regressionTests.test.tsx:[2m45:47[22m[39m
+    [90m 43| [39m */[39m
+    [90m 44| [39m[35mconst[39m checkpoint [33m=[39m (name[33m:[39m string) [33m=>[39m {
+    [90m 45| [39m  [34mexpect[39m(renderStaticScene[33m.[39mmock[33m.[39mcalls[33m.[39mlength)[33m.[39m[34mtoMatchSnapshot[39m(
+    [90m   | [39m                                              [31m^[39m
+    [90m 46| [39m    [32m`[[39m[36m${[39mname[36m}[39m[32m] number of renders`[39m[33m,[39m
+    [90m 47| [39m  )[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/regressionTests.test.tsx:[2m73:3[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/bounds.test.ts[2m > [22mgetArrowheadPoints()[2m > [22mlets triangle arrowheads cover a short last segment
+[31m[1mAssertionError[22m: expected 6.8809551932036435 to be greater than 7[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/bounds.test.ts:[2m272:34[22m[39m
+    [90m270| [39m
+    [90m271| [39m    [90m// the last segment points down[39m
+    [90m272| [39m    [34mexpect[39m(tipY [33m-[39m (y1 [33m+[39m y2) [33m/[39m [34m2[39m)[33m.[39m[34mtoBeGreaterThan[39m(lastSegmentLength)[33m;[39m
+    [90m   | [39m                                 [31m^[39m
+    [90m273| [39m  })[33m;[39m
+    [90m274| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/bounds.test.ts[2m > [22mgetArrowheadPoints()[2m > [22mgrows arrow arrowheads on a short last segment clear of the previous one
+[31m[1mAssertionError[22m: expected 3.9145519710572305 to be greater than 5.25[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/bounds.test.ts:[2m278:34[22m[39m
+    [90m276| [39m    [35mconst[39m [[33m,[39m tipY[33m,[39m x1[33m,[39m y1[33m,[39m x2[33m,[39m y2] [33m=[39m [34mgetEndArrowheadPoints[39m([32m"arrow"[39m)[33m;[39m
+    [90m277| [39m
+    [90m278| [39m    expect(tipY - (y1 + y2) / 2).toBeGreaterThan(lastSegmentLength * 0…
+    [90m   | [39m                                 [31m^[39m
+    [90m279| [39m    [35mfor[39m ([35mconst[39m sideEnd [35mof[39m [[34mpointFrom[39m(x1[33m,[39m y1)[33m,[39m [34mpointFrom[39m(x2[33m,[39m y2)]) {
+    [90m280| [39m      [90m// stroke width[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/bounds.test.ts[2m > [22mgetArrowheadPoints()[2m > [22mfits cardinality markers to a short last segment, scaling their parts together
+[31m[1mAssertionError[22m: expected 1.5052101708715748 to be close to 1.126982031308532, received difference is 0.3782281395630429, but expected 0.005[39m
+[36m [2m❯[22m packages/excalidraw/tests/element/bounds.test.ts:[2m318:41[22m[39m
+    [90m316| [39m    [34mexpect[39m(crowsFootLength)[33m.[39m[34mtoBeLessThanOrEqual[39m(lastSegmentLength)[33m;[39m
+    [90m317| [39m    [90m// same proportions as at full size[39m
+    [90m318| [39m    [34mexpect[39m(barLength [33m/[39m crowsFootLength)[33m.[39m[34mtoBeCloseTo[39m(
+    [90m   | [39m                                        [31m^[39m
+    [90m319| [39m      ([34m2[39m [33m*[39m
+    [90m320| [39m        [34mgetArrowheadSize[39m([32m"cardinality_one"[39m) [33m*[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/37]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/zindex.test.tsx[2m > [22mz-index manipulation[2m > [22mbring forward
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/zindex.test.tsx[2m > [22mz-index manipulation[2m > [22mduplicating elements should retain zindex integrity
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/37]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m            [22m [1m[33m4 obsolete[39m[22m
+[2m            [22m [90m↳[39m [2mpackages/excalidraw/tests/[22m[1mregressionTests[22m[2m.test.tsx[22m
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] appState 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] number of elements 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] redo stack 1
+[2m            [22m   [90m·[39m regression tests > draw every type of shape > [end of test] undo stack 1
+
+[2m Test Files [22m [1m[31m32 failed[39m[22m[2m | [22m[1m[32m129 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m36 failed[39m[22m[2m | [22m[1m[32m2934 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:36:32
+[2m   Duration [22m 239.18s[2m (transform 40.42s, setup 142.52s, collect 937.62s, tests 2083.38s, environment 194.70s, prepare 42.43s)[22m
+
+[ELIFECYCLE] Command failed with exit code 1.

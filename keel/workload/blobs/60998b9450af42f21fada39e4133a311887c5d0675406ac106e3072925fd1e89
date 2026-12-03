@@ -1,0 +1,55 @@
+      ...zIndexActions,
+      CONTEXT_MENU_SEPARATOR,
+      actionFlipHorizontal,
+      actionFlipVertical,
+      CONTEXT_MENU_SEPARATOR,
+      actionToggleLinearEditor,
+      CONTEXT_MENU_SEPARATOR,
+      actionLink,
+      actionCopyElementLink,
+      CONTEXT_MENU_SEPARATOR,
+      actionDuplicateSelection,
+7:import { useExcalidrawAppState, useExcalidrawElements } from "./App.context";
+31:export const CONTEXT_MENU_SEPARATOR = "separator";
+35:    const appState = useExcalidrawAppState();
+36:    const elements = useExcalidrawElements();
+38:    const filteredItems = items.reduce((acc: ContextMenuItem[], item) => {
+42:          !item.predicate ||
+43:          item.predicate(
+71:          {filteredItems.map((item, idx) => {
+74:                !filteredItems[idx - 1] ||
+75:                filteredItems[idx - 1] === CONTEXT_MENU_SEPARATOR
+79:              return <hr key={idx} className="context-menu-item-separator" />;
+99:              <li
+101:                data-testid={actionName}
+102:                onClick={() => {
+125:              </li>
+9:88:  name: "group",
+24:219:  name: "ungroup",
+202:  predicate: (elements, appState, _, app) => enableActionGroup(appState, app),
+203-  keyTest: (event) =>
+204-    !event.shiftKey && event[KEYS.CTRL_OR_CMD] && event.key === KEYS.G,
+205-  PanelComponent: ({ elements, appState, updateData, app }) => (
+206-    <IconButton
+207-      hidden={!enableActionGroup(appState, app)}
+208-      type="button"
+209-      icon={<GroupIcon theme={appState.theme} />}
+210-      onClick={() => updateData(null)}
+211-      title={`${t("labels.group")} — ${getShortcutKey("CtrlOrCmd+G")}`}
+212-      aria-label={t("labels.group")}
+213-      visible={isSomeElementSelected(getNonDeletedElements(elements), appState)}
+214-    ></IconButton>
+--
+311:  predicate: (elements, appState) => getSelectedGroupIds(appState).length > 0,
+312-
+313-  PanelComponent: ({ elements, appState, updateData }) => (
+314-    <IconButton
+315-      type="button"
+316-      hidden={getSelectedGroupIds(appState).length === 0}
+317-      icon={<UngroupIcon theme={appState.theme} />}
+318-      onClick={() => updateData(null)}
+319-      title={`${t("labels.ungroup")} — ${getShortcutKey("CtrlOrCmd+Shift+G")}`}
+320-      aria-label={t("labels.ungroup")}
+321-      visible={isSomeElementSelected(getNonDeletedElements(elements), appState)}
+322-    ></IconButton>
+323-  ),

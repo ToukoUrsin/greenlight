@@ -1,0 +1,101 @@
+        }
+
+        for (const id of cachedElementsRef.current.keys()) {
+          const element = app.scene.getElement(id);
+          if (element) {
+            cachedElementsRef.current.set(
+              id,
+              newElementWith(element, {}, true),
+            );
+          }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      },
+      [app],
+    );
+
+    const selectedFontFamily = useMemo(() => {
+      const getFontFamily = (
+        elementsArray: readonly ExcalidrawElement[],
+        elementsMap: ElementsMap,
+      ) =>
+        getFormValue(
+          elementsArray,
+          app,
+          (element) => {
+            if (isTextElement(element)) {
+              return element.fontFamily;
+            }
+            const boundTextElement = getBoundTextElement(element, elementsMap);
+            if (boundTextElement) {
+              return boundTextElement.fontFamily;
+            }
+            return null;
+          },
+          (element) =>
+            isTextElement(element) ||
+            getBoundTextElement(element, elementsMap) !== null,
+          (hasSelection) =>
+            hasSelection
+              ? null
+              : appState.currentItemFontFamily || DEFAULT_FONT_FAMILY,
+        );
+
+      if (batchedData.currentItemFontFamily) {
+        return batchedData.currentItemFontFamily;
+      }
+
+      // popup opened, use cached elements
+      if (
+        batchedData.openPopup === "fontFamily" &&
+        appState.openPopup === "fontFamily"
+      ) {
+        return getFontFamily(
+          Array.from(cachedElementsRef.current?.values() ?? []),
+          cachedElementsRef.current,
+        );
+      }
+
+      // popup closed, use all elements
+      if (!batchedData.openPopup && appState.openPopup !== "fontFamily") {
+        return getFontFamily(elements, app.scene.getNonDeletedElementsMap());
+      }
+
+      // popup props are not in sync, hence we are in the middle of an update, so keeping the previous value we've had
+      return prevSelectedFontFamilyRef.current;
+    }, [
+      batchedData.openPopup,
+      batchedData.currentItemFontFamily,
+      appState,
+      elements,
+      app,
+    ]);
+
+    useEffect(() => {
+      prevSelectedFontFamilyRef.current = selectedFontFamily;
+    }, [selectedFontFamily]);
+
+    useEffect(() => {
+      if (Object.keys(batchedData).length) {
+        let data = batchedData;
+        if (batchedData.resetAll || batchedData.currentItemFontFamily) {
+          isPreviewAppliedRef.current = false;
+        } else if (
+          batchedData.currentHoveredFontFamily &&
+          !isPreviewAppliedRef.current
+        ) {
+          // A preview starts here. What it's taken back to is the scene as
+          // it is now, not as it was when the picker opened - it may have
+          // been open for a while, with collaborators at work
+          isPreviewAppliedRef.current = true;
+          refreshCachedElements(null);
+          data = {
+            ...batchedData,
+            cachedElements: new Map(cachedElementsRef.current),
+          };
+        }
+        updateData(data);
+        // the async font load path re-runs this from within the action once it
+        // settles. Hover is passed explicitly - committed app state still
+        // holds the pre-action value here
+        batchedData.refreshCache?.(

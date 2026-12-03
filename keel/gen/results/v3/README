@@ -1,0 +1,6 @@
+v3 = coverage-per-test-file selection + one pytest run for the misses (gen/keelcore.py + gen/pytest_keel.py + gen/pyselect.py), on gen-dev (large).
+Base build once per base commit: bash gen/build_all.sh /home/user/gen/base  (build_base.py + couple.py; wall/CPU in build.json)
+Oracle (40 mutants, cold full run each): python3 gen/oracle.py /home/user/gen/base oracle.json
+Sessions (10 concurrent): python3 gen/sessions3.py /home/user/gen/base keel.json 0-9   (keeld from gen/deploy.sh must run; pytest_keel.py etc. in /home/user/gen)
+Baseline = run1 cold-a.json (gen-base1, sessions 0-4) + cold-b.json (gen-base2, sessions 5-9; that host ran pytest at ~50 s vs 22 s).
+Table: KEELF=keel.json WARMF=warm-build.json python3 gen/report.py gen/results/v3

@@ -1,0 +1,160 @@
+38:    "lint-staged": "12.3.7",
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+92:    "fix:code": "pnpm test:code --fix",
+93:    "fix:other": "pnpm prettier --write",
+94:    "fix": "pnpm fix:other && pnpm fix:code",
+-           role="img"
+-           stroke="currentColor"
+-           stroke-linecap="round"
+-           stroke-linejoin="round"
+-           viewBox="0 0 20 20"
+-         >
+-           <path
+-             d="m9.257 6.351.183.183H15.819c.34 0 .727.182 1.051.506.323.323.505.708.505 1.05v5.819c0 .316-.183.7-.52 1.035-.337.338-.723.522-1.037.522H4.182c-.352 0-.74-.181-1.058-.5-.318-.318-.499-.705-.499-1.057V5.182c0-.351.181-.736.5-1.054.32-.321.71-.503 1.057-.503H6.53l2.726 2.726Z"
+-             stroke-width="1.25"
+-           />
+-         </svg>
+-       </div>
+-       <div
+-         class="welcome-screen-menu-item__text"
+-       >
+-         Open
+-       </div>
+-       <div
+-         class="welcome-screen-menu-item__shortcut"
+-       >
+-         Ctrl+O
+-       </div>
+-     </button>
+-     <button
+-       class="welcome-screen-menu-item "
+-       type="button"
+-     >
+-       <div
+-         class="welcome-screen-menu-item__icon"
+-       >
+-         <svg
+-           aria-hidden="true"
+-           class=""
+-           fill="none"
+-           focusable="false"
+-           role="img"
+-           stroke="currentColor"
+-           stroke-linecap="round"
+-           stroke-linejoin="round"
+-           stroke-width="2"
+-           viewBox="0 0 24 24"
+-         >
+-           <g
+-             stroke-width="1.5"
+-           >
+-             <path
+-               d="M0 0h24v24H0z"
+-               fill="none"
+-               stroke="none"
+-             />
+-             <circle
+-               cx="12"
+-               cy="12"
+-               r="9"
+-             />
+-             <line
+-               x1="12"
+-               x2="12"
+-               y1="17"
+-               y2="17.01"
+-             />
+-             <path
+-               d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"
+-             />
+-           </g>
+-         </svg>
+-       </div>
+-       <div
+-         class="welcome-screen-menu-item__text"
+-       >
+-         Help
+-       </div>
+-       <div
+-         class="welcome-screen-menu-item__shortcut"
+-       >
+-         ?
+-       </div>
+-     </button>
+-   </div>
+- </div>
++ null
+
+ ❯ excalidraw-app/tests/MobileMenu.test.tsx:35:62
+     33|
+     34|   it("should initialize with welcome screen and hide once user interac…
+     35|     expect(document.querySelector(".welcome-screen-center")).toMatchSn…
+       |                                                              ^
+     36|     UI.clickTool("rectangle");
+     37|     expect(document.querySelector(".welcome-screen-center")).toBeNull(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > hover affordance > highlights a free arrow endpoint while the text tool is active
+ FAIL  packages/excalidraw/tests/bucketFill.test.tsx > bucket fill tool > uses the paint droplet as the bucket fill cursor hotspot
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns two objects correctly to the top
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+ FAIL  packages/excalidraw/tests/scrollConstraints.test.tsx > setViewport lock (integration) > installs a scroll lock and prevents keyboard panning out of the box
+ FAIL  packages/excalidraw/tests/stickyNotes.test.tsx > sticky notes > keeps arrows bound to a note attached while typing grows it
+Error: still loading
+ ❯ packages/excalidraw/tests/test-utils.ts:108:13
+    106|     // (later we may switch this with proper event listener)
+    107|     if (window.h.state.isLoading) {
+    108|       throw new Error("still loading");
+       |             ^
+    109|     }
+    110|   });
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules<ROOT>/node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules<ROOT>/node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > singleplayer undo/redo > should support element creation, deletion and appstate element selection change
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > singleplayer undo/redo > should support linear element creation and points manipulation through the editor
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > draw every type of shape
+Error: Snapshot `regression tests > draw every type of shape > [end of test] number of renders 1` mismatched
+
+Expected: "35"
+Received: "2"
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:45:47
+     43|  */
+     44| const checkpoint = (name: string) => {
+     45|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     46|     `[${name}] number of renders`,
+     47|   );
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+  Snapshots  2 failed
+             4 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > draw every type of shape > [end of test] appState 1
+               · regression tests > draw every type of shape > [end of test] number of elements 1
+               · regression tests > draw every type of shape > [end of test] redo stack 1
+               · regression tests > draw every type of shape > [end of test] undo stack 1
+
+ Test Files  9 failed | 152 passed (161)
+      Tests  10 failed | 2960 passed | 47 skipped | 1 todo (3018)

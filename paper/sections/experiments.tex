@@ -1,0 +1,23 @@
+\section{Experiments so far}\label{sec:exp}
+All runs below were made on 3 December 2026 by the ads-train, ltx-train and wan-train lanes of the project on rented NVIDIA B200, H200, A100 and RTX PRO 6000 machines; the outcome fine-tunes of rounds 1 and 2 ran on the five Verda machines of Table~\ref{tab:verda}. We report every result we could check against the lanes' own files, including those that show nothing.
+
+\subsection{Round 0: a judge-selected adapter (stand-in signal)}
+Before outcome data existed, the project fine-tuned LTX-2.3 on 26 clips selected by a blind vision-language judge from generated candidates for real businesses' product photos (1,000 steps, 47.1 minutes on one H200). On 24 held-out inputs the same judge scored the adapter 5.46 against 5.51 for the base and 5.53 for an adapter trained on randomly chosen clips; the difference from base, $-0.06$ with standard error 0.17, is inside the judge's repeat noise of 0.28 (7 better, 10 the same, 7 worse). A second judge-selected round (400 steps) scored 5.37 against 5.42 for the base and 5.65 for its random control, on 20 inputs. Product fidelity fell from 5.58 to 5.08; motion rose from 5.79 to 6.13. A Wan~2.2 image-to-video adapter trained the same way (15 clips, 200 steps, 35.4 minutes on one A100) was checked at 720p on 10 real business photos: 4 worse, 6 the same, none clearly better; it added pours and tools that the prompts did not ask for. Neither is served. This is the result that moved the project to outcome labels.
+
+\subsection{Round 1: performer and non-performer adapters}
+On the round-1 set (507 usable clips: 417 performers, 90 non-performers, 160 brands, 21 with both) the lane trained adapter P on 70 performer clips and adapter N on 70 non-performer clips (LTX-2.3 22B dev, rank 32, 600 steps, about 15 minutes and USD 2.8 each on one B200; training loss 0.242 to 0.213 and 0.252 to 0.218, first and last 50 steps). Adapters C (outcome-tagged captions, 140 clips), R (random labels, 70) and a wider P (160 performers) were trained on a four-GPU machine. Figure~\ref{fig:loss} gives the training loss of the P, N and random-label runs.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.7\linewidth]{\adsfig/loss.pdf}
+\caption{Round 1 training loss (LTX-2.3 22B, LoRA rank 32), mean of the last 50 steps. Performer, non-performer and random-label runs are indistinguishable.}
+\label{fig:loss}
+\end{figure}
+
+\paragraph{Gate result for P.} On 24 held-out product shots with fixed seeds, the outcome critic's probability of ``performer'' was 0.514 for the base and 0.514 for P (difference 0.000, standard error 0.002; 13 shots up, 11 down); fidelity changed by $+0.003$ (s.e.\ 0.005) and motion by $+0.003$ (s.e.\ 0.005). The gate (rule fixed in advance: critic up by more than two standard errors, fidelity not down by more than 0.02, motion above 70\% of base, gain above the random-label control) does not pass it. For scale: on real clips the same critic separates performers from non-performers by only $0.542$ against $0.520$ in mean score.
+
+\paragraph{Difference adapters.} The lane merged $D=P-aN$ for $a\in\{0.5,1\}$ and the extrapolations $2P-N$ and $3P-2N$ (rank 64). The mean cosine between the P and N updates over 384 adapted layers is $0.012$ (norms 7.39 and 6.89): the two adapters moved in nearly orthogonal weight directions, so in weight space the subtraction removes nothing the two have in common (see the caveat in Section~\ref{sec:method}). \inputor{results/round1_d.tex}
+
+\paragraph{A second model.} On the fourth GPU of the same machine the lane trained Wan~2.2 image-to-video adapters on the same labels: a performer adapter (70 clips, 300 steps, 37.5 minutes, USD 1.90), a non-performer adapter and their difference. Side by side on 7 unseen photos with three camera moves each, at strength 1 nothing breaks and little changes; at strength 2 printed labels start to break. There is no measured gain and it is not proposed for serving.
+
+\subsection{Round 2: training the contrast}
+On the round-2 set (Table~\ref{tab:data}; 240 performer and 240 non-performer clips for the two-set methods, all 1,044 usable training clips for NFT and KTO) the lane ran: (a) a shared start, where $P_s$ and $N_s$ continue from one adapter $S$ and the candidate is $S+b(P_s-N_s)$; (b) the contrastive slider of Eq.~\eqref{eq:nft} with $\beta=1$ and binary labels; (c) offline DiffusionNFT with soft within-brand labels and a shuffled-label control; (d) Diffusion-DPO on performer/non-performer pairs against the frozen base; (e) Diffusion-KTO; (f) an outcome tag in the caption on 480 clips. Each was judged on the product-path gate, a text-only gate and the held-out implicit-preference test of Section~\ref{sec:eval}. \inputor{results/round2.tex}

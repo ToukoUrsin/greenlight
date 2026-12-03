@@ -1,0 +1,68 @@
+          pointerCoords.y,
+          event[KEYS.CTRL_OR_CMD] ? null : this.getEffectiveGridSize(),
+        );
+
+        let index =
+          this.state.selectedLinearElement.initialState.segmentMidpoint.index;
+        if (index < 0) {
+          const nextCoords = LinearElementEditor.getSegmentMidpointHitCoords(
+            {
+              ...this.state.selectedLinearElement,
+              segmentMidPointHoveredCoords: null,
+            },
+            { x: gridX, y: gridY },
+            this.state,
+            this.scene.getNonDeletedElementsMap(),
+          );
+          index = nextCoords
+            ? LinearElementEditor.getSegmentMidPointIndex(
+                this.state.selectedLinearElement,
+                this.state,
+                nextCoords,
+                this.scene.getNonDeletedElementsMap(),
+              )
+            : -1;
+        }
+
+        const ret = LinearElementEditor.moveFixedSegment(
+          this.state.selectedLinearElement,
+          index,
+          gridX,
+          gridY,
+          this.scene,
+        );
+
+        this.setState({
+          selectedLinearElement: {
+            ...this.state.selectedLinearElement,
+            isDragging: true,
+            segmentMidPointHoveredCoords: ret.segmentMidPointHoveredCoords,
+            initialState: ret.initialState,
+          },
+----
+packages/excalidraw/components/App.text.ts:446:          segmentMidPointHoveredCoords: null,
+packages/excalidraw/components/App.tsx:6228:        const hitCoords = LinearElementEditor.getSegmentMidpointHitCoords(
+packages/excalidraw/components/App.tsx:6251:          const nextCoords = LinearElementEditor.getSegmentMidpointHitCoords(
+packages/excalidraw/components/App.tsx:6254:              segmentMidPointHoveredCoords: null,
+packages/excalidraw/components/App.tsx:6280:              segmentMidPointHoveredCoords: nextCoords,
+packages/excalidraw/components/App.tsx:7399:      const segmentMidPointHoveredCoords = isHoveringAPointHandle
+packages/excalidraw/components/App.tsx:7401:        : LinearElementEditor.getSegmentMidpointHitCoords(
+packages/excalidraw/components/App.tsx:7408:      if (isHoveringAPointHandle || segmentMidPointHoveredCoords) {
+packages/excalidraw/components/App.tsx:7448:          this.state.selectedLinearElement.segmentMidPointHoveredCoords,
+packages/excalidraw/components/App.tsx:7449:          segmentMidPointHoveredCoords,
+packages/excalidraw/components/App.tsx:7455:            segmentMidPointHoveredCoords,
+packages/excalidraw/components/App.tsx:9007:          const nextCoords = LinearElementEditor.getSegmentMidpointHitCoords(
+packages/excalidraw/components/App.tsx:9010:              segmentMidPointHoveredCoords: null,
+packages/excalidraw/components/App.tsx:9026:        const ret = LinearElementEditor.moveFixedSegment(
+packages/excalidraw/components/App.tsx:9038:            segmentMidPointHoveredCoords: ret.segmentMidPointHoveredCoords,
+packages/excalidraw/components/App.tsx:9167:                  segmentMidPointHoveredCoords: null,
+packages/element/src/linearElementEditor.ts:208:  public readonly segmentMidPointHoveredCoords: GlobalPoint | null;
+packages/element/src/linearElementEditor.ts:257:    this.segmentMidPointHoveredCoords = null;
+packages/element/src/linearElementEditor.ts:757:      segmentMidPointHoveredCoords: newSelectedMidPointHoveredCoords,
+packages/element/src/linearElementEditor.ts:829:      segmentMidPointHoveredCoords: null,
+packages/element/src/linearElementEditor.ts:913:  static getSegmentMidpointHitCoords = (
+packages/element/src/linearElementEditor.ts:950:      linearElementEditor.segmentMidPointHoveredCoords;
+packages/element/src/linearElementEditor.ts:1134:    const segmentMidpoint = LinearElementEditor.getSegmentMidpointHitCoords(
+packages/element/src/linearElementEditor.ts:2370:  static moveFixedSegment(
+packages/element/src/linearElementEditor.ts:2378:    "segmentMidPointHoveredCoords" | "initialState"
+packages/element/src/linearElementEditor.ts:2440:        segmentMidPointHoveredCoords: point,

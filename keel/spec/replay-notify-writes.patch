@@ -1,0 +1,43 @@
+--- race/replay/replay.py
++++ race/replay/replay.py
+@@ -120,6 +120,16 @@
+ 
+     for sha in delta.values():
+         ensure(sha)
++
++    def notify(event):
++        if not a.notify_writes:
++            return
++        try:
++            http("POST", a.url + "/write", {"session": sname, "delta": dict(delta), "event": event}, timeout=10)
++        except Exception:
++            pass
++
++    notify("start")
+     t_sess = time.time()
+     out.write({"kind": "session_start", "side": a.side, "run": a.run_id, "session": sname, "trace": os.path.basename(path),
+                "mutant": mut, "t": t_sess})
+@@ -135,6 +145,7 @@
+                 continue
+             ensure(e.get("sha"))
+             delta[e["path"]] = e.get("sha")
++            notify("write")
+         elif k == "exec":
+             idx += 1
+             if e.get("background") or e.get("interrupted"):
+@@ -206,6 +217,7 @@
+                     if sha is not None:
+                         ensure(sha)
+                     delta[pth] = sha
++                notify("fs")
+             n_exec += 1
+             out.write(row)
+             if a.max_calls and n_exec >= a.max_calls:
+@@ -225,6 +237,7 @@
+     ap.add_argument("--run-id", default=time.strftime("%Y%m%dT%H%M%S"))
+     ap.add_argument("--think-scale", type=float, default=0.0)
+     ap.add_argument("--timeout", type=int, default=1200)
++    ap.add_argument("--notify-writes", action="store_true", help="POST /write {session, delta} when the workspace changes (keel-spec)")
+     ap.add_argument("--max-calls", type=int, default=0, help="per session, 0 = all")
+     ap.add_argument("--keep-mismatch", default="")
+     ap.add_argument("--session-prefix", default="")

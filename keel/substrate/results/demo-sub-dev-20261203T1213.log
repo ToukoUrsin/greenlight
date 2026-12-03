@@ -1,0 +1,42 @@
+== 0. celld on bx_bb6r92te
+celld already up
+42
+   [fresh clone: 141 ms total = restore 3.469 ms + command 125.134 ms | exit 0 | 12.5 MB written | memory backing thp]
+   (first clone, as seen from here through boat exec: 318 ms)
+
+== (a) the platform way: boat fork of one sandbox, until a command has run in the fork
+   skipped (DEMO_FORK=0). Recorded: 4.5-10.7 s per fork (substrate/results/fork-*.json)
+
+== (b) 1000 isolated microVM clones on one sandbox, each starts a real process: node -e 'console.log(i*i, pid, ...)' with its own i
+   100 clones done, 3.8 s
+   200 clones done, 7.4 s
+   300 clones done, 10.8 s
+   400 clones done, 14.2 s
+   500 clones done, 17.8 s
+   600 clones done, 21.5 s
+   700 clones done, 25.1 s
+   800 clones done, 28.4 s
+   900 clones done, 31.7 s
+  1000 clones done, 35.0 s
+   1000 clones, 1000 correct outputs, 35.0 s wall = 29 clones/s (32 at a time)
+   per clone: p50 475 ms end to end with 32 running at once (the command itself 415 ms), 118.0 MB of RAM written
+   peak extra RAM for all running clones: 0.43 GB; template memory backing used: {'hugetlb': 523, 'thp': 477}
+
+== (b2) 1000 clones of a VM in which node was ALREADY RUNNING at snapshot time; each clone evaluates its own input (same JS)
+   100 clones done, 1.4 s
+   200 clones done, 2.8 s
+   300 clones done, 4.0 s
+   400 clones done, 5.2 s
+   500 clones done, 6.6 s
+   600 clones done, 7.9 s
+   700 clones done, 9.2 s
+   800 clones done, 10.5 s
+   900 clones done, 11.9 s
+  1000 clones done, 13.3 s
+   1000 clones, 1000 correct outputs, 13.3 s wall = 75 clones/s (32 at a time)
+   per clone: p50 410 ms end to end with 32 running at once (the command itself 297 ms), 2.6 MB of RAM written
+   peak extra RAM for all running clones: 0.36 GB; template memory backing used: {'hugetlb': 384, 'thp': 616}
+
+== (c) type a command: it runs in a fresh microVM clone that is thrown away afterwards (empty line quits)
+325 42
+   [fresh clone: 127 ms total = restore 3.458 ms + command 113.007 ms | exit 0 | 12.5 MB written | memory backing thp]

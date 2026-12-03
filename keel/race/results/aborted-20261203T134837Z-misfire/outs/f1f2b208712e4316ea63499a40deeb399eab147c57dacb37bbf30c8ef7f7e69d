@@ -1,0 +1,70 @@
+6071:  hitElement(
+6072-    x: number,
+6073-    y: number,
+6074-    element: NonDeletedExcalidrawElement,
+6075-    considerBoundingBox = true,
+6076-  ) {
+6077-    // if the element is selected, then hit test is done against its bounding box
+6078-    if (
+6079-      considerBoundingBox &&
+6080-      this.state.selectedElementIds[element.id] &&
+6081-      hasBoundingBox([element], this.state, this.editorInterface)
+6082-    ) {
+6083-      // if hitting the bounding box, return early
+6084-      // but if not, we should check for other cases as well (e.g. frame name)
+6085-      if (
+6086-        hitElementBoundingBox(
+6087-          pointFrom(x, y),
+6088-          element,
+6089-          this.scene.getNonDeletedElementsMap(),
+6090-          this.getElementHitThreshold(element),
+6091-        )
+6092-      ) {
+6093-        return true;
+6094-      }
+6095-    }
+6096-
+6097-    // take bound text element into consideration for hit collision as well
+6098-    const hitBoundTextOfElement = hitElementBoundText(
+6099-      pointFrom(x, y),
+6100-      element,
+6101-      this.scene.getNonDeletedElementsMap(),
+6102-    );
+6103-    if (hitBoundTextOfElement) {
+6104-      return true;
+6105-    }
+6106-
+6107-    return hitElementItself({
+6108-      point: pointFrom(x, y),
+6109-      element,
+6110-      threshold: this.getElementHitThreshold(element),
+6111-      elementsMap: this.scene.getNonDeletedElementsMap(),
+--
+7226:      hitElement = null;
+7227-    } else {
+7228:      hitElement = hitElementMightBeLocked;
+7229-    }
+7230-
+7231-    if (
+7232-      !this.handleIframeLikeElementHover({
+7233-        hitElement,
+7234-        scenePointer,
+7235-        moveEvent: event,
+7236-      })
+7237-    ) {
+7238-      this.hitLinkElement = this.getElementLinkAtPosition(
+7239-        scenePointer,
+7240-        hitElementMightBeLocked,
+7241-      );
+7242-    }
+7243-
+7244-    if (!this.applyElementLinkHoverAffordance()) {
+7245-      if (isLaserTool) {
+7246-        return;
+7247-      }
+7248-      if (
+7249-        hitElement &&
+7250-        (hitElement.link || isEmbeddableElement(hitElement)) &&
+7251-        this.state.selectedElementIds[hitElement.id] &&
+7252-        !this.state.contextMenu &&
+7253-        !this.state.showHyperlinkPopup

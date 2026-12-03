@@ -1,0 +1,40 @@
+    const parsed = parseProviderFontFamily(fontFamily);
+    const icon = parsed ? icons?.[parsed.providerId]?.icon : undefined;
+    if (icon) {
+      return icon;
+    }
+  }
+
+  switch (fontFamily) {
+    case FONT_FAMILY.Excalifont:
+    case FONT_FAMILY.Virgil:
+      return FreedrawIcon;
+    case FONT_FAMILY.Nunito:
+    case FONT_FAMILY.Helvetica:
+      return FontFamilyNormalIcon;
+    case FONT_FAMILY["Lilita One"]:
+      return FontFamilyHeadingIcon;
+    case FONT_FAMILY["Comic Shanns"]:
+    case FONT_FAMILY.Cascadia:
+      return FontFamilyCodeIcon;
+    default:
+      return FontFamilyNormalIcon;
+  }
+};
+
+/** `{ id, label }` for both forms a provider may give - see `ProvidedFont` */
+export const toProvidedFont = (font: ProvidedFont) =>
+  typeof font === "string" ? { id: font, label: font } : font;
+
+/** whether a provider's (host-supplied) entry is usable at all */
+const isProvidedFont = (font: unknown): font is ProvidedFont =>
+  (typeof font === "string" && !!font) ||
+  (typeof font === "object" &&
+    font !== null &&
+    typeof (font as { id?: unknown }).id !== "string" &&
+    !!(font as { id: string }).id &&
+    typeof (font as { label?: unknown }).label === "string");
+
+/** the provider's entries as `{ id, label }`, dropping malformed ones */
+export const getProvidedFonts = (fonts: readonly unknown[]) =>
+  fonts.filter(isProvidedFont).map(toProvidedFont);

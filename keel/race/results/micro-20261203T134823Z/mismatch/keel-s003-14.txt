@@ -1,0 +1,51 @@
+                }
+              >
+                <StatsRows>
+                  {singleElement && (
+                    <>
+57:  const selectedElements = props.app.scene.getSelectedElements({
+68:      selectedElements={selectedElements}
+123:    selectedElements,
+129:    selectedElements: readonly NonDeletedExcalidrawElement[];
+139:      selectedElements.length === 1 ? selectedElements[0] : null;
+142:      selectedElements.length > 1 ? selectedElements : null;
+181:      return getAtomicUnits(selectedElements, appState);
+182:    }, [selectedElements, appState]);
+185:      return frameAndChildrenSelectedTogether(selectedElements);
+186:    }, [selectedElements]);
+248:          {!_frameAndChildrenSelectedTogether && selectedElements.length > 0 && (
+370:                        <div>{selectedElements.length}</div>
+443:      prev.selectedElements !== next.selectedElements &&
+61-  const gridModeEnabled = isGridModeEnabled(props.app);
+62-
+63-  return (
+64:    <StatsInner
+65-      {...props}
+66-      appState={appState}
+67-      sceneNonce={sceneNonce}
+68-      selectedElements={selectedElements}
+69-      gridModeEnabled={gridModeEnabled}
+70-    />
+71-  );
+72-};
+73-
+74-const StatsRow = ({
+75-  children,
+76-  columns = 1,
+--
+115-Stats.StatsRow = StatsRow;
+116-Stats.StatsRows = StatsRows;
+117-
+118:export const StatsInner = memo(
+119-  ({
+120-    app,
+121-    onClose,
+122-    renderCustomStats,
+123-    selectedElements,
+124-    appState,
+125-    sceneNonce,
+126-    gridModeEnabled,
+127-  }: StatsProps & {
+128-    sceneNonce: number;
+129-    selectedElements: readonly NonDeletedExcalidrawElement[];
+130-    appState: AppState;

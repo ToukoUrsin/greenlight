@@ -1,0 +1,46 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv3.0.6 [39m[90m/home/user/excalidraw[39m
+
+ [31m❯[39m packages/excalidraw/tests/bucketFill.test.tsx [2m([22m[2m31 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 2168[2mms[22m[39m
+   [32m✓[39m bucket fill tool[2m > [22muses the paint droplet as the bucket fill cursor hotspot
+   [32m✓[39m bucket fill tool[2m > [22mcolorizes the cursor with the effective fill color and keeps it updated
+   [32m✓[39m bucket fill tool[2m > [22mdoes not rebuild or reapply an unchanged bucket fill cursor
+   [32m✓[39m bucket fill tool[2m > [22mcycles the non-white top picks on repeated B presses
+   [32m✓[39m bucket fill tool[2m > [22mtemporarily activates the background eye dropper while Alt is held
+[31m   [31m×[31m bucket fill tool[2m > [22mclears the bucket fill cursor immediately when Escape exits the tool[90m 63[2mms[22m[31m[39m
+[31m     → expected 'bucketfill' to be 'selection' // Object.is equality[39m
+   [32m✓[39m bucket fill tool[2m > [22mcreates a unselected line polygon with the current background color
+   [32m✓[39m bucket fill tool[2m > [22mfires the public onPointerDown/onPointerUp callbacks
+   [32m✓[39m bucket fill tool[2m > [22mrecovers from a lost pointer-up via the shared cleanup
+   [32m✓[39m bucket fill tool[2m > [22mdragging with the bucket tool neither selects nor creates extras
+   [32m✓[39m bucket fill tool[2m > [22mre-clicking a filled region does not stack a duplicate fill
+[31m   [31m×[31m bucket fill tool[2m > [22mre-clicking with a changed color restyles the existing fill[90m 76[2mms[22m[31m[39m
+[31m     → expected '#ffc9c9' to be '#ffec99' // Object.is equality[39m
+   [32m✓[39m bucket fill tool[2m > [22mrestyles an orphaned fill even when no region can be derived
+   [32m✓[39m bucket fill tool[2m > [22mclicking a since-subdivided part of a filled region creates a new fill
+   [32m✓[39m bucket fill tool[2m > [22mcan fill multiple regions in a row without re-selecting the tool
+   [32m✓[39m bucket fill tool[2m > [22mshows fill color, fill style and opacity in the panel when the tool is active
+   [32m✓[39m bucket fill tool[2m > [22muses the current fill style and opacity for created fills
+   [32m✓[39m bucket fill tool[2m > [22mselects the tool with the b shortcut
+   [32m✓[39m bucket fill tool[2m > [22mopens the background color popup with the g shortcut
+   [32m✓[39m bucket fill tool[2m > [22mswallows the hidden transparent entry's hotkey (q) inside the picker
+   [32m✓[39m bucket fill tool[2m > [22mshift+f opens the font popup instead of switching to bucket fill
+   [32m✓[39m bucket fill tool[2m > [22mfalls back to green when the shared background color is transparent
+   [32m✓[39m bucket fill tool[2m > [22minserts the overlap fill below the lowest participating shape
+   [32m✓[39m bucket fill tool[2m > [22minserts the fill above a participant whose opaque background covers it
+   [32m✓[39m bucket fill tool[2m > [22mdoes nothing when clicking empty canvas
+   [32m✓[39m bucket fill tool[2m > [22mdoes not fill on right-click or middle-click
+   [32m✓[39m bucket fill tool[2m > [22ma normal touch tap fills once, on release
+   [32m✓[39m bucket fill tool[2m > [22ma second touch pointer aborts the fill (pinch/pan intent)
+   [32m✓[39m bucket fill tool[2m > [22mpointercancel aborts the fill
+   [32m✓[39m bucket fill tool[2m > [22mdoes not fill in view mode
+[31m   [31m×[31m bucket fill tool[2m > [22mundo removes the generated fill in one step[90m 58[2mms[22m[31m[39m
+[31m     → expected { id: 'id130', type: 'line', …(32) } to be undefined[39m
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m28 passed[39m[22m[90m (31)[39m
+[2m     Errors [22m [1m[31m3 errors[39m[22m
+[2m   Start at [22m 11:55:54
+[2m   Duration [22m 6.66s[2m (transform 2.78s, setup 181ms, collect 3.92s, tests 2.17s, environment 175ms, prepare 55ms)[22m
+
+JSON report written to /home/user/rwt/oracle/runs/m531_packages_excalidraw_tests_bucketFill_test_tsx.stock.json

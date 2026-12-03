@@ -1,0 +1,140 @@
+// a label point on a stretch placing trimmed off its arrow projects onto the
+// arrow's end, centering the label on its endpoint (or arrowhead): keep it as
+// close to there as it can be while clear of them
+const clampLabelPositionOffEnds = (
+  arrow: ExcalidrawArrowElement,
+  label: ExcalidrawTextElement,
+  labelPosition: number,
+  elementsMap: ElementsMap,
+) => {
+  // on the arrow as placed: keep it where it was put, as on unplaced arrows
+  if (labelPosition > PRECISION && labelPosition < 1 - PRECISION) {
+    return labelPosition;
+  }
+  const length = LinearElementEditor.getPathLength(arrow, elementsMap);
+  // how far the label's center has to stay from the end leaving `from` for
+  // `to`: half the label along the arrow there, past its arrowhead
+  const margin = (
+    from: LocalPoint,
+    to: LocalPoint,
+    arrowhead: Arrowhead | null,
+  ) => {
+    const [dx, dy] = vectorNormalize(vectorFromPoint(to, from));
+    return (
+      (Math.abs(dx) * label.width + Math.abs(dy) * label.height) / 2 +
+      (arrowhead ? getArrowheadSize(arrowhead) : 0)
+    );
+  };
+  const { points } = arrow;
+  const min = margin(points[0], points[1], arrow.startArrowhead) / length;
+  const max =
+    1 -
+    margin(
+      points[points.length - 1],
+      points[points.length - 2],
+      arrow.endArrowhead,
+    ) /
+      length;
+
+  // too short to clear both ends: as close to both as it can be
+  return min < max ? clamp(labelPosition, min, max) : 0.5;
+};
+
+export const convertToExcalidrawElements = (
+  elementsSkeleton: ExcalidrawElementSkeleton[] | null,
+  opts?: { regenerateIds?: boolean; renderEnvironment?: RenderEnvironment },
+) => {
+----
+    }
+  }
+
+  const elementsMap = elementStore.getElementsMap();
+  // we don't have a real scene, so we just use a temp scene to query and mutate
+  // elements (a snapshot of the store: resynced below once the store is complete)
+  const scene = new Scene(elementsMap);
+  // where on the arrows as given their labels' `labelPosition` puts them
+  const labelPoints = new Map<ExcalidrawTextElement["id"], GlobalPoint>();
+  // arrow labels yet to be measured, along their arrows
+  const unmeasuredArrowLabels = new Map<
+    ExcalidrawTextElement["id"],
+    [ExcalidrawArrowElement, ExcalidrawTextElement]
+  >();
+
+  // Add labels and arrow bindings
+  for (const [id, element] of elementsWithIds) {
+    const excalidrawElement = elementStore.getElement(id)!;
+
+    switch (element.type) {
+      case "rectangle":
+      case "ellipse":
+      case "diamond":
+      case "stickynote":
+      case "arrow": {
+        if (element.label?.text) {
+          // for a sticky note this runs the sticky fit (via
+          // `redrawTextBoundingBox`): the label's font size becomes its ceiling
+          let [container, text] = bindTextToContainer(
+            excalidrawElement,
+            element?.label,
+            scene,
+            opts?.renderEnvironment,
+          );
+          elementStore.add(container);
+          elementStore.add(text);
+          if (isArrowElement(container)) {
+            unmeasuredArrowLabels.set(text.id, [container, text]);
+          }
+
+          // given or default alike: omitting it is the same as giving 0.5
+          if (isArrowElement(container) && text.labelPosition != null) {
+            const labelPoint = LinearElementEditor.getPointAtPathParameter(
+              container,
+              text.labelPosition,
+              elementsMap,
+            );
+            if (labelPoint) {
+              labelPoints.set(text.id, labelPoint);
+            }
+          }
+
+          if (isArrowElement(container)) {
+            const originalStart =
+              element.type === "arrow" ? element?.start : undefined;
+            const originalEnd =
+----
+      scene,
+      placedElementsMap,
+      opts?.renderEnvironment,
+      false,
+    );
+
+    const label = getBoundTextElement(arrow, placedElementsMap);
+    if (!label) {
+      continue;
+    }
+    unmeasuredArrowLabels.delete(label.id);
+    // placing an arrow shortens its path, so its label's `labelPosition` would
+    // no longer put it where it was placed (e.g. by a layout engine)
+    const labelPoint = labelPoints.get(label.id);
+    if (labelPoint) {
+      const labelPosition = LinearElementEditor.getPathParameterAtPoint(
+        arrow,
+        labelPoint,
+        placedElementsMap,
+      );
+      if (labelPosition !== null) {
+        scene.mutateElement(label, {
+          labelPosition: clampLabelPositionOffEnds(
+            arrow,
+            label,
+            labelPosition,
+            placedElementsMap,
+          ),
+        });
+      }
+    }
+    // the editor derives arrow labels' x/y from their arrows as it renders
+    // them, but placing (and rewrapping) leaves them stale, and they're
+    // returned as data, so store them where they're rendered
+    scene.mutateElement(
+      label,

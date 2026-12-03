@@ -1,0 +1,31 @@
+492:  "editor:mount": { cardinality: "once", replay: "last" },
+493:  "editor:initialize": { cardinality: "once", replay: "last" },
+494:  "editor:unmount": { cardinality: "once", replay: "last" },
+660:  lastPointerUpEvent: React.PointerEvent<HTMLElement> | PointerEvent | null =
+706:  missingPointerEventCleanupEmitter = new Emitter<
+1511:      !this.lastPointerUpEvent ||
+1534:          clientX: this.lastPointerUpEvent.clientX,
+1535:          clientY: this.lastPointerUpEvent.clientY,
+1557:      this.lastPointerUpEvent.timeStamp - this.lastPointerDownEvent.timeStamp <=
+1566:          this.lastPointerUpEvent,
+2678:                            onPointerUp={this.handleCanvasPointerUp}
+6464:        this.lastPointerUpEvent!.clientX,
+6465:        this.lastPointerUpEvent!.clientY,
+6484:      this.lastPointerUpEvent!,
+6625:    this.lastPointerUpEvent = event;
+6801:  private handleCanvasPointerMove = (
+7727:              this.missingPointerEventCleanupEmitter.once(onPointerUp);
+7868:      // missing-pointer-up cleanup — runs for bucket clicks too. In view
+7906:    this.missingPointerEventCleanupEmitter.once((_event) =>
+7925:   * same cleanup a lost pointerup gets at the next press, only not left
+7926:   * lying in wait for it, where its replay would tangle with that press.
+7935:  private handleCanvasPointerUp = (
+7950:      this.lastPointerUpEvent,
+7953:    this.lastPointerUpEvent = event;
+8026:    this.missingPointerEventCleanupEmitter.trigger(event).clear();
+9452:          // not for a replay by the missing-pointerup cleanup (a
+9459:      // missing-pointer-up cleanup replays this handler with the pointer
+9684:      this.missingPointerEventCleanupEmitter.clear();
+10112:      const pointerEnd = this.lastPointerUpEvent || this.lastPointerMoveEvent;
+10249:        // A replay by the missing-pointerup cleanup — a second finger
+10250:        // landing, a pointercancel, the next press after a lost pointerup —

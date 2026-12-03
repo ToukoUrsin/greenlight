@@ -1,0 +1,35 @@
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/MermaidToExcalidraw.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/crossDocument.test.tsx (4 tests) <D>
+   ✓ constrainScrollState (pure) > returns scroll/zoom unchanged when there is no lock
+   ✓ constrainScrollState (pure) > leaves scroll free when only zoom is locked
+   ✓ constrainScrollState (pure) > leaves zoom free when only scroll is locked
+   ✓ constrainScrollState (pure) > scroll lock > clamps scroll so the viewport can't leave the box
+   ✓ constrainScrollState (pure) > scroll lock > leaves an in-bounds viewport untouched
+   ✓ constrainScrollState (pure) > scroll lock > centers the box when the viewport is larger than it
+   ✓ zoom lock (pure) > floors zoom-out at the locked zoom
+   ✓ zoom lock (pure) > always allows zooming in up to MAX_ZOOM
+   ✓ zoom lock (pure) > leaves an in-range zoom untouched
+   ✓ offsets (pure) > extends the scrollable area past each edge
+   ✓ offsets (pure) > keeps the offsets a fixed screen distance regardless of zoom
+   ✓ offsets (pure) > defaults to no extra room
+   ✓ offsets (pure) > stacks with the rubberband overscroll
+   ✓ rubberband overscroll (pure) > allows scroll overscroll up to `overscroll` screen pixels
+   ✓ rubberband overscroll (pure) > keeps the overscroll a fixed screen distance regardless of zoom
+   ✓ rubberband overscroll (pure) > hard-clamps when overscroll is 0 (default)
+   ✓ rubberband overscroll (pure) > gives ±overscroll around center when the box can't cover the viewport
+   ✓ animateToConstraints (rubberband snap-back) > starts an animation toward the box when overscrolled
+   ✓ animateToConstraints (rubberband snap-back) > is a no-op when already within the box
+   ✓ animateToConstraints (rubberband snap-back) > does not supersede an active viewport navigation
+   ✓ getViewportForZoomWithScrollConstraints > preserves the screen-space overscroll distance while zooming
+   ✓ setViewport lock (integration) > installs a scroll lock and prevents keyboard panning out of the box
+   ✓ setViewport lock (integration) > withholds user viewport input until an animated lock settles
+   ✓ setViewport lock (integration) > lets a newer animated lock supersede an older one
+   ✓ setViewport lock (integration) > clears both active and pending locks with setViewport(null)
+   ✓ setViewport lock (integration) > still lets user input cancel an unlocked viewport animation
+   ✓ setViewport lock (integration) > applies back-to-back lock updates in call order
+   ✓ setViewport lock (integration) > supports rect targets and defaults missing dimensions to the viewport
+   ✓ setViewport lock (integration) > filters deleted, non-scene, and nullable element targets
+   ✓ setViewport lock (integration) > keeps zoom-to-fit actions enabled while locked, fitting the locked box
+   ✓ setViewport lock (integration) > resets zoom to the locked minimum zoom when zoom is locked
+   ✓ setViewport lock (integration) > zoom-out cannot go below the locked minimum zoom

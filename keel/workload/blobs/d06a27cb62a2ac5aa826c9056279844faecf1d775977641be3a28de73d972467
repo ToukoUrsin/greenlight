@@ -1,0 +1,263 @@
+     1	import { randomInteger } from "@excalidraw/common";
+     2	
+     3	import {
+     4	  bindBindingElement,
+     5	  convertToShape,
+     6	  convertToShapeHandlePointerMoveFromPointerDown,
+     7	  getHoveredElementForBinding,
+     8	  isBindingElement,
+     9	  isLineElement,
+    10	  LinearElementEditor,
+    11	  newArrowElement,
+    12	  updateBoundPoint,
+    13	} from "@excalidraw/element";
+    14	
+    15	import type {
+    16	  ExcalidrawArrowElement,
+    17	  ExcalidrawLineElement,
+    18	  NonDeleted,
+    19	  NonDeletedExcalidrawElement,
+    20	  PointsPositionUpdates,
+    21	} from "@excalidraw/element/types";
+    22	
+    23	import { actionFinalize } from "../actions";
+    24	import { DrawShapeTrail } from "../drawShapeTrail";
+    25	
+    26	import type App from "./App";
+    27	import type { PointerDownState } from "../types";
+    28	
+    29	/**
+    30	 * Captures the App state management for the drawShape tool (free-form
+    31	 * sketch converted into a recognized excalidraw element). Pointer events
+    32	 * are piped here from App.
+    33	 *
+    34	 * The gesture is committed by `finalize()` — recognize → (maybe upgrade
+    35	 * line to arrow) → insert → bind endpoints — which is invoked from within
+    36	 * `actionFinalize`, the editor's single finalization funnel. Whatever
+    37	 * triggers a finalize (the gesture's own pointerup, a mid-gesture paste
+    38	 * switching tools, …), the pending sketch resolves there exactly once.
+    39	 */
+    40	export class AppDrawShape {
+    41	  public trail: DrawShapeTrail;
+    42	
+    43	  /** a pointerdown started a sketch that `finalize()` hasn't resolved yet */
+    44	  private gestureInProgress = false;
+    45	
+    46	  constructor(private app: App) {
+    47	    this.trail = new DrawShapeTrail(app);
+    48	  }
+    49	
+    50	  stop = () => {
+    51	    this.trail.stop();
+    52	  };
+    53	
+    54	  hasPendingGesture = () => {
+    55	    return this.gestureInProgress;
+    56	  };
+    57	
+    58	  handlePointerDown = (pointerDownState: PointerDownState) => {
+    59	    if (this.gestureInProgress) {
+    60	      // a stale gesture (e.g. after a missed pointerup) — resolve it before
+    61	      // starting a new one
+    62	      this.app.actionManager.executeAction(actionFinalize);
+    63	    }
+    64	    this.gestureInProgress = true;
+    65	    this.trail.startPath(
+    66	      pointerDownState.lastCoords.x,
+    67	      pointerDownState.lastCoords.y,
+    68	    );
+    69	  };
+    70	
+    71	  /** returns true when the pointermove was consumed by the shape preview */
+    72	  handlePointerMove = (pointerCoords: { x: number; y: number }): boolean => {
+    73	    return convertToShapeHandlePointerMoveFromPointerDown(
+    74	      this.app,
+    75	      pointerCoords,
+    76	    );
+    77	  };
+    78	
+    79	  /**
+    80	   * Binds both endpoints of a freshly inserted drawShape arrow to the
+    81	   * bindable elements they hover, if any.
+    82	   *
+    83	   * Endpoints bind in "orbit" mode — the arrow starts/ends at the target's
+    84	   * outline — even when the stroke was started or released inside the shape
+    85	   * (a sketched connector aims at the shape, not at a point inside it). The
+    86	   * exception is a sketch contained in a single shape: both ends then bind
+    87	   * "inside" and stay where they were drawn, like the interactive
+    88	   * inside→inside flow.
+    89	   */
+    90	  private bindRecognizedArrow = (arrow: NonDeleted<ExcalidrawArrowElement>) => {
+    91	    const { app } = this;
+    92	    const elementsMap = app.scene.getNonDeletedElementsMap();
+    93	    const elements = app.scene.getNonDeletedElements();
+    94	
+    95	    const endpoints = (["start", "end"] as const).map((startOrEnd) => {
+    96	      const globalPoint = LinearElementEditor.getPointAtIndexGlobalCoordinates(
+    97	        arrow,
+    98	        startOrEnd === "start" ? 0 : -1,
+    99	        elementsMap,
+   100	      );
+   101	      return {
+   102	        startOrEnd,
+   103	        globalPoint,
+   104	        target: getHoveredElementForBinding(
+   105	          globalPoint,
+   106	          elements,
+   107	          elementsMap,
+   108	          app.state.zoom,
+   109	        ),
+   110	      };
+   111	    });
+   112	
+   113	    const sameTarget =
+   114	      !!endpoints[0].target && endpoints[0].target === endpoints[1].target;
+   115	    const isMidpointSnappingEnabled =
+   116	      app.state.isMidpointSnappingEnabled && !app.state.gridModeEnabled;
+   117	
+   118	    for (const { startOrEnd, globalPoint, target } of endpoints) {
+   119	      if (target) {
+   120	        bindBindingElement(
+   121	          arrow,
+   122	          target,
+   123	          sameTarget ? "inside" : "orbit",
+   124	          startOrEnd,
+   125	          app.scene,
+   126	          app.state.zoom,
+   127	          globalPoint,
+   128	          app.state.isBindingEnabled,
+   129	          isMidpointSnappingEnabled,
+   130	        );
+   131	      }
+   132	    }
+   133	
+   134	    if (sameTarget) {
+   135	      return;
+   136	    }
+   137	
+   138	    // pull the orbit-bound endpoints onto the target outlines; both bindings
+   139	    // exist by now, so each endpoint clips the segment between the two focus
+   140	    // points (mirrors the focusPoint branch of bindOrUnbindBindingElement)
+   141	    const updates: PointsPositionUpdates = new Map();
+   142	    for (const { startOrEnd, target } of endpoints) {
+   143	      if (!target) {
+   144	        continue;
+   145	      }
+   146	      const point = updateBoundPoint(
+   147	        arrow,
+   148	        startOrEnd === "start" ? "startBinding" : "endBinding",
+   149	        startOrEnd === "start" ? arrow.startBinding : arrow.endBinding,
+   150	        target,
+   151	        elementsMap,
+   152	      );
+   153	      if (point) {
+   154	        updates.set(startOrEnd === "start" ? 0 : arrow.points.length - 1, {
+   155	          point,
+   156	        });
+   157	      }
+   158	    }
+   159	    if (updates.size) {
+   160	      LinearElementEditor.movePoints(arrow, app.scene, updates);
+   161	    }
+   162	  };
+   163	
+   164	  /**
+   165	   * A sketched line that connects a bindable element with something else —
+   166	   * another element or blank canvas — was meant as a connector: upgrade it
+   167	   * to an arrow (called before insertion). A line touching no shape, or
+   168	   * contained in a single shape (an annotation, not a connector), stays a
+   169	   * line.
+   170	   */
+   171	  private maybeUpgradeLineToArrow = (
+   172	    line: NonDeleted<ExcalidrawLineElement>,
+   173	  ): NonDeleted<ExcalidrawArrowElement> | null => {
+   174	    const { app } = this;
+   175	    const elementsMap = app.scene.getNonDeletedElementsMap();
+   176	    const elements = app.scene.getNonDeletedElements();
+   177	
+   178	    const [startTarget, endTarget] = ([0, -1] as const).map((index) =>
+   179	      getHoveredElementForBinding(
+   180	        LinearElementEditor.getPointAtIndexGlobalCoordinates(
+   181	          line,
+   182	          index,
+   183	          elementsMap,
+   184	        ),
+   185	        elements,
+   186	        elementsMap,
+   187	        app.state.zoom,
+   188	      ),
+   189	    );
+   190	    if ((!startTarget && !endTarget) || startTarget === endTarget) {
+   191	      return null;
+   192	    }
+   193	
+   194	    return newArrowElement({
+   195	      type: "arrow",
+   196	      x: line.x,
+   197	      y: line.y,
+   198	      width: line.width,
+   199	      height: line.height,
+   200	      startArrowhead: null,
+   201	      endArrowhead: app.state.currentItemEndArrowhead,
+   202	      points: line.points,
+   203	      groupIds: line.groupIds,
+   204	      frameId: line.frameId,
+   205	      locked: false,
+   206	      angle: line.angle,
+   207	      strokeColor: line.strokeColor,
+   208	      backgroundColor: line.backgroundColor,
+   209	      fillStyle: line.fillStyle,
+   210	      roughness: line.roughness,
+   211	      opacity: line.opacity,
+   212	      strokeStyle: line.strokeStyle,
+   213	      strokeWidth: line.strokeWidth,
+   214	    });
+   215	  };
+   216	
+   217	  /**
+   218	   * Commits the pending sketch, if any, and clears the trail. Invoked from
+   219	   * within `actionFinalize` — never call directly, execute `actionFinalize`
+   220	   * instead so element insertion flows into the action's returned elements.
+   221	   */
+   222	  finalize = () => {
+   223	    const { app } = this;
+   224	
+   225	    // when no gesture is in progress this only clears residual trail state
+   226	    const points = this.gestureInProgress ? this.trail.getCurrentPoints() : [];
+   227	    this.gestureInProgress = false;
+   228	    this.trail.endPath();
+   229	
+   230	    // note: size gate inside recognizeShape
+   231	    if (points.length >= 3) {
+   232	      const detectedElement =
+   233	        app.state.newElement ||
+   234	        convertToShape(
+   235	          points,
+   236	          app.state,
+   237	          app.scene.getNonDeletedElementsMap(),
+   238	          app.state.newElement,
+   239	          app.scene.getNonDeletedFramesLikes(),
+   240	        );
+   241	
+   242	      if (detectedElement) {
+   243	        let element: NonDeletedExcalidrawElement = {
+   244	          ...detectedElement,
+   245	          seed: randomInteger(),
+   246	          opacity: app.state.currentItemOpacity,
+   247	        };
+   248	
+   249	        if (app.state.isBindingEnabled && isLineElement(element)) {
+   250	          element = this.maybeUpgradeLineToArrow(element) ?? element;
+   251	        }
+   252	
+   253	        app.insertNewElement(element);
+   254	
+   255	        if (app.state.isBindingEnabled && isBindingElement(element)) {
+   256	          this.bindRecognizedArrow(element);
+   257	        }
+   258	      }
+   259	    }
+   260	
+   261	    this.trail.clearTrails();
+   262	  };
+   263	}

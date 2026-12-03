@@ -1,0 +1,40 @@
+{
+ "id": "m031",
+ "file": "packages/element/src/selection.ts",
+ "line": 75,
+ "op": "math-swap",
+ "description": "math-swap at packages/element/src/selection.ts:75: 'const selectionX2 = Math.max(selectionStartX, selectionEndX);' -> 'const selectionX2 = Math.min(selectionStartX, selectionEndX);'",
+ "package": "element",
+ "orig_line": "  const selectionX2 = Math.max(selectionStartX, selectionEndX);",
+ "new_line": "  const selectionX2 = Math.min(selectionStartX, selectionEndX);",
+ "failing_tests": [
+  "packages/excalidraw/tests/history.test.tsx > history singleplayer undo/redo should not clear the redo stack on standalone appstate change",
+  "packages/excalidraw/tests/regressionTests.test.tsx > regression tests click-drag to select a group",
+  "packages/excalidraw/tests/regressionTests.test.tsx > regression tests make a group and duplicate it",
+  "packages/excalidraw/tests/regressionTests.test.tsx > regression tests should group elements and ungroup them",
+  "packages/excalidraw/tests/selection.test.tsx > box-selection should allow adding to selection via box-select when holding shift",
+  "packages/excalidraw/tests/selection.test.tsx > box-selection should (de)select element when box-selecting over and out while not holding shift",
+  "packages/excalidraw/tests/selection.test.tsx > box-selection overlap mode should select a transparent rectangle when the selection box crosses its outline",
+  "packages/excalidraw/tests/selection.test.tsx > box-selection overlap mode should select a rotated rounded rectangle when the selection box contains its outline but not its bounds",
+  "packages/excalidraw/tests/selection.test.tsx > inner box-selection selecting elements visually nested inside another",
+  "packages/excalidraw/tests/selection.test.tsx > inner box-selection selecting grouped elements visually nested inside another",
+  "packages/excalidraw/tests/selection.test.tsx > inner box-selection does not select a nested outer group until all members are contained",
+  "packages/excalidraw/tests/selection.test.tsx > inner box-selection ignores grouped bound text when checking box-selection containment",
+  "packages/excalidraw/tests/selection.test.tsx > inner box-selection selecting & deselecting grouped elements visually nested inside another",
+  "packages/excalidraw/tests/selection.test.tsx > selectedElementIds stability box-selection should be stable when not changing selection",
+  "packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows additional binding behavior should not unbind when duplicating via selection group"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/contextmenu.test.tsx",
+  "packages/excalidraw/tests/element/binding.test.tsx",
+  "packages/excalidraw/tests/element/resize.test.tsx",
+  "packages/excalidraw/tests/elementLocking.test.tsx",
+  "packages/excalidraw/tests/history.test.tsx",
+  "packages/excalidraw/tests/regressionTests.test.tsx",
+  "packages/excalidraw/tests/selection.test.tsx",
+  "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 33.9,
+ "miner_tsc_s": 12.5
+}

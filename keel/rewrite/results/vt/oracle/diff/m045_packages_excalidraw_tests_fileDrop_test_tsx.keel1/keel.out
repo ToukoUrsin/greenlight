@@ -1,0 +1,44 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv3.0.6 [39m[90m/home/user/excalidraw[39m
+
+ [31m❯[39m packages/excalidraw/tests/fileDrop.test.tsx [2m([22m[2m28 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 2989[2mms[22m[39m
+   [32m✓[39m cancels file drags over a modal so the browser doesn't open the file
+   [32m✓[39m file drop overlay[2m > [22mignores text and library-item drags, and stays visible across child boundaries
+   [32m✓[39m file drop overlay[2m > [22mupdates when Shift changes through drag events or keyboard events
+   [32m✓[39m file drop overlay[2m > [22mclears on drop and can show again for the next drag
+   [32m✓[39m file drop overlay[2m > [22mclears on dragend and can show again for the next drag
+   [32m✓[39m file drop overlay[2m > [22mclears on Escape and can show again for the next drag
+   [32m✓[39m file drop overlay[2m > [22mclears on blur and can show again for the next drag
+   [32m✓[39m file drop overlay[2m > [22mkeeps the canvas visible for image drags: [ 'image/jpeg' ]
+   [32m✓[39m file drop overlay[2m > [22mkeeps the canvas visible for image drags: [ 'image/webp' ]
+   [32m✓[39m file drop overlay[2m > [22mkeeps the canvas visible for image drags: [ 'image/gif' ]
+   [32m✓[39m file drop overlay[2m > [22mkeeps the canvas visible for image drags: [ 'image/png' ]
+   [32m✓[39m file drop overlay[2m > [22mkeeps the canvas visible for image drags: [ 'image/svg+xml' ]
+   [32m✓[39m file drop overlay[2m > [22mkeeps the canvas visible for image drags: [ 'image/tiff' ]
+   [32m✓[39m file drop overlay[2m > [22mkeeps the canvas visible for image drags: [ 'image/png', 'image/svg+xml' ]
+   [32m✓[39m file drop overlay[2m > [22mkeeps the canvas visible for image drags: [ 'application/json', 'image/jpeg' ]
+   [32m✓[39m file drop overlay[2m > [22mdescribes library imports without reading protected files
+   [32m✓[39m file drop overlay[2m > [22mmentions libraries when the file type is unknown, as for OS-dragged .excalidraw(lib) files
+   [32m✓[39m file drop overlay[2m > [22mrespects disabled interaction/UI: {"interaction":false}
+   [32m✓[39m file drop overlay[2m > [22mrespects disabled interaction/UI: {"ui":false}
+   [32m✓[39m file drop overlay[2m > [22mrespects disabled interaction/UI: {"viewModeEnabled":true}
+   [32m✓[39m dropping scenes[2m > [22mreplaces the scene by default, removes the overlay, and toasts how to undo
+[31m   [31m×[31m dropping scenes[2m > [22mtoasts how to undo when a scene embedded in an image replaces the scene[33m 1065[2mms[22m[31m[39m
+[31m     → expected [ { id: 'existing', …(27) }, …(1) ] to deeply equal [ ObjectContaining{…} ][39m
+   [32m✓[39m dropping scenes[2m > [22mShift-drop keeps existing content and settings, remaps IDs, and can be undone
+[31m   [31m×[31m dropping scenes[2m > [22mShift-drop adds the scene embedded in a png[90m 57[2mms[22m[31m[39m
+[31m     → expected { id: 'id16', type: 'image', …(30) } to match object { type: 'text', text: '😀' }
+(31 matching properties omitted from actual)[39m
+[31m   [31m×[31m dropping scenes[2m > [22mShift-drop adds the scene embedded in a svg[90m 52[2mms[22m[31m[39m
+[31m     → expected { id: 'id18', type: 'image', …(30) } to match object { type: 'text', text: '😀' }
+(31 matching properties omitted from actual)[39m
+   [32m✓[39m dropping a scene with a custom font[2m > [22mresolves the font
+   [32m✓[39m ignoring drops[2m > [22min view mode, cancels the browser default and changes nothing
+   [32m✓[39m ignoring drops[2m > [22mwhen non-interactive, cancels the browser default and changes nothing
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m25 passed[39m[22m[90m (28)[39m
+[2m   Start at [22m 12:15:24
+[2m   Duration [22m 4.67s[2m (transform 374ms, setup 128ms, collect 990ms, tests 2.99s, environment 278ms, prepare 76ms)[22m
+
+JSON report written to /home/user/rwt/oracle/runs/m045_packages_excalidraw_tests_fileDrop_test_tsx.keel1.json

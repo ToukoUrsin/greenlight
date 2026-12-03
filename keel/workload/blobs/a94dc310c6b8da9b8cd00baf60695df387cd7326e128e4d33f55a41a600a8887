@@ -1,0 +1,46 @@
+      Tests  14 failed | 141 passed | 2 skipped (157)
+ FAIL  packages/excalidraw/tests/element/binding.test.tsx > binding for simple arrows > additional binding behavior > should not unbind when duplicating via selection group
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > click-drag to select a group
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > make a group and duplicate it
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > should group elements and ungroup them
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection > should (de)select element when box-selecting over and out while not holding shift
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection > should allow adding to selection via box-select when holding shift
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection overlap mode > should select a rotated rounded rectangle when the selection box contains its outline but not its bounds
+ FAIL  packages/excalidraw/tests/selection.test.tsx > box-selection overlap mode > should select a transparent rectangle when the selection box crosses its outline
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > does not select a nested outer group until all members are contained
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > ignores grouped bound text when checking box-selection containment
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > selecting & deselecting grouped elements visually nested inside another
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > selecting elements visually nested inside another
+ FAIL  packages/excalidraw/tests/selection.test.tsx > inner box-selection > selecting grouped elements visually nested inside another
+ FAIL  packages/excalidraw/tests/selection.test.tsx > selectedElementIds stability > box-selection should be stable when not changing selection
+ Test Files  3 failed (3)
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+packages/element/src/Scene.ts:19:import { getElementsInGroup } from "./groups";
+packages/element/src/Scene.ts:407:    return getElementsInGroup(elementsMap, id);
+packages/element/src/groups.ts:78:export const getSelectedGroupIds = (
+packages/element/src/groups.ts:144:export const isElementInGroup = (element: ExcalidrawElement, groupId: string) =>
+packages/element/src/groups.ts:147:export const getElementsInGroup = <
+packages/element/src/groups.ts:157:    if (isElementInGroup(element, groupId)) {
+packages/element/src/groups.ts:283:  const selectedGroupIds = getSelectedGroupIds(appState);
+packages/element/src/duplicate.ts:15:  getElementsInGroup,
+packages/element/src/duplicate.ts:333:      const groupElements = getElementsInGroup(elements, groupId).flatMap(
+packages/element/src/frame.ts:15:import { getElementsInGroup, selectGroupsFromGivenElements } from "./groups";
+packages/element/src/frame.ts:210:    getElementsInGroup(elements, groupId),
+packages/element/src/frame.ts:231:    getElementsInGroup(elements, groupId),
+packages/element/src/frame.ts:381:      const elementsInGroup = getElementsInGroup(allElements, id);
+packages/element/src/frame.ts:428:            getElementsInGroup(allElementsMap, gid),
+packages/element/src/frame.ts:515:        const groupElements = getElementsInGroup(elements, shallowestGroupId);
+packages/element/src/frame.ts:825:          .flatMap((gid) => getElementsInGroup(allElements, gid))
+packages/element/src/frame.ts:875:      getElementsInGroup(allElements, groupId).some((el) =>
+packages/element/src/frame.ts:994:      .flatMap((gid) => getElementsInGroup(allElementsMap, gid)),
+packages/element/src/zindex.ts:6:import { getElementsInGroup } from "./groups";
+packages/element/src/zindex.ts:236:  const elementsInSiblingGroup = getElementsInGroup(elements, siblingGroupId);
+packages/element/src/zindex.ts:239:    // assumes getElementsInGroup() returned elements are sorted
+packages/element/src/zindex.ts:409:      const groupElements = getElementsInGroup(
+packages/element/src/zindex.ts:428:      const groupElements = getElementsInGroup(
+packages/excalidraw/components/App.tsx:178:  getSelectedGroupIds,
+packages/excalidraw/components/App.tsx:404:  selectGroupsForSelectedElements,
+packages/excalidraw/components/App.tsx:3923:    selectGroupsForSelectedElements.clearCache();
+packages/excalidraw/components/App.tsx:6312:    const selectedGroupIds = getSelectedGroupIds(this.state);
+packages/excalidraw/components/App.tsx:6325:          ...selectGroupsForSelectedElements(
+packages/excalidraw/components/App.tsx:7318:            selectGroupsForSelectedElements(

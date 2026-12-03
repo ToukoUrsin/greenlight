@@ -1,0 +1,101 @@
+{
+ "run": "pair1",
+ "ticket": "m013+m014+m041",
+ "model": "haiku",
+ "plain_done": true,
+ "keel_done": true,
+ "time_plain": 1133.1,
+ "time_keel": 526.8,
+ "solved_plain": true,
+ "solved_keel": true,
+ "calls": {
+  "plain": 13,
+  "keel": 17
+ },
+ "checks": {
+  "plain": 4,
+  "keel": 13
+ },
+ "tool_wait": {
+  "plain": 1084.2,
+  "keel": 468.8
+ },
+ "machine_seconds": {
+  "plain": 1133.1,
+  "keel_whole": 526.8,
+  "keel_in_use": 462.0
+ },
+ "cost_plain": 0.011331,
+ "cost_keel_whole": 0.010536,
+ "cost_keel_per_use": 0.009239,
+ "per_1000": {
+  "plain": 11.33,
+  "keel_whole": 10.54,
+  "keel_per_use": 9.24
+ },
+ "keel_by_how": {
+  "cold": 12,
+  "warm-proc": 5
+ },
+ "plain_by_how": {
+  "cold": 13
+ },
+ "price_per_h": {
+  "small": 0.018,
+  "default": 0.036,
+  "large": 0.072,
+  "xlarge": 0.2
+ },
+ "machines": {
+  "plain": "default",
+  "keel": "large"
+ },
+ "written": 1796307222.8519928,
+ "notes": [
+  "old client live/keel-run.v1: four full suites cold 106-127 s (wrapper shapes keeld does not route)"
+ ],
+ "calls_keel": [
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair1/keel-m013+m014+m041/excalidraw; pnpm test:app --watch=false 2>&1 | tail -60; echo \"TESTS_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 105.9
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair1/keel-m013+m014+m041/excalidraw; grep -n \"send back\" -A60 packages/excalidraw/tests/element/zindex.test.tsx | head -120; ",
+   "how": "cold",
+   "wait_s": 11.2
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair1/keel-m013+m014+m041/excalidraw; pnpm test:app --watch=false 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' > /tmp/t2.log; grep -E \"^ F",
+   "how": "cold",
+   "wait_s": 110.0
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair1/keel-m013+m014+m041/excalidraw; npx vitest run packages/excalidraw/tests/scene/export.test.ts 2>&1 | sed 's/\\x1b\\[[0-9;]",
+   "how": "cold",
+   "wait_s": 126.7
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair1/keel-m013+m014+m041/excalidraw; pnpm test:app --watch=false 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' > /tmp/t3full.log; echo \"TE",
+   "how": "cold",
+   "wait_s": 107.0
+  }
+ ],
+ "calls_plain": [
+  {
+   "cmd": "(pnpm test:typecheck > /tmp/t1_tc.log 2>&1; echo \"typecheck exit $?\") ; (pnpm test:code > /tmp/t1_lint.log 2>&1; echo \"lint exit $?\"); (pnpm test:app --watch=fa",
+   "how": "cold",
+   "wait_s": 319.2
+  },
+  {
+   "cmd": "pnpm test:typecheck > /tmp/t2_tc.log 2>&1; echo \"typecheck exit $?\"; pnpm test:code > /tmp/t2_lint.log 2>&1; echo \"lint exit $?\"; pnpm test:app --watch=false > ",
+   "how": "cold",
+   "wait_s": 374.2
+  },
+  {
+   "cmd": "pnpm test:typecheck > /tmp/t3_tc.log 2>&1; echo \"typecheck exit $?\"; pnpm test:code > /tmp/t3_lint.log 2>&1; echo \"lint exit $?\"; pnpm test:app --watch=false > ",
+   "how": "cold",
+   "wait_s": 386.0
+  }
+ ]
+}

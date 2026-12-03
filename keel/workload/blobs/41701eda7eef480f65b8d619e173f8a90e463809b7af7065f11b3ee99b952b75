@@ -1,0 +1,40 @@
+11:   × collaboration > should allow to undo / redo even on force-deleted elements <D>
+12-     → expected [ { id: 'A', …(27) }, …(1) ] to deeply equal [ ObjectContaining{…} ]
+13- ✓ packages/excalidraw/tests/pixelSnap.test.tsx (15 tests) <D>
+14-   ✓ element pixel snap > blits an unrotated text on whole device pixels at any zoom <D>
+--
+204: FAIL  excalidraw-app/tests/collab.test.tsx > collaboration > should allow to undo / redo even on force-deleted elements
+205-AssertionError: expected [ { id: 'A', …(27) }, …(1) ] to deeply equal [ ObjectContaining{…} ]
+206-
+207-- Expected
+--
+249:collab.test.tsx:201
+    // with explicit undo (as addition) we expect our item to be restored from the snapshot!
+    await waitFor(() => {
+      expect(API.getUndoStack().length).toBe(1);
+      expect(API.getRedoStack().length).toBe(1);
+      expect(API.getSnapshot()).toEqual([
+        expect.objectContaining(rect1Props),
+        expect.objectContaining({ ...rect2Props, isDeleted: false }),
+      ]);
+      expect(h.elements).toEqual([
+        expect.objectContaining(rect1Props),
+        expect.objectContaining({ ...rect2Props, isDeleted: false }),
+      ]);
+    });
+
+    // simulate force deleting the element remotely
+    API.updateScene({
+      elements: syncInvalidIndices([rect1]),
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+
+    await waitFor(() => {
+      expect(API.getUndoStack().length).toBe(1);
+      expect(API.getRedoStack().length).toBe(1);
+      expect(API.getSnapshot()).toEqual([
+        expect.objectContaining(rect1Props),
+        expect.objectContaining({ ...rect2Props, isDeleted: true }),
+      ]);
+      expect(h.elements).toEqual([expect.objectContaining(rect1Props)]);
+    });

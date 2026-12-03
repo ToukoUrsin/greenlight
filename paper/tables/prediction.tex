@@ -1,0 +1,21 @@
+\begin{table}[tbp]
+\centering
+\caption{Predicting performers with brands held out (GroupKFold by brand, 5 folds, logistic regression). Unit: clip. 95\% CI: brand bootstrap. Pairwise: share of (performer, non-performer) pairs within the same brand ranked correctly, mean over brands with both labels; 0.5 is chance.}
+\label{tab:auc}
+\footnotesize
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{lrrr}
+\toprule
+Features & AUC, all clips & AUC, usable clips & Within-brand pairwise \\
+\midrule
+metadata (text, CTA, format, platforms, page likes, segment) & 0.749 [0.712, 0.783] & 0.800 [0.729, 0.858] & 0.624 [0.574, 0.673] \\
+metadata + ad structure (length, shots, cuts/s) & 0.757 [0.722, 0.790] & 0.805 [0.737, 0.861] & 0.650 [0.599, 0.698] \\
+caption features (hook type, camera, content, face, overlay, craft) & 0.581 [0.549, 0.614] & 0.554 [0.491, 0.617] & 0.533 [0.498, 0.567] \\
+pixel features (brightness, colour, contrast, motion, ...) & 0.539 [0.506, 0.573] & 0.490 [0.425, 0.561] & 0.503 [0.465, 0.541] \\
+all & 0.758 [0.725, 0.789] & 0.778 [0.708, 0.838] & 0.631 [0.584, 0.677] \\
+CLIP ViT-L/14 critic (lane's own; 507 clips, 90\% CI) & -- & 0.593 [0.542, 0.638] & -- \\
+\midrule
+Ad level: metadata, all 6,972 labelled ads & 0.752 [0.710, 0.789] & -- & 0.567 [0.522, 0.610] \\
+Ad level: brand-constant fields only & 0.654 [0.602, 0.702] & -- & 0.5 by construction \\
+\bottomrule
+\end{tabular}}
+\end{table}

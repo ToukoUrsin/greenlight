@@ -1,0 +1,50 @@
+9:describe("Test MobileMenu", () => {
+31:    expect(h.app.editorInterface.formFactor).toBe("phone");
+----
+761-    await render(
+762-      <Excalidraw
+763-        ui={{ enabled: { scrollBackToContent: true } }}
+764:        UIOptions={{ getFormFactor: () => "phone" }}
+765-        initialData={{ elements: [rectangle()] }}
+766-      />,
+767-    );
+768-    fireEvent.resize(window);
+769:    await waitFor(() => expect(h.app.editorInterface.formFactor).toBe("phone"));
+770-
+771-    await scrollAwayFromContent();
+772-
+773-    expect(queryContainer(".scroll-back-to-content")).not.toBe(null);
+774-    expect(queryContainer(".mobile-toolbar")).toBe(null);
+775-  });
+776-});
+777-
+778-describe("ui={false} with host UI", () => {
+779-  it("renders host outlets and dialogs invoked by host UI", async () => {
+780-    const { container } = await render(
+781-      <Excalidraw
+--
+833-  });
+834-});
+835-
+836:describe("host top-right UI on phone", () => {
+837-  it("renders alongside the default sidebar trigger", async () => {
+838-    await render(
+839-      <Excalidraw
+840:        UIOptions={{ getFormFactor: () => "phone" }}
+841-        renderTopRightUI={() => <div data-testid="host-top-right" />}
+842-      />,
+843-    );
+844-    fireEvent.resize(window);
+845:    await waitFor(() => expect(h.app.editorInterface.formFactor).toBe("phone"));
+846-
+847-    const topRightContent = queryContainer(
+848-      "[data-testid='host-top-right']",
+849-    )!.closest(".exc-region-top-right-content");
+850-    expect(topRightContent!.querySelector(".default-sidebar-trigger")).not.toBe(
+851-      null,
+852-    );
+853-  });
+854-});
+855-
+856-describe("interaction={false} ui={false}", () => {
+857-  beforeEach(async () => {

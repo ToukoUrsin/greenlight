@@ -1,0 +1,27 @@
+DBG el {"id":"id0","type":"stickynote","x":0,"y":0,"width":0,"height":0,"angle":0,"strokeColor":"#1e1e1e","backgroundColor":"#ffdf6b","fillStyle":"solid","strokeWidth":2,"strokeStyle":"solid","roughness":1,"opacity":100,"groupIds":[],"frameId":null,"index":null,"roundness":{"type":2},"seed":2033026358,"version":2,"versionNonce":507580714,"isDeleted":false,"boundElements":null,"updated":1,"created":1,"link":null,"locked":false,"baseHeight":0} undefined
+233:export const newStickyNoteElement = (
+234-  opts: {
+235-    type: "stickynote";
+236-    baseHeight?: number;
+237-  } & ElementConstructorOpts,
+238-): NonDeleted<ExcalidrawStickyNoteElement> => {
+239-  const base = _newElementBase<ExcalidrawStickyNoteElement>("stickynote", opts);
+240-
+241-  // no size inflation here (see `normalizeStickyNoteGeometry`)
+242-  return normalizeStickyNoteStyle({
+243-    ...base,
+244-    baseHeight: opts.baseHeight ?? base.height,
+245-  });
+246-};
+247-
+248-export const newEmbeddableElement = (
+249-  opts: {
+250-    type: "embeddable";
+251-  } & ElementConstructorOpts,
+252-): NonDeleted<ExcalidrawEmbeddableElement> => {
+253-  return _newElementBase<ExcalidrawEmbeddableElement>("embeddable", opts);
+254-};
+255-
+256-export const newIframeElement = (
+257-  opts: {
+258-    type: "iframe";

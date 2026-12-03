@@ -1,0 +1,84 @@
+import { invariant, isTransparent, type Bounds } from "@excalidraw/common";
+import {
+  curveIntersectLineSegment,
+  isPointWithinBounds,
+  lineSegment,
+  lineSegmentIntersectionPoints,
+  pointFrom,
+  pointFromVector,
+  pointRotateRads,
+  pointsEqual,
+  polygonIncludesPoint,
+  vectorFromPoint,
+  vectorNormalize,
+  vectorScale,
+} from "@excalidraw/math";
+
+import {
+  ellipse,
+  ellipseSegmentInterceptPoints,
+} from "@excalidraw/math/ellipse";
+
+import type {
+  Curve,
+  GlobalPoint,
+  LineSegment,
+  LocalPoint,
+  Radians,
+} from "@excalidraw/math";
+
+import { isPathALoop } from "./utils";
+import {
+  doBoundsIntersect,
+  elementCenterPoint,
+  getCenterForBounds,
+  getCubicBezierCurveBound,
+  getDiamondPoints,
+  getElementBounds,
+  pointInsideBounds,
+} from "./bounds";
+import {
+  hasBoundTextElement,
+  isBindableElement,
+  isBoundToContainer,
+  isFrameLikeElement,
+  isFreeDrawElement,
+  isIframeLikeElement,
+  isImageElement,
+  isLinearElement,
+  isTextElement,
+} from "./typeChecks";
+import {
+  deconstructDiamondElement,
+  deconstructLinearOrFreeDrawElement,
+  deconstructRectanguloidElement,
+} from "./utils";
+
+import { getTextElementWithAccuratePosition } from "./textElement";
+import { getBoundTextElement } from "./boundText";
+
+import { distanceToElement } from "./distance";
+
+import { maxBindingDistance_simple } from "./binding";
+
+import { hasBackground } from "./comparisons";
+
+import { getFreedrawFillPolygon, getFreedrawMaxStrokeRadius } from "./shape";
+
+import type {
+  ElementsMap,
+  ExcalidrawBindableElement,
+  ExcalidrawDiamondElement,
+  ExcalidrawElement,
+  ExcalidrawEllipseElement,
+  ExcalidrawFreeDrawElement,
+  ExcalidrawLinearElement,
+  ExcalidrawRectanguloidElement,
+  FixedPointBinding,
+  NonDeleted,
+  NonDeletedExcalidrawElement,
+  NonDeletedSceneElementsMap,
+  Ordered,
+} from "./types";
+import type { FrameNameBounds } from "./types";
+import type { ElementsState } from "./types";

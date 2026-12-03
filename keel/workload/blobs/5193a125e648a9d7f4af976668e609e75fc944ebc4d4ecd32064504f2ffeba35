@@ -1,0 +1,52 @@
+    fireEvent.pointerUp(window, { ...at(100, 100), buttons: 0 });
+    expect(h.state.contextMenu).not.toBe(null);
+  });
+
+  it("does not open a menu for a drag on platforms that fire contextmenu on mousedown", () => {
+    fireEvent.pointerDown(canvas(), at(100, 100));
+    fireEvent.contextMenu(canvas(), at(100, 100));
+    fireEvent.pointerMove(canvas(), at(130, 120));
+    fireEvent.pointerMove(canvas(), at(150, 140));
+    fireEvent.pointerUp(window, { ...at(150, 140), buttons: 0 });
+    expect(h.state.contextMenu).toBe(null);
+
+    // the menu is available again to a later, unrelated request
+    fireEvent.contextMenu(canvas(), at(150, 140));
+    expect(h.state.contextMenu).not.toBe(null);
+  });
+
+  it("selects the element under the pointer like a right-click does", () => {
+    const rectangle = API.createElement({
+      type: "rectangle",
+      x: 10,
+      y: 10,
+      width: 50,
+      height: 50,
+      // filled, so its interior hit-tests (a transparent shape only hits
+      // on its stroke)
+      backgroundColor: "#ffc9c9",
+      fillStyle: "solid",
+    });
+    API.setElements([rectangle]);
+
+    fireEvent.pointerDown(canvas(), at(30, 30));
+    // contextmenu with the press: the session opens the menu on release
+    fireEvent.contextMenu(canvas(), at(30, 30));
+    fireEvent.pointerUp(window, { ...at(30, 30), buttons: 0 });
+
+    expect(h.state.contextMenu).not.toBe(null);
+    expect(h.state.selectedElementIds[rectangle.id]).toBe(true);
+  });
+
+  it("leaves a menu-less editor menu-less while still panning", async () => {
+packages/excalidraw/components/App.arrowText.ts:184:    const hitElements = this.app.getElementsAtPosition(x, y);
+packages/excalidraw/components/App.tsx:5954:      allHitElements = this.getElementsAtPosition(x, y, {
+packages/excalidraw/components/App.tsx:5995:  getElementsAtPosition(
+packages/excalidraw/components/App.tsx:6679:    const hitElement = this.getElementsAtPosition(
+packages/excalidraw/components/App.tsx:10130:          const hitElements = this.getElementsAtPosition(
+packages/excalidraw/components/App.selectionTool.ts:160:            this.app.getElementsAtPosition(
+packages/excalidraw/components/App.selectionTool.ts:230:        const allHitElements = this.app.getElementsAtPosition(
+packages/element/src/collision.ts:136:export const hitElementItself = ({
+packages/element/src/collision.ts:249:export const hitElementBoundingBox = (
+packages/element/src/collision.ts:259:export const hitElementBoundingBoxOnly = (
+packages/element/src/collision.ts:268:export const hitElementBoundText = (

@@ -1,0 +1,140 @@
+     1	import { getNonDeletedElements } from "@excalidraw/element";
+     2	
+     3	import { newElementWith } from "@excalidraw/element";
+     4	
+     5	import { isBoundToContainer } from "@excalidraw/element";
+     6	
+     7	import {
+     8	  frameAndChildrenSelectedTogether,
+     9	  getElementsInResizingFrame,
+    10	  getFrameLikeElements,
+    11	  getRootElements,
+    12	  groupByFrameLikes,
+    13	  removeElementsFromFrame,
+    14	  replaceAllElementsInFrame,
+    15	} from "@excalidraw/element";
+    16	
+    17	import { KEYS, randomId, arrayToMap } from "@excalidraw/common";
+    18	
+    19	import {
+    20	  getSelectedGroupIds,
+    21	  selectGroup,
+    22	  getElementsInGroup,
+    23	  addToGroup,
+    24	  removeFromSelectedGroups,
+    25	  isElementInGroup,
+    26	} from "@excalidraw/element";
+    27	
+    28	import { syncMovedIndices } from "@excalidraw/element";
+    29	
+    30	import { CaptureUpdateAction } from "@excalidraw/history";
+    31	
+    32	import type {
+    33	  ExcalidrawElement,
+    34	  ExcalidrawTextElement,
+    35	  OrderedExcalidrawElement,
+    36	} from "@excalidraw/element/types";
+    37	
+    38	import { IconButton } from "../components/IconButton";
+    39	import { UngroupIcon, GroupIcon } from "../components/icons";
+    40	
+    41	import { t } from "../i18n";
+    42	
+    43	import { isSomeElementSelected } from "../scene";
+    44	
+    45	import { getShortcutKey } from "../shortcut";
+    46	
+    47	import { selectGroupsForSelectedElements } from "../components/App.selection";
+    48	
+    49	import { register } from "./register";
+    50	
+    51	import type { AppClassProperties, UIAppState } from "../types";
+    52	
+    53	const allElementsInSameGroup = (
+    54	  elements: readonly ExcalidrawElement[],
+    55	  editingGroupId: UIAppState["editingGroupId"],
+    56	) => {
+    57	  if (elements.length >= 2) {
+    58	    const editingGroupIndex = editingGroupId
+    59	      ? elements[0].groupIds.indexOf(editingGroupId)
+    60	      : -1;
+    61	    const groupIds =
+    62	      editingGroupIndex > -1
+    63	        ? elements[0].groupIds.slice(0, editingGroupIndex)
+    64	        : elements[0].groupIds;
+    65	    for (const groupId of groupIds) {
+    66	      if (elements.every((element) => isElementInGroup(element, groupId))) {
+    67	        return true;
+    68	      }
+    69	    }
+    70	  }
+    71	  return false;
+    72	};
+    73	
+    74	const enableActionGroup = (appState: UIAppState, app: AppClassProperties) => {
+    75	  const selectedElements = app.scene.getSelectedElements({
+    76	    selectedElementIds: appState.selectedElementIds,
+    77	    includeBoundTextElement: false,
+    78	  });
+    79	
+    80	  return (
+    81	    selectedElements.length >= 2 &&
+    82	    !allElementsInSameGroup(selectedElements, appState.editingGroupId) &&
+    83	    !frameAndChildrenSelectedTogether(selectedElements)
+    84	  );
+    85	};
+    86	
+    87	export const actionGroup = register({
+    88	  name: "group",
+    89	  label: "labels.group",
+    90	  icon: (appState) => <GroupIcon theme={appState.theme} />,
+    91	  trackEvent: { category: "element" },
+    92	  perform: (elements, appState, _, app) => {
+    93	    if (!enableActionGroup(appState, app)) {
+    94	      return false;
+    95	    }
+    96	
+    97	    const selectedElements = getRootElements(
+    98	      app.scene.getSelectedElements({
+    99	        selectedElementIds: appState.selectedElementIds,
+   100	        includeBoundTextElement: true,
+   101	      }),
+   102	    );
+   103	    if (selectedElements.length < 2) {
+   104	      // nothing to group
+   105	      return {
+   106	        appState,
+   107	        elements,
+   108	        captureUpdate: CaptureUpdateAction.EVENTUALLY,
+   109	      };
+   110	    }
+   111	    // if everything is already grouped into 1 group, there is nothing to do
+   112	    const selectedGroupIds = getSelectedGroupIds(appState);
+   113	    if (selectedGroupIds.length === 1) {
+   114	      const selectedGroupId = selectedGroupIds[0];
+   115	      const elementIdsInGroup = new Set(
+   116	        getElementsInGroup(elements, selectedGroupId).map(
+   117	          (element) => element.id,
+   118	        ),
+   119	      );
+   120	      const selectedElementIds = new Set(
+   121	        selectedElements.map((element) => element.id),
+   122	      );
+   123	      const combinedSet = new Set([
+   124	        ...Array.from(elementIdsInGroup),
+   125	        ...Array.from(selectedElementIds),
+   126	      ]);
+   127	      if (combinedSet.size !== elementIdsInGroup.size) {
+   128	        // no incremental ids in the selected ids
+   129	        return {
+   130	          appState,
+   131	          elements,
+   132	          captureUpdate: CaptureUpdateAction.EVENTUALLY,
+   133	        };
+   134	      }
+   135	    }
+   136	
+   137	    let nextElements = [...elements];
+   138	
+   139	    // this includes the case where we are grouping elements inside a frame
+   140	    // and elements outside that frame

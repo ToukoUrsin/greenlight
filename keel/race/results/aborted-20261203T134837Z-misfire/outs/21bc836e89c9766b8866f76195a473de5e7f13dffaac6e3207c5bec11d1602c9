@@ -1,0 +1,52 @@
+              onChange={onLockToggle}
+              title={t("toolBar.lock")}
+              // the active tool — including its lock state — is host-controlled
+              disabled={app.props.activeTool != null}
+            />
+
+            <div
+              className="App-toolbar__divider"
+              style={{ marginRight: "0.25rem" }}
+            />
+          </>
+        )}
+
+        <HandToolButton {...toolProps} hideKeyBinding />
+        {isCompactStylesPanel ? (
+          <SelectionToolPopover {...toolProps} setAppState={setAppState} />
+        ) : appState.preferredSelectionTool.type === "lasso" ? (
+          <LassoToolButton {...toolProps} />
+        ) : (
+          <SelectionToolButton {...toolProps} />
+        )}
+        {shows("rectangle") && <RectangleToolButton {...toolProps} />}
+        {shows("diamond") && <DiamondToolButton {...toolProps} />}
+        {shows("ellipse") && <EllipseToolButton {...toolProps} />}
+        {shows("arrow") && <ArrowToolButton {...toolProps} />}
+        {shows("line") && <LineToolButton {...toolProps} />}
+        {shows("freedraw") &&
+          (isCompactStylesPanel ? (
+            <FreedrawToolPopover {...toolProps} />
+          ) : (
+            <FreedrawToolButton {...toolProps} />
+          ))}
+        {shows("text") && <TextToolButton {...toolProps} />}
+        {shows("stickynote") && <StickyNoteToolButton {...toolProps} />}
+        {shows("eraser") && <EraserToolButton {...toolProps} />}
+
+        <div
+          className="App-toolbar__divider"
+          style={{ marginLeft: "0.25rem" }}
+        />
+
+        <ExtraToolsDropdown
+          app={app}
+          activeTool={activeTool}
+          setAppState={setAppState}
+          UIOptions={UIOptions}
+          foldedTools={foldedTools}
+        />
+      </Stack.Row>
+    </Island>
+  );
+};

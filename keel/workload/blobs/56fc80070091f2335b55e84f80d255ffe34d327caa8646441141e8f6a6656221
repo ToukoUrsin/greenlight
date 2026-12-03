@@ -1,0 +1,91 @@
+310:export const dragNewElement = ({
+311-  newElement,
+312-  elementType,
+313-  originX,
+314-  originY,
+315-  x,
+316-  y,
+317-  width,
+318-  height,
+319-  shouldMaintainAspectRatio,
+320-  shouldResizeFromCenter,
+321-  zoom,
+322-  scene,
+323-  renderEnvironment,
+324-  widthAspectRatio = null,
+325-  originOffset = null,
+326-  informMutation = true,
+327-}: {
+328-  newElement: NonDeletedExcalidrawElement;
+329-  elementType: ElementsState["activeTool"]["type"];
+330-  originX: number;
+331-  originY: number;
+332-  x: number;
+333-  y: number;
+334-  width: number;
+335-  height: number;
+336-  shouldMaintainAspectRatio: boolean;
+337-  shouldResizeFromCenter: boolean;
+338-  zoom: NormalizedZoomValue;
+339-  scene: Scene;
+340-  renderEnvironment?: RenderEnvironment;
+341-  /** whether to keep given aspect ratio when `isResizeWithSidesSameLength` is
+342-      true */
+343-  widthAspectRatio?: number | null;
+344-  originOffset?: {
+345-    x: number;
+346-    y: number;
+347-  } | null;
+348-  informMutation?: boolean;
+349-}) => {
+350-  if (shouldMaintainAspectRatio && newElement.type !== "selection") {
+351-    if (widthAspectRatio) {
+352-      height = width / widthAspectRatio;
+353-    } else {
+354-      // Depending on where the cursor is at (x, y) relative to where the starting point is
+355-      // (originX, originY), we use ONLY width or height to control size increase.
+356-      // This allows the cursor to always "stick" to one of the sides of the bounding box.
+357-      if (Math.abs(y - originY) > Math.abs(x - originX)) {
+358-        ({ width, height } = getPerfectElementSize(
+359-          elementType,
+360-          height,
+361-          x < originX ? -width : width,
+362-        ));
+363-      } else {
+364-        ({ width, height } = getPerfectElementSize(
+365-          elementType,
+366-          width,
+367-          y < originY ? -height : height,
+368-        ));
+369-      }
+370-
+371-      if (height < 0) {
+372-        height = -height;
+373-      }
+374-    }
+375-  }
+376-
+377-  if (isTextElement(newElement)) {
+378-    // a text is only ever sized horizontally — its height follows the wrapped
+379-    // content — so it grows away from the point the drag started at
+380-    dragNewTextElement({
+381-      newElement,
+382-      anchorX: originX + (originOffset?.x ?? 0),
+383-      anchorRatio: shouldResizeFromCenter ? 0.5 : x < originX ? 1 : 0,
+384-      pointerX: x,
+385-      nextY: originY + (originOffset?.y ?? 0),
+386-      zoom,
+387-      scene,
+388-      renderEnvironment,
+389-      informMutation,
+390-    });
+391-    return;
+392-  }
+393-
+394-  let newX = x > originX ? originX - width : originX;
+395-  let newY = y < originY ? originY - height : originY;
+396-
+397-  if (shouldResizeFromCenter) {
+398-    width += width;
+399-    height += height;
+400-    newX = originX - width / 2;

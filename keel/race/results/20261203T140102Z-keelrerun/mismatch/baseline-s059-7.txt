@@ -1,0 +1,36 @@
+ RUN  v3.0.6 /home/user/excalidraw
+
+stderr | packages/excalidraw/tests/history.test.tsx > image insertion > passes host-configured max image dimensions to the resize helper
+Error: Image cache update resulted with an error.
+    at <ROOT>/packages/excalidraw/components/App.tsx:10469:21
+
+stderr | packages/excalidraw/wysiwyg/textWysiwyg.test.tsx > textWysiwyg > start text editing > should not resize a small shape when dragging text from its center
+Error: Uncaught [TypeError: Cannot read properties of null (reading 'appendChild')]
+    at reportException (<ROOT>/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
+    at innerInvokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
+    at invokeEventListeners (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3)
+    at HTMLCanvasElementImpl._dispatch (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9)
+    at HTMLCanvasElementImpl.dispatchEvent (<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:104:17)
+    at HTMLCanvasElement.dispatchEvent (<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventTarget.js:241:34)
+    at <ROOT>/node_modules/@testing-library/dom/dist/events.js:19:20
+     → expected [] to deeply equal [ 'overflowing' ]
+   × Box selection mode (through the lasso tool) > contains elements without an outline, such as a freedraw dot <D>
+     → expected [] to deeply equal [ 'dot' ]
+   ✓ Box selection mode (through the lasso tool) > contains elements whose outline lies exactly on the lasso path
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects only enclosed elements with the default mode ('contain')
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects intersected elements as well in 'overlap' mode
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects nothing in 'contain' mode, as the group isn't complete
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group in 'overlap' mode
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group once all its members are enclosed
+stderr | packages/excalidraw/tests/element/linearElementEditor.test.tsx > Test Linear Elements > should normalize the element points at creation
+Linear element is not normalized Error:
+    at new LinearElementEditor (<ROOT>/packages/element/src/linearElementEditor.ts:229:57)
+    at <ROOT>/packages/excalidraw/tests/element/linearElementEditor.test.tsx:182:5
+    at <ROOT>/node_modules/@vitest/runner/dist/index.js:174:14
+    at <ROOT>/node_modules/@vitest/runner/dist/index.js:558:28
+    at <ROOT>/node_modules/@vitest/runner/dist/index.js:61:24
+    at new Promise (<anonymous>)
+    at runWithTimeout (<ROOT>/node_modules/@vitest/runner/dist/index.js:41:12)
+    at runTest (<ROOT>/node_modules/@vitest/runner/dist/index.js:1137:17)
+    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)
+    at runSuite (<ROOT>/node_modules/@vitest/runner/dist/index.js:1291:15)

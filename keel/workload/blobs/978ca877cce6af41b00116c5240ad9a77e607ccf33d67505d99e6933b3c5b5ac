@@ -1,0 +1,50 @@
+ RUN  v3.0.6 /work/ws/8bd6a86b61b1/excalidraw
+ ✓ packages/excalidraw/components/FontPicker/FontPicker.test.tsx (63 tests) <D>
+ ✓ packages/excalidraw/tests/renderOverrides.test.tsx (54 tests) <D>
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx (20 tests | 1 failed) <D>
+   × z-index manipulation > send back <D>
+     → expected [ 'A', 'D', 'F', 'B', 'C', 'E', 'G' ] to deeply equal [ 'A', 'D', 'E', 'F', 'B', 'C', 'G' ]
+   ✓ z-index manipulation > bring to front
+   ✓ z-index manipulation > send to back
+   ✓ z-index manipulation > duplicating incorrectly interleaved elements (group elements should be together) should still produce reasonable result
+   ✓ z-index manipulation > group-selected duplication should includes deleted elements that weren't selected on account of being deleted
+   ✓ z-index manipulation > text-container binding should be atomic
+   ✓ z-indexing with frames > moving whole frame by one (normalized)
+   ✓ z-indexing with frames > moving whole frame by one (DENORMALIZED)
+   ✓ z-indexing with frames > moving selected frame children by one (normalized)
+   ✓ z-indexing with frames > moving selected frame children by one (DENORMALIZED)
+   ✓ z-indexing with frames > moving whole frame to front/end
+   ✓ z-indexing with frames > bringing to front / sending to back children of MULTIPLE frames at once moves all of them
+   ✓ z-indexing with frames > send to back / bring to front of a grouped frame child (in group-editing mode) must not duplicate elements
+   ✓ z-index reordering with broken contiguity (invariant-violating input) > discontiguous frame children (foreign frame's child interleaved in span)
+   ✓ z-index reordering with broken contiguity (invariant-violating input) > discontiguous group, whole group selected
+   ✓ z-index reordering with broken contiguity (invariant-violating input) > discontiguous group, single member selected in group-editing mode
+   ✓ z-index reordering with broken contiguity (invariant-violating input) > two interleaved groups, both fully selected
+   ✓ z-index reordering with inconsistent group-editing state > does not duplicate or drop elements when selected elements fall outside the edited group scope
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/element/zindex.test.tsx > z-index manipulation > send back
+AssertionError: expected [ 'A', 'D', 'F', 'B', 'C', 'E', 'G' ] to deeply equal [ 'A', 'D', 'E', 'F', 'B', 'C', 'G' ]
+- Expected
++ Received
+  [
+    "A",
+    "D",
+-   "E",
+    "F",
+    "B",
+    "C",
++   "E",
+    "G",
+  ]
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx:152:53
+    150|   operations.forEach(([action, expected]) => {
+    151|     API.executeAction(action);
+    152|     expect(h.elements.map((element) => element.id)).toEqual(expected);
+       |                                                     ^
+    153|     expect(h.state.selectedElementIds).toEqual(selectedElementIds);
+    154|   });
+ ❯ assertZindex packages/excalidraw/tests/element/zindex.test.tsx:150:14
+ ❯ packages/excalidraw/tests/element/zindex.test.tsx:234:5
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 136 passed (137)

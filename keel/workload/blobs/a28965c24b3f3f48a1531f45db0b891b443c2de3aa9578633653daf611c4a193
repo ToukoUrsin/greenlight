@@ -1,0 +1,81 @@
+     1	import {
+     2	  pointFrom,
+     3	  pointFromPair,
+     4	  type GlobalPoint,
+     5	  type LocalPoint,
+     6	} from "@excalidraw/math";
+     7
+     8	import type { NullableGridSize } from "./types";
+     9
+    10	export const getSizeFromPoints = (
+    11	  points: readonly (GlobalPoint | LocalPoint)[],
+    12	) => {
+    13	  const xs = points.map((point) => point[0]);
+    14	  const ys = points.map((point) => point[1]);
+    15	  return {
+    16	    width: Math.max(...xs) - Math.min(...xs),
+    17	    height: Math.max(...ys) - Math.min(...ys),
+    18	  };
+    19	};
+    20
+    21	/** @arg dimension, 0 for rescaling only x, 1 for y */
+    22	export const rescalePoints = <Point extends GlobalPoint | LocalPoint>(
+    23	  dimension: 0 | 1,
+    24	  newSize: number,
+    25	  points: readonly Point[],
+    26	  normalize: boolean,
+    27	): Point[] => {
+    28	  const coordinates = points.map((point) => point[dimension]);
+    29	  const maxCoordinate = Math.max(...coordinates);
+    30	  const minCoordinate = Math.min(...coordinates);
+    31	  const size = maxCoordinate - minCoordinate;
+    32	  const scale = size === 0 ? 1 : newSize / size;
+    33
+    34	  let nextMinCoordinate = Infinity;
+    35
+    36	  const scaledPoints = points.map((point): Point => {
+    37	    const newCoordinate = point[dimension] / scale;
+    38	    const newPoint = [...point];
+    39	    newPoint[dimension] = newCoordinate;
+    40	    if (newCoordinate < nextMinCoordinate) {
+    41	      nextMinCoordinate = newCoordinate;
+    42	    }
+    43	    return newPoint as Point;
+    44	  });
+    45
+    46	  if (!normalize) {
+    47	    return scaledPoints;
+    48	  }
+    49
+    50	  if (scaledPoints.length === 2) {
+    51	    // we don't translate two-point lines
+    52	    return scaledPoints;
+    53	  }
+    54
+    55	  const translation = minCoordinate - nextMinCoordinate;
+    56
+    57	  const nextPoints = scaledPoints.map((scaledPoint) =>
+    58	    pointFromPair<Point>(
+    59	      scaledPoint.map((value, currentDimension) => {
+    60	        return currentDimension === dimension ? value + translation : value;
+    61	      }) as [number, number],
+    62	    ),
+    63	  );
+    64
+    65	  return nextPoints;
+    66	};
+    67
+    68	// TODO: Rounding this point causes some shake when free drawing
+    69	export const getGridPoint = (
+    70	  x: number,
+    71	  y: number,
+    72	  gridSize: NullableGridSize,
+    73	): GlobalPoint => {
+    74	  if (gridSize) {
+    75	    return pointFrom<GlobalPoint>(
+    76	      Math.round(x / gridSize) * gridSize,
+    77	      Math.round(y / gridSize) * gridSize,
+    78	    );
+    79	  }
+    80	  return pointFrom<GlobalPoint>(x, y);
+    81	};

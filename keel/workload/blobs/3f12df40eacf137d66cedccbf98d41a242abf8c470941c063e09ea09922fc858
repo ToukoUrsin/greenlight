@@ -1,0 +1,28 @@
+packages/excalidraw/components/App.viewport.ts:317:const resolveAnimationDuration = (
+packages/excalidraw/components/App.viewport.ts:789:    const duration = resolveAnimationDuration(animation);
+317:const resolveAnimationDuration = (
+318-  animation: SetViewportOptions["animation"],
+319-): number | null => {
+320-  if (animation === false) {
+321-    return null;
+322-  }
+323-  if (animation === true || animation == null) {
+324-    return DEFAULT_SCROLL_ANIMATION_DURATION;
+325-  }
+326-  return animation.duration ?? DEFAULT_SCROLL_ANIMATION_DURATION;
+327-};
+328-
+329-/** Eases the viewport from its current position to `target` over `duration`,
+330- * driving the transition through the shared AnimationController so it doesn't
+331- * slow down other processes. */
+332-const animateToViewport = (
+333-  from: Viewport,
+334-  target: Viewport,
+335-  duration: number,
+336-  key: AnimationKey,
+337-  scheduler: AnimationScheduler,
+338-  onFrame: (
+339-    state: Pick<
+340-      AppState,
+341-      "scrollX" | "scrollY" | "zoom" | "shouldCacheIgnoreZoom"
+342-    >,

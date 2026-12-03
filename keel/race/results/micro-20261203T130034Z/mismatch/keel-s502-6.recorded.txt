@@ -1,0 +1,105 @@
+import { tryParseSpreadsheet } from "../charts";
+
+describe("tryParseSpreadsheet", () => {
+  it("works for numbers with comma in them", () => {
+    const result = tryParseSpreadsheet(
+      `Week Index${"\t"}Users
+Week 1${"\t"}814
+Week 2${"\t"}10,301
+Week 3${"\t"}4,264`,
+    );
+    expect(result).toMatchSnapshot();
+  });
+
+  it("parses multi-series CSV for radar charts", () => {
+    const result = tryParseSpreadsheet(
+      `Metric,Player A,Player B,Player C
+Speed,80,60,75
+Strength,65,85,70
+Agility,90,70,88
+Intelligence,70,88,92
+Stamina,85,75,80`,
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        title: "Metric",
+        labels: ["Speed", "Strength", "Agility", "Intelligence", "Stamina"],
+        series: [
+          { title: "Player A", values: [80, 65, 90, 70, 85] },
+          { title: "Player B", values: [60, 85, 70, 88, 75] },
+          { title: "Player C", values: [75, 70, 88, 92, 80] },
+        ],
+      },
+    });
+  });
+
+  it("parses TSV with empty chart-name header cell", () => {
+    const result = tryParseSpreadsheet(
+      `\tDunk\tEgg
+Physical Strength\t10\t2
+Swordsmanship\t8\t1
+Political Instinct\t3\t9`,
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        title: null,
+        labels: ["Physical Strength", "Swordsmanship", "Political Instinct"],
+        series: [
+          { title: "Dunk", values: [10, 8, 3] },
+          { title: "Egg", values: [2, 1, 9] },
+        ],
+      },
+    });
+  });
+
+  it("parses 2-row multi-series TSV without transposing", () => {
+    const result = tryParseSpreadsheet(
+        series: [{ title: "Physical", values: [10, 2, 7] }],
+      },
+    });
+  });
+
+  it("transposes single data row without header into single series", () => {
+    const result = tryParseSpreadsheet(`Physical,10,2,7`);
+
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        title: "Physical",
+        labels: null,
+        series: [{ title: "Physical", values: [10, 2, 7] }],
+      },
+    });
+  });
+
+  it("prefers tab over comma/semicolon when tabs produce multiple columns", () => {
+    const result = tryParseSpreadsheet(
+      `Label\tValue
+A\t10
+B\t20`,
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        title: "Value",
+        labels: ["A", "B"],
+        series: [{ title: "Value", values: [10, 20] }],
+      },
+    });
+  });
+});
+packages/excalidraw/charts.test.ts:16:  tryParseCells,
+packages/excalidraw/charts.test.ts:64:  describe("tryParseCells", () => {
+packages/excalidraw/charts.test.ts:76:      const result = tryParseCells(spreadsheet);
+packages/excalidraw/charts.test.ts:109:      const result = tryParseCells(spreadsheet);
+packages/excalidraw/charts.test.ts:142:      const result = tryParseCells(spreadsheet);
+packages/excalidraw/charts.test.ts:167:      const result = tryParseCells(spreadsheet);
+packages/excalidraw/charts.test.ts:196:      const result = tryParseCells(spreadsheet);
+packages/excalidraw/charts.test.ts:215:      const result = tryParseCells(spreadsheet);
+packages/excalidraw/charts.test.ts:239:      const result = tryParseCells(spreadsheet);
+packages/excalidraw/charts.test.ts:261:      const result = tryParseCells(spreadsheet);

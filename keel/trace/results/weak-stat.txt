@@ -1,0 +1,15 @@
+== 1. python import with a valid .pyc: the source is only stat()ed
+   before edit: 1   size=6 mode=644
+   events on the file: {('r', 'lookup', 'e'): 1}
+   after same-size edit: 2   size=6 mode=644   => a (type, mode, size) key would replay the old output
+== 2. git: tracked files are only lstat()ed
+   before edit: status='' describe=b7143e6
+   events on the file: {('r', 'lookup', 'l'): 1}
+   after same-size edit: status=' M f.txt' describe=b7143e6-dirty   => same: the lstat result (mtime) decided to read the content
+== 3. which git commands rewrite .git/index after 'touch f.txt' (content unchanged)
+   [] git status --porcelain: writes to .git/index*: 2
+   [] git describe --always --dirty: writes to .git/index*: 2
+   [] git diff --stat: writes to .git/index*: 2
+   [GIT_OPTIONAL_LOCKS=0] git status --porcelain: writes to .git/index*: 0
+   [GIT_OPTIONAL_LOCKS=0] git describe --always --dirty: writes to .git/index*: 2
+   [GIT_OPTIONAL_LOCKS=0] git diff --stat: writes to .git/index*: 2

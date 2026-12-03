@@ -1,0 +1,1050 @@
+{
+ "what": "one test file as K shards (rewrite/shard/runner.mjs), merged (shard.mjs merge) vs the same file run whole in the same harness; equal = per-test mode+verdict, suite and file state, error name+message per test, snapshot counts, console logs as a multiset",
+ "base": {
+  "K=2": {
+   "files": 161,
+   "equal": 153,
+   "differs": 8,
+   "equal_but_console_log_order_differs": 0,
+   "assign": "round-robin"
+  },
+  "K=4": {
+   "files": 161,
+   "equal": 153,
+   "differs": 8,
+   "equal_but_console_log_order_differs": 0,
+   "assign": "lpt-by-whole-run-durations"
+  },
+  "K=4 round-robin": {
+   "files": 161,
+   "equal": 152,
+   "differs": 9,
+   "assign": "round-robin"
+  },
+  "K=4 round-robin, second run": {
+   "files": 161,
+   "equal": 152,
+   "differs": 9
+  },
+  "stderr_rule": {
+   "rule": "a merged result is served only when its console stderr output (console.error / console.warn lines, as a multiset) is exactly this file's base output; otherwise the whole file is rerun",
+   "shardable_files_with_stderr_output_at_base": 16,
+   "signatures_file": "rewrite/shard/stderr.base.json"
+  },
+  "partitions_checked": "K=2 round-robin, K=4 longest-first by the durations of that run, K=4 round-robin (twice); a file must be equal under all of them",
+  "shardable_files": 152,
+  "tests_in_shardable_files": 2700,
+  "tests_total": 3018,
+  "whole_file_fallback_list": {
+   "packages/element/src/__tests__/transform.test.ts": "shards differ from the whole file in verdict+errors+snap: 6 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:62,unmatched:0,unchecked:0,updated:0,fileDeleted:false} vs shards {added:0,matched:13,unmatched:7,unchecked:0,updated:0,fileDeleted:false}",
+   "packages/excalidraw/tests/contextmenu.test.tsx": "shards differ from the whole file in verdict+errors+snap: 6 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:113,unmatched:0,unchecked:0,updated:0,fileDeleted:false} vs shards {added:0,matched:28,unmatched:14,unchecked:0,updated:0,fileDeleted:false}",
+   "packages/excalidraw/tests/excalidraw.test.tsx": "shards differ from the whole file in verdict+errors+snap: 2 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:3,unmatched:0,unchecked:0,updated:0,fileDeleted:false} vs shards {added:0,matched:1,unmatched:2,unchecked:0,updated:0,fileDeleted:false}",
+   "packages/excalidraw/tests/export.test.tsx": "shards differ from the whole file in verdict+errors+snap: 1 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:2,unmatched:0,unchecked:0,updated:0,fileDeleted:false} vs shards {added:0,matched:1,unmatched:1,unchecked:0,updated:0,fileDeleted:false}",
+   "packages/excalidraw/tests/hostAbstraction.test.tsx": "shards differ from the whole file in logs_set",
+   "packages/excalidraw/tests/regressionTests.test.tsx": "shards differ from the whole file in verdict+errors+snap+logs_set: 6 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:261,unmatched:0,unchecked:0,updated:0,fileDeleted:false} vs shards {added:0,matched:232,unmatched:6,unchecked:0,updated:0,fileDeleted:false}",
+   "packages/excalidraw/tests/scene/export.test.ts": "shards differ from the whole file in verdict+errors+snap: 2 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:4,unmatched:0,unchecked:0,updated:0,fileDeleted:false} vs shards {added:0,matched:2,unmatched:2,unchecked:0,updated:0,fileDeleted:false}",
+   "packages/excalidraw/tests/scrollConstraints.test.tsx": "shards differ from the whole file in logs_set",
+   "packages/excalidraw/tests/history.test.tsx": "round-robin K=4: shards differ from the whole file in verdict+errors+snap: 1 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:485,unmatched:0,unchecked:0,updated:0,fileDeleted:false} vs shards {added:0,matched:481,unmatched:1,unchecked:0,updated:0,fileDeleted:false}"
+  },
+  "fallback_reason_counts": {
+   "tests depend on earlier tests in the file (verdicts change)": 7,
+   "console output differs (verdicts equal)": 2
+  }
+ },
+ "mutants": {
+  "runs": 506,
+  "mutants": 123,
+  "failing_in_whole": 261,
+  "by_outcome": {
+   "merged shows a failing test -> whole file rerun (merged was equal anyway)": 157,
+   "all-pass merged result served, equal to whole file": 210,
+   "merged shows a failing test -> whole file rerun (merged DIFFERED from whole: caught)": 39,
+   "file on the base fallback list: whole file, never sharded": 71,
+   "merge refused -> whole file (unhandled-error-in-shard)": 28,
+   "UNSOUND: all-pass merged result differs from whole file": 1
+  },
+  "served_wrong": [
+   {
+    "task": "m102",
+    "file": "packages/excalidraw/tests/search.test.tsx",
+    "whole_failed_tests": 0,
+    "merged_has_fail": false,
+    "why": "shards differ from the whole file in logs_set",
+    "row_has_stderr_counts": false,
+    "explain_rerun": {
+     "how": "python3 rewrite/shard/explain.py tasks.json m102 packages/excalidraw/tests/search.test.tsx out 4 (rw-sh2, 13:08 UTC, round-robin partition)",
+     "whole_fail": false,
+     "merged_fail": false,
+     "whole_logs": 4,
+     "merged_logs": 5,
+     "the_log": "stderr 'supplied element target(s) for setViewport contain deleted or non-existent elements which have been filtered out' : 3 times in the whole file, 4 times in the merged shards (console.warn from a debounced/async path; one more firing when the test runs in a fresh process)",
+     "reading": "REPRODUCED: verdicts equal, one console.warn line more. This is the class the stderr rule now declines: the merged result carries stderr output, so run answers with the whole file."
+    }
+   }
+  ],
+  "base_shardable_files_whose_merged_result_differs_under_a_mutant": [
+   {
+    "task": "m010",
+    "file": "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m010",
+    "file": "packages/excalidraw/tests/element/duplicate.test.tsx",
+    "whole_failed_tests": 3,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m023",
+    "file": "packages/excalidraw/tests/dragCreate.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in snap; snapshot counts whole {added:0,matched:22,unmatched:2,unchecked:3,updated:0,fileDeleted:false} vs shards {added:0,matched:22,unmatched:2,unchecked:0,updated:0,fileDeleted:false}"
+   },
+   {
+    "task": "m023",
+    "file": "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+    "whole_failed_tests": 26,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m034",
+    "file": "packages/excalidraw/tests/bucketFill.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in errors+logs_set"
+   },
+   {
+    "task": "m065",
+    "file": "packages/excalidraw/tests/App.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in snap; snapshot counts whole {added:0,matched:0,unmatched:0,unchecked:1,updated:0,fileDeleted:false} vs shards {added:0,matched:0,unmatched:0,unchecked:0,updated:0,fileDeleted:false}"
+   },
+   {
+    "task": "m070",
+    "file": "packages/excalidraw/tests/element/binding.test.tsx",
+    "whole_failed_tests": 8,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m092",
+    "file": "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+    "whole_failed_tests": 3,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m023",
+    "file": "packages/excalidraw/tests/element/binding.test.tsx",
+    "whole_failed_tests": 19,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m023",
+    "file": "packages/excalidraw/tests/element/duplicate.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m026",
+    "file": "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+    "whole_failed_tests": 7,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m026",
+    "file": "packages/excalidraw/tests/element/duplicate.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m031",
+    "file": "packages/excalidraw/tests/selection.test.tsx",
+    "whole_failed_tests": 10,
+    "why": "shards differ from the whole file in verdict+errors+snap+logs_set: 1 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:5,unmatched:0,unchecked:0,updated:0,fileDeleted:false} vs shards {added:0,matched:4,unmatched:0,unchecked:0,updated:0,fileDeleted:false}"
+   },
+   {
+    "task": "m034",
+    "file": "packages/excalidraw/tests/created.test.tsx",
+    "whole_failed_tests": 5,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m034",
+    "file": "packages/excalidraw/tests/clipboard.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m037",
+    "file": "packages/excalidraw/tests/drawShape.test.tsx",
+    "whole_failed_tests": 4,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m039",
+    "file": "packages/excalidraw/tests/element/bucketFill.test.ts",
+    "whole_failed_tests": 3,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m042",
+    "file": "packages/excalidraw/tests/interactivity.test.tsx",
+    "whole_failed_tests": 13,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m045",
+    "file": "packages/excalidraw/tests/fileDrop.test.tsx",
+    "whole_failed_tests": 3,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m049",
+    "file": "packages/excalidraw/tests/packages/events.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in logs_set"
+   },
+   {
+    "task": "m050",
+    "file": "packages/excalidraw/tests/MermaidToExcalidraw.test.tsx",
+    "whole_failed_tests": 3,
+    "why": "shards differ from the whole file in verdict+errors+snap+logs_set: 2 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them); snapshot counts whole {added:0,matched:0,unmatched:1,unchecked:1,updated:0,fileDeleted:false} vs shards {added:0,matched:2,unmatched:1,unchecked:0,updated:0,fileDeleted:false}; NOTE the whole file also differs from a second whole run in errors"
+   },
+   {
+    "task": "m052",
+    "file": "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+    "whole_failed_tests": 6,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m052",
+    "file": "packages/excalidraw/tests/element/duplicate.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m075",
+    "file": "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+    "whole_failed_tests": 0,
+    "why": "shards differ from the whole file in verdict+errors: 1 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them)"
+   },
+   {
+    "task": "m079",
+    "file": "excalidraw-app/tests/MobileMenu.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in snap; snapshot counts whole {added:0,matched:0,unmatched:0,unchecked:1,updated:0,fileDeleted:false} vs shards {added:0,matched:0,unmatched:0,unchecked:0,updated:0,fileDeleted:false}"
+   },
+   {
+    "task": "m084",
+    "file": "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m096",
+    "file": "packages/excalidraw/tests/clipboard.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m097",
+    "file": "packages/excalidraw/actions/actionDuplicateSelection.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m102",
+    "file": "packages/excalidraw/tests/search.test.tsx",
+    "whole_failed_tests": 0,
+    "why": "shards differ from the whole file in logs_set"
+   },
+   {
+    "task": "m006",
+    "file": "packages/excalidraw/tests/MermaidToExcalidraw.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in snap; snapshot counts whole {added:0,matched:2,unmatched:0,unchecked:1,updated:0,fileDeleted:false} vs shards {added:0,matched:2,unmatched:0,unchecked:0,updated:0,fileDeleted:false}"
+   },
+   {
+    "task": "m023",
+    "file": "packages/excalidraw/tests/element/cropElement.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m070",
+    "file": "packages/excalidraw/tests/dragCreate.test.tsx",
+    "whole_failed_tests": 5,
+    "why": "shards differ from the whole file in snap; snapshot counts whole {added:0,matched:23,unmatched:0,unchecked:6,updated:0,fileDeleted:false} vs shards {added:0,matched:23,unmatched:0,unchecked:0,updated:0,fileDeleted:false}"
+   },
+   {
+    "task": "m070",
+    "file": "packages/excalidraw/tests/element/duplicate.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m078",
+    "file": "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in snap; snapshot counts whole {added:0,matched:48,unmatched:1,unchecked:1,updated:0,fileDeleted:false} vs shards {added:0,matched:48,unmatched:1,unchecked:0,updated:0,fileDeleted:false}"
+   },
+   {
+    "task": "m096",
+    "file": "packages/excalidraw/tests/bucketFill.test.tsx",
+    "whole_failed_tests": 2,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m097",
+    "file": "packages/excalidraw/tests/element/duplicate.test.tsx",
+    "whole_failed_tests": 3,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m099",
+    "file": "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+    "whole_failed_tests": 0,
+    "why": "shards differ from the whole file in verdict+errors: 1 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them)"
+   },
+   {
+    "task": "m504",
+    "file": "packages/excalidraw/tests/element/bucketFill.test.ts",
+    "whole_failed_tests": 4,
+    "why": "shards differ from the whole file in errors"
+   },
+   {
+    "task": "m518",
+    "file": "packages/excalidraw/tests/element/binding.test.tsx",
+    "whole_failed_tests": 1,
+    "why": "shards differ from the whole file in errors; NOTE the whole file also differs from a second whole run in errors"
+   },
+   {
+    "task": "m528",
+    "file": "packages/excalidraw/tests/interactivity.test.tsx",
+    "whole_failed_tests": 3,
+    "why": "shards differ from the whole file in verdict+errors: 1 test(s) change verdict when the tests before them do not run in the same process (shared state across tests: id/seed counters, snapshots holding them)"
+   }
+  ],
+  "ms_median_when_served_from_shards": {
+   "n": 210,
+   "whole": 5554,
+   "k4": 4300
+  },
+  "ms_median_when_a_test_fails": {
+   "n": 196,
+   "whole": 4942,
+   "k4_then_whole_rerun": 9168,
+   "note": "LOSS: a failing file pays the shards and then the whole file"
+  },
+  "note": "oracle ran 3 jobs x (1 whole + 4 shards) on 8 vCPU, i.e. above the cores cap of the load rule: a harsher setting than serving",
+  "policy": "first pass, 506 runs: served unless on the list, merge refused, or a failing test in the merged result (the stderr rule did not exist yet)",
+  "second_pass_with_stderr_rule": {
+   "what": "the 211 mutant x file pairs whose merged result was all-pass in the first pass, rerun (round-robin K=4 base signatures, LPT K=4 shards) and judged with the full policy",
+   "runs": 211,
+   "by_outcome": {
+    "served from shards, equal to whole file": 203,
+    "stderr output differs from the file's base output -> whole file rerun (merged was equal to whole anyway)": 7,
+    "stderr output differs from the file's base output -> whole file rerun (merged differed: caught)": 1
+   },
+   "served_wrong": [],
+   "ms_median_when_served": {
+    "n": 203,
+    "whole": 4368,
+    "k4": 3981
+   }
+  }
+ },
+ "render_through_warm_vtworker": {
+  "what": "warm/vtworker.mjs UNCHANGED renders (Vitest DefaultReporter) A = its own rerun, B = whole-file unit injected, C = merged K=4 unit injected; compared after removing ANSI, timings and the passing-test lines Vitest prints only for tests slower than 300 ms",
+  "files": 16,
+  "errors": 0,
+  "A_eq_B": 16,
+  "B_eq_C": 16,
+  "A_eq_C": 16,
+  "not_equal": []
+ },
+ "bench_15_longest_files": {
+  "how": "quiet large (8 vCPU), one file at a time, keel-vitest cache warm; whole = 1 process; K shards started together on the SAME machine (K=6,8 share 8 vCPUs with their Vite servers); wall includes process start",
+  "rows": [
+   {
+    "file": "packages/excalidraw/tests/element/resize.test.tsx",
+    "tests": 66,
+    "whole_ms": 9561,
+    "whole_cpu_ms": 13257,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 6067,
+     "speedup": 1.58,
+     "cpu_ms": 16668,
+     "cpu_x": 1.26,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 4993,
+     "speedup": 1.91,
+     "cpu_ms": 19769,
+     "cpu_x": 1.49,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 4632,
+     "speedup": 2.06,
+     "cpu_ms": 23605,
+     "cpu_x": 1.78,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 4414,
+     "speedup": 2.17,
+     "cpu_ms": 29336,
+     "cpu_x": 2.21,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 4625,
+     "speedup": 2.07,
+     "cpu_ms": 34818,
+     "cpu_x": 2.63,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/components/FontPicker/FontPicker.test.tsx",
+    "tests": 63,
+    "whole_ms": 13558,
+    "whole_cpu_ms": 10282,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 8894,
+     "speedup": 1.52,
+     "cpu_ms": 12932,
+     "cpu_x": 1.26,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 6387,
+     "speedup": 2.12,
+     "cpu_ms": 17102,
+     "cpu_x": 1.66,
+     "result": "differs"
+    },
+    "K=4": {
+     "wall_ms": 5254,
+     "speedup": 2.58,
+     "cpu_ms": 19096,
+     "cpu_x": 1.86,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 4614,
+     "speedup": 2.94,
+     "cpu_ms": 24624,
+     "cpu_x": 2.39,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 4512,
+     "speedup": 3.0,
+     "cpu_ms": 30049,
+     "cpu_x": 2.92,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/wysiwyg/textWysiwyg.test.tsx",
+    "tests": 164,
+    "whole_ms": 22019,
+    "whole_cpu_ms": 29438,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 13259,
+     "speedup": 1.66,
+     "cpu_ms": 34822,
+     "cpu_x": 1.18,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 10095,
+     "speedup": 2.18,
+     "cpu_ms": 40359,
+     "cpu_x": 1.37,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 8229,
+     "speedup": 2.68,
+     "cpu_ms": 42249,
+     "cpu_x": 1.44,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 8207,
+     "speedup": 2.68,
+     "cpu_ms": 55540,
+     "cpu_x": 1.89,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 7787,
+     "speedup": 2.83,
+     "cpu_ms": 59202,
+     "cpu_x": 2.01,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/element/elbowArrow.test.tsx",
+    "tests": 57,
+    "whole_ms": 10863,
+    "whole_cpu_ms": 14725,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 7548,
+     "speedup": 1.44,
+     "cpu_ms": 20169,
+     "cpu_x": 1.37,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 6147,
+     "speedup": 1.77,
+     "cpu_ms": 24798,
+     "cpu_x": 1.68,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 5511,
+     "speedup": 1.97,
+     "cpu_ms": 27513,
+     "cpu_x": 1.87,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 5449,
+     "speedup": 1.99,
+     "cpu_ms": 35954,
+     "cpu_x": 2.44,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 5373,
+     "speedup": 2.02,
+     "cpu_ms": 39571,
+     "cpu_x": 2.69,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/regressionTests.test.tsx",
+    "tests": 51,
+    "whole_ms": 8559,
+    "whole_cpu_ms": 12347,
+    "on_base_fallback_list": true,
+    "K=2": {
+     "wall_ms": 6413,
+     "speedup": 1.33,
+     "cpu_ms": 15462,
+     "cpu_x": 1.25,
+     "result": "differs"
+    },
+    "K=3": {
+     "wall_ms": 5146,
+     "speedup": 1.66,
+     "cpu_ms": 19391,
+     "cpu_x": 1.57,
+     "result": "differs"
+    },
+    "K=4": {
+     "wall_ms": 4957,
+     "speedup": 1.73,
+     "cpu_ms": 24004,
+     "cpu_x": 1.94,
+     "result": "differs"
+    },
+    "K=6": {
+     "wall_ms": 4571,
+     "speedup": 1.87,
+     "cpu_ms": 29797,
+     "cpu_x": 2.41,
+     "result": "differs"
+    },
+    "K=8": {
+     "wall_ms": 4800,
+     "speedup": 1.78,
+     "cpu_ms": 35879,
+     "cpu_x": 2.91,
+     "result": "differs"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/element/align.test.tsx",
+    "tests": 50,
+    "whole_ms": 9644,
+    "whole_cpu_ms": 13267,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 6658,
+     "speedup": 1.45,
+     "cpu_ms": 17808,
+     "cpu_x": 1.34,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 5271,
+     "speedup": 1.83,
+     "cpu_ms": 21457,
+     "cpu_x": 1.62,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 4624,
+     "speedup": 2.09,
+     "cpu_ms": 22972,
+     "cpu_x": 1.73,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 4389,
+     "speedup": 2.2,
+     "cpu_ms": 29244,
+     "cpu_x": 2.2,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 4768,
+     "speedup": 2.02,
+     "cpu_ms": 35976,
+     "cpu_x": 2.71,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/element/zindex.test.tsx",
+    "tests": 20,
+    "whole_ms": 4870,
+    "whole_cpu_ms": 6912,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 3958,
+     "speedup": 1.23,
+     "cpu_ms": 10769,
+     "cpu_x": 1.56,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 3583,
+     "speedup": 1.36,
+     "cpu_ms": 14332,
+     "cpu_x": 2.07,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 3248,
+     "speedup": 1.5,
+     "cpu_ms": 16420,
+     "cpu_x": 2.38,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 3279,
+     "speedup": 1.49,
+     "cpu_ms": 21279,
+     "cpu_x": 3.08,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 3604,
+     "speedup": 1.35,
+     "cpu_ms": 26783,
+     "cpu_x": 3.87,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/element/linearElementEditor.test.tsx",
+    "tests": 60,
+    "whole_ms": 8003,
+    "whole_cpu_ms": 11350,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 5423,
+     "speedup": 1.48,
+     "cpu_ms": 14826,
+     "cpu_x": 1.31,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 4642,
+     "speedup": 1.72,
+     "cpu_ms": 18708,
+     "cpu_x": 1.65,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 4277,
+     "speedup": 1.87,
+     "cpu_ms": 21751,
+     "cpu_x": 1.92,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 4151,
+     "speedup": 1.93,
+     "cpu_ms": 27315,
+     "cpu_x": 2.41,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 4437,
+     "speedup": 1.8,
+     "cpu_ms": 33325,
+     "cpu_x": 2.94,
+     "result": "differs"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/selection.test.tsx",
+    "tests": 68,
+    "whole_ms": 6817,
+    "whole_cpu_ms": 10004,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 4827,
+     "speedup": 1.41,
+     "cpu_ms": 13426,
+     "cpu_x": 1.34,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 4131,
+     "speedup": 1.65,
+     "cpu_ms": 16566,
+     "cpu_x": 1.66,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 4086,
+     "speedup": 1.67,
+     "cpu_ms": 20745,
+     "cpu_x": 2.07,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 3840,
+     "speedup": 1.78,
+     "cpu_ms": 25195,
+     "cpu_x": 2.52,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 4053,
+     "speedup": 1.68,
+     "cpu_ms": 30563,
+     "cpu_x": 3.06,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/element/duplicate.test.tsx",
+    "tests": 74,
+    "whole_ms": 6125,
+    "whole_cpu_ms": 8597,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 4479,
+     "speedup": 1.37,
+     "cpu_ms": 12474,
+     "cpu_x": 1.45,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 3853,
+     "speedup": 1.59,
+     "cpu_ms": 15609,
+     "cpu_x": 1.82,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 4004,
+     "speedup": 1.53,
+     "cpu_ms": 19928,
+     "cpu_x": 2.32,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 3998,
+     "speedup": 1.53,
+     "cpu_ms": 25950,
+     "cpu_x": 3.02,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 3984,
+     "speedup": 1.54,
+     "cpu_ms": 29833,
+     "cpu_x": 3.47,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/stickyNotes.test.tsx",
+    "tests": 37,
+    "whole_ms": 4878,
+    "whole_cpu_ms": 6891,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 4054,
+     "speedup": 1.2,
+     "cpu_ms": 11469,
+     "cpu_x": 1.66,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 3510,
+     "speedup": 1.39,
+     "cpu_ms": 13917,
+     "cpu_x": 2.02,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 3324,
+     "speedup": 1.47,
+     "cpu_ms": 16759,
+     "cpu_x": 2.43,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 3405,
+     "speedup": 1.43,
+     "cpu_ms": 22373,
+     "cpu_x": 3.25,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 3753,
+     "speedup": 1.3,
+     "cpu_ms": 27995,
+     "cpu_x": 4.06,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/element/frame.test.tsx",
+    "tests": 75,
+    "whole_ms": 5422,
+    "whole_cpu_ms": 7980,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 4120,
+     "speedup": 1.32,
+     "cpu_ms": 11794,
+     "cpu_x": 1.48,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 3817,
+     "speedup": 1.42,
+     "cpu_ms": 15476,
+     "cpu_x": 1.94,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 3680,
+     "speedup": 1.47,
+     "cpu_ms": 18595,
+     "cpu_x": 2.33,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 3689,
+     "speedup": 1.47,
+     "cpu_ms": 24169,
+     "cpu_x": 3.03,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 3785,
+     "speedup": 1.43,
+     "cpu_ms": 28570,
+     "cpu_x": 3.58,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/history.test.tsx",
+    "tests": 73,
+    "whole_ms": 11203,
+    "whole_cpu_ms": 15391,
+    "on_base_fallback_list": true,
+    "K=2": {
+     "wall_ms": 7309,
+     "speedup": 1.53,
+     "cpu_ms": 19405,
+     "cpu_x": 1.26,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 5845,
+     "speedup": 1.92,
+     "cpu_ms": 23300,
+     "cpu_x": 1.51,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 5278,
+     "speedup": 2.12,
+     "cpu_ms": 26375,
+     "cpu_x": 1.71,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 5110,
+     "speedup": 2.19,
+     "cpu_ms": 33757,
+     "cpu_x": 2.19,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 5207,
+     "speedup": 2.15,
+     "cpu_ms": 39304,
+     "cpu_x": 2.55,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/element/binding.test.tsx",
+    "tests": 38,
+    "whole_ms": 6087,
+    "whole_cpu_ms": 8849,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 4621,
+     "speedup": 1.32,
+     "cpu_ms": 12755,
+     "cpu_x": 1.44,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 4376,
+     "speedup": 1.39,
+     "cpu_ms": 16981,
+     "cpu_x": 1.92,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 4290,
+     "speedup": 1.42,
+     "cpu_ms": 21642,
+     "cpu_x": 2.45,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 4164,
+     "speedup": 1.46,
+     "cpu_ms": 26297,
+     "cpu_x": 2.97,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 4110,
+     "speedup": 1.48,
+     "cpu_ms": 30545,
+     "cpu_x": 3.45,
+     "result": "equal"
+    }
+   },
+   {
+    "file": "packages/excalidraw/tests/element/flowchart.test.ts",
+    "tests": 1,
+    "whole_ms": 5526,
+    "whole_cpu_ms": 7925,
+    "on_base_fallback_list": false,
+    "K=2": {
+     "wall_ms": 4688,
+     "speedup": 1.18,
+     "cpu_ms": 12921,
+     "cpu_x": 1.63,
+     "result": "equal"
+    },
+    "K=3": {
+     "wall_ms": 4383,
+     "speedup": 1.26,
+     "cpu_ms": 17137,
+     "cpu_x": 2.16,
+     "result": "equal"
+    },
+    "K=4": {
+     "wall_ms": 3543,
+     "speedup": 1.56,
+     "cpu_ms": 18054,
+     "cpu_x": 2.28,
+     "result": "equal"
+    },
+    "K=6": {
+     "wall_ms": 3649,
+     "speedup": 1.51,
+     "cpu_ms": 23667,
+     "cpu_x": 2.99,
+     "result": "equal"
+    },
+    "K=8": {
+     "wall_ms": 3965,
+     "speedup": 1.39,
+     "cpu_ms": 29491,
+     "cpu_x": 3.72,
+     "result": "equal"
+    }
+   }
+  ],
+  "shardable_of_the_15": 13,
+  "on_fallback_list": [
+   "packages/excalidraw/tests/regressionTests.test.tsx",
+   "packages/excalidraw/tests/history.test.tsx"
+  ],
+  "median_whole_ms": 6817,
+  "median_wall_ms_by_K": {
+   "K=2": 4827,
+   "K=3": 4383,
+   "K=4": 4277,
+   "K=6": 4151,
+   "K=8": 4110
+  },
+  "median_speedup_by_K": {
+   "K=2": 1.41,
+   "K=3": 1.65,
+   "K=4": 1.67,
+   "K=6": 1.78,
+   "K=8": 1.68
+  },
+  "max_speedup_by_K": {
+   "K=2": 1.66,
+   "K=3": 2.18,
+   "K=4": 2.68,
+   "K=6": 2.94,
+   "K=8": 3.0
+  },
+  "median_cpu_x_by_K": {
+   "K=2": 1.37,
+   "K=3": 1.68,
+   "K=4": 2.07,
+   "K=6": 2.52,
+   "K=8": 3.06
+  }
+ },
+ "full_suite_lower_bound_6_large": {
+  "computed_not_measured": true,
+  "longest_unit_today_s": 22.0,
+  "longest_unit_with_shards_s": 11.2,
+  "longest_unit_file_with_shards": "packages/excalidraw/tests/history.test.tsx",
+  "stock_suite_on_one_large": {
+   "wall_s": 54.7,
+   "summed_worker_s": 362.8,
+   "cpu_cap_s_wall_x_8": 437.6
+  },
+  "work_bound_s_on_48_vcpu": 9.1,
+  "one_process_per_file_cpu_s_under_oracle_load": 1023.4,
+  "lower_bound_s": 11.2,
+  "was_s": 22.0,
+  "note": "bound = max(longest indivisible unit, work / 48 vCPU). Longest unit: bench above (one cold process per unit, quiet large). Work: the stock suite keeps 8 vCPU busy for its wall time on one large (upper estimate of its CPU). Sharding the long files adds CPU (x1.9 at K=4) only for those files. COMPUTED, not a burst run; burst measured 21 s on 6 large with file units."
+ }
+}

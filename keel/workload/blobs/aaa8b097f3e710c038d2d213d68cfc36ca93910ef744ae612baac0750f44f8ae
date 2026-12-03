@@ -1,0 +1,164 @@
+82:    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+83:    "test:app": "vitest",
+84:    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+85:    "test:other": "pnpm prettier --list-different",
+86:    "test:typecheck": "tsc",
+87:    "test:update": "pnpm test:app --update --watch=false",
+88:    "test": "pnpm test:app",
+89:    "test:coverage": "vitest --coverage",
+90:    "test:coverage:watch": "vitest --coverage --watch",
+91:    "test:ui": "pnpm test --ui --coverage.enabled=true",
+ ✓ excalidraw-app/tests/MobileMenu.test.tsx (2 tests) <D>
+ ✓ excalidraw-app/tests/firebase.test.ts (1 test) <D>
+ ✓ packages/excalidraw/components/dropdownMenu/DropdownMenu.test.tsx (3 tests) <D>
+ ✓ packages/excalidraw/tests/App.test.tsx (1 test) <D>
+ ✓ packages/excalidraw/tests/element/newElement.test.ts (15 tests) <D>
+ ✓ packages/excalidraw/tests/shortcuts.test.tsx (1 test) <D>
+ ✓ packages/math/tests/vector.test.ts (1 test) <D>
+ ❯ packages/excalidraw/tests/scene/export.test.ts (44 tests | 14 failed) <D>
+   × exportToSvg > with default arguments <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × exportToSvg > with a CJK font <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × exportToSvg > with background color <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × exportToSvg > with dark mode <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × exportToSvg > with exportPadding <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × exportToSvg > with scale <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × exportToSvg > with exportEmbedScene <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ exportToSvg > with elements that have a link
+   × exportToSvg > keeps a horizontal arrow with a bound label visible (#11439) <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × exportToSvg > cuts the same padded hole around an arrow label as the canvas <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ exportToCanvas > does not paint over elements beneath a labeled arrow's label (#11591)
+   ✓ exportToCanvas > renders on a CPU-backed canvas
+   ✓ exportToCanvas > draws text with the setting it's measured with
+   ✓ registerFontResolvers > resolves custom fonts in every export, until taken back
+   ✓ registerFontResolvers > doesn't resolve the font of a deleted element
+   ✓ registerFontResolvers > lets a resolver passed to the export win
+   ✓ registerFontResolvers > is shared with another copy of the package in the realm
+   ✓ registerFontResolvers > rejects a provider key the editor wouldn't accept
+   ✓ serializeSvg > serializes a non-breaking space as XML can parse it
+   ✓ export background > exportToSvg paints no background for `false` or a transparent scene background
+   ✓ export background > exportToSvg fills outline arrowheads with the configured background
+   ✓ export background > transparent exports keep filling outline arrowheads with the scene background
+   ✓ export background > JPEG export paints the default background instead of `false`
+   ✓ export inputs > takes only the scene settings from data.appState
+   × export inputs > loads fonts through environment.loadFonts <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ export inputs > measures text through environment.textMetrics
+   × export inputs > loads fonts into the document it's given (e.g. a popout window's) <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ export inputs > renders frame decorations per config.frames
+   × export inputs > without a document font set (e.g. a DOM shim like linkedom) > exports without loading fonts, warning once <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > needs no `FontFace` either, for a local font
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > needs no `FontFace` either, for a font of a provider nobody configured
+   ✓ export inputs > without a document font set (e.g. a DOM shim like linkedom) > needs no `FontFace` either, for a font a configured resolver supplies
+   × export inputs > without a document font set (e.g. a DOM shim like linkedom) > embeds a resolved font with no `window`, `document` or `FontFace` at all (i.e. Node) <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × export inputs > without a document font set (e.g. a DOM shim like linkedom) > loads fonts into a worker's own font set <D>
+     → Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ exporting frames > exportToCanvas > exporting canvas with a single frame shouldn't crop if not exporting frame directly
+   ✓ exporting frames > exportToCanvas > exporting canvas with a single frame should crop when exporting frame directly
+   ✓ exporting frames > exportToSvg > colors frame names like the editor in the configured theme
+   ✓ exporting frames > exportToSvg > truncates frame names to what fits, down to no name at all
+   ✓ exporting frames > exportToSvg > clips a frame export larger than the frame to the frame
+   ✓ exporting frames > exportToSvg > exporting frame should include overlapping elements, but crop to frame
+   ✓ exporting frames > exportToSvg > should filter non-overlapping elements when exporting a frame
+   ✓ exporting frames > exportToSvg > should export multiple frames when selected, excluding overlapping elements
+   ✓ exporting frames > exportToSvg > should render frame alone when not selected
+   ✓ exporting frames > exportToSvg > should not export frame-overlapping elements belonging to different frame
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/element/frame.test.tsx > arrows in frames > should not clip an arrow, nor its label, to its frame
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > export inputs > loads fonts into the document it's given (e.g. a popout window's)
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > export inputs > loads fonts through environment.loadFonts
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > export inputs > without a document font set (e.g. a DOM shim like linkedom) > embeds a resolved font with no `window`, `document` or `FontFace` at all (i.e. Node)
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > export inputs > without a document font set (e.g. a DOM shim like linkedom) > exports without loading fonts, warning once
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > export inputs > without a document font set (e.g. a DOM shim like linkedom) > loads fonts into a worker's own font set
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > cuts the same padded hole around an arrow label as the canvas
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > keeps a horizontal arrow with a bound label visible (#11439)
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > with a CJK font
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 3 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Unknown Error: abort(CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 00 61 40 85 @+0) at Error:
+    at jsStackTrace (<ROOT>/packages/excalidraw/subset/woff2/woff2-bindings.ts:1062:17)
+    at stackTrace (<ROOT>/packages/excalidraw/subset/woff2/woff2-bindings.ts:1076:16)
+    at abort (<ROOT>/packages/excalidraw/subset/woff2/woff2-bindings.ts:859:43)
+    at <ROOT>/packages/excalidraw/subset/woff2/woff2-bindings.ts:975:13
+This error originated in "packages/excalidraw/tests/scene/export.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "with default arguments". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Unknown Error: abort(CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 00 61 40 85 @+0) at Error:
+    at jsStackTrace (<ROOT>/packages/excalidraw/subset/woff2/woff2-bindings.ts:1062:17)
+    at stackTrace (<ROOT>/packages/excalidraw/subset/woff2/woff2-bindings.ts:1076:16)
+    at abort (<ROOT>/packages/excalidraw/subset/woff2/woff2-bindings.ts:859:43)
+    at <ROOT>/packages/excalidraw/subset/woff2/woff2-bindings.ts:975:13
+This error originated in "packages/excalidraw/tests/element/frame.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "should not clip an arrow, nor its label, to its frame". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: Worker exited unexpectedly
+ ❯ ChildProcess.<anonymous> node_modules<ROOT>/node_modules/tinypool/dist/index.js:139:34
+ ❯ ChildProcess.emit node:events:526:24
+ ❯ ChildProcess._handle.onexit node:internal/child_process:324:12
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+  Snapshots  3 obsolete
+             ↳ packages/excalidraw/tests/scene/export.test.ts
+               · exportToSvg > with a CJK font 1
+               · exportToSvg > with default arguments 1
+               · exportToSvg > with exportEmbedScene 1
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > with background color
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > with dark mode
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > with default arguments
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > with exportEmbedScene
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > with exportPadding
+
+ FAIL  packages/excalidraw/tests/scene/export.test.ts > exportToSvg > with scale
+Error: Test timed out in <D>.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+
+ Test Files  2 failed | 158 passed (161)
+      Tests  15 failed | 2953 passed | 47 skipped | 1 todo (3018)
+     Errors  3 errors

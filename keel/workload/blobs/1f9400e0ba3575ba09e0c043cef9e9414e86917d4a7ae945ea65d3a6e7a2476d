@@ -1,0 +1,75 @@
+  return pointFrom((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+}
+
+/**
+ * Calculate the distance between two points.
+ *
+ * @param a First point
+ * @param b Second point
+ * @returns The euclidean distance between the two points.
+ */
+export function pointDistance<P extends LocalPoint | GlobalPoint>(
+  a: P,
+  b: P,
+): number {
+  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+}
+
+/**
+ * Calculate the squared distance between two points.
+ *
+ * Note: Use this if you only compare distances, it saves a square root.
+----
+  );
+  const holes = islandCandidates.filter(
+    (hole) =>
+      !islandCandidates.some(
+        (other) =>
+          other !== hole &&
+          polygonIncludesPointNonZero(hole.ring[0], other.ring),
+      ),
+  );
+
+  return { face: selected, holes };
+};
+
+// -----------------------------------------------------------------------------
+// simplification
+// -----------------------------------------------------------------------------
+
+const dedupeConsecutive = (pts: GlobalPoint[], eps: number): GlobalPoint[] => {
+  const out: GlobalPoint[] = [];
+  for (const p of pts) {
+    if (out.length !== 0 || pointDistance(out[out.length - 1], p) >= eps) {
+      out.push(p);
+    }
+  }
+  while (out.length > 1 && pointDistance(out[0], out[out.length - 1]) < eps) {
+    out.pop();
+  }
+  return out;
+};
+
+const removeCollinear = (
+----
+  return out.length >= 3 ? out : pts;
+};
+
+/**
+ * Simplify an open ring under a point budget. Returns null when it collapses
+ * below a triangle or cannot fit the budget.
+ */
+const simplifyRing = (
+  ring: GlobalPoint[],
+  options: BucketFillOptions,
+  budget: number,
+): GlobalPoint[] | null => {
+  const pts = dedupeConsecutive(ring, options.snapEpsilon);
+  if (pts.length < 3) {
+    return null;
+  }
+
+  // Ramer–Douglas–Peucker via the same `simplify` the freedraw renderer
+  // uses (identical default tolerance), escalating until under the point cap
+  let tolerance = 0.75;
+  let simplified = simplify(pts, tolerance) as GlobalPoint[];

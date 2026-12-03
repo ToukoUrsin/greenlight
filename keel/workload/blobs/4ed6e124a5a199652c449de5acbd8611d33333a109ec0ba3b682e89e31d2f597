@@ -1,0 +1,58 @@
+    expect(queryContainer(".scroll-back-to-content")).toBe(null);
+
+    await scrollAwayFromContent();
+
+    const scrollBackButton = queryContainer(".scroll-back-to-content");
+    expect(scrollBackButton).not.toBe(null);
+    expect(scrollBackButton!.parentElement).toHaveClass(
+      "floating-status-stack",
+    );
+    expect(scrollBackButton!.closest(".exc-region-bottom")).toBe(null);
+    fireEvent.click(scrollBackButton!);
+    await waitFor(() => expect(h.state.scrolledOutside).toBe(false));
+  });
+
+  it("keeps omitted or false controls hidden", async () => {
+    await render(
+      <Excalidraw
+        ui={{
+          enabled: { zoom: false, scrollBackToContent: false },
+        }}
+        initialData={{ elements: [rectangle()] }}
+      />,
+    );
+
+    await scrollAwayFromContent();
+
+    expect(queryContainer(".zoom-actions")).toBe(null);
+    expect(queryContainer(".scroll-back-to-content")).toBe(null);
+  });
+
+  it("supports the scroll-back-to-content control on mobile", async () => {
+    await render(
+      <Excalidraw
+        ui={{ enabled: { scrollBackToContent: true } }}
+        UIOptions={{ getFormFactor: () => "phone" }}
+        initialData={{ elements: [rectangle()] }}
+      />,
+    );
+    fireEvent.resize(window);
+    await waitFor(() => expect(h.app.editorInterface.formFactor).toBe("phone"));
+
+    await scrollAwayFromContent();
+
+    expect(queryContainer(".scroll-back-to-content")).not.toBe(null);
+    expect(queryContainer(".mobile-toolbar")).toBe(null);
+  });
+});
+
+describe("ui={false} with host UI", () => {
+  it("renders host outlets and dialogs invoked by host UI", async () => {
+    const { container } = await render(
+----
+packages/excalidraw/components/App.tsx:2360:            "excalidraw--mobile-toolbar":
+----
+packages/excalidraw/tests/interactivity.test.tsx
+packages/excalidraw/components/MobileToolbar.scss
+packages/excalidraw/components/App.tsx
+packages/excalidraw/components/MobileToolbar.tsx

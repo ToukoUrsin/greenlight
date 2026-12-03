@@ -1,0 +1,22 @@
+{
+ "id": "m009",
+ "file": "packages/element/src/positionElementsOnGrid.ts",
+ "line": 97,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/element/src/positionElementsOnGrid.ts:97: 'x: element.x + offsetX,' -> 'x: element.x - offsetX,'",
+ "package": "element",
+ "orig_line": "            x: element.x + offsetX,",
+ "new_line": "            x: element.x - offsetX,",
+ "failing_tests": [
+  "packages/excalidraw/tests/history.test.tsx > history singleplayer undo/redo should create new history entry on image drag&drop",
+  "packages/excalidraw/tests/history.test.tsx > history singleplayer undo/redo should create new history entry on image paste"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/flip.test.tsx",
+  "packages/excalidraw/tests/history.test.tsx",
+  "packages/excalidraw/tests/image.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 14.4,
+ "miner_tsc_s": 11.8
+}

@@ -1,0 +1,75 @@
+packages/common/src/constants.ts:724:  elbow: "elbow",
+packages/common/src/types.ts:16:export type ArrowType = "sharp" | "round" | "elbow";
+packages/excalidraw/tests/clipboard.test.tsx:1164:    ).toHaveBeenCalledWith(text, { elbow: { flowchart: true } });
+packages/excalidraw/tests/history.test.tsx:2438:        elbowed: true,
+packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:134:    // flowchart edges as elbow arrows
+packages/excalidraw/tests/MermaidToExcalidraw.test.tsx:138:      elbow: { flowchart: true },
+packages/excalidraw/tests/lasso.test.tsx:220:        elbowed: false,
+packages/excalidraw/tests/helpers/api.ts:244:    elbowed?: boolean;
+packages/excalidraw/tests/helpers/api.ts:382:          elbowed: rest.elbowed ?? false,
+packages/excalidraw/tests/arrowBinding.test.tsx:254:    it("elbow arrow does not snap to rectangle when binding is disabled", async () => {
+packages/excalidraw/tests/arrowBinding.test.tsx:257:        id: "rect-elbow-no-snap",
+packages/excalidraw/tests/arrowBinding.test.tsx:273:      // Create the elbow arrow
+packages/excalidraw/tests/arrowBinding.test.tsx:275:      API.setAppState({ currentItemArrowType: "elbow" });
+packages/excalidraw/tests/arrowBinding.test.tsx:286:      // Move the elbow arrow
+packages/excalidraw/tests/arrowBinding.test.tsx:379:    it("does not snap an angle-locked elbow binding to midpoint on finalize", async () => {
+packages/excalidraw/tests/arrowBinding.test.tsx:382:        id: "rect-elbow-angle-lock",
+packages/excalidraw/tests/arrowBinding.test.tsx:390:        currentItemArrowType: "elbow",
+packages/excalidraw/tests/element/shape.test.ts:38:describe("elbow arrow shapes", () => {
+packages/excalidraw/tests/element/resize.test.tsx:670:    UI.clickOnTestId("elbow-arrow");
+packages/excalidraw/tests/element/resize.test.tsx:698:    UI.clickOnTestId("elbow-arrow");
+packages/excalidraw/tests/element/elbowArrow.test.tsx:33:describe("elbow arrow segment move", () => {
+packages/excalidraw/tests/element/elbowArrow.test.tsx:39:  it("can move the second segment of a fully connected elbow arrow", () => {
+packages/excalidraw/tests/element/elbowArrow.test.tsx:54:    UI.clickOnTestId("elbow-arrow");
+packages/excalidraw/tests/element/elbowArrow.test.tsx:94:  it("can move the second segment of an unconnected elbow arrow", () => {
+packages/excalidraw/tests/element/elbowArrow.test.tsx:96:    UI.clickOnTestId("elbow-arrow");
+packages/excalidraw/tests/element/elbowArrow.test.tsx:134:describe("elbow arrow routing", () => {
+packages/excalidraw/tests/element/elbowArrow.test.tsx:144:      elbowed: true,
+packages/excalidraw/tests/element/elbowArrow.test.tsx:165:  it("can move an elbow arrow to the origin while routing it", () => {
+packages/excalidraw/tests/element/elbowArrow.test.tsx:168:      elbowed: true,
+packages/excalidraw/tests/element/elbowArrow.test.tsx:180:  it("can generate proper points for bound elbow arrow", () => {
+----
+  });
+
+  it("should show error in preview when mermaid library throws error", async () => {
+    const dialog = document.querySelector(".ttd-dialog")!;
+
+    expect(dialog).not.toBeNull();
+
+    const selector = ".ttd-dialog-input";
+    let editor = await getTextEditor({ selector, waitForEditor: true });
+
+    expect(dialog.querySelector('[data-testid="mermaid-error"]')).toBeNull();
+
+    // the sample definition is populated asynchronously after the editor
+    // mounts - asserting straight away races it (and under `--update` a lost
+    // race silently rewrites the snapshot to the empty interim state)
+    await waitFor(() => expect(editor.textContent).not.toBe(""));
+    expect(editor.textContent).toMatchSnapshot();
+
+    updateTextEditor(editor, "flowchart TD1");
+    editor = await getTextEditor({ selector, waitForEditor: false });
+
+    expect(editor.textContent).toBe("flowchart TD1");
+    expect(
+      dialog.querySelector('[data-testid="mermaid-error"]'),
+    ).toMatchInlineSnapshot("null");
+  });
+
+  it("should show a load error when a diagram chunk fails to load", async () => {
+    const dialog = document.querySelector(".ttd-dialog")!;
+    const selector = ".ttd-dialog-input";
+    const editor = await getTextEditor({ selector, waitForEditor: true });
+
+    updateTextEditor(editor, "sequenceDiagram");
+
+    await waitFor(() =>
+      expect(
+        dialog.querySelector('[data-testid="ttd-dialog-output-load-error"]'),
+      ).not.toBeNull(),
+    );
+    expect(
+      dialog.querySelector('[data-testid="ttd-dialog-output-error"]'),
+    ).toBeNull();
+  });
+});

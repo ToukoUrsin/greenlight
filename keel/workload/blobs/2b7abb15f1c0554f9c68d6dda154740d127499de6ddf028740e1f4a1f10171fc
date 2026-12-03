@@ -1,0 +1,25 @@
+packages/common/src/utils.ts:306:export const viewportCoordsToSceneCoords = (
+packages/common/src/utils.ts:328:export const sceneCoordsToViewportCoords = (
+packages/common/src/utils.ts:306:export const viewportCoordsToSceneCoords = (
+packages/common/src/utils.ts-307-  { clientX, clientY }: { clientX: number; clientY: number },
+packages/common/src/utils.ts-308-  {
+packages/common/src/utils.ts-309-    zoom,
+packages/common/src/utils.ts-310-    offsetLeft,
+packages/common/src/utils.ts-311-    offsetTop,
+packages/common/src/utils.ts-312-    scrollX,
+packages/common/src/utils.ts-313-    scrollY,
+packages/common/src/utils.ts-314-  }: {
+packages/common/src/utils.ts-315-    zoom: Zoom;
+packages/common/src/utils.ts-316-    offsetLeft: number;
+packages/common/src/utils.ts-317-    offsetTop: number;
+packages/common/src/utils.ts-318-    scrollX: number;
+packages/common/src/utils.ts-319-    scrollY: number;
+packages/common/src/utils.ts-320-  },
+packages/common/src/utils.ts-321-) => {
+packages/common/src/utils.ts-322-  const x = (clientX - offsetLeft) / zoom.value - scrollX;
+packages/common/src/utils.ts-323-  const y = (clientY - offsetTop) / zoom.value - scrollY;
+packages/common/src/utils.ts-324-
+packages/common/src/utils.ts-325-  return { x, y } as GlobalCoord;
+packages/common/src/utils.ts-326-};
+packages/common/src/utils.ts-327-
+packages/common/src/utils.ts-328-export const sceneCoordsToViewportCoords = (

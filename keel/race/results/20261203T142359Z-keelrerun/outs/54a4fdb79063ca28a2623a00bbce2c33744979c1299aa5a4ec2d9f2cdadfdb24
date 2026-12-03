@@ -1,0 +1,230 @@
+FontPickerListItem.tsx
+FontPickerList.tsx
+FontPicker.scss
+FontPicker.test.tsx
+FontPickerTrigger.tsx
+FontPicker.tsx
+fontProviderInfo.test.tsx
+fontProviderInfo.ts
+fontTopPicksDnD.ts
+keyboardNavHandlers.ts
+useFontCatalog.tsx
+useFontResolution.ts
+useFontSearch.ts
+useMoreFonts.ts
+useVisibleFontRegistration.ts
+   130 FontPickerListItem.tsx
+   606 FontPickerList.tsx
+  2500 FontPicker.test.tsx
+    59 FontPickerTrigger.tsx
+   396 FontPicker.tsx
+   119 fontProviderInfo.test.tsx
+   141 fontProviderInfo.ts
+   119 fontTopPicksDnD.ts
+    69 keyboardNavHandlers.ts
+   588 useFontCatalog.tsx
+   139 useFontResolution.ts
+   102 useFontSearch.ts
+   244 useMoreFonts.ts
+   155 useVisibleFontRegistration.ts
+  5367 total
+import { Popover } from "radix-ui";
+import clsx from "clsx";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from "react";
+
+import {
+  FONT_FAMILY,
+  FONT_TOP_PICKS_SLOTS,
+  getFontFamilyString,
+  isCustomFontFamily,
+  parseProviderFontFamily,
+} from "@excalidraw/common";
+
+import type { FontFamily } from "@excalidraw/common";
+
+import { Fonts } from "../../fonts";
+import { t } from "../../i18n";
+import { useApp, useAppProps } from "../App.context";
+import { ButtonSeparator } from "../ButtonSeparator";
+import {
+  FontFamilyCodeIcon,
+  FontFamilyNormalIcon,
+  FreedrawIcon,
+} from "../icons";
+import { TopPicksContextMenu } from "../TopPicksDnD/TopPicksContextMenu";
+import {
+  getTopPickReorderOffset,
+  TopPicksDnDOutline,
+} from "../TopPicksDnD/topPicksDnD";
+
+import { FontPickerList, type FontSelectionOptions } from "./FontPickerList";
+import { FontPickerTrigger } from "./FontPickerTrigger";
+import { getFontPreviewText, loadFontPreviewText } from "./fontProviderInfo";
+import {
+  FontPickerDnDContext,
+  useFontPickerDnD,
+  useFontTopPicksDnD,
+} from "./fontTopPicksDnD";
+import { getFontFamilyIcon, getFontFamilyLabel } from "./useFontCatalog";
+
+import "./FontPicker.scss";
+
+// length must equal FONT_TOP_PICKS_SLOTS (enforced by fontTopPicks.test.ts)
+export const DEFAULT_FONTS = [
+  {
+    value: FONT_FAMILY.Excalifont,
+    icon: FreedrawIcon,
+    text: t("labels.handDrawn"),
+    testId: "font-family-hand-drawn",
+  },
+  {
+    value: FONT_FAMILY.Nunito,
+    icon: FontFamilyNormalIcon,
+    text: t("labels.normal"),
+    testId: "font-family-normal",
+  },
+  {
+    value: FONT_FAMILY["Comic Shanns"],
+    icon: FontFamilyCodeIcon,
+    text: t("labels.code"),
+    testId: "font-family-code",
+  },
+];
+
+const DEFAULT_FONT_TOP_PICKS = DEFAULT_FONTS.map((font) => font.value);
+
+const defaultFontFamilies = new Set(DEFAULT_FONT_TOP_PICKS);
+
+const getFontTopPicks = (
+  topPicks: readonly FontFamily[],
+): readonly FontFamily[] => {
+  const picks = [...new Set(topPicks)].slice(0, FONT_TOP_PICKS_SLOTS);
+  for (const fontFamily of DEFAULT_FONT_TOP_PICKS) {
+    if (picks.length >= FONT_TOP_PICKS_SLOTS) {
+      break;
+    }
+    if (!picks.includes(fontFamily)) {
+      picks.push(fontFamily);
+    }
+  }
+  return picks;
+};
+
+export const isDefaultFont = (fontFamily: FontFamily | null) => {
+  if (!fontFamily) {
+    return false;
+  }
+
+  return defaultFontFamilies.has(fontFamily as number);
+};
+
+const getTopPickFont = (fontFamily: FontFamily) =>
+  DEFAULT_FONTS.find((font) => font.value === fontFamily) ?? {
+    value: fontFamily,
+    icon: getFontFamilyIcon(fontFamily),
+    text: getFontFamilyLabel(fontFamily, Fonts.registered.get(fontFamily)),
+    testId: `font-family-${fontFamily}`,
+  };
+
+const needsGlyphSample = (
+  fontFamily: FontFamily,
+  picks: readonly FontFamily[],
+) => {
+  if (isCustomFontFamily(fontFamily)) {
+    return true;
+  }
+  if (defaultFontFamilies.has(fontFamily as number)) {
+    return false;
+  }
+  const icon = getFontFamilyIcon(fontFamily);
+  return picks.some(
+    (pick) => pick !== fontFamily && getTopPickFont(pick).icon === icon,
+  );
+};
+
+const FontTopPicks = ({
+  picks,
+  selectedFontFamily,
+  onSelect,
+  onReset,
+  isCustomized,
+}: {
+  picks: readonly FontFamily[];
+  selectedFontFamily: FontFamily | null;
+  onSelect: (fontFamily: FontFamily) => void;
+  /** present when the strip is user-customizable */
+  onReset?: () => void;
+  isCustomized: boolean;
+}) => {
+  const dnd = useFontPickerDnD();
+  const dragState = dnd?.dragState ?? null;
+  const fonts = useApp().fonts.instance;
+  const { fontProviders } = useAppProps();
+  const selectRequestIdRef = useRef(0);
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
+
+  // layout effect: a synchronous answer lands before paint, without flashing
+  // the default first
+  useLayoutEffect(() => {
+    let isCurrent = true;
+    const onSettled = () => isCurrent && rerender();
+    let hasSyncAnswer = false;
+    for (const fontFamily of picks) {
+      const previousText = getFontPreviewText(fontFamily);
+      const pending = loadFontPreviewText(fontFamily, fontProviders);
+      if (pending) {
+        pending.then(onSettled);
+      } else if (getFontPreviewText(fontFamily) !== previousText) {
+        hasSyncAnswer = true;
+      }
+    }
+    if (hasSyncAnswer) {
+      rerender();
+    }
+    return () => {
+      isCurrent = false;
+    };
+  }, [picks, fontProviders]);
+
+  // custom picks render their sample in their own typeface
+  useEffect(() => {
+    void fonts.registerCustomFamilies(
+      picks.filter(
+        (fontFamily) =>
+          isCustomFontFamily(fontFamily) &&
+          fonts.getResolutionStatus(fontFamily) === "initial",
+      ),
+    );
+  }, [fonts, picks]);
+
+  const isUnsupported = (fontFamily: FontFamily) => {
+    if (!isCustomFontFamily(fontFamily)) {
+      return false;
+    }
+    const parsed = parseProviderFontFamily(fontFamily);
+    return (
+      !parsed ||
+      !fontProviders ||
+      !Object.hasOwn(fontProviders, parsed.providerId)
+    );
+  };
+
+  // last click wins, as in the list
+  const selectPick = async (fontFamily: FontFamily) => {
+    const requestId = ++selectRequestIdRef.current;
+    if (isCustomFontFamily(fontFamily) && !fonts.registered.has(fontFamily)) {
+      const result = await fonts.registerCustomFamily(fontFamily);
+      if (
+        result.status !== "success" ||
+        selectRequestIdRef.current !== requestId
+      ) {
+        return;
+      }
+    }

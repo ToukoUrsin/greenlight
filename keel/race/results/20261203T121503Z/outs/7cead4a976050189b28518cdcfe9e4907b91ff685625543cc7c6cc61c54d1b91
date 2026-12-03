@@ -1,0 +1,83 @@
+          type: "rectangle",
+          id,
+          x: 50 + index * 200,
+          y: 50,
+          frameId: "frame",
+        }),
+      );
+      API.setElements([...children, frame]);
+      return { frame, children };
+    };
+
+    it("removes a selected frame along with its children", () => {
+      const { frame, children } = createFrameWithChildren();
+      API.setSelectedElements([frame, ...children]);
+
+      pressW();
+
+      expect(getElement("frame").isDeleted).toBe(true);
+      expect(children.map((child) => getElement(child.id).frameId)).toEqual([
+        null,
+        null,
+      ]);
+      expect(selectedIds().sort()).toEqual(["a", "b"]);
+    });
+
+    it("removes the frame when all its children are selected", () => {
+      const { children } = createFrameWithChildren();
+      API.setSelectedElements(children);
+
+      API.executeAction(actionWrapSelectionInFrame);
+
+      expect(getElement("frame").isDeleted).toBe(true);
+      expect(getElement("a").frameId).toBe(null);
+      expect(selectedIds().sort()).toEqual(["a", "b"]);
+    });
+
+    it("moves some of a frame's children into a new frame", () => {
+      const { children } = createFrameWithChildren();
+      API.setSelectedElements([children[0]]);
+
+      pressW();
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:12:describe("deleting selected elements when frame selected should keep children + select them", () => {
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:17:  it("frame only", async () => {
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:19:      type: "frame",
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:24:      frameId: f1.id,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:36:      { id: f1.id, isDeleted: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:37:      { id: r1.id, isDeleted: false, selected: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:41:  it("frame + text container (text's frameId set)", async () => {
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:43:      type: "frame",
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:48:      frameId: f1.id,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:57:      frameId: f1.id,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:73:      { id: f1.id, isDeleted: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:74:      { id: r1.id, isDeleted: false, selected: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:75:      { id: t1.id, isDeleted: false },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:79:  it("frame + text container (text's frameId not set)", async () => {
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:81:      type: "frame",
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:86:      frameId: f1.id,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:95:      frameId: null,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:111:      { id: f1.id, isDeleted: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:112:      { id: r1.id, isDeleted: false, selected: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:113:      { id: t1.id, isDeleted: false },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:117:  it("frame + text container (text selected too)", async () => {
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:119:      type: "frame",
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:124:      frameId: f1.id,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:133:      frameId: null,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:149:      { id: f1.id, isDeleted: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:150:      { id: r1.id, isDeleted: false, selected: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:151:      { id: t1.id, isDeleted: false },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:155:  it("frame + labeled arrow", async () => {
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:157:      type: "frame",
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:162:      frameId: f1.id,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:171:      frameId: null,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:187:      { id: f1.id, isDeleted: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:188:      { id: a1.id, isDeleted: false, selected: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:189:      { id: t1.id, isDeleted: false },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:193:  it("frame + children selected", async () => {
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:195:      type: "frame",
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:199:      frameId: f1.id,
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:210:      { id: f1.id, isDeleted: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:211:      { id: r1.id, isDeleted: false, selected: true },
+packages/excalidraw/actions/actionDeleteSelected.test.tsx:216:describe("cutting a selected frame takes its children along", () => {
+actionDeleteSelected.test.tsx
+actionDeleteSelected.tsx

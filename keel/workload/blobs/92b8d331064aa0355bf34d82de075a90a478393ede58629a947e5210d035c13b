@@ -1,0 +1,111 @@
+ RUN  v3.0.6 /work/ws/c68fb6f9e8d6/excalidraw
+
+ ❯ packages/element/src/__tests__/transform.test.ts (48 tests | 16 failed) <D>
+   × Test Transform > should transform the elements correctly when linear elements have single point <D>
+     → Snapshot `Test Transform > should transform the elements correctly when linear elements have single point 1` mismatched
+   × Test Transform > should size frames around bound arrows as placed by their bindings <D>
+     → expected 'aaaa bbbb cccc dddd eeee fff' to contain '\n'
+   × Test Transform > should keep bound arrows sized by their points when labels rewrap <D>
+     → expected 'aaaa bbbb cccc dddd eeee fff' to contain '\n'
+   × Test Transform > should place bound arrows listed by elements they aren't bound to <D>
+     → expected 100 to be greater than 100
+   × Test Transform > should keep arrow labels where labelPosition puts them on the arrow as given <D>
+     → expected 80 to be greater than 100
+   × Test Transform > should keep arrow labels clear of the arrow's ends when labelPosition puts them on a stretch placing trimmed off <D>
+     → expected 45 to be close to 50.01, received difference is 5.009999999999998, but expected 0.005
+   × Test Transform > should store bound arrow labels' x/y where the placed arrows put them <D>
+     → expected 'aaaa bbbb cccc dddd eeee fff' to contain '\n'
+   × Test Transform > should keep arrows' unbound ends where they're given <D>
+     → expected 100 to be greater than 100
+   × Test Transform > should unbind arrow ends given beyond the binding areas of the elements they're bound to <D>
+     → expected 100 to be greater than 100
+   × Test Transform > should extend arrow ends falling short of the elements they're bound to onto them <D>
+     → expected undefined to be 'B' // Object.is equality
+   × Test Transform > should route elbow arrows extended onto elements as to elements sized to fit their labels after them as to those before them <D>
+     → expected [ [ +0, +0 ], [ 126, +0 ], …(3) ] to have a length of 2 but got 5
+   × Test Transform > should wrap and measure arrow labels once, along the arrows as placed <D>
+     → expected 'aaaa bbbb cccc dddd eeee fff' to contain '\n'
+   × Test Transform > Test arrow bindings > should bind arrows to shapes when start / end provided without ids <D>
+     → expected { id: 'id39', type: 'arrow', …(32) } to match object { type: 'arrow', x: 261, …(3) }
+(29 matching properties omitted from actual)
+   × Test Transform > Test arrow bindings > should bind arrows to text when start / end provided without ids <D>
+     → expected { id: 'id43', type: 'arrow', …(32) } to match object { type: 'arrow', x: 261, …(3) }
+(29 matching properties omitted from actual)
+   × Test Transform > Test arrow bindings > should bind arrows to existing shapes when start / end provided with ids <D>
+     → Snapshot `Test Transform > Test arrow bindings > should bind arrows to existing shapes when start / end provided with ids 3` mismatched
+   × Test Transform > Test arrow bindings > should bind arrows to existing text elements when start / end provided with ids <D>
+     → Snapshot `Test Transform > Test arrow bindings > should bind arrows to existing text elements when start / end provided with ids 3` mismatched
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/element/src/__tests__/transform.test.ts > Test Transform > Test arrow bindings > should bind arrows to existing shapes when start / end provided with ids
+Error: Snapshot `Test Transform > Test arrow bindings > should bind arrows to existing shapes when start / end provided with ids 3` mismatched
+
+- Expected
++ Received
+
+ FAIL  packages/element/src/__tests__/transform.test.ts > Test Transform > Test arrow bindings > should bind arrows to shapes when start / end provided without ids
+AssertionError: expected { id: 'id39', type: 'arrow', …(32) } to match object { type: 'arrow', x: 261, …(3) }
+(29 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "boundElements": [
+      {
+        "id": "id40",
+        "type": "text",
+      },
+    ],
+    "endBinding": {
+      "elementId": "id42",
+    },
+    "startBinding": {
+      "elementId": "id41",
+    },
+    "type": "arrow",
+-   "x": 261,
++   "x": 255,
+  }
+
+ ❯ packages/element/src/__tests__/transform.test.ts:461:21
+    459|       // placed where binding puts bound arrows: off the shape by the …
+    460|       expect(arrow.y).toBeCloseTo(239, 1);
+    461|       expect(arrow).toMatchObject({
+       |                     ^
+    462|         type: "arrow",
+    463|         x: 261,
+
+ FAIL  packages/element/src/__tests__/transform.test.ts > Test Transform > Test arrow bindings > should bind arrows to text when start / end provided without ids
+AssertionError: expected { id: 'id43', type: 'arrow', …(32) } to match object { type: 'arrow', x: 261, …(3) }
+(29 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "boundElements": [
+      {
+        "id": "id44",
+        "type": "text",
+      },
+    ],
+    "endBinding": {
+      "elementId": "id46",
+    },
+    "startBinding": {
+      "elementId": "id45",
+    },
+    "type": "arrow",
+-   "x": 261,
++   "x": 255,
+  }
+
+ ❯ packages/element/src/__tests__/transform.test.ts:545:21
+    543|       // placed where binding puts bound arrows: off the text by the g…
+    544|       expect(arrow.y).toBeCloseTo(239, 1);
+    545|       expect(arrow).toMatchObject({
+       |                     ^
+    546|         type: "arrow",
+    547|         x: 261,

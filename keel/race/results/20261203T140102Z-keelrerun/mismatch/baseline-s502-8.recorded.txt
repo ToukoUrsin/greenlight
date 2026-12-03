@@ -1,0 +1,20 @@
+[1]   Done                    ( timeout 900 node_modules/.bin/tsc > <TMP> 2>&1; echo "tsc exit $?" >> <TMP> )
+[2]-  Done                    ( cd /home/user/ws/s502 && timeout 600 node_modules/.bin/eslint --max-warnings=0 --ext .js,.ts,.tsx packages/excalidraw/charts > <TMP> 2>&1; echo "eslint exit $?" >> <TMP> )
+[3]+  Done                    ( cd /home/user/ws/s502 && timeout 600 node_modules/.bin/prettier --list-different packages/excalidraw/charts/charts.parse.ts > <TMP> 2>&1; echo "prettier exit $?" >> <TMP> )
+tsc exit 0
+
+Oops! Something went wrong! :(
+
+ESLint: 7.32.0
+
+ESLint couldn't determine the plugin "@typescript-eslint" uniquely.
+
+- <ROOT>/node_modules/@typescript-eslint/eslint-plugin/dist/index.js (loaded in ".eslintrc.json » eslint-config-react-app#overrides[0]")
+- <ROOT>/node_modules/@typescript-eslint/eslint-plugin/dist/index.js (loaded in ".eslintrc.json » @excalidraw/eslint-config")
+
+Please remove the "plugins" setting from either config or remove either plugin installation.
+
+If you still can't figure out the problem, please stop by https://eslint.org/chat/help to chat with the team.
+
+eslint exit 2
+prettier exit 0

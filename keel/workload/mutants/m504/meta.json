@@ -1,0 +1,33 @@
+{
+ "id": "m504",
+ "file": "packages/math/src/curve.ts",
+ "line": 93,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/math/src/curve.ts:93: 'const dfy_ds = -(lineSegment[1][1] - lineSegment[0][1]);' -> 'const dfy_ds = -(lineSegment[1][1] + lineSegment[0][1]);'",
+ "package": "math",
+ "orig_line": "    const dfy_ds = -(lineSegment[1][1] - lineSegment[0][1]);",
+ "new_line": "    const dfy_ds = -(lineSegment[1][1] + lineSegment[0][1]);",
+ "failing_tests": [
+  "packages/math/tests/curve.test.ts > Math curve line segment intersection points are found when curve is sliced at 3 points",
+  "packages/math/tests/curve.test.ts > Math curve line segment intersection can be detected where the determinant is overly precise",
+  "packages/element/src/__tests__/stickyNote.test.ts > sticky note text layout uses reduced rounded corners for binding intersections",
+  "packages/element/src/__tests__/transform.test.ts > Test Transform Test arrow bindings should bind arrows to existing shapes when start / end provided with ids",
+  "packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon fills the overlap region split by a rectangle below the owner",
+  "packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon ignores outline portions hidden behind an opaque element on top",
+  "packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon fills the whole top element when clicking an opaque overlap",
+  "packages/excalidraw/tests/element/bucketFill.test.ts > computeBucketFillPolygon fills a rounded owner partially covered by a thin opaque overlap"
+ ],
+ "tests_run": [
+  "packages/math/tests/curve.test.ts",
+  "packages/element/src/__tests__/stickyNote.test.ts",
+  "packages/element/src/__tests__/transform.test.ts",
+  "packages/excalidraw/tests/element/bucketFill.test.ts",
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/arrowBinding.test.tsx",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx",
+  "packages/excalidraw/tests/bucketFill.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 18.2,
+ "miner_tsc_s": 14.4
+}

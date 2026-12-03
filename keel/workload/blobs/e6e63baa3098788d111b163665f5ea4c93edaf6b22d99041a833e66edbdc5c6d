@@ -1,0 +1,70 @@
+183:  dragNewElement,
+3062:                  ? newElementWith(
+6801:  private handleCanvasPointerMove = (
+10365:        return newElementWith(ele, { isDeleted: true });
+10514:    return newElementWith(
+10610:            return newElementWith(element, {
+10719:          return newElementWith(placeholder as ExcalidrawImageElement, {
+11098:      dragNewElement({
+11167:      dragNewElement({
+packages/element/src/dragElements.ts:310:export const dragNewElement = ({
+packages/element/src/dragElements.ts-311-  newElement,
+packages/element/src/dragElements.ts-312-  elementType,
+packages/element/src/dragElements.ts-313-  originX,
+packages/element/src/dragElements.ts-314-  originY,
+packages/element/src/dragElements.ts-315-  x,
+packages/element/src/dragElements.ts-316-  y,
+packages/element/src/dragElements.ts-317-  width,
+packages/element/src/dragElements.ts-318-  height,
+packages/element/src/dragElements.ts-319-  shouldMaintainAspectRatio,
+packages/element/src/dragElements.ts-320-  shouldResizeFromCenter,
+packages/element/src/dragElements.ts-321-  zoom,
+packages/element/src/dragElements.ts-322-  scene,
+packages/element/src/dragElements.ts-323-  renderEnvironment,
+packages/element/src/dragElements.ts-324-  widthAspectRatio = null,
+packages/element/src/dragElements.ts-325-  originOffset = null,
+packages/element/src/dragElements.ts-326-  informMutation = true,
+packages/element/src/dragElements.ts-327-}: {
+packages/element/src/dragElements.ts-328-  newElement: NonDeletedExcalidrawElement;
+packages/element/src/dragElements.ts-329-  elementType: ElementsState["activeTool"]["type"];
+packages/element/src/dragElements.ts-330-  originX: number;
+packages/element/src/dragElements.ts-331-  originY: number;
+packages/element/src/dragElements.ts-332-  x: number;
+packages/element/src/dragElements.ts-333-  y: number;
+packages/element/src/dragElements.ts-334-  width: number;
+packages/element/src/dragElements.ts-335-  height: number;
+packages/element/src/dragElements.ts-336-  shouldMaintainAspectRatio: boolean;
+packages/element/src/dragElements.ts-337-  shouldResizeFromCenter: boolean;
+packages/element/src/dragElements.ts-338-  zoom: NormalizedZoomValue;
+packages/element/src/dragElements.ts-339-  scene: Scene;
+packages/element/src/dragElements.ts-340-  renderEnvironment?: RenderEnvironment;
+packages/element/src/dragElements.ts-341-  /** whether to keep given aspect ratio when `isResizeWithSidesSameLength` is
+packages/element/src/dragElements.ts-342-      true */
+packages/element/src/dragElements.ts-343-  widthAspectRatio?: number | null;
+packages/element/src/dragElements.ts-344-  originOffset?: {
+packages/element/src/dragElements.ts-345-    x: number;
+packages/element/src/dragElements.ts-346-    y: number;
+packages/element/src/dragElements.ts-347-  } | null;
+packages/element/src/dragElements.ts-348-  informMutation?: boolean;
+packages/element/src/dragElements.ts-349-}) => {
+packages/element/src/dragElements.ts-350-  if (shouldMaintainAspectRatio && newElement.type !== "selection") {
+packages/element/src/dragElements.ts-351-    if (widthAspectRatio) {
+packages/element/src/dragElements.ts-352-      height = width / widthAspectRatio;
+packages/element/src/dragElements.ts-353-    } else {
+packages/element/src/dragElements.ts-354-      // Depending on where the cursor is at (x, y) relative to where the starting point is
+packages/element/src/dragElements.ts-355-      // (originX, originY), we use ONLY width or height to control size increase.
+packages/element/src/dragElements.ts-356-      // This allows the cursor to always "stick" to one of the sides of the bounding box.
+packages/element/src/dragElements.ts-357-      if (Math.abs(y - originY) > Math.abs(x - originX)) {
+packages/element/src/dragElements.ts-358-        ({ width, height } = getPerfectElementSize(
+packages/element/src/dragElements.ts-359-          elementType,
+packages/element/src/dragElements.ts-360-          height,
+packages/element/src/dragElements.ts-361-          x < originX ? -width : width,
+packages/element/src/dragElements.ts-362-        ));
+packages/element/src/dragElements.ts-363-      } else {
+packages/element/src/dragElements.ts-364-        ({ width, height } = getPerfectElementSize(
+packages/element/src/dragElements.ts-365-          elementType,
+packages/element/src/dragElements.ts-366-          width,
+packages/element/src/dragElements.ts-367-          y < originY ? -height : height,
+packages/element/src/dragElements.ts-368-        ));
+packages/element/src/dragElements.ts-369-      }
+packages/element/src/dragElements.ts-370-

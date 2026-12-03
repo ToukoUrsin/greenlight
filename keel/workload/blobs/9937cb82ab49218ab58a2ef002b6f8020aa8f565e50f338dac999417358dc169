@@ -1,0 +1,211 @@
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m78:25[22m[39m
+    [90m 76| [39m      [35mconst[39m result [33m=[39m [34mtryParseCells[39m(spreadsheet)[33m;[39m
+    [90m 77| [39m
+    [90m 78| [39m      [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m 79| [39m
+    [90m 80| [39m      [35mconst[39m { title[33m,[39m labels[33m,[39m series } [33m=[39m (
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/28]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mtryParseCells[2m > [22mUses the second column as the label if it is not a number
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m111:25[22m[39m
+    [90m109| [39m      [35mconst[39m result [33m=[39m [34mtryParseCells[39m(spreadsheet)[33m;[39m
+    [90m110| [39m
+    [90m111| [39m      [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m112| [39m
+    [90m113| [39m      [35mconst[39m { title[33m,[39m labels[33m,[39m series } [33m=[39m (
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/28]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/charts.test.ts[2m > [22mcharts[2m > [22mtryParseCells[2m > [22mtreats the first column as labels if both columns are numbers
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m packages/excalidraw/charts.test.ts:[2m144:25[22m[39m
+    [90m142| [39m      [35mconst[39m result [33m=[39m [34mtryParseCells[39m(spreadsheet)[33m;[39m
+    [90m143| [39m
+    [90m144| [39m      [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m145| [39m
+    [90m146| [39m      [35mconst[39m { title[33m,[39m labels[33m,[39m series } [33m=[39m (
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/28]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/actions/actionFlip.test.tsx[2m > [22mflipping re-centers selection[2m > [22melbow arrow touches group selection side yet it remains in place after multiple moves
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/actions/actionProperties.test.tsx[2m > [22melement locking[2m > [22mproperties when tool selected[2m > [22mshould show active background top picks
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/DefaultSidebar.test.tsx[2m > [22mDefaultSidebar[2m > [22mwhen `docked={undefined}` & `onDock={undefined}`, should allow docking
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/UserList.test.tsx[2m > [22mUserList[2m > [22mretains the local dropdown when the same account has multiple clients
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/actionStyles.test.tsx[2m > [22mactionStyles[2m > [22mshould copy & paste styles via keyboard
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx[2m > [22mbinding text to an arrow endpoint[2m > [22mplacement strategy[2m > [22m'arrow pointing down binds the text\'s…'
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/clipboard.test.tsx[2m > [22mpaste routing[2m > [22mshould paste the text of mixed content when images can't be inserted
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/convertElementType.binding.test.tsx[2m > [22mconvert element type keeps bound arrows attached[2m > [22melbowed=false: rectangle -> diamond
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/convertElementType.test.tsx[2m > [22mconvert element type[2m > [22mrecalculates roundness type when switching between generic shapes
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/created.test.tsx[2m > [22melement creation timestamps[2m > [22mpreserves 'rectangle' created=123 through capture, edits, and creation undo/redo
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/cursorHint.test.tsx[2m > [22mcursor hint[2m > [22mshows hint when cycling arrow types via shortcut, and auto-hides it
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/image.test.tsx[2m > [22mimage insertion[2m > [22mshould eventually initialize all dropped images
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/library.test.tsx[2m > [22mlibrary items inserting[2m > [22mshould regenerate ids but retain bindings on library insert
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/minimap.test.tsx[2m > [22mminimap[2m > [22mannouncement dot (temporary)[2m > [22mis shown until the minimap is opened
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/pixelSnap.test.tsx[2m > [22melement pixel snap[2m > [22mblits an unrotated text on whole device pixels at any zoom
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/search.test.tsx[2m > [22msearch[2m > [22mshould toggle search on cmd+f
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/toolDrag.test.tsx[2m > [22mdragging a tool out of the toolbar[2m > [22mpreviews while dragging without touching the scene, and drops one note
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/wysiwyg/textWysiwyg.outside.test.tsx[2m > [22mtext editor & the world outside it[2m > [22mkeeps the edit when the window loses focus
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/components/hoc/withInternalFallback.test.tsx[2m > [22mTest internal component fallback rendering[2m > [22mshould render only one menu per excalidraw instance (custom menu first scenario)
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/binding.test.tsx[2m > [22mbinding for simple arrows[2m > [22madditional binding behavior[2m > [22mshould unbind on bound element deletion
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/element/distribute.test.tsx[2m > [22mdistributing[2m > [22mshould distribute selected elements horizontally
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/packages/events.test.tsx[2m > [22mevent callbacks[2m > [22mshould resolve editor:mount/editor:initialize when subscribed before mount
+[31m[1mError[22m: still loading[39m
+[36m [2m❯[22m packages/excalidraw/tests/test-utils.ts:[2m108:13[22m[39m
+    [90m106| [39m    [90m// (later we may switch this with proper event listener)[39m
+    [90m107| [39m    [35mif[39m (window[33m.[39mh[33m.[39mstate[33m.[39misLoading) {
+    [90m108| [39m      [35mthrow[39m [35mnew[39m [33mError[39m([32m"still loading"[39m)[33m;[39m
+    [90m   | [39m            [31m^[39m
+    [90m109| [39m    }
+    [90m110| [39m  })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/28]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/charts.test.tsx[2m > [22mtryParseSpreadsheet[2m > [22mworks for numbers with comma in them
+[31m[1mError[22m: Snapshot `tryParseSpreadsheet > works for numbers with comma in them 1` mismatched[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "[7mdata": {[27m[39m
+[32m-     "labels": [[39m
+[32m-       "Week 1",[39m
+[32m-       "Week 2",[39m
+[32m-       "Week 3",[39m
+[32m-     ],[39m
+[32m-     "series": [[39m
+[32m-       {[39m
+[32m-         "title": "Users",[39m
+[32m-         "values": [[39m
+[32m-           814,[39m
+[32m-           10301,[39m
+[32m-           4264,[39m
+[32m-         ],[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "title": "Users",[39m
+[32m-   },[39m
+[32m- [7m  "ok": true[27m,[39m
+[31m+   "[7mok": false,[27m[39m
+[31m+ [7m  "reason": "Value is not numeric"[27m,[39m
+[2m  }[22m
+
+[36m [2m❯[22m packages/excalidraw/tests/charts.test.tsx:[2m11:20[22m[39m
+    [90m  9| [39mWeek 3[39m[36m${[39m[32m"\t"[39m[36m}[39m[32m4,264`[39m[33m,[39m
+    [90m 10| [39m    )[33m;[39m
+    [90m 11| [39m    [34mexpect[39m(result)[33m.[39m[34mtoMatchSnapshot[39m()[33m;[39m
+    [90m   | [39m                   [31m^[39m
+    [90m 12| [39m  })[33m;[39m
+    [90m 13| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/28]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/charts.test.tsx[2m > [22mtryParseSpreadsheet[2m > [22mprefers tab over comma/semicolon when tabs produce multiple columns
+[31m[1mAssertionError[22m: expected { ok: false, …(1) } to deeply equal { ok: true, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "data": {[39m
+[32m-     "labels": [[39m
+[32m-       "A",[39m
+[32m-       "B",[39m
+[32m-     ],[39m
+[32m-     "series": [[39m
+[32m-       {[39m
+[32m-         "title": "Value",[39m
+[32m-         "values": [[39m
+[32m-           10,[39m
+[32m-           20,[39m
+[32m-         ],[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "title": "Value",[39m
+[32m-   },[39m
+[32m-   "ok": true,[39m
+[31m+   "ok": false,[39m
+[31m+   "reason": "Value is not numeric",[39m
+[2m  }[22m
+
+[36m [2m❯[22m packages/excalidraw/tests/charts.test.tsx:[2m155:20[22m[39m
+    [90m153| [39m    )[33m;[39m
+    [90m154| [39m
+    [90m155| [39m    [34mexpect[39m(result)[33m.[39m[34mtoEqual[39m({
+    [90m   | [39m                   [31m^[39m
+    [90m156| [39m      ok[33m:[39m [35mtrue[39m[33m,[39m
+    [90m157| [39m      data[33m:[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/28]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/clipboard.test.tsx[2m > [22mpaste routing[2m > [22mshould open the charts dialog for a pasted spreadsheet
+[31m[1mAssertionError[22m: expected undefined to be 'charts' // Object.is equality[39m
+
+[32m- Expected:[39m 
+"charts"
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m packages/excalidraw/tests/clipboard.test.tsx:[2m1268:40[22m[39m
+    [90m1266| [39m    [34mpasteWithCtrlCmdV[39m([32m"time\tvalue\n1\t10\n2\t20\n3\t30"[39m)[33m;[39m
+    [90m1267| [39m    [35mawait[39m [34mwaitFor[39m(() [33m=>[39m {
+    [90m1268| [39m      [34mexpect[39m(h[33m.[39mstate[33m.[39mopenDialog[33m?.[39mname)[33m.[39m[34mtoBe[39m([32m"charts"[39m)[33m;[39m
+    [90m   | [39m                                       [31m^[39m
+    [90m1269| [39m    })[33m;[39m
+    [90m1270| [39m    [34mexpect[39m(h[33m.[39melements[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/.pnpm/@testing-library+dom@10.4.0/node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/28]⎯[22m[39m
+
+
+[2m  Snapshots [22m [1m[31m1 failed[39m[22m
+[2m Test Files [22m [1m[31m24 failed[39m[22m[2m | [22m[1m[32m137 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m28 failed[39m[22m[2m | [22m[1m[32m2942 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 12:35:27
+[2m   Duration [22m 181.28s[2m (transform 21.14s, setup 156.60s, collect 787.70s, tests 1387.49s, environment 187.82s, prepare 41.20s)[22m
+
+[ELIFECYCLE] Command failed with exit code 1.
+EXIT 1

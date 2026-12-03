@@ -1,0 +1,58 @@
+ ✓ packages/excalidraw/tests/element/bucketFill.test.ts (57 tests) <D>
+   ✓ charts > tryParseNumber > should correctly identify 1 as numbers
+   ✓ charts > tryParseNumber > should correctly identify 0 as numbers
+   ✓ charts > tryParseNumber > should correctly identify -1 as numbers
+   ✓ charts > tryParseNumber > should correctly identify 0.1 as numbers
+   ✓ charts > tryParseNumber > should correctly identify .1 as numbers
+   ✓ charts > tryParseNumber > should correctly identify 1. as numbers
+   ✓ charts > tryParseNumber > should correctly identify 424. as numbers
+   ✓ charts > tryParseNumber > should correctly identify $1 as numbers
+   ✓ charts > tryParseNumber > should correctly identify -.1 as numbers
+   ✓ charts > tryParseNumber > should correctly identify -$1 as numbers
+   ✓ charts > tryParseNumber > should correctly identify $-1 as numbers
+   ✓ charts > tryParseNumber > should correctly identify a as not a number
+   ✓ charts > tryParseNumber > should correctly identify $ as not a number
+   ✓ charts > tryParseNumber > should correctly identify $a as not a number
+   ✓ charts > tryParseNumber > should correctly identify -$a as not a number
+   ✓ charts > tryParseCells > Successfully parses a spreadsheet
+   ✓ charts > tryParseCells > Uses the second column as the label if it is not a number
+   ✓ charts > tryParseCells > treats the first column as labels if both columns are numbers
+   ✓ charts > tryParseCells > parses multi-series cells for radar charts
+   ✓ charts > tryParseCells > treats first row as title+series headers only when all cells are non-numeric
+   ✓ charts > tryParseCells > supports header row with series labels but no chart title
+   ✓ charts > tryParseCells > parses 2-row multi-series data with header row
+   ✓ charts > tryParseCells > parses 2-row multi-series data without header and keeps first column as labels
+   ✓ charts > tryParseCells > always interprets 2-column data as label in first column and numeric value in second
+   ✓ charts > isSpreadsheetValidForChartType > rejects radar charts with only 2 dimensions
+   ✓ charts > isSpreadsheetValidForChartType > accepts radar charts with 3 or more dimensions
+   ✓ charts > renderSpreadsheet > renders grouped bars and legend for multi-series bar charts
+   ✓ charts > renderSpreadsheet > spreads grouped bar series colors across palette
+   ✓ charts > renderSpreadsheet > renders grouped bars for parsed multi-series cells without header row
+   ✓ charts > renderSpreadsheet > makes multi-series bar charts wider than single-series bar charts
+   ✓ charts > renderSpreadsheet > makes multi-series line charts wider than single-series line charts
+   ✓ charts > renderSpreadsheet > wraps grouped bar labels with spaces and still ellipsifies long single words
+   ✓ charts > renderSpreadsheet > keeps single-series bar x-axis labels below axis and avoids neighbor overlap
+   ✓ charts > renderSpreadsheet > renders one line per series and one dot per data point for multi-series line charts
+   ✓ charts > renderSpreadsheet > spreads line series colors across palette to avoid similar adjacent colors
+   ✓ charts > renderSpreadsheet > uses colorSeed to deterministically pick chart colors
+   ✓ charts > renderSpreadsheet > renders multi-series line legend below axis labels with clearance
+   ✓ charts > renderSpreadsheet > keeps multi-series line x-axis labels below axis and avoids neighbor overlap
+   ✓ charts > renderSpreadsheet > renders one closed polygon line per radar series
+   ✓ charts > renderSpreadsheet > normalizes multi-series radar values with global scale
+   ✓ charts > renderSpreadsheet > uses log normalization for highly skewed single-series radar data
+   ✓ charts > renderSpreadsheet > does not render 0/max value labels for radar charts
+   ✓ charts > renderSpreadsheet > wraps long radar axis labels instead of ellipsifying
+   ✓ charts > renderSpreadsheet > renders radar title and series legend labels in Lilita One
+   ✓ charts > renderSpreadsheet > positions radar title with vertical clearance above axis labels
+   × charts > renderSpreadsheet > spreads radar series colors across palette to avoid similar adjacent colors <D>
+     → expected false to be true // Object.is equality
+   ✓ charts > renderSpreadsheet > positions series legend below the lowest axis label with clearance
+ ✓ packages/excalidraw/tests/element/zindex.test.tsx (20 tests) <D>
+ ✓ packages/excalidraw/tests/flip.test.tsx (46 tests | 8 skipped) <D>
+ ✓ packages/excalidraw/tests/lasso.test.tsx (17 tests) <D>
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/charts.test.ts > charts > renderSpreadsheet > spreads radar series colors across palette to avoid similar adjacent colors
+AssertionError: expected false to be true // Object.is equality
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 178 passed | 8 skipped (187)

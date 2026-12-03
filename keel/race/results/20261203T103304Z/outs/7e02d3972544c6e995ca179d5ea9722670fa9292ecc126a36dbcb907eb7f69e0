@@ -1,0 +1,89 @@
+packages/element/src/align.ts
+packages/element/src/align.ts
+     1	import { updateBoundElements } from "./binding";
+     2	import { getCommonBoundingBox } from "./bounds";
+     3	import { getSelectedElementsByGroup } from "./groups";
+     4
+     5	import { getNonDeletedElements } from "./sceneElements";
+     6
+     7	import type { RenderEnvironment } from "./renderEnvironment";
+     8	import type { Scene } from "./Scene";
+     9
+    10	import type { BoundingBox } from "./bounds";
+    11	import type { ExcalidrawElement, NonDeletedExcalidrawElement } from "./types";
+    12	import type { ElementsState } from "./types";
+    13
+    14	export interface Alignment {
+    15	  position: "start" | "center" | "end";
+    16	  axis: "x" | "y";
+    17	}
+    18
+    19	export const alignElements = (
+    20	  selectedElements: NonDeletedExcalidrawElement[],
+    21	  alignment: Alignment,
+    22	  scene: Scene,
+    23	  appState: Readonly<
+    24	    Pick<ElementsState, "selectedGroupIds" | "editingGroupId">
+    25	  >,
+    26	  /** measures the labels of the bound arrows the alignment moves */
+    27	  renderEnvironment?: RenderEnvironment,
+    28	): NonDeletedExcalidrawElement[] => {
+    29	  const groups = getSelectedElementsByGroup(
+    30	    selectedElements,
+    31	    scene.getNonDeletedElementsMap(),
+    32	    appState,
+    33	  ).map(getNonDeletedElements); // Nothing to align on deleted elements
+    34	  const selectionBoundingBox = getCommonBoundingBox(selectedElements);
+    35
+    36	  return groups.flatMap((group) => {
+    37	    const translation = calculateTranslation(
+    38	      group,
+    39	      selectionBoundingBox,
+    40	      alignment,
+    41	    );
+    42	    return group.map((element) => {
+    43	      // update element
+    44	      const updatedEle = scene.mutateElement(element, {
+    45	        x: element.x + translation.x,
+    46	        y: element.y + translation.y,
+    47	      });
+    48
+    49	      // update bound elements
+    50	      updateBoundElements(element, scene, {
+    51	        simultaneouslyUpdated: group,
+    52	        renderEnvironment,
+    53	      });
+    54	      return updatedEle;
+    55	    });
+    56	  });
+    57	};
+    58
+    59	const calculateTranslation = (
+    60	  group: readonly ExcalidrawElement[],
+    61	  selectionBoundingBox: BoundingBox,
+    62	  { axis, position }: Alignment,
+    63	): { x: number; y: number } => {
+    64	  const groupBoundingBox = getCommonBoundingBox(group);
+    65
+    66	  const [min, max]: ["minX" | "minY", "maxX" | "maxY"] =
+    67	    axis === "x" ? ["minX", "maxX"] : ["minY", "maxY"];
+    68
+    69	  const noTranslation = { x: 0, y: 0 };
+    70	  if (position === "start") {
+    71	    return {
+    72	      ...noTranslation,
+    73	      [axis]: selectionBoundingBox[min] - groupBoundingBox[min],
+    74	    };
+    75	  } else if (position === "end") {
+    76	    return {
+    77	      ...noTranslation,
+    78	      [axis]: selectionBoundingBox[max] - groupBoundingBox[max],
+    79	    };
+    80	  } // else if (position === "center") {
+    81	  return {
+    82	    ...noTranslation,
+    83	    [axis]:
+    84	      (selectionBoundingBox[min] + selectionBoundingBox[max]) / 2 -
+    85	      (groupBoundingBox[min] + groupBoundingBox[max]) / 2,
+    86	  };
+    87	};

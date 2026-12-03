@@ -1,0 +1,178 @@
+{
+ "run": "pair3",
+ "ticket": "m013+m014+m041",
+ "model": "haiku",
+ "plain_done": true,
+ "keel_done": true,
+ "time_plain": 684.6,
+ "time_keel": 109.1,
+ "solved_plain": true,
+ "solved_keel": true,
+ "calls": {
+  "plain": 19,
+  "keel": 21
+ },
+ "checks": {
+  "plain": 11,
+  "keel": 13
+ },
+ "tool_wait": {
+  "plain": 629.0,
+  "keel": 53.1
+ },
+ "machine_seconds": {
+  "plain": 684.6,
+  "keel_whole": 109.1,
+  "keel_in_use": 45.9
+ },
+ "cost_plain": 0.006846,
+ "cost_keel_whole": 0.002182,
+ "cost_keel_per_use": 0.000919,
+ "per_1000": {
+  "plain": 6.85,
+  "keel_whole": 2.18,
+  "keel_per_use": 0.92
+ },
+ "keel_by_how": {
+  "cold": 14,
+  "warm-proc": 6,
+  "warm-proc+cold": 1
+ },
+ "plain_by_how": {
+  "cold": 19
+ },
+ "price_per_h": {
+  "small": 0.018,
+  "default": 0.036,
+  "large": 0.072,
+  "xlarge": 0.2
+ },
+ "machines": {
+  "plain": "default",
+  "keel": "large"
+ },
+ "written": 1796307626.675669,
+ "notes": [
+  "the keel machine had served this ticket before (pre-flight + earlier pairs), so full-suite results for file states it had already seen came from memo in 0.1-0.2 s; first-time cost measured in pre-flight 13:50: 22 s at ticket start, 25.9 s after fix 1, 4.8 s after fix 2",
+  "client live/keel-run2 (14:07), keeld test pattern still narrow: three single-file vitest runs went cold 10-16 s"
+ ],
+ "calls_keel": [
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:typecheck 2>&1 | tail -20; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"",
+   "how": "warm-proc",
+   "wait_s": 0.7
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:code 2>&1 | tail -20; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 1.4
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:app --watch=false 2>&1 | tail -60; echo \"TESTS_EXIT=${PIPESTATUS[0]}\"",
+   "how": "warm-proc",
+   "wait_s": 0.5
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:app --watch=false 2>&1 | grep -E \"FAIL|\u2717|\u00d7\" | head -30; echo ---; pnpm vitest ",
+   "how": "warm-proc+cold",
+   "wait_s": 14.6
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm vitest run packages/excalidraw/tests/element/zindex.test.tsx --reporter=verbose 2>&",
+   "how": "cold",
+   "wait_s": 16.4
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:typecheck >/tmp/tc2.log 2>&1; echo \"TYPECHECK_EXIT=$?\"; tail -3 /tmp/tc2.log",
+   "how": "warm-proc",
+   "wait_s": 0.7
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:code >/tmp/lint2.log 2>&1; echo \"LINT_EXIT=$?\"; grep -v MetaProperty /tmp/lint",
+   "how": "cold",
+   "wait_s": 1.1
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:app --watch=false >/tmp/test2.log 2>&1; echo \"TESTS_EXIT=$?\"; grep -E \"^ FAIL|",
+   "how": "warm-proc",
+   "wait_s": 0.6
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm vitest run packages/excalidraw/tests/scene/export.test.ts --reporter=verbose 2>&1 |",
+   "how": "cold",
+   "wait_s": 10.5
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:typecheck >/tmp/tc3.log 2>&1; echo \"TYPECHECK_EXIT=$?\"; tail -3 /tmp/tc3.log",
+   "how": "warm-proc",
+   "wait_s": 0.7
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:code >/tmp/lint3.log 2>&1; echo \"LINT_EXIT=$?\"; grep -v MetaProperty /tmp/lint",
+   "how": "cold",
+   "wait_s": 1.2
+  },
+  {
+   "cmd": "cd /bulk2/runs/arctichack/live/ws/pair3/keel-m013+m014+m041/excalidraw; pnpm test:app --watch=false >/tmp/test3.log 2>&1; echo \"TESTS_EXIT=$?\"; grep -E \"^ FAIL|",
+   "how": "warm-proc",
+   "wait_s": 0.5
+  }
+ ],
+ "calls_plain": [
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -15; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 10.9
+  },
+  {
+   "cmd": "pnpm test:code 2>&1 | tail -15; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 42.4
+  },
+  {
+   "cmd": "pnpm test:app --watch=false 2>&1 | tail -60; echo \"TEST_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 115.9
+  },
+  {
+   "cmd": "pnpm test:app --watch=false 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"FAIL|\u2717|\u00d7\" | sort | uniq | head -30",
+   "how": "cold",
+   "wait_s": 117.6
+  },
+  {
+   "cmd": "grep -n \"send back\" -A60 packages/excalidraw/tests/element/zindex.test.tsx | head -90; echo ---; pnpm vitest run packages/excalidraw/tests/element/zindex.test.t",
+   "how": "cold",
+   "wait_s": 4.3
+  },
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -5; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 10.5
+  },
+  {
+   "cmd": "pnpm test:code 2>&1 | grep -v MetaProperty | tail -5; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 43.1
+  },
+  {
+   "cmd": "pnpm test:app --watch=false 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"^ FAIL|Test Files|Tests  \" | sort -u; echo \"TEST_DONE\"",
+   "how": "cold",
+   "wait_s": 115.3
+  },
+  {
+   "cmd": "pnpm test:typecheck 2>&1 | tail -5; echo \"TYPECHECK_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 10.2
+  },
+  {
+   "cmd": "pnpm test:code 2>&1 | grep -v MetaProperty | tail -5; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "how": "cold",
+   "wait_s": 41.6
+  },
+  {
+   "cmd": "pnpm test:app --watch=false 2>&1 | sed 's/\\x1b\\[[0-9;]*m//g' | grep -E \"^ FAIL|Test Files|Tests  |ELIFECYCLE\" | sort -u; echo \"TEST_DONE\"",
+   "how": "cold",
+   "wait_s": 115.1
+  }
+ ]
+}

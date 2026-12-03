@@ -1,0 +1,51 @@
+   ✓ Basic lasso selection tests > None should be selected 619ms
+   ✓ Basic lasso selection tests > Intersects some, does not enclose/intersect the rest 475ms
+   ✓ Basic lasso selection tests > Intersects some and encloses some 430ms
+   ✓ Basic lasso selection tests > Single linear element
+   ✓ Special cases > Select only frame if its children are also selected 402ms
+   ✓ Special cases > Selects group if any group from group is selected
+   ✓ Special cases > respects boxSelectionMode ('contain' vs 'overlap') during lasso selection 372ms
+   ✓ Box selection mode (through the lasso tool) > does not treat an element as contained when the lasso cuts through it 358ms
+   ✓ Box selection mode (through the lasso tool) > does not select a container whose label alone is enclosed 377ms
+   × Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed 224ms
+   ✓ Box selection mode (through the lasso tool) > contains elements without an outline, such as a freedraw dot
+   ✓ Box selection mode (through the lasso tool) > contains elements whose outline lies exactly on the lasso path
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects only enclosed elements with the default mode ('contain')
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing one element and cutting through another > selects intersected elements as well in 'overlap' mode
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects nothing in 'contain' mode, as the group isn't complete 301ms
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group in 'overlap' mode
+   ✓ Box selection mode (through the lasso tool) > lasso enclosing a single member of a group > selects the whole group once all its members are enclosed
+stderr | packages/excalidraw/tests/regressionTests.test.tsx > regression tests > pinch-to-zoom works
+ ✓ packages/excalidraw/tests/regressionTests.test.tsx (51 tests) 18494ms
+   ✓ given element A and group of elements B and given both are selected when user clicks on B, on pointer up only elements from B should be selected 604ms
+   ✓ given element A and group of elements B and given both are selected when user shift-clicks on B, on pointer up only element A should be selected 402ms
+   ✓ regression tests > draw every type of shape 2835ms
+   ✓ regression tests > click to select a shape 489ms
+   ✓ regression tests > key 2 selects rectangle tool 326ms
+   ✓ regression tests > key r selects rectangle tool 390ms
+   ✓ regression tests > key 3 selects diamond tool 400ms
+   ✓ regression tests > key 4 selects ellipse tool 304ms
+   ✓ regression tests > key o selects ellipse tool 397ms
+   ✓ regression tests > key 5 selects arrow tool 407ms
+   ✓ regression tests > key l selects line tool 345ms
+   ✓ regression tests > change the properties of a shape 395ms
+   ✓ regression tests > click on an element and drag it 303ms
+   ✓ regression tests > shift-click to multiselect, then drag 313ms
+   ✓ regression tests > undo/redo drawing an element 414ms
+   ✓ regression tests > noop interaction after undo shouldn't create history entry 424ms
+   ✓ regression tests > make a group and duplicate it 674ms
+   ✓ regression tests > should group elements and ungroup them 536ms
+   ✓ regression tests > double click to edit a group 366ms
+   ✓ regression tests > adjusts z order when grouping 345ms
+   ✓ regression tests > supports nested groups 422ms
+   ✓ regression tests > switches from group of selected elements to another element on pointer down 301ms
+   ✓ regression tests > deselects group of selected elements on pointer up when pointer hits common bounding box without hitting any element 393ms
+   ✓ regression tests > single-clicking on a subgroup of a selected group should not alter selection 591ms
+   ✓ regression tests > deleting last but one element in editing group should unselect the group 563ms
+   ✓ regression tests > Cmd/Ctrl-click exclusively select element under pointer 774ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/lasso.test.tsx > Box selection mode (through the lasso tool) > contains an element whose frame-clipped part is enclosed
+AssertionError: expected [] to deeply equal [ 'overflowing' ]
+- Expected
++ Received
+      Tests  1 failed | 67 passed (68)

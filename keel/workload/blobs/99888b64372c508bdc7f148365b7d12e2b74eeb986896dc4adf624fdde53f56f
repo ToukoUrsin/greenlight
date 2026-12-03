@@ -1,0 +1,57 @@
+327:    it("renders grouped bars and legend for multi-series bar charts", () => {
+328-      const spreadsheet: Spreadsheet = {
+329-        title: "Trait",
+330-        labels: ["A", "B", "C", "D", "E"],
+331-        series: [
+332-          { title: "Dunk", values: [10, 8, 3, 2.5, 5] },
+333-          { title: "Egg", values: [2, 1, 9, 8, 9] },
+334-          { title: "Aerion", values: [7, 8, 7, 4, 5] },
+335-        ],
+336-      };
+337-
+338-      const elements = renderSpreadsheet("bar", spreadsheet, 0, 0);
+339-      const bars = elements!.filter(
+340-        (element) =>
+341-          element.type === "rectangle" &&
+342-          element.strokeWidth === 1 &&
+343-          element.opacity === 100 &&
+344-          !element.roundness,
+345-      );
+346-      const textElements = elements!.filter(
+347-        (element) => element.type === "text",
+348-      );
+349-      const axisLabels = textElements.filter((element) =>
+350-        spreadsheet.labels?.includes(element.originalText || ""),
+351-      );
+352-      const legendLabels = textElements.filter((element) =>
+353-        spreadsheet.series.some(
+354-          (series) => series.title === element.originalText,
+355-        ),
+356-      );
+357-
+71:const bgColors = getAllColorsSpecificShade(DEFAULT_CHART_COLOR_INDEX);
+73:const getSpreadsheetDimensionCount = (spreadsheet: Spreadsheet) =>
+76:export const isSpreadsheetValidForChartType = (
+96:const getSeriesAwareSlotWidth = (
+110:export const getCartesianChartLayout = (
+141:export const getChartDimensions = (
+152:export const getRadarDimensions = () => {
+158:const getCircularDistance = (
+167:export const getSeriesColors = (
+220:export const getColorOffset = (colorSeed?: number) => {
+237:export const getBackgroundColor = (colorOffset: number) =>
+240:export const getRadarValueScale = (
+267:const shouldWrapRadarText = (text: string) => /\s/.test(text.trim());
+269:export const getRadarDisplayText = (
+280:export const createRadarAxisLabels = (
+388:export const createSeriesLegend = (
+509:const ellipsifyTextToWidth = (
+538:const wrapOrEllipsifyTextToWidth = (
+584:const getRotatedBoundingBox = (
+606:const isEllipsifiedLabel = (text: string) => text.includes("...");
+608:const getCartesianAxisLabelSpec = (
+739:export const getRotatedTextElementBottom = (
+753:export const chartXLabels = (
+813:const chartYLabels = (
+845:const chartLines = (
+889:export const chartBaseElements = (

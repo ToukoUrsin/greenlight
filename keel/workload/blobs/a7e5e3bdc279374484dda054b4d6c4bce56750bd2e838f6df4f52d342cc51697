@@ -1,0 +1,261 @@
+      };
+    case "south-side":
+      return {
+        x:
+          x +
+          (prevWidth - newWidth) / 2 +
+          ((newHeight - prevHeight) / 2) * Math.sin(angle),
+        y: y + ((prevHeight - newHeight) / 2) * (Math.cos(angle) + 1),
+      };
+  }
+};
+
+export const resizeSingleElement = (
+  nextWidth: number,
+  nextHeight: number,
+  latestElement: NonDeletedExcalidrawElement,
+  origElement: NonDeletedExcalidrawElement,
+  originalElementsMap: ElementsMap,
+  scene: Scene,
+  handleDirection: TransformHandleDirection,
+  {
+    shouldInformMutation = true,
+    shouldMaintainAspectRatio = false,
+    shouldResizeFromCenter = false,
+    renderEnvironment,
+  }: {
+    shouldMaintainAspectRatio?: boolean;
+    shouldResizeFromCenter?: boolean;
+    shouldInformMutation?: boolean;
+    renderEnvironment?: RenderEnvironment;
+  } = {},
+) => {
+  if (isTextElement(latestElement) && isTextElement(origElement)) {
+    return resizeSingleTextElement(
+      origElement,
+      latestElement,
+      scene,
+      handleDirection,
+      shouldResizeFromCenter,
+      nextWidth,
+      nextHeight,
+      renderEnvironment,
+    );
+  }
+
+  // Constraints and font scaling use magnitudes. Keep the signs for the
+  // geometry below, where crossing the opposite edge flips the element.
+  const flipFactorX = nextWidth < 0 ? -1 : 1;
+  const flipFactorY = nextHeight < 0 ? -1 : 1;
+  nextWidth = Math.abs(nextWidth);
+  nextHeight = Math.abs(nextHeight);
+
+  const elementsMap = scene.getNonDeletedElementsMap();
+  const boundTextElement = getBoundTextElement(latestElement, elementsMap);
+  const isResizingStickyNote = isStickyNoteElement(latestElement);
+  let minSize: { width: number; height: number } | undefined;
+  if (isResizingStickyNote) {
+    // A note must fit one line at its label's font ceiling.
+    minSize = boundTextElement
+      ? getStickyNoteMinSize({
+          fontSize: boundTextElement.baseFontSize ?? boundTextElement.fontSize,
+          fontFamily: boundTextElement.fontFamily,
+        })
+      : { width: STICKY_NOTE_MIN_SIZE, height: STICKY_NOTE_MIN_SIZE };
+  } else if (boundTextElement && !shouldMaintainAspectRatio) {
+    minSize = {
+      width: getApproxMinLineWidth(
+        getFontString(boundTextElement),
+        boundTextElement.lineHeight,
+        renderEnvironment,
+      ),
+      height: getApproxMinLineHeight(
+        boundTextElement.fontSize,
+        boundTextElement.lineHeight,
+      ),
+    };
+  }
+
+  if (minSize) {
+    nextWidth = Math.max(nextWidth, minSize.width);
+    nextHeight = Math.max(nextHeight, minSize.height);
+    if (shouldMaintainAspectRatio) {
+      // Both dimensions must use the same scale even at the minimum size.
+      const scale = Math.max(
+        nextWidth / origElement.width,
+        nextHeight / origElement.height,
+      );
+      nextWidth = origElement.width * scale;
+      nextHeight = origElement.height * scale;
+    }
+  }
+
+  let boundTextFont: { fontSize?: number } = {};
+  if (boundTextElement && !isResizingStickyNote) {
+    const stateOfBoundTextElementAtResize = originalElementsMap.get(
+      boundTextElement.id,
+    ) as typeof boundTextElement | undefined;
+    if (stateOfBoundTextElementAtResize) {
+      boundTextFont = {
+        fontSize: stateOfBoundTextElementAtResize.fontSize,
+      };
+    }
+    if (shouldMaintainAspectRatio) {
+      const updatedElement = {
+        ...latestElement,
+        width: nextWidth,
+        height: nextHeight,
+      };
+
+      const nextFont = measureFontSizeFromWidth(
+        boundTextElement,
+        elementsMap,
+        getBoundTextMaxWidth(updatedElement, boundTextElement),
+      );
+      if (nextFont === null) {
+        return;
+      }
+      boundTextFont = {
+        fontSize: nextFont.size,
+      };
+    }
+  }
+
+  nextWidth *= flipFactorX;
+  nextHeight *= flipFactorY;
+
+  const rescaledPoints = rescalePointsInElement(
+    origElement,
+    nextWidth,
+    nextHeight,
+    true,
+  );
+
+  let previousOrigin = pointFrom<GlobalPoint>(origElement.x, origElement.y);
+
+  if (isLinearElement(origElement)) {
+    const [x1, y1] = getElementBounds(origElement, originalElementsMap);
+    previousOrigin = pointFrom<GlobalPoint>(x1, y1);
+  }
+
+  const newOrigin: {
+    x: number;
+    y: number;
+  } = getResizedOrigin(
+    previousOrigin,
+    origElement.width,
+    origElement.height,
+    nextWidth,
+    nextHeight,
+    origElement.angle,
+    handleDirection,
+    shouldMaintainAspectRatio!!,
+    shouldResizeFromCenter!!,
+  );
+
+  if (isLinearElement(origElement) && rescaledPoints.points) {
+    const offsetX = origElement.x - previousOrigin[0];
+    const offsetY = origElement.y - previousOrigin[1];
+
+    newOrigin.x += offsetX;
+    newOrigin.y += offsetY;
+
+    const scaledX = rescaledPoints.points[0][0];
+    const scaledY = rescaledPoints.points[0][1];
+
+    newOrigin.x += scaledX;
+    newOrigin.y += scaledY;
+
+    rescaledPoints.points = rescaledPoints.points.map((p) =>
+      pointFrom<LocalPoint>(p[0] - scaledX, p[1] - scaledY),
+    );
+  }
+
+  // flipping
+  if (nextWidth < 0) {
+    newOrigin.x = newOrigin.x + nextWidth;
+  }
+  if (nextHeight < 0) {
+    newOrigin.y = newOrigin.y + nextHeight;
+  }
+
+  if ("scale" in latestElement && "scale" in origElement) {
+    scene.mutateElement(latestElement, {
+      scale: [
+        // defaulting because scaleX/Y can be 0/-0
+        (Math.sign(nextWidth) || origElement.scale[0]) * origElement.scale[0],
+        (Math.sign(nextHeight) || origElement.scale[1]) * origElement.scale[1],
+      ],
+    });
+  }
+
+  if (
+    isArrowElement(latestElement) &&
+    boundTextElement &&
+    shouldMaintainAspectRatio
+  ) {
+    const fontSize =
+      (Math.abs(nextWidth) / latestElement.width) * boundTextElement.fontSize;
+    if (fontSize < MIN_FONT_SIZE) {
+      return;
+    }
+    boundTextFont.fontSize = fontSize;
+  }
+
+  if (
+    nextWidth !== 0 &&
+    nextHeight !== 0 &&
+    Number.isFinite(newOrigin.x) &&
+    Number.isFinite(newOrigin.y)
+  ) {
+    let updates: ElementUpdate<ExcalidrawElement> = {
+      ...newOrigin,
+      width: Math.abs(nextWidth),
+      height: Math.abs(nextHeight),
+      ...rescaledPoints,
+    };
+
+    if (isBindingElement(latestElement)) {
+      if (latestElement.startBinding) {
+        updates = {
+          ...updates,
+        } as ElementUpdate<ExcalidrawArrowElement>;
+
+        if (latestElement.startBinding) {
+          unbindBindingElement(latestElement, "start", scene);
+        }
+      }
+
+      if (latestElement.endBinding) {
+        updates = {
+          ...updates,
+          endBinding: null,
+        } as ElementUpdate<ExcalidrawArrowElement>;
+      }
+    }
+
+    scene.mutateElement(latestElement, updates, {
+      informMutation: shouldInformMutation,
+      isDragging: false,
+    });
+
+    if (isStickyNoteElement(latestElement)) {
+      updateStickyNoteLayout(latestElement, scene, {
+        ...getStickyNoteResizeIntent(
+          latestElement,
+          originalElementsMap,
+          handleDirection,
+          {
+            proportional: shouldMaintainAspectRatio,
+            fromCenter: shouldResizeFromCenter,
+          },
+        ),
+        // the arrow pass below is this function's — keep it single
+        bindings: false,
+        renderEnvironment,
+      });
+    } else {
+      if (boundTextElement && boundTextFont != null) {
+        scene.mutateElement(boundTextElement, {
+          fontSize: boundTextFont.fontSize,
+        });

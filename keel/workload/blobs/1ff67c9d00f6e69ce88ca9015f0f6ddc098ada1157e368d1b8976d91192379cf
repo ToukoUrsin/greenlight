@@ -1,0 +1,29 @@
+294-    {},
+295-  );
+296-
+297-  return frameElement;
+298-};
+299-
+300-/**
+301- * The point of the text box its alignment pins, as ratios of width/height.
+302- *
+303- * This is the point that stays put as the text grows — see the sides passed to
+304- * `adjustXYWithRotation` in `getAdjustedDimensions`.
+305- */
+306:export const getTextAnchorRatios = (opts: {
+307-  textAlign: ExcalidrawTextElement["textAlign"];
+308-  verticalAlign: ExcalidrawTextElement["verticalAlign"];
+309-}) => ({
+310-  x: opts.textAlign === "center" ? 0.5 : opts.textAlign === "right" ? 1 : 0,
+311-  y:
+312-    opts.verticalAlign === VERTICAL_ALIGN.MIDDLE
+313-      ? 0.5
+314-      : opts.verticalAlign === VERTICAL_ALIGN.BOTTOM
+315-      ? 1
+316-      : 0,
+317-});
+318-
+319-/** computes element x/y offset based on textAlign/verticalAlign */
+320-const getTextElementPositionOffsets = (
+321-  opts: {
+322-    textAlign: ExcalidrawTextElement["textAlign"];

@@ -1,0 +1,23 @@
+{
+ "id": "m512",
+ "file": "packages/excalidraw/components/Minimap/minimap-controller.chunk.ts",
+ "line": 357,
+ "op": "arith-flip",
+ "description": "arith-flip at packages/excalidraw/components/Minimap/minimap-controller.chunk.ts:357: 'const delay = this.nextEncodingAt - performance.now();' -> 'const delay = this.nextEncodingAt + performance.now();'",
+ "package": "excalidraw",
+ "orig_line": "    const delay = this.nextEncodingAt - performance.now();",
+ "new_line": "    const delay = this.nextEncodingAt + performance.now();",
+ "failing_tests": [
+  "packages/excalidraw/tests/minimap.test.tsx > minimap pans the canvas when dragging the viewport, or pressing outside of it",
+  "packages/excalidraw/tests/minimap.test.tsx > minimap limits dragging the viewport to its own size past the content",
+  "packages/excalidraw/tests/minimap.test.tsx > minimap keeps panning while the pointer is held outside of the minimap",
+  "packages/excalidraw/tests/minimap.test.tsx > minimap holds the rubberband overscroll until the drag ends",
+  "packages/excalidraw/tests/minimap.test.tsx > minimap doesn't refit itself while the released overscroll snaps back"
+ ],
+ "tests_run": [
+  "packages/excalidraw/tests/minimap.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 10.5,
+ "miner_tsc_s": 11.8
+}

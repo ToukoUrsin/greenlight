@@ -1,0 +1,29 @@
+packages/excalidraw/components/App.tsx:815:      viewModeEnabled: this.isInteractionEnabled(props)
+packages/excalidraw/components/App.tsx:3123:      if (typeof this.props.viewModeEnabled !== "undefined") {
+packages/excalidraw/components/App.tsx:3124:        viewModeEnabled = this.props.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3201:    return this.isInteractionEnabled() && !this.state.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3314:      if (!this.isInteractionEnabled() || this.state.viewModeEnabled) {
+packages/excalidraw/components/App.tsx:3358:      prevProps.viewModeEnabled !== this.props.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3367:      nextViewModeEnabled = !!this.props.viewModeEnabled;
+packages/excalidraw/components/App.tsx:3376:      this.isInteractionEnabled() && !this.state.viewModeEnabled;
+packages/excalidraw/components/App.tsx:5259:      const shouldPreventToolSwitching = this.props.viewModeEnabled === true;
+1009:    if (!this.isInteractionEnabled()) {
+1010-      // an active tool that isn't allowed via `interaction.enabled.tools`
+1011-      // is inert — including the laser
+1012-      return this.isToolSupported(this.state.activeTool.type);
+1013-    }
+1014-    return (
+1015-      this.state.activeTool.type === "laser" ||
+--
+2349:            "excalidraw--non-interactive": !this.isInteractionEnabled(),
+2350-            "excalidraw--navigation":
+2351:              !this.isInteractionEnabled() && this.isNavigationEnabled(),
+2352-            "excalidraw--tools":
+2353:              !this.isInteractionEnabled() &&
+2354-              this.isToolSupported(this.state.activeTool.type),
+2355-            "excalidraw--embeds":
+2356:              !this.isInteractionEnabled() && this.isEmbedsEnabled(),
+2357-            "excalidraw--allow-browser-zoom":
+2358:              !this.isInteractionEnabled() && this.isBrowserZoomEnabled(),
+2359-            "excalidraw--ui-hidden": !this.isDefaultUIEnabled(),
+2360-            "excalidraw--mobile-toolbar":

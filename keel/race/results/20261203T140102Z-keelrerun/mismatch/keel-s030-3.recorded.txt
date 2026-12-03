@@ -1,0 +1,57 @@
+.<ROOT>/setupTests.ts
+.<ROOT>/packages/math/global.d.ts
+.<ROOT>/packages/fractional-indexing/global.d.ts
+.<ROOT>/packages/excalidraw/pwacompat.d.ts
+.<ROOT>/packages/excalidraw/analytics.ts
+.<ROOT>/packages/excalidraw/mermaid.test.ts
+.<ROOT>/packages/excalidraw/textAutoResizeHandle.ts
+.<ROOT>/packages/excalidraw/animatedTrail.ts
+.<ROOT>/packages/excalidraw/reactUtils.ts
+.<ROOT>/packages/excalidraw/laserTrails.ts
+.<ROOT>/packages/excalidraw/drawShapeTrail.ts
+.<ROOT>/packages/excalidraw/shortcut.ts
+.<ROOT>/packages/excalidraw/workers.ts
+.<ROOT>/packages/excalidraw/editor-jotai.ts
+.<ROOT>/packages/excalidraw/snapping.ts
+.<ROOT>/packages/excalidraw/clients.ts
+.<ROOT>/packages/excalidraw/global.d.ts
+.<ROOT>/packages/excalidraw/renderOverrides.ts
+.<ROOT>/packages/excalidraw/index.tsx
+.<ROOT>/packages/excalidraw/types.ts
+.<ROOT>/packages/excalidraw/vite-env.d.ts
+.<ROOT>/packages/excalidraw/polyfill.ts
+.<ROOT>/packages/excalidraw/i18n.ts
+.<ROOT>/packages/excalidraw/deburr.ts
+.<ROOT>/packages/excalidraw/mermaid.ts
+.<ROOT>/packages/common/debug.ts
+.<ROOT>/packages/common/global.d.ts
+.<ROOT>/packages/excalidraw/css.d.ts
+.<ROOT>/packages/excalidraw/charts.test.ts
+.<ROOT>/packages/excalidraw/clipboard.ts
+---
+        lineSegment<GlobalPoint>(pointFrom(-100, 0), pointFrom(-10, 0)),
+      ),
+    ).toEqual([]);
+    expect(
+      ellipseSegmentInterceptPoints(
+        e,
+        lineSegment<GlobalPoint>(pointFrom(-10, 0), pointFrom(10, 0)),
+      ),
+    ).toEqual([pointFrom(-2, 0), pointFrom(2, 0)]);
+    expect(
+      ellipseSegmentInterceptPoints(
+        e,
+        lineSegment<GlobalPoint>(pointFrom(-10, -2), pointFrom(10, -2)),
+      ),
+    ).toEqual([pointFrom(0, -2)]);
+    expect(
+      ellipseSegmentInterceptPoints(
+        e,
+        lineSegment<GlobalPoint>(pointFrom(0, -1), pointFrom(0, 1)),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("line and ellipse", () => {
+  const e = ellipse(pointFrom(0, 0), 2, 2);

@@ -1,0 +1,60 @@
+27:import { getSelectedElements } from "./selection";
+28-
+29-import { mutateElement, type ElementUpdate } from "./mutateElement";
+30-
+31-import { isNonDeletedElement } from "./sceneElements";
+32-
+33-import type {
+34-  ExcalidrawElement,
+35-  NonDeletedExcalidrawElement,
+36-  NonDeleted,
+37-  ExcalidrawFrameLikeElement,
+38-  ElementsMapOrArray,
+39-  SceneElementsMap,
+40-  NonDeletedSceneElementsMap,
+41-  OrderedExcalidrawElement,
+42-  Ordered,
+43-} from "./types";
+44-
+45-import type { ElementsState } from "./types";
+46-
+47-type SceneStateCallback = () => void;
+48-type SceneStateCallbackRemover = () => void;
+49-
+50-type SelectionHash = string & { __brand: "selectionHash" };
+51-
+52-const getNonDeletedElements = <T extends ExcalidrawElement>(
+--
+84:  opts: Parameters<InstanceType<typeof Scene>["getSelectedElements"]>[0],
+85-) => {
+86-  const keys = ["includeBoundTextElement", "includeElementsInFrames"] as const;
+87-
+88-  type HashableKeys = Omit<typeof opts, "selectedElementIds" | "elements">;
+89-
+90-  // just to ensure we're hashing all expected keys
+91-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+92-  type _ = Assert<
+93-    SameType<
+94-      Required<HashableKeys>,
+95-      Pick<Required<HashableKeys>, typeof keys[number]>
+96-    >
+97-  >;
+98-
+99-  let hash = "";
+100-  for (const key of keys) {
+101-    hash += `${key}:${opts[key] ? "1" : "0"}`;
+102-  }
+103-  return hash as SelectionHash;
+104-};
+105-
+106-// ideally this would be a branded type but it'd be insanely hard to work with
+107-// in our codebase
+108-export type ExcalidrawElementsIncludingDeleted = readonly ExcalidrawElement[];
+109-
+--
+180:  getSelectedElements(opts: {
+181-    // NOTE can be ommitted by making Scene constructor require App instance
+182-    selectedElementIds: ElementsState["selectedElementIds"];
+183-    /**
+184-     * for specific cases where you need to use elements not from current
+185-     * scene state. This in effect will likely result in cache-miss, and

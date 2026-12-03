@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# farm lane: drop-in "blender" that renders on the farm (Verda CPU cores). Use: BLENDER=/home/ubuntu/work/arctichack/factory/farm/bin/blender, or PATH=/home/ubuntu/work/arctichack/factory/farm/bin:$PATH.
+# Same args as local blender; --version and runs without -b stay local. Extra files a script reads: GL_FARM_IN="/abs/dir/ /abs/file".
+case " $* " in *" -b "*|*" --background "*) ;; *) exec ~/.local/bin/blender "$@";; esac
+extra=(); for p in $GL_FARM_IN; do extra+=(--in "$p"); done
+GL_FARM_QUIET=1 exec bun /home/ubuntu/work/arctichack/factory/farm.ts blender "${extra[@]}" -- "$@"

@@ -1,0 +1,28 @@
+      Object.defineProperties(window.h, {
+        state: {
+          configurable: true,
+          get: () => {
+            return this.state;
+          },
+        },
+        setState: {
+          configurable: true,
+          value: (...args: Parameters<typeof setState>) => {
+            return this.setState(...args);
+          },
+        },
+        app: {
+          configurable: true,
+          value: this,
+        },
+        history: {
+          configurable: true,
+          value: this.history,
+        },
+        store: {
+          configurable: true,
+          value: this.store,
+        },
+        fonts: {
+          configurable: true,
+          get: () => this.fonts.instance,

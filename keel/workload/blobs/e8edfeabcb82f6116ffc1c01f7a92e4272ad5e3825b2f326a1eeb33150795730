@@ -1,0 +1,433 @@
+     1	import {
+     2	  fixBindingsAfterDeletion,
+     3	  getBoundTextElement,
+     4	  getNonDeletedElements,
+     5	  hasBoundTextElement,
+     6	  isArrowElement,
+     7	  isBoundToContainer,
+     8	  isFrameLikeElement,
+     9	  isTextBindableContainer,
+    10	  isTextElement,
+    11	  normalizeStickyNoteFontSize,
+    12	  redrawTextBoundingBox,
+    13	  updateBoundElements,
+    14	  updateOriginalContainerCache,
+    15	} from "@excalidraw/element";
+    16
+    17	import { CaptureUpdateAction } from "@excalidraw/history";
+    18
+    19	import type {
+    20	  ExcalidrawArrowElement,
+    21	  ExcalidrawElement,
+    22	  ExcalidrawTextContainer,
+    23	  ExcalidrawTextElement,
+    24	  FixedPointBinding,
+    25	  NonDeletedExcalidrawElement,
+    26	} from "@excalidraw/element/types";
+    27
+    28	import type { Radians } from "@excalidraw/math";
+    29
+    30	import {
+    31	  bindTextToContainer,
+    32	  getStickyNoteInk,
+    33	  pushContainerBelowText,
+    34	  pushTextAboveContainer,
+    35	  unbindTextFromContainer,
+    36	  wrapTextsInContainers,
+    37	} from "../actions/actionBoundText";
+    38	import {
+    39	  getFrameToUnwrap,
+    40	  unwrapFrame,
+    41	  wrapInFrame,
+    42	} from "../actions/actionFrame";
+    43
+    44	import { getSelectionStateForElements } from "./App.selection";
+    45
+    46	import type { ActionResult } from "../actions/types";
+    47	import type { AppState } from "../types";
+    48	import type App from "./App";
+    49
+    50	/** a container unwrapping freed the text of, and how the text sat in it */
+    51	type UnwrappedContainer = {
+    52	  containerId: ExcalidrawTextContainer["id"];
+    53	  textId: ExcalidrawTextElement["id"];
+    54	  /** whether the container was removed (one that wrapping made) */
+    55	  isRemoved: boolean;
+    56	  baseFontSize: ExcalidrawTextElement["baseFontSize"];
+    57	  labelPosition: ExcalidrawTextElement["labelPosition"];
+    58	  autoResize: ExcalidrawTextElement["autoResize"];
+    59	  /**
+    60	   * the freed text as it landed, to tell how far it moved since (it doesn't
+    61	   * auto-resize, so a font size change doesn't move it) and whether it was
+    62	   * resized
+    63	   */
+    64	  text: Pick<ExcalidrawTextElement, "x" | "y" | "fontSize">;
+    65	  /** the arrows bound to a removed container, as they were bound */
+    66	  arrows: Pick<ExcalidrawArrowElement, "id" | "startBinding" | "endBinding">[];
+    67	};
+    68
+    69	const rebind = (
+    70	  binding: FixedPointBinding | null,
+    71	  fromId: ExcalidrawElement["id"],
+    72	  toId: ExcalidrawElement["id"],
+    73	) =>
+    74	  binding?.elementId === fromId ? { ...binding, elementId: toId } : binding;
+    75
+    76	/**
+    77	 * Wraps the selection in what fits it, or unwraps it, preferring containers
+    78	 * over frames:
+    79	 *
+    80	 * 1. a text and a container without one: binds the text to the container
+    81	 * 2. texts, with any labeled containers: wraps each text in a new container
+    82	 * 3. labeled containers: unbinds their texts, keeping both selected
+    83	 * 4. a frame with any of its children, or all of a frame's children: removes
+    84	 *    the frame
+    85	 * 5. anything else without a frame: wraps it in a frame
+    86	 *
+    87	 * While the selection it left stands, the next toggle takes (2) and (3) back:
+    88	 * the new containers (2) are removed rather than kept, and the unwrapped texts
+    89	 * (3) go back into their containers as they sat in them, bringing the removed
+    90	 * containers back.
+    91	 */
+    92	export class AppWrap {
+    93	  /** what the last toggle did, to take back while its selection stands */
+    94	  private last: {
+    95	    selectedElementIds: AppState["selectedElementIds"];
+    96	    /** the containers it wrapped texts in (or brought back) */
+    97	    created?: ReadonlySet<ExcalidrawElement["id"]>;
+    98	    /** the containers it unwrapped */
+    99	    unwrapped?: readonly UnwrappedContainer[];
+   100	  } | null = null;
+   101
+   102	  constructor(private app: App) {}
+   103
+   104	  toggle = (
+   105	    elements: readonly ExcalidrawElement[],
+   106	    appState: Readonly<AppState>,
+   107	  ): ActionResult => {
+   108	    const last =
+   109	      this.last?.selectedElementIds === appState.selectedElementIds
+   110	        ? this.last
+   111	        : null;
+   112	    this.last = null;
+   113
+   114	    if (last?.unwrapped) {
+   115	      const rewrapped = this.rewrap(elements, appState, last.unwrapped);
+   116	      if (rewrapped) {
+   117	        return rewrapped;
+   118	      }
+   119	    }
+   120
+   121	    const selectedElements = this.app.scene
+   122	      .getSelectedElements(appState)
+   123	      .filter((element) => !isBoundToContainer(element));
+   124	    const texts = selectedElements.filter(
+   125	      (
+   126	        element,
+   127	      ): element is NonDeletedExcalidrawElement & ExcalidrawTextElement =>
+   128	        isTextElement(element),
+   129	    );
+   130	    const labeledContainers = selectedElements.filter((element) =>
+   131	      hasBoundTextElement(element),
+   132	    );
+   133
+   134	    if (selectedElements.length === 2 && texts.length === 1) {
+   135	      const container = selectedElements.find(
+   136	        (element) => element !== texts[0],
+   137	      )!;
+   138	      if (
+   139	        isTextBindableContainer(container) &&
+   140	        !hasBoundTextElement(container)
+   141	      ) {
+   142	        return bindTextToContainer(
+   143	          elements,
+   144	          appState,
+   145	          texts[0],
+   146	          container,
+   147	          this.app,
+   148	        );
+   149	      }
+   150	    }
+   151
+   152	    if (
+   153	      texts.length &&
+   154	      texts.length + labeledContainers.length === selectedElements.length
+   155	    ) {
+   156	      const result = wrapTextsInContainers(elements, appState, texts, this.app);
+   157	      if (!result) {
+   158	        return result;
+   159	      }
+   160	      const created = Object.keys(result.appState?.selectedElementIds ?? {});
+   161	      // the labeled containers stay selected, to unwrap next along with the
+   162	      // new ones
+   163	      const selectedElementIds = Object.fromEntries(
+   164	        [...created, ...labeledContainers.map((element) => element.id)].map(
+   165	          (id) => [id, true] as const,
+   166	        ),
+   167	      );
+   168	      this.last = { selectedElementIds, created: new Set(created) };
+   169
+   170	      return {
+   171	        ...result,
+   172	        appState: { ...result.appState, selectedElementIds },
+   173	      };
+   174	    }
+   175
+   176	    if (labeledContainers.length === selectedElements.length) {
+   177	      return this.unwrap(elements, appState, labeledContainers, last?.created);
+   178	    }
+   179
+   180	    const frameToUnwrap = getFrameToUnwrap(
+   181	      selectedElements,
+   182	      this.app.scene.getNonDeletedElementsMap(),
+   183	    );
+   184	    if (frameToUnwrap) {
+   185	      return unwrapFrame(elements, appState, frameToUnwrap, this.app);
+   186	    }
+   187
+   188	    if (
+   189	      selectedElements.length &&
+   190	      !selectedElements.some((element) => isFrameLikeElement(element))
+   191	    ) {
+   192	      return wrapInFrame(elements, appState, selectedElements, this.app);
+   193	    }
+   194
+   195	    return false;
+   196	  };
+   197
+   198	  /**
+   199	   * frees the containers' texts, keeping the containers selected along with
+   200	   * them — except the `created` ones, removed with their arrows moved onto the
+   201	   * texts
+   202	   */
+   203	  private unwrap(
+   204	    elements: readonly ExcalidrawElement[],
+   205	    appState: Readonly<AppState>,
+   206	    containers: readonly NonDeletedExcalidrawElement[],
+   207	    created: ReadonlySet<ExcalidrawElement["id"]> | undefined,
+   208	  ): ActionResult {
+   209	    const { scene } = this.app;
+   210	    const elementsMap = scene.getNonDeletedElementsMap();
+   211	    const freed: NonDeletedExcalidrawElement[] = [];
+   212	    const removed: ExcalidrawElement[] = [];
+   213	    const unwrapped: UnwrappedContainer[] = [];
+   214
+   215	    for (const container of containers) {
+   216	      const text = getBoundTextElement(container, elementsMap);
+   217	      if (!text) {
+   218	        continue;
+   219	      }
+   220	      const isRemoved = !!created?.has(container.id);
+   221	      const arrows = isRemoved
+   222	        ? (container.boundElements ?? []).flatMap(({ id }) => {
+   223	            const arrow = elementsMap.get(id);
+   224	            return arrow && isArrowElement(arrow) ? [arrow] : [];
+   225	          })
+   226	        : [];
+   227
+   228	      const { baseFontSize, labelPosition, autoResize } = text;
+   229	      unbindTextFromContainer(container, text, this.app);
+   230	      unwrapped.push({
+   231	        containerId: container.id,
+   232	        textId: text.id,
+   233	        isRemoved,
+   234	        baseFontSize,
+   235	        labelPosition,
+   236	        autoResize,
+   237	        text: { x: text.x, y: text.y, fontSize: text.fontSize },
+   238	        arrows: arrows.map(({ id, startBinding, endBinding }) => ({
+   239	          id,
+   240	          startBinding,
+   241	          endBinding,
+   242	        })),
+   243	      });
+   244
+   245	      if (isRemoved) {
+   246	        if (arrows.length) {
+   247	          for (const arrow of arrows) {
+   248	            scene.mutateElement(arrow, {
+   249	              startBinding: rebind(arrow.startBinding, container.id, text.id),
+   250	              endBinding: rebind(arrow.endBinding, container.id, text.id),
+   251	            });
+   252	          }
+   253	          scene.mutateElement(text, {
+   254	            boundElements: [
+   255	              ...(text.boundElements ?? []),
+   256	              ...arrows.map(({ id }) => ({ id, type: "arrow" as const })),
+   257	            ],
+   258	          });
+   259	        }
+   260	        scene.mutateElement(container as ExcalidrawElement, {
+   261	          isDeleted: true,
+   262	          boundElements: container.boundElements?.filter(
+   263	            ({ id }) => !arrows.some((arrow) => arrow.id === id),
+   264	          ),
+   265	        });
+   266	        updateBoundElements(text, scene, {
+   267	          renderEnvironment: this.app.renderEnvironment,
+   268	        });
+   269	        removed.push(container);
+   270	      } else {
+   271	        freed.push(container);
+   272	      }
+   273
+   274	      freed.push(text);
+   275	    }
+   276
+   277	    fixBindingsAfterDeletion(elements, removed);
+   278
+   279	    // also drops the line editor of an unwrapped arrow
+   280	    const selection = getSelectionStateForElements(
+   281	      freed,
+   282	      getNonDeletedElements(elements),
+   283	      appState,
+   284	    );
+   285	    this.last = {
+   286	      selectedElementIds: selection.selectedElementIds,
+   287	      unwrapped,
+   288	    };
+   289
+   290	    return {
+   291	      elements,
+   292	      appState: { ...appState, ...selection },
+   293	      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+   294	    };
+   295	  }
+   296
+   297	  /**
+   298	   * puts the unwrapped texts back into their containers as they sat in them,
+   299	   * bringing back the removed containers along with their arrows — `null`
+   300	   * when any of them is gone
+   301	   */
+   302	  private rewrap(
+   303	    elements: readonly ExcalidrawElement[],
+   304	    appState: Readonly<AppState>,
+   305	    unwrapped: readonly UnwrappedContainer[],
+   306	  ): ActionResult | null {
+   307	    const { scene } = this.app;
+   308	    const allElementsMap = scene.getElementsMapIncludingDeleted();
+   309
+   310	    const pairs = [];
+   311	    for (const entry of unwrapped) {
+   312	      const container = allElementsMap.get(entry.containerId);
+   313	      const text = allElementsMap.get(entry.textId);
+   314	      if (
+   315	        !container ||
+   316	        container.isDeleted === entry.isRemoved ||
+   317	        !isTextBindableContainer(container) ||
+   318	        hasBoundTextElement(container) ||
+   319	        !text ||
+   320	        text.isDeleted ||
+   321	        !isTextElement(text) ||
+   322	        text.containerId
+   323	      ) {
+   324	        return null;
+   325	      }
+   326	      pairs.push({ entry, container, text });
+   327	    }
+   328
+   329	    for (const { entry, container } of pairs) {
+   330	      if (entry.isRemoved) {
+   331	        scene.mutateElement(container, { isDeleted: false });
+   332	      }
+   333	    }
+   334	    // so that the restored containers resolve as bindings again
+   335	    scene.replaceAllElements(scene.getElementsIncludingDeleted());
+   336
+   337	    const elementsMap = scene.getNonDeletedElementsMap();
+   338	    const containers: NonDeletedExcalidrawElement[] = [];
+   339
+   340	    let nextElements: readonly ExcalidrawElement[] =
+   341	      scene.getElementsIncludingDeleted();
+   342
+   343	    for (const { entry, text } of pairs) {
+   344	      const container = elementsMap.get(entry.containerId)!;
+   345	      const arrowIds = new Set<ExcalidrawElement["id"]>();
+   346
+   347	      if (entry.isRemoved) {
+   348	        // the container comes back wherever its text went in the meantime
+   349	        scene.mutateElement(container, {
+   350	          frameId: text.frameId,
+   351	          x: container.x + text.x - entry.text.x,
+   352	          y: container.y + text.y - entry.text.y,
+   353	          angle: text.angle,
+   354	        });
+   355
+   356	        for (const { id, startBinding, endBinding } of entry.arrows) {
+   357	          const arrow = elementsMap.get(id);
+   358	          if (!arrow || !isArrowElement(arrow)) {
+   359	            continue;
+   360	          }
+   361	          const isStartOnText = arrow.startBinding?.elementId === text.id;
+   362	          const isEndOnText = arrow.endBinding?.elementId === text.id;
+   363	          if (isStartOnText || isEndOnText) {
+   364	            scene.mutateElement(arrow, {
+   365	              startBinding: isStartOnText ? startBinding : arrow.startBinding,
+   366	              endBinding: isEndOnText ? endBinding : arrow.endBinding,
+   367	            });
+   368	            arrowIds.add(id);
+   369	          }
+   370	        }
+   371	      }
+   372
+   373	      const stickyInk = getStickyNoteInk(text, container);
+   374	      scene.mutateElement(container, {
+   375	        boundElements: [
+   376	          ...(container.boundElements ?? []),
+   377	          { id: text.id, type: "text" as const },
+   378	          ...Array.from(arrowIds, (id) => ({ id, type: "arrow" as const })),
+   379	        ],
+   380	        ...(stickyInk ? { strokeColor: stickyInk } : null),
+   381	      });
+   382	      scene.mutateElement(text, {
+   383	        containerId: container.id,
+   384	        // a note's label keeps the size picked while it was unwrapped
+   385	        baseFontSize:
+   386	          entry.baseFontSize !== null && text.fontSize !== entry.text.fontSize
+   387	            ? normalizeStickyNoteFontSize(text.fontSize)
+   388	            : entry.baseFontSize,
+   389	        labelPosition: entry.labelPosition,
+   390	        autoResize: entry.autoResize,
+   391	        ...(stickyInk ? { strokeColor: stickyInk } : null),
+   392	        // a label carries no arrows of its own
+   393	        boundElements: null,
+   394	        angle: (isArrowElement(container) ? 0 : container.angle) as Radians,
+   395	      });
+   396	      // the height to go back to when unbound
+   397	      const originalContainerHeight = container.height;
+   398	      redrawTextBoundingBox(text, container, scene, this.app.renderEnvironment);
+   399	      updateOriginalContainerCache(container.id, originalContainerHeight);
+   400	      updateBoundElements(container, scene, {
+   401	        renderEnvironment: this.app.renderEnvironment,
+   402	      });
+   403	      // a removed container joins its text, which may have changed layers
+   404	      nextElements = entry.isRemoved
+   405	        ? pushContainerBelowText(nextElements, container, text)
+   406	        : pushTextAboveContainer(nextElements, container, text);
+   407
+   408	      containers.push(container);
+   409	    }
+   410
+   411	    const selection = getSelectionStateForElements(
+   412	      containers,
+   413	      getNonDeletedElements(nextElements),
+   414	      appState,
+   415	    );
+   416	    this.last = {
+   417	      selectedElementIds: selection.selectedElementIds,
+   418	      // removed again by the next toggle
+   419	      created: new Set(
+   420	        unwrapped
+   421	          .filter((entry) => entry.isRemoved)
+   422	          .map((entry) => entry.containerId),
+   423	      ),
+   424	    };
+   425
+   426	    return {
+   427	      elements: nextElements,
+   428	      // with the line editor of an arrow
+   429	      appState: { ...appState, ...selection },
+   430	      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+   431	    };
+   432	  }
+   433	}

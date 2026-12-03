@@ -1,0 +1,9 @@
+#!/bin/bash
+# keel-vitest: drop-in for the vitest binary (same arguments, run from the repo root):  rewrite/keel-vitest run path/to/x.test.tsx
+# Same Vitest, plus a fleet-shareable content-addressed transform cache (rewrite/vt/preload.mjs). Equivalent without this
+# wrapper:  NODE_OPTIONS="--import=/abs/path/rewrite/vt/preload.mjs" KEEL_VT_CACHE=<dir> <any vitest command or node API driver>
+HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+export KEEL_VT_CACHE=${KEEL_VT_CACHE:-$HOME/.cache/keel-vitest}
+export NODE_OPTIONS="--import=$HERE/vt/preload.mjs ${NODE_OPTIONS:-}"
+[ -n "${KEEL_VT_COMPILE_CACHE:-}" ] && export NODE_COMPILE_CACHE=$KEEL_VT_COMPILE_CACHE
+exec node_modules/.bin/vitest "$@"

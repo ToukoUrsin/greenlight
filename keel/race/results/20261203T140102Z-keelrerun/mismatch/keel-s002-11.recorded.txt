@@ -1,0 +1,38 @@
+ RUN  v3.0.6 /bulk2/runs/arctichack/wl/ws/s002
+ ✓ packages/excalidraw/tests/interactivity.test.tsx (61 tests | 60 skipped) <D>
+ ✓ packages/excalidraw/tests/renderOverrides.test.tsx (54 tests | 53 skipped) <D>
+ ✓ packages/excalidraw/tests/search.test.tsx (5 tests) <D>
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx (51 tests | 1 failed | 50 skipped) <D>
+   × regression tests > Cmd/Ctrl-click exclusively select element under pointer <D>
+     → Snapshot `regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] appState 1` mismatched
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > Cmd/Ctrl-click exclusively select element under pointer
+Error: Snapshot `regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] appState 1` mismatched
+- Expected
++ Received
+@@ -40,11 +40,11 @@
+    "currentItemStrokeWidthKey": "medium",
+    "currentItemTextAlign": "left",
+    "cursorButton": "up",
+    "defaultSidebarDockedPreference": false,
+    "editingFrame": null,
+-   "editingGroupId": "id28",
++   "editingGroupId": null,
+    "editingTextElement": null,
+    "elementsToHighlight": null,
+    "errorMessage": null,
+    "exportBackground": true,
+    "exportEmbedScene": false,
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:48:19
+     46|     `[${name}] number of renders`,
+     47|   );
+     48|   expect(h.state).toMatchSnapshot(`[${name}] appState`);
+       |                   ^
+     49|   expect(h.elements.length).toMatchSnapshot(`[${name}] number of eleme…
+     50|   h.elements.forEach((element, i) =>
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+  Snapshots  1 failed
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 7 passed | 163 skipped (171)

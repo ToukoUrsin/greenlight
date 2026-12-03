@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<title>keel · speaker notes</title>
+<style>
+@font-face{font-family:"Inter Tight";src:url(fonts/InterTight-var.ttf) format("truetype");font-weight:100 900}
+@font-face{font-family:"Plex Mono";src:url(fonts/IBMPlexMono-Medium.ttf) format("truetype");font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#060a13;color:#eef3fb;font-family:"Inter Tight",system-ui,sans-serif;font-weight:500;padding:26px 34px;min-height:100vh;display:flex;flex-direction:column;gap:20px}
+.m{font-family:"Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#8d9ab3;font-size:15px}
+header{display:flex;justify-content:space-between;align-items:flex-start}
+#time{font-family:"Plex Mono",monospace;font-size:64px;line-height:1}
+#time.late{color:#ffb454}#time.over{color:#ff6b7a}
+h1{font-size:30px;font-weight:600;color:#b9c4d9;margin-top:4px}
+#say p{font-size:40px;line-height:1.2;letter-spacing:-.015em;margin-bottom:.38em}
+#act{color:#ffb454;font-family:"Plex Mono",monospace;font-size:18px}
+footer{margin-top:auto;border-top:1px solid #26314a;padding-top:14px;display:flex;justify-content:space-between;gap:20px}
+#next{font-size:22px;color:#b9c4d9}
+</style></head><body>
+<header><div><div class="m" id="pos">Speaker notes</div><h1 id="title"></h1></div><div style="text-align:right"><div id="time">0:00</div><div class="m" id="budget"></div></div></header>
+<div id="say"><p style="color:#8d9ab3;font-size:24px">Waiting for the deck. Open this window from the deck with the W key.</p></div>
+<div id="act"></div>
+<footer><div><div class="m">Next</div><div id="next"></div></div><div class="m">Keys here drive the deck too</div></footer>
+<script>
+function mmss(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+window.addEventListener('message',function(e){var d=e.data||{};if(d.type!=='keel')return;
+  document.getElementById('pos').textContent='step '+d.i+' of '+d.of+' · chapter '+d.ch+' '+d.chName;
+  document.getElementById('title').textContent=d.title;
+  document.getElementById('say').innerHTML=d.say.map(function(s){return '<p>'+esc(s)+'</p>'}).join('');
+  document.getElementById('act').textContent=d.act||'';
+  document.getElementById('next').textContent=d.next?d.next+': '+d.nextLine:'The end';
+  document.getElementById('budget').textContent='this step '+d.secs+' s · leave it by '+mmss(d.due)+' · talk '+mmss(d.total);
+  var t=document.getElementById('time');t.textContent=mmss(d.elapsed);t.className=d.elapsed>=d.total?'over':d.elapsed>d.due?'late':'';
+});
+document.addEventListener('keydown',function(e){if(window.opener){window.opener.postMessage({type:'notes-key',key:e.key},'*');e.preventDefault()}});
+if(window.opener)window.opener.postMessage({type:'notes-ready'},'*');
+</script></body></html>

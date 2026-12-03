@@ -1,0 +1,32 @@
+63:export const FontPickerList = React.memo(
+                    favoriteFamilies.has(dnd.dragState.value),
+                })}
+              >
+                <TopPicksDnDOutline />
+                {t(
+                  favoriteFamilies.has(dnd.dragState.value)
+                    ? "fontList.removeFromFavorites"
+                    : "fontList.addToFavorites",
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        <ScrollableList
+          ref={setScrollContainerRef}
+          className="dropdown-menu fonts manual-hover"
+          placeholder={t(isSearching ? "fontList.searching" : "fontList.empty")}
+        >
+          {groups}
+        </ScrollableList>
+        {dnd && (
+          <TopPicksTip
+            className="FontPicker__tip"
+            tip={
+              fontPickerTip === undefined ? (
+                <>
+                  <span className="FontPicker__tip-icon" aria-hidden="true">
+                    {DragDropIcon}
+                  </span>
+                  {t("fontList.topPicksTip")}
+                </>

@@ -1,0 +1,39 @@
+ RUN  v3.0.6 /work/ws/b745aa37911f/excalidraw
+
+ ❯ packages/excalidraw/tests/history.test.tsx (73 tests | 1 failed | 72 skipped) <D>
+   × history > singleplayer undo/redo > should support appstate name or viewBackgroundColor change <D>
+     → expected 2 to be 1 // Object.is equality
+     → Snapshot `history > singleplayer undo/redo > should support appstate name or viewBackgroundColor change > [end of test] number of renders 1` mismatched
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > singleplayer undo/redo > should support appstate name or viewBackgroundColor change
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ packages/excalidraw/tests/history.test.tsx:967:41
+    965|
+    966|       Keyboard.undo();
+    967|       expect(API.getUndoStack().length).toBe(1);
+       |                                         ^
+    968|       expect(API.getRedoStack().length).toBe(1);
+    969|       expect(h.state.name).toBe("New name");
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > singleplayer undo/redo > should support appstate name or viewBackgroundColor change
+Error: Snapshot `history > singleplayer undo/redo > should support appstate name or viewBackgroundColor change > [end of test] number of renders 1` mismatched
+
+Expected: "8"
+Received: "4"
+
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:90:47
+     88|
+     89| const checkpoint = (name: string) => {
+     90|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     91|     `[${name}] number of renders`,
+     92|   );

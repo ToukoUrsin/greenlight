@@ -1,0 +1,41 @@
+495:  it("shouldn't create text element on double click in line editor (arrow)", async () => {
+496-    createTwoPointerLinearElement("arrow");
+497-    const arrow = h.elements[0] as ExcalidrawLinearElement;
+498-    enterLineEditingMode(arrow);
+499-
+500-    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+501-    expect(h.state.selectedLinearElement?.elementId).toEqual(arrow.id);
+502-
+503-    mouse.doubleClick();
+504-    expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+505-    expect(h.state.selectedLinearElement?.elementId).toEqual(arrow.id);
+506-    expect(h.elements.length).toEqual(1);
+507-
+508-    expect(document.querySelector(TEXT_EDITOR_SELECTOR)).toBe(null);
+509-  });
+510-
+511-  describe("Inside editor", () => {
+512-    it("should not drag line and add midpoint when dragged irrespective of threshold", () => {
+513-      createTwoPointerLinearElement("line");
+514-      const line = h.elements[0] as ExcalidrawLinearElement;
+515-      const originalX = line.x;
+516-      const originalY = line.y;
+517-      enterLineEditingMode(line);
+518-
+519-      expect(h.state.selectedLinearElement?.isEditing).toBe(true);
+520-      expect(line.points.length).toEqual(2);
+521-
+522-      mouse.clickAt(midpoint[0], midpoint[1]);
+523-      expect(line.points.length).toEqual(2);
+524-
+525-      drag(midpoint, pointFrom(midpoint[0] + 1, midpoint[1] + 1));
+526-      expect(line.x).toBe(originalX);
+527-      expect(line.y).toBe(originalY);
+528-      expect(line.points.length).toEqual(3);
+529-    });
+530-
+531-    it("should allow dragging line from midpoint in 2 pointer lines", async () => {
+532-      createTwoPointerLinearElement("line");
+533-
+534-      const line = h.elements[0] as ExcalidrawLinearElement;
+535-      enterLineEditingMode(line);

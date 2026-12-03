@@ -1,0 +1,100 @@
+import { arrayToMap, type Bounds } from "@excalidraw/common";
+import {
+  isPointWithinBounds,
+  pointFrom,
+  PRECISION,
+  segmentsIntersectAt,
+} from "@excalidraw/math";
+
+import type { ReadonlySetLike } from "@excalidraw/common/utility-types";
+
+import {
+  getSelectedElements,
+  shouldIgnoreElementFromSelection,
+} from "./selection";
+import { getElementsInGroup, selectGroupsFromGivenElements } from "./groups";
+
+import {
+  getElementLineSegments,
+  getCommonBounds,
+  getElementAbsoluteCoords,
+  doBoundsIntersect,
+  getElementBounds,
+  boundsContainBounds,
+  elementsOverlappingBBox,
+} from "./bounds";
+import { mutateElement } from "./mutateElement";
+import { getBoundTextElement, getContainerElement } from "./boundText";
+import { syncMovedIndices } from "./fractionalIndex";
+import { LinearElementEditor } from "./linearElementEditor";
+import {
+  isArrowElement,
+  isFrameElement,
+  isFrameLikeElement,
+  isTextElement,
+} from "./typeChecks";
+
+import { getNonDeletedElements } from "./sceneElements";
+
+import { getFrameChildren } from "./frameChildren";
+
+import type { ExcalidrawElementsIncludingDeleted, Scene } from "./Scene";
+
+import type {
+  ElementsMap,
+  ElementsMapOrArray,
+  ExcalidrawArrowElement,
+  ExcalidrawElement,
+  ExcalidrawFrameLikeElement,
+  NonDeleted,
+  NonDeletedExcalidrawElement,
+} from "./types";
+import type { ElementsState } from "./types";
+
+// --------------------------- Frame State ------------------------------------
+export const bindElementsToFramesAfterDuplication = (
+  nextElements: readonly ExcalidrawElement[],
+  origElements: readonly ExcalidrawElement[],
+  origIdToDuplicateId: Map<ExcalidrawElement["id"], ExcalidrawElement["id"]>,
+) => {
+  const nextElementMap = arrayToMap(nextElements) as Map<
+    ExcalidrawElement["id"],
+    ExcalidrawElement
+  >;
+
+  for (const element of origElements) {
+    if (element.frameId) {
+      // use its frameId to get the new frameId
+      const nextElementId = origIdToDuplicateId.get(element.id);
+      const nextFrameId = origIdToDuplicateId.get(element.frameId);
+      const nextElement = nextElementId && nextElementMap.get(nextElementId);
+      if (nextElement) {
+        mutateElement(nextElement, nextElementMap, {
+          frameId: nextFrameId ?? null,
+        });
+      }
+    }
+  }
+};
+
+export function isElementIntersectingFrame(
+  element: ExcalidrawElement,
+  frame: ExcalidrawFrameLikeElement,
+  elementsMap: ElementsMap,
+) {
+  const frameLineSegments = getElementLineSegments(frame, elementsMap);
+
+  const elementLineSegments = getElementLineSegments(element, elementsMap);
+
+  const intersecting = frameLineSegments.some((frameLineSegment) =>
+    elementLineSegments.some((elementLineSegment) =>
+      segmentsIntersectAt(frameLineSegment, elementLineSegment),
+    ),
+  );
+
+  return intersecting;
+}
+
+/**
+ * What's in the frame: to a hair beyond its edges, which snapping it to an
+ * element's (or an element to its) leaves the element at.

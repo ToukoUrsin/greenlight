@@ -1,0 +1,35 @@
+ RUN  v3.0.6 /home/user/excalidraw
+
+ ❯ packages/excalidraw/tests/arrowBinding.test.tsx (24 tests | 1 failed | 23 skipped) <D>
+   × Arrow binding – non-default case (bindingPreference: disabled) > Midpoint snapping > does not snap to midpoint when midpoint snapping is turned off <D>
+     → expected [ 247.29064039407118, …(1) ] to deeply equal [ 500, 200 ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/arrowBinding.test.tsx > Arrow binding – non-default case (bindingPreference: disabled) > Midpoint snapping > does not snap to midpoint when midpoint snapping is turned off
+AssertionError: expected [ 247.29064039407118, …(1) ] to deeply equal [ 500, 200 ]
+
+- Expected
++ Received
+
+  [
+-   500,
+-   200,
++   247.29064039407118,
++   226.35467980296443,
+  ]
+
+ ❯ packages/excalidraw/tests/arrowBinding.test.tsx:375:35
+    373|       );
+    374|
+    375|       expect(snappedWithMidpoint).toEqual([500, 200]);
+       |                                   ^
+    376|       expect(snappedWithoutMidpoint).not.toEqual([500, 200]);
+    377|     });
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 skipped (24)
+
+1554:   * element at both ends then moves with it whole (its midpoints with its
+1743:        // both ends thus keeps its midpoints moved with the frame too
+2060:    // A midpoint on the element's axes fixes the side to bind to. The pointer

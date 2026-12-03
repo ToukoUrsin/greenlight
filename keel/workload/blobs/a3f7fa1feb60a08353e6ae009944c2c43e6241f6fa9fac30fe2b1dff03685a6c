@@ -1,0 +1,67 @@
+   400	) => {
+   401	  if (!index) {
+   402	    return false;
+   403	  }
+   404
+   405	  try {
+   406	    // Format validation
+   407	    validateOrderKey(index);
+   408	  } catch {
+   409	    return false;
+   410	  }
+   411
+   412	  if (predecessor && successor) {
+   413	    return predecessor < index && index < successor;
+   414	  }
+   415
+   416	  if (!predecessor && successor) {
+   417	    // first element
+   418	    return index < successor;
+   419	  }
+   420
+   421	  if (predecessor && !successor) {
+   422	    // last element
+   423	    return predecessor < index;
+   424	  }
+   425
+   426	  // only element in the array
+   427	  return !!index;
+   428	};
+   429
+   430	const generateIndices = (
+   431	  elements: readonly ExcalidrawElement[],
+   432	  indicesGroups: number[][],
+   433	) => {
+   434	  const elementsUpdates = new Map<
+   435	    ExcalidrawElement,
+   436	    { index: FractionalIndex }
+   437	  >();
+   438
+   439	  for (const indices of indicesGroups) {
+   440	    const lowerBoundIndex = indices.shift()!;
+   441	    const upperBoundIndex = indices.pop()!;
+   442
+   443	    const fractionalIndices = generateNKeysBetween(
+   444	      elements[lowerBoundIndex]?.index,
+   445	      elements[upperBoundIndex]?.index,
+   446	      indices.length,
+   447	    ) as FractionalIndex[];
+   448
+   449	    for (let i = 0; i < indices.length; i++) {
+   450	      const element = elements[indices[i]];
+   451
+   452	      elementsUpdates.set(element, {
+   453	        index: fractionalIndices[i],
+   454	      });
+   455	    }
+   456	  }
+   457
+   458	  return elementsUpdates;
+   459	};
+   460
+index.ts
+packages/element/src/fractionalIndex.ts:4:  validateOrderKey,
+packages/element/src/fractionalIndex.ts:407:    validateOrderKey(index);
+packages/fractional-indexing/src/index.ts:109:export function validateOrderKey(
+packages/fractional-indexing/src/index.ts:218:    validateOrderKey(a, digits);
+packages/fractional-indexing/src/index.ts:221:    validateOrderKey(b, digits);

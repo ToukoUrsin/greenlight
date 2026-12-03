@@ -1,0 +1,25 @@
+    it('should not show grid mode in context menu when gridModeEnabled is not "undefined"', async () => {
+      const { container } = await render(
+        <Excalidraw gridModeEnabled={false} />,
+      );
+      expect(h.state.gridModeEnabled).toBe(false);
+
+      expect(
+        container.getElementsByClassName("disable-zen-mode--visible").length,
+      ).toBe(0);
+      fireEvent.contextMenu(GlobalTestState.interactiveCanvas, {
+        button: 2,
+        clientX: 1,
+        clientY: 1,
+      });
+      const contextMenu = document.querySelector(".context-menu");
+      expect(queryByText(contextMenu as HTMLElement, "Show grid")).toBe(null);
+      expect(h.state.gridModeEnabled).toBe(false);
+----
+packages/excalidraw/index.tsx:95:    gridModeEnabled,
+packages/excalidraw/index.tsx:241:          gridModeEnabled={gridModeEnabled}
+packages/excalidraw/types.ts:230:    gridModeEnabled: AppState["gridModeEnabled"];
+packages/excalidraw/types.ts:1076:  gridModeEnabled?: boolean;
+dev-docs/docs/@excalidraw/excalidraw/api/props/props.mdx:23:| [`gridModeEnabled`](#gridmodeenabled) | `boolean` | \_ | This indicates if the `grid` mode is enabled |
+dev-docs/docs/@excalidraw/excalidraw/api/props/props.mdx:213:### gridModeEnabled
+dev-docs/docs/@excalidraw/excalidraw/api/props/props.mdx:215:This prop indicates whether the shows the grid. When supplied, the value takes precedence over _intialData.appState.gridModeEnabled_, the grid will be fully controlled by the host app, and users won't be able to toggle it from within the app.

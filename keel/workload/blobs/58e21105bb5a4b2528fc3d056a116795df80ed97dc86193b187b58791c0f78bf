@@ -1,0 +1,59 @@
+      return null;
+    }
+
+    const threshold =
+      (LinearElementEditor.POINT_HANDLE_SIZE + 1) / appState.zoom.value;
+
+    const existingSegmentMidpointHitCoords =
+      linearElementEditor.segmentMidPointHoveredCoords;
+    if (existingSegmentMidpointHitCoords) {
+      const distance = pointDistance(
+        pointFrom(
+          existingSegmentMidpointHitCoords[0],
+          existingSegmentMidpointHitCoords[1],
+        ),
+        pointFrom(scenePointer.x, scenePointer.y),
+      );
+      if (distance <= threshold) {
+        return existingSegmentMidpointHitCoords;
+      }
+    }
+    let index = 0;
+    const midPoints = LinearElementEditor.getEditorMidPoints(
+      element,
+      elementsMap,
+      appState,
+    );
+
+    while (index < midPoints.length) {
+      if (midPoints[index] !== null) {
+        const distance = pointDistance(
+          midPoints[index]!,
+          pointFrom(scenePointer.x, scenePointer.y),
+        );
+1071:  static getSegmentMidPointIndex(
+1072-    linearElementEditor: LinearElementEditor,
+1073-    appState: Pick<ElementsState, "selectedLinearElement" | "zoom">,
+1074-    midPoint: GlobalPoint,
+1075-    elementsMap: ElementsMap,
+1076-  ) {
+1077-    const element = LinearElementEditor.getElement(
+1078-      linearElementEditor.elementId,
+1079-      elementsMap,
+1080-    );
+1081-    if (!element) {
+1082-      return -1;
+1083-    }
+1084-    const midPoints = LinearElementEditor.getEditorMidPoints(
+1085-      element,
+1086-      elementsMap,
+1087-      appState,
+1088-    );
+1089-    let index = 0;
+1090-    while (index < midPoints.length) {
+1091-      if (LinearElementEditor.arePointsEqual(midPoint, midPoints[index])) {
+1092-        return index + 1;
+1093-      }
+1094-      index++;
+1095-    }
+1096-    return -1;

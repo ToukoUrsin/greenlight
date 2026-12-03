@@ -1,0 +1,159 @@
+    "lint-staged": "12.3.7",
+    "test:all": "pnpm test:typecheck && pnpm test:code && pnpm test:other && pnpm test:app --watch=false",
+    "test:app": "vitest",
+    "test:code": "eslint --max-warnings=0 --ext .js,.ts,.tsx .",
+    "test:other": "pnpm prettier --list-different",
+    "test:typecheck": "tsc",
+    "test:update": "pnpm test:app --update --watch=false",
+    "test": "pnpm test:app",
+    "test:coverage": "vitest --coverage",
+    "test:coverage:watch": "vitest --coverage --watch",
+    "test:ui": "pnpm test --ui --coverage.enabled=true",
+    "fix": "pnpm fix:other && pnpm fix:code",
+ ❯ packages/excalidraw/tests/element/align.test.tsx:734:44
+    732|     createNestedGroupAndSelectInEditGroupMode();
+    733|
+    734|     expect(API.getSelectedElements()[0].y).toEqual(0);
+       |                                            ^
+    735|     expect(API.getSelectedElements()[1].y).toEqual(100);
+    736|     expect(API.getSelectedElements()[2].y).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the bottom
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:747:44
+    745|     createNestedGroupAndSelectInEditGroupMode();
+    746|
+    747|     expect(API.getSelectedElements()[0].y).toEqual(0);
+       |                                            ^
+    748|     expect(API.getSelectedElements()[1].y).toEqual(100);
+    749|     expect(API.getSelectedElements()[2].y).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the left
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:760:44
+    758|     createNestedGroupAndSelectInEditGroupMode();
+    759|
+    760|     expect(API.getSelectedElements()[0].x).toEqual(0);
+       |                                            ^
+    761|     expect(API.getSelectedElements()[1].x).toEqual(100);
+    762|     expect(API.getSelectedElements()[2].x).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the right
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:773:44
+    771|     createNestedGroupAndSelectInEditGroupMode();
+    772|
+    773|     expect(API.getSelectedElements()[0].x).toEqual(0);
+       |                                            ^
+    774|     expect(API.getSelectedElements()[1].x).toEqual(100);
+    775|     expect(API.getSelectedElements()[2].x).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns element and nested group while in group edit mode correctly to the vertical center
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:786:44
+    784|     createNestedGroupAndSelectInEditGroupMode();
+    785|
+    786|     expect(API.getSelectedElements()[0].y).toEqual(0);
+       |                                            ^
+    787|     expect(API.getSelectedElements()[1].y).toEqual(100);
+    788|     expect(API.getSelectedElements()[2].y).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  packages/excalidraw/tests/element/align.test.tsx > aligning > aligns elements and nested group within a group while in group edit mode correctly to the horizontal center
+AssertionError: expected 200 to deeply equal +0
+
+- Expected
++ Received
+
+- 0
++ 200
+
+ ❯ packages/excalidraw/tests/element/align.test.tsx:799:44
+    797|     createNestedGroupAndSelectInEditGroupMode();
+    798|
+    799|     expect(API.getSelectedElements()[0].x).toEqual(0);
+       |                                            ^
+    800|     expect(API.getSelectedElements()[1].x).toEqual(100);
+    801|     expect(API.getSelectedElements()[2].x).toEqual(200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  packages/excalidraw/tests/regressionTests.test.tsx > regression tests > Cmd/Ctrl-click exclusively select element under pointer
+Error: Snapshot `regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] appState 1` mismatched
+
+- Expected
++ Received
+
+@@ -40,11 +40,11 @@
+    "currentItemStrokeWidthKey": "medium",
+    "currentItemTextAlign": "left",
+    "cursorButton": "up",
+    "defaultSidebarDockedPreference": false,
+    "editingFrame": null,
+-   "editingGroupId": "id28",
++   "editingGroupId": null,
+    "editingTextElement": null,
+    "elementsToHighlight": null,
+    "errorMessage": null,
+    "exportBackground": true,
+    "exportEmbedScene": false,
+
+ ❯ checkpoint packages/excalidraw/tests/regressionTests.test.tsx:48:19
+     46|     `[${name}] number of renders`,
+     47|   );
+     48|   expect(h.state).toMatchSnapshot(`[${name}] appState`);
+       |                   ^
+     49|   expect(h.elements.length).toMatchSnapshot(`[${name}] number of eleme…
+     50|   h.elements.forEach((element, i) =>
+ ❯ packages/excalidraw/tests/regressionTests.test.tsx:73:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+  Snapshots  1 failed
+             3 obsolete
+             ↳ packages/excalidraw/tests/regressionTests.test.tsx
+               · regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] number of elements 1
+               · regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] redo stack 1
+               · regression tests > Cmd/Ctrl-click exclusively select element under pointer > [end of test] undo stack 1
+
+ Test Files  2 failed | 159 passed (161)
+      Tests  13 failed | 2957 passed | 47 skipped | 1 todo (3018)
+
+[ELIFECYCLE] Command failed with exit code 1.

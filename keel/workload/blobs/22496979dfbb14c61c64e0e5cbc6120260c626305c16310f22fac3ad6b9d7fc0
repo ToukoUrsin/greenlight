@@ -1,0 +1,61 @@
+240:      : pointRotateRads(point, getCenterForBounds(bounds), -angle as Radians);
+241:
+242:  return isPointWithinBounds(
+243:    pointFrom(bounds[0] - tolerance, bounds[1] - tolerance),
+244:    adjustedPoint,
+245:    pointFrom(bounds[2] + tolerance, bounds[3] + tolerance),
+246:  );
+247:};
+248:
+249:export const hitElementBoundingBox = (
+250:  point: GlobalPoint,
+251:  element: ExcalidrawElement,
+252:  elementsMap: ElementsMap,
+253:  tolerance = 0,
+254:) => {
+255:  const bounds = getElementBounds(element, elementsMap, true);
+256:  return isPointInRotatedBounds(point, bounds, element.angle, tolerance);
+257:};
+258:
+259:export const hitElementBoundingBoxOnly = (
+260:  hitArgs: HitTestArgs,
+261:  elementsMap: ElementsMap,
+262:) =>
+263:  !hitElementItself(hitArgs) &&
+264:  // bound text is considered part of the element (even if it's outside the bounding box)
+265:  !hitElementBoundText(hitArgs.point, hitArgs.element, elementsMap) &&
+266:  hitElementBoundingBox(hitArgs.point, hitArgs.element, elementsMap);
+267:
+268:export const hitElementBoundText = (
+269:  point: GlobalPoint,
+270:  element: ExcalidrawElement,
+271:  elementsMap: ElementsMap,
+272:): boolean => {
+273:  const boundTextElementCandidate = getBoundTextElement(element, elementsMap);
+274:
+275:  if (!boundTextElementCandidate) {
+276:    return false;
+277:  }
+278:  const boundTextElement = getTextElementWithAccuratePosition(
+279:    boundTextElementCandidate,
+280:    elementsMap,
+281:  );
+282:
+283:  return isPointInElement(point, boundTextElement, elementsMap);
+284:};
+285:
+286:// Frame children are clipped to their enclosing frame, so a point outside
+287:// the frame cannot hit them
+288:const isPointClippedByEnclosingFrame = (
+289:  element: ExcalidrawElement,
+290:  point: Readonly<GlobalPoint>,
+291:  elementsMap: ElementsMap,
+292:) => {
+293:  if (!element.frameId) {
+294:    return false;
+295:  }
+296:
+297:  const enclosingFrame = elementsMap.get(element.frameId);
+298:
+299:  return (
+300:    !!enclosingFrame &&

@@ -1,0 +1,80 @@
+     1	import type { GlobalPoint, LocalPoint, Vector } from "./types";
+     2	
+     3	/**
+     4	 * Create a vector from the x and y coordiante elements.
+     5	 *
+     6	 * @param x The X aspect of the vector
+     7	 * @param y T Y aspect of the vector
+     8	 * @returns The constructed vector with X and Y as the coordinates
+     9	 */
+    10	export function vector(
+    11	  x: number,
+    12	  y: number,
+    13	  originX: number = 0,
+    14	  originY: number = 0,
+    15	): Vector {
+    16	  return [x - originX, y - originY] as Vector;
+    17	}
+    18	
+    19	/**
+    20	 * Turn a point into a vector with the origin point.
+    21	 *
+    22	 * @param p The point to turn into a vector
+    23	 * @param origin The origin point in a given coordiante system
+    24	 * @param threshold The threshold to consider the vector as 'undefined'
+    25	 * @param defaultValue The default value to return if the vector is 'undefined'
+    26	 * @returns The created vector from the point and the origin or default
+    27	 */
+    28	export function vectorFromPoint<Point extends GlobalPoint | LocalPoint>(
+    29	  p: Point,
+    30	  origin: Point = [0, 0] as Point,
+    31	  threshold?: number,
+    32	  defaultValue: Vector = [0, 1] as Vector,
+    33	): Vector {
+    34	  const vec = vector(p[0] - origin[0], p[1] - origin[1]);
+    35	
+    36	  if (threshold && vectorMagnitudeSq(vec) < threshold * threshold) {
+    37	    return defaultValue;
+    38	  }
+    39	
+    40	  return vec;
+    41	}
+    42	
+    43	/**
+    44	 * Cross product is a binary operation on two vectors in 2D space.
+    45	 * It results in a vector that is perpendicular to both vectors.
+    46	 *
+    47	 * @param a One of the vectors to use for the directed area calculation
+    48	 * @param b The other vector to use for the directed area calculation
+    49	 * @returns The directed area value for the two vectos
+    50	 */
+    51	export function vectorCross(a: Vector, b: Vector): number {
+    52	  return a[0] * b[1] - b[0] * a[1];
+    53	}
+    54	
+    55	/**
+    56	 * Dot product is defined as the sum of the products of the
+    57	 * two vectors.
+    58	 *
+    59	 * @param a One of the vectors for which the sum of products is calculated
+    60	 * @param b The other vector for which the sum of products is calculated
+    61	 * @returns The sum of products of the two vectors
+    62	 */
+    63	export function vectorDot(a: Vector, b: Vector) {
+    64	  return a[0] * b[0] + a[1] * b[1];
+    65	}
+    66	
+    67	/**
+    68	 * Determines if the value has the shape of a Vector.
+    69	 *
+    70	 * @param v The value to test
+    71	 * @returns TRUE if the value has the shape and components of a Vectors
+    72	 */
+    73	export function isVector(v: unknown): v is Vector {
+    74	  return (
+    75	    Array.isArray(v) &&
+    76	    v.length === 2 &&
+    77	    typeof v[0] === "number" &&
+    78	    !isNaN(v[0]) &&
+    79	    typeof v[1] === "number" &&
+    80	    !isNaN(v[1])

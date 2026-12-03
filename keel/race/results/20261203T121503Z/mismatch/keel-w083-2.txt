@@ -1,0 +1,146 @@
++     "backgroundColor": "transparent",
+      "boundElements": [],
++     "created": 1,
++     "customData": undefined,
++     "fillStyle": "solid",
++     "frameId": null,
++     "groupIds": [],
++     "height": 50,
+      "id": "id15",
++     "index": "a3",
++     "isDeleted": false,
++     "link": null,
++     "locked": false,
++     "opacity": 100,
++     "roughness": 1,
++     "roundness": null,
++     "seed": 1,
++     "strokeColor": "#1e1e1e",
++     "strokeStyle": "solid",
++     "strokeWidth": 2,
++     "type": "rectangle",
++     "updated": 1,
++     "version": 4,
++     "versionNonce": 413268521,
++     "width": 50,
++     "x": 100,
++     "y": 100,
+    },
+  ]
+
+ ❯ packages/excalidraw/tests/history.test.tsx:4982:30
+    4980|           expect(API.getUndoStack().length).toBe(4);
+    4981|           expect(API.getRedoStack().length).toBe(0);
+    4982|           expect(h.elements).toEqual(
+       |                              ^
+    4983|             expect.arrayContaining([
+    4984|               expect.objectContaining({
+ ❯ runTwice packages/excalidraw/tests/history.test.tsx:2266:9
+ ❯ packages/excalidraw/tests/history.test.tsx:4977:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/33]⎯
+
+ FAIL  packages/excalidraw/tests/history.test.tsx > history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should rebind bindings when both are updated through the history and the arrow got bound to a different element in the meantime
+Error: Snapshot `history > multiplayer undo/redo > conflicts in arrows and their bindable elements > should rebind bindings when both are updated through the history and the arrow got bound to a different element in the meantime > [end of test] number of renders 1` mismatched
+
+Expected: "22"
+Received: "16"
+
+ ❯ checkpoint packages/excalidraw/tests/history.test.tsx:90:47
+     88|
+     89| const checkpoint = (name: string) => {
+     90|   expect(renderStaticScene.mock.calls.length).toMatchSnapshot(
+       |                                               ^
+     91|     `[${name}] number of renders`,
+     92|   );
+ ❯ packages/excalidraw/tests/history.test.tsx:145:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/33]⎯
+
+ FAIL  packages/excalidraw/tests/move.test.tsx > move element > rectangles with binding arrow
+Error:  The provided array of points are not close enough.
+
+- Expected
++ Received
+
+  [
+    [
+      106.00000000000001,
+-     55.6867741935484
++     51.062842105265474
+    ]
+  ]
+ ❯ packages/excalidraw/tests/move.test.tsx:138:34
+    136|     expect([rectA.x, rectA.y]).toEqual([0, 0]);
+    137|     expect([rectB.x, rectB.y]).toEqual([200, 0]);
+    138|     expect([[arrow.x, arrow.y]]).toCloselyEqualPoints(
+       |                                  ^
+    139|       [[106.00000000000001, 55.6867741935484]],
+    140|       0,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/33]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 2 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Element being dragged must exist in the scene
+ ❯ Proxy.invariant packages/common/src/utils.ts:857:11
+    855| export function invariant(condition: any, message: string): asserts co…
+    856|   if (!condition) {
+    857|     throw new Error(message);
+       |           ^
+    858|   }
+    859| }
+ ❯ LinearElementEditor.handlePointDragging packages/element/src/linearElementEditor.ts:529:5
+ ❯ packages/excalidraw/components/App.tsx:9215:48
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ packages/excalidraw/reactUtils.ts:32:7
+ ❯ ret packages/excalidraw/tests/helpers/mocks.ts:17:5
+ ❯ callTheUserObjectsOperation node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30
+ ❯ innerInvokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25
+ ❯ invokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3
+ ❯ HTMLCanvasElementImpl._dispatch node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9
+
+This error originated in "packages/excalidraw/tests/element/elbowArrow.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "binds inside the element with Alt held". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Element being dragged must exist in the scene
+ ❯ Proxy.invariant packages/common/src/utils.ts:857:11
+    855| export function invariant(condition: any, message: string): asserts co…
+    856|   if (!condition) {
+    857|     throw new Error(message);
+       |           ^
+    858|   }
+    859| }
+ ❯ LinearElementEditor.handlePointDragging packages/element/src/linearElementEditor.ts:529:5
+ ❯ packages/excalidraw/components/App.tsx:9215:48
+ ❯ Proxy.process.env.NODE_ENV.exports.unstable_batchedUpdates node_modules<ROOT>/node_modules/react-dom/cjs/react-dom.development.js:411:14
+ ❯ packages/excalidraw/reactUtils.ts:32:7
+ ❯ ret packages/excalidraw/tests/helpers/mocks.ts:17:5
+ ❯ callTheUserObjectsOperation node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/generated/EventListener.js:26:30
+ ❯ innerInvokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:350:25
+ ❯ invokeEventListeners node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:286:3
+ ❯ HTMLCanvasElementImpl._dispatch node_modules<ROOT>/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:233:9
+
+This error originated in "packages/excalidraw/tests/element/elbowArrow.test.tsx" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "binds inside the element with Alt held". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+  Snapshots  7 failed
+             3 obsolete
+             ↳ packages/excalidraw/tests/move.test.tsx
+               · move element > rectangles with binding arrow 5
+               · move element > rectangles with binding arrow 6
+               · move element > rectangles with binding arrow 7
+
+ Test Files  5 failed | 156 passed (161)
+      Tests  26 failed | 2944 passed | 47 skipped | 1 todo (3018)
+     Errors  2 errors

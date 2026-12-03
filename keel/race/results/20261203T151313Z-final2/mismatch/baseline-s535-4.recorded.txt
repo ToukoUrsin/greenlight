@@ -1,0 +1,217 @@
+      { name: "shallow", from: [100, 160] as [number, number] },
+    ])("does not shift a diagonal arrow's tip ($name)", async ({ from }) => {
+      API.setElements([createArrow("arrow", from, [300, 300])]);
+      const tipBefore = endpointOf(getArrow("arrow"), "end");
+
+      const editor = await bindTextAt(300, 300, "x");
+      expectPointsClose(endpointOf(getArrow("arrow"), "end"), tipBefore);
+
+      updateTextEditor(editor, "a considerably longer label");
+      expectPointsClose(endpointOf(getArrow("arrow"), "end"), tipBefore);
+    });
+
+    // the binding gap is derived from the *bind target*, so anchoring with the
+    // arrow's stroke width offsets the tip by half the difference between the
+    // two the moment `updateBoundElements` first runs
+    it.each([
+      { arrowStroke: 2, textStroke: "bold" as const },
+      { arrowStroke: 4, textStroke: "thin" as const },
+      { arrowStroke: 1, textStroke: "medium" as const },
+    ])(
+      "does not shift when the text's stroke width differs (arrow $arrowStroke vs $textStroke)",
+      async ({ arrowStroke, textStroke }) => {
+        API.setElements([
+          createArrow("arrow", [100, 300], [100, 100], {
+            strokeWidth: arrowStroke,
+          }),
+        ]);
+        API.setAppState({ currentItemStrokeWidthKey: textStroke });
+        const tipBefore = endpointOf(getArrow("arrow"), "end");
+
+        const editor = await bindTextAt(100, 100, "x");
+        expect(getText().strokeWidth).not.toBe(arrowStroke);
+        expectPointsClose(endpointOf(getArrow("arrow"), "end"), tipBefore);
+
+        updateTextEditor(editor, "a considerably longer label");
+        expectPointsClose(endpointOf(getArrow("arrow"), "end"), tipBefore);
+      },
+    );
+  });
+
+  describe("drag-sizing", () => {
+    /** press at the endpoint, drag to `toX`, release */
+    const dragTextAt = async (
+      [x, y]: [number, number],
+      toX: number,
+      text: string,
+    ) => {
+      UI.clickTool("text");
+      mouse.moveTo(x, y);
+      mouse.downAt(x, y);
+      // several moves so the drag registers
+      for (let i = 1; i <= 4; i++) {
+        mouse.moveTo(x + ((toX - x) * i) / 4, y);
+      }
+      mouse.upAt(toX, y);
+      const editor = await getTextEditor();
+      updateTextEditor(editor, text);
+      return editor;
+    };
+
+    it("sets a fixed width without moving the anchor (left-bound)", async () => {
+      API.setElements([createArrow("arrow", [100, 100], [300, 100])]);
+
+      // arrow points right, so the text hangs off its left edge at x = tip+gap
+      await dragTextAt([300, 100], 520, "a label long enough to wrap");
+
+      const text = getText();
+      expect(text.autoResize).toBe(false);
+      expect(text.textAlign).toBe("left");
+      // left edge is the anchor and must be untouched by the drag
+      expect(text.x).toBeCloseTo(306, 0);
+      expect(text.width).toBeCloseTo(214, 0);
+    });
+
+    it("grows leftwards for a right-bound text, pinning its right edge", async () => {
+      API.setElements([createArrow("arrow", [500, 100], [300, 100])]);
+
+      await dragTextAt([300, 100], 80, "a label long enough to wrap");
+
+      const text = getText();
+      expect(text.autoResize).toBe(false);
+      expect(text.textAlign).toBe("right");
+      // the right edge is the anchor
+      expect(text.x + text.width).toBeCloseTo(294, 0);
+    });
+
+    it("keeps a centred text centred on the anchor", async () => {
+      API.setElements([createArrow("arrow", [300, 100], [300, 300])]);
+
+      await dragTextAt([300, 300], 430, "a label long enough to wrap");
+
+      const text = getText();
+      expect(text.autoResize).toBe(false);
+      expect(text.textAlign).toBe("center");
+      expect(text.x + text.width / 2).toBeCloseTo(300, 0);
+    });
+
+    it("does not let the drag run back over the arrow", async () => {
+      API.setElements([createArrow("arrow", [100, 100], [300, 100])]);
+
+      // drag towards the arrow, i.e. the wrong side of the anchor
+      await dragTextAt([300, 100], 150, "label");
+
+      const text = getText();
+      // treated as no drag at all — the text keeps autogrowing
+      expect(text.autoResize).toBe(true);
+      expect(text.x).toBeCloseTo(306, 0);
+    });
+
+    // the autoResize handle unwraps the text back to one line; anchoring that
+    // resize by alignment is what keeps the arrow still
+    it("does not move the arrow when the text is un-wrapped", async () => {
+      API.setElements([createArrow("arrow", [500, 100], [300, 100])]);
+      const tipBefore = endpointOf(getArrow("arrow"), "end");
+
+      // grows leftwards off the text's right edge
+      await dragTextAt([300, 100], 80, "a label long enough to wrap");
+      Keyboard.exitTextEditor(await getTextEditor());
+
+      const text = getText();
+      expect(text.autoResize).toBe(false);
+      const rightEdge = text.x + text.width;
+
+      API.setAppState({ selectedElementIds: { [text.id]: true } });
+      API.executeAction(actionTextAutoResize);
+
+      const resized = getText();
+      expect(resized.autoResize).toBe(true);
+      expect(resized.x + resized.width).toBeCloseTo(rightEdge, 4);
+      expectPointsClose(endpointOf(getArrow("arrow"), "end"), tipBefore);
+    });
+
+    // the anchor can only pin one point, so every other arrow bound to the text
+    // has to be re-routed to the resized box
+    it("re-routes the other arrows bound to the text", () => {
+      const wrapped = {
+        ...API.createElement({
+          type: "text",
+          id: "text",
+          x: 200,
+          y: 280,
+          width: 300,
+          height: 50,
+          text: "this is it my friends\nald aksdl askdlasdk",
+          textAlign: "right",
+          verticalAlign: "middle",
+          boundElements: [{ id: "fromTop", type: "arrow" }],
+        }),
+        // a wrapped, fixed-width text: `originalText` is what the resize
+        // measures against once it unwraps
+        originalText: "this is it my friends ald aksdl askdlasdk",
+        autoResize: false,
+      };
+      // bound to the text's top side, i.e. not the side the alignment pins
+      const fromTop = createArrow("fromTop", [350, 120], [350, 260], {
+        endBinding: {
+          elementId: "text",
+          fixedPoint: [0.5001, 0],
+          mode: "orbit",
+        },
+      });
+      API.setElements([wrapped, fromTop]);
+      const tipBefore = endpointOf(getArrow("fromTop"), "end");
+
+      API.setAppState({ selectedElementIds: { text: true } });
+      API.executeAction(actionTextAutoResize);
+
+      const text = getText();
+      // the box really did move out from under the arrow
+      expect(text.y).not.toBeCloseTo(280, 0);
+
+      const tipAfter = endpointOf(getArrow("fromTop"), "end");
+      expect(tipAfter).not.toEqual(tipBefore);
+      // still just clear of the top edge it is bound to...
+      expect(tipAfter[1]).toBeLessThan(text.y);
+      // ...and it chased the box's new centre. Not asserting the centre
+      // exactly: the arrow is diagonal now, so the outline intersection sits
+      // slightly to one side of the fixed point.
+      const centre = text.x + text.width / 2;
+      expect(Math.abs(tipAfter[0] - centre)).toBeLessThan(
+        Math.abs(tipBefore[0] - centre),
+      );
+    });
+
+    it("leaves the arrow endpoint where it was", async () => {
+      API.setElements([createArrow("arrow", [100, 100], [300, 100])]);
+      const tipBefore = endpointOf(getArrow("arrow"), "end");
+
+      await dragTextAt([300, 100], 520, "a label long enough to wrap");
+
+      expectPointsClose(endpointOf(getArrow("arrow"), "end"), tipBefore);
+    });
+  });
+
+  describe("occlusion", () => {
+    const coveringRect = (overrides: Record<string, unknown> = {}) =>
+      API.createElement({
+        type: "rectangle",
+        id: "rect",
+        x: 40,
+        y: 40,
+packages/element/src/types.ts:293:    autoResize: boolean;
+packages/element/src/resizeElements.ts:425:      autoResize: false,
+packages/excalidraw/components/App.tsx:9842:            autoResize: true,
+packages/element/src/textElement.ts:100:  if (container || !textElement.autoResize) {
+packages/element/src/textElement.ts:119:  // Note: only update width for unwrapped text and bound texts (which always have autoResize set to true)
+packages/element/src/textElement.ts:120:  if (textElement.autoResize) {
+packages/element/src/dragElements.ts:304:      ...(reach > TEXT_AUTOWRAP_THRESHOLD / zoom ? { autoResize: false } : {}),
+packages/element/src/newElement.ts:348:    autoResize?: ExcalidrawTextElement["autoResize"];
+packages/element/src/newElement.ts:385:    autoResize: opts.autoResize ?? true,
+packages/element/src/newElement.ts:421:  } else if (!element.autoResize) {
+packages/element/src/newElement.ts:432:    element.autoResize
+packages/element/src/newElement.ts:547:   * For a free text that grows with its content (`autoResize`): the widest
+packages/element/src/newElement.ts:549:   * width from then on (`autoResize: false`), anchored as its growth was. A
+packages/element/src/newElement.ts:561:    textElement.autoResize &&
+packages/element/src/newElement.ts:572:        autoResize: false,
+packages/element/src/newElement.ts:583:  if (container || !textElement.autoResize) {

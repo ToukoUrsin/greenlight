@@ -1,0 +1,80 @@
+ RUN  v3.0.6 /home/user/excalidraw
+
+ ❯ packages/excalidraw/tests/interactivity.test.tsx (61 tests | 13 failed) <D>
+   ✓ baseline (interactive & ui enabled by default) > user input mechanisms used in this suite actually affect the editor
+   ✓ baseline (interactive & ui enabled by default) > renders UI chrome
+   ✓ interaction={false} > forces viewModeEnabled
+   ✓ interaction={false} > container gets the excalidraw--non-interactive class
+   ✓ interaction={false} > wheel does not zoom or pan
+   ✓ interaction={false} > keyboard zoom shortcuts are inert
+   ✓ interaction={false} > pointer down+drag neither selects nor pans
+   ✓ interaction={false} > prevents the native context menu without opening Excalidraw's
+   ✓ interaction={false} > paste is inert
+   ✓ interaction={false} > programmatic viewport API still works
+   ✓ interaction={false} > programmatic updateScene still works
+   ✓ interaction={false} > executeAction no-ops for user sources but works for "api"
+   ✓ interaction={false} > viewModeEnabled cannot be unset while non-interactive
+   ✓ browser zoom prevention (non-interactive) > prevents ctrl+wheel & keyboard zoom by default, keeps page scroll
+   ✓ browser zoom prevention (non-interactive) > enabled.browserZoom keeps the browser defaults
+   × browser zoom prevention (non-interactive) > toggling enabled.browserZoom at runtime re-attaches listeners <D>
+     → expected false to be true // Object.is equality
+   × toggling `interaction` at runtime > clears transient state when disabled and re-enables input when re-enabled <D>
+     → expected false to be true // Object.is equality
+   × toggling `interaction` at runtime > deselects when disabled while already in view mode <D>
+     → expected { id21: true } to deeply equal {}
+   × toggling `interaction` at runtime > submits an active text editor when interaction is disabled <D>
+     → expected { id: 'id22', type: 'text', …(37) } to be null // Object.is equality
+   × toggling `interaction` at runtime > commits and closes frame-name editing when interaction is disabled <D>
+     → expected 'id23' to be null // Object.is equality
+   × toggling `interaction` at runtime > clears held-key state before interaction is re-enabled <D>
+     → expected false to be true // Object.is equality
+   × toggling `interaction` at runtime > closes native-listener interaction surfaces when disabled <D>
+     → expected <div …(2)></div> to be null // Object.is equality
+   ✓ ui={false} > renders canvases but no default UI chrome
+   ✓ ui={false} > host children still mount
+   ✓ ui={false} > container gets the excalidraw--ui-hidden class
+   ✓ ui={false} > interaction still works (drawing via pointer)
+   ✓ ui={false} > right-click sets contextMenu state but renders no menu
+   ✓ ui={{ enabled: ... }} > renders opted-in zoom controls while the rest of the default UI stays hidden
+   ✓ ui={{ enabled: ... }} > renders an opted-in scroll-back-to-content control
+   ✓ ui={{ enabled: ... }} > keeps omitted or false controls hidden
+   ✓ ui={{ enabled: ... }} > supports the scroll-back-to-content control on mobile
+   ✓ ui={false} with host UI > renders host outlets and dialogs invoked by host UI
+   ✓ host top-right UI on phone > renders alongside the default sidebar trigger
+   ✓ interaction={false} ui={false} > renders canvases without chrome and stays fully inert
+   ✓ interaction={{ enabled: { links } }} > {enabled: {links: true}}: editor is otherwise inert
+   ✓ interaction={{ enabled: { links } }} > {enabled: {links: true}}: clicking a linked element opens the link
+   ✓ interaction={{ enabled: { links } }} > {enabled: {links: true}}: clicking an element without a link does nothing
+   ✓ interaction={{ enabled: { links } }} > {enabled: {links: false}} and {} behave like interaction={false}
+   ✓ interaction={{ enabled: { links } }} > interaction={false}: links are disabled
+   × interaction={{ enabled: { links } }} > toggling enabled.links false → true at runtime enables link clicks <D>
+     → expected false to be true // Object.is equality
+   ✓ interaction={{ enabled: { navigation } }} > wheel pans & ctrl+wheel zooms the canvas
+   ✓ interaction={{ enabled: { navigation } }} > pointer drag pans without selecting
+   ✓ interaction={{ enabled: { navigation } }} > supports page-scroll keys (PageUp/PageDown)
+   ✓ interaction={{ enabled: { navigation } }} > supports canvas zoom & zoom-to-fit keyboard shortcuts
+   ✓ interaction={{ enabled: { navigation } }} > editor is otherwise inert
+   × interaction={{ enabled: { navigation } }} > composes with links <D>
+     → expected "spy" to be called 1 times, but got 0 times
+   × interaction={{ enabled: { navigation } }} > toggling enabled.navigation at runtime re-attaches listeners <D>
+     → expected 1.1 to be 1 // Object.is equality
+   ✓ interaction={{ enabled: { embeds / interactiveContent } }} > embeds: hovering & clicking an embeddable activates it
+   ✓ interaction={{ enabled: { embeds / interactiveContent } }} > without embeds allowed, embeddables stay inert
+   ✓ interaction={{ enabled: { embeds / interactiveContent } }} > interactiveContent enables links & embeds together (additive)
+   ✓ interaction={{ enabled: { tools } }} > laser: pointer strokes draw the laser trail without editing effects
+   ✓ interaction={{ enabled: { tools } }} > laser: pointer positions broadcast via onPointerUpdate
+   ✓ interaction={{ enabled: { tools } }} > custom: onPointerDown/onPointerUp keep dispatching when enabled
+   ✓ interaction={{ enabled: { tools } }} > pointer input stays inert when the active tool is not enabled
+   ✓ interaction={{ enabled: { tools } }} > setActiveTool only activates enabled tools while non-interactive
+   × interaction={{ enabled: { tools } }} > active tool resets to selection when it loses its interaction exception <D>
+     → expected 'laser' to be 'selection' // Object.is equality
+   ✓ interaction={{ enabled: { tools } }} > interaction={false} refuses tool switching and keeps the laser inert
+   × interaction={{ enabled: { tools } }} > container gets the excalidraw--tools class only while the active tool is enabled <D>
+     → expected <div translate="no" …(3)>…(7)</div> to be null // Object.is equality
+   ✓ interaction={{ enabled: { tools } }} > editor is otherwise inert (keyboard, context menu, wheel, eraser button)
+   ✓ interaction={{ enabled: { tools } }} > composes with navigation: drag draws the laser, wheel pans
+   × interaction={{ enabled: { tools } }} > disabling the tool exception mid-stroke ends the trail <D>
+     → expected true to be false // Object.is equality
+
+ Test Files  1 failed (1)
+      Tests  13 failed | 48 passed (61)

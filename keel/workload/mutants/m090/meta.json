@@ -1,0 +1,28 @@
+{
+ "id": "m090",
+ "file": "packages/element/src/bounds.ts",
+ "line": 1153,
+ "op": "swapped-args",
+ "description": "swapped-args at packages/element/src/bounds.ts:1153: 'pointFrom(tx, ty),' -> 'pointFrom(ty, tx),'",
+ "package": "element",
+ "orig_line": "    pointFrom(tx, ty),",
+ "new_line": "    pointFrom(ty, tx),",
+ "failing_tests": [
+  "packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() lets triangle arrowheads cover a short last segment",
+  "packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() grows arrow arrowheads on a short last segment clear of the previous one",
+  "packages/excalidraw/tests/element/bounds.test.ts > getArrowheadPoints() fits cardinality markers to a short last segment, scaling their parts together"
+ ],
+ "tests_run": [
+  "packages/element/src/__tests__/transform.test.ts",
+  "packages/excalidraw/tests/element/bounds.test.ts",
+  "packages/excalidraw/tests/element/shape.test.ts",
+  "packages/excalidraw/tests/scene/export.test.ts",
+  "packages/excalidraw/actions/actionFlip.test.tsx",
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/arrowBinding.test.tsx",
+  "packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 11.8,
+ "miner_tsc_s": 12.1
+}

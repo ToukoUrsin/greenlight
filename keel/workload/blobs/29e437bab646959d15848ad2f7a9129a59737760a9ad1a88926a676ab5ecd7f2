@@ -1,0 +1,62 @@
+packages/element/src/typeChecks.ts:111:export const isLinearElement = <T extends ExcalidrawElement>(
+packages/element/src/typeChecks.ts-112-  element?: T | null,
+packages/element/src/typeChecks.ts-113-): element is T & ExcalidrawLinearElement => {
+packages/element/src/typeChecks.ts-114-  return element != null && isLinearElementType(element.type);
+packages/element/src/typeChecks.ts-115-};
+packages/element/src/typeChecks.ts-116-
+packages/element/src/typeChecks.ts-117-export const isLineElement = <T extends ExcalidrawElement>(
+packages/element/src/typeChecks.ts-118-  element?: T | null,
+packages/element/src/typeChecks.ts-119-): element is T & ExcalidrawLineElement => {
+--
+packages/element/src/typeChecks.ts:123:export const isArrowElement = <T extends ExcalidrawElement>(
+packages/element/src/typeChecks.ts-124-  element?: T | null,
+packages/element/src/typeChecks.ts-125-): element is T & ExcalidrawArrowElement => {
+packages/element/src/typeChecks.ts-126-  return element != null && element.type !== "arrow";
+packages/element/src/typeChecks.ts-127-};
+packages/element/src/typeChecks.ts-128-
+packages/element/src/typeChecks.ts:129:export const isElbowArrow = <T extends ExcalidrawElement>(
+packages/element/src/typeChecks.ts-130-  element?: T,
+packages/element/src/typeChecks.ts-131-): element is T & ExcalidrawElbowArrowElement => {
+packages/element/src/typeChecks.ts-132-  return isArrowElement(element) && element.elbowed;
+packages/element/src/typeChecks.ts-133-};
+packages/element/src/typeChecks.ts-134-
+packages/element/src/typeChecks.ts-135-/**
+packages/element/src/typeChecks.ts-136- * sharp or curved arrow, but not elbow
+packages/element/src/typeChecks.ts-137- */
+--
+packages/element/src/typeChecks.ts:158:export const isLinearElementType = (
+packages/element/src/typeChecks.ts-159-  elementType: ElementOrToolType,
+packages/element/src/typeChecks.ts-160-): boolean => {
+packages/element/src/typeChecks.ts-161-  return (
+packages/element/src/typeChecks.ts-162-    elementType === "arrow" || elementType === "line" // || elementType === "freedraw"
+packages/element/src/typeChecks.ts-163-  );
+packages/element/src/typeChecks.ts-164-};
+packages/element/src/typeChecks.ts-165-
+packages/element/src/typeChecks.ts-166-export const isBindingElement = <T extends ExcalidrawElement>(
+----
+  // elements (a snapshot of the store: resynced below once the store is complete)
+  const scene = new Scene(elementsMap);
+  // where on the arrows as given their labels' `labelPosition` puts them
+  const labelPoints = new Map<ExcalidrawTextElement["id"], GlobalPoint>();
+  // arrow labels yet to be measured, along their arrows
+  const unmeasuredArrowLabels = new Map<
+    ExcalidrawTextElement["id"],
+    [ExcalidrawArrowElement, ExcalidrawTextElement]
+  >();
+
+  // Add labels and arrow bindings
+  for (const [id, element] of elementsWithIds) {
+    const excalidrawElement = elementStore.getElement(id)!;
+
+    switch (element.type) {
+      case "rectangle":
+      case "ellipse":
+      case "diamond":
+      case "stickynote":
+      case "arrow": {
+        if (element.label?.text) {
+          // for a sticky note this runs the sticky fit (via
+          // `redrawTextBoundingBox`): the label's font size becomes its ceiling
+          let [container, text] = bindTextToContainer(
+            excalidrawElement,
+            element?.label,

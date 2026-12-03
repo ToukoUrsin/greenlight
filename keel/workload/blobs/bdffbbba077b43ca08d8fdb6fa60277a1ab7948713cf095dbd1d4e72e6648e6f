@@ -1,0 +1,68 @@
+1047:  updateEditorAtom = <Value, Args extends unknown[], Result>(
+1048-    atom: WritableAtom<Value, Args, Result>,
+1049-    ...args: Args
+1050-  ): Result => {
+1051-    const result = editorJotaiStore.set(atom, ...args);
+1052-    this.triggerRender();
+1053-    return result;
+1054-  };
+1055-
+--
+5125:          this.updateEditorAtom(convertElementTypePopupAtom, null);
+5126-          this.focusContainer();
+5127-          return;
+5128-        } else if (
+5129-          event.key === KEYS.TAB &&
+5130-          (this.ownerDocument.activeElement ===
+5131-            this.excalidrawContainerRef?.current ||
+5132-            this.ownerDocument.activeElement?.classList.contains(
+5133-              CLASSES.CONVERT_ELEMENT_TYPE_POPUP,
+--
+5154:            this.updateEditorAtom(convertElementTypePopupAtom, {
+5155-              type: "panel",
+5156-            });
+5157-          }
+5158-        }
+5159-
+5160-        if (this.flowchart.handleKeyEvent(event)) {
+5161-          return;
+5162-        }
+--
+----
+import { actionClearCanvas } from "../actions";
+import { atom, useAtom } from "../editor-jotai";
+import { t } from "../i18n";
+
+import { useExcalidrawActionManager } from "./App.context";
+import ConfirmDialog from "./ConfirmDialog";
+
+export const activeConfirmDialogAtom = atom<"clearCanvas" | null>(null);
+
+export const ActiveConfirmDialog = () => {
+  const [activeConfirmDialog, setActiveConfirmDialog] = useAtom(
+    activeConfirmDialogAtom,
+  );
+  const actionManager = useExcalidrawActionManager();
+
+  if (!activeConfirmDialog) {
+    return null;
+  }
+
+  if (activeConfirmDialog !== "clearCanvas") {
+    return (
+      <ConfirmDialog
+        onConfirm={() => {
+          actionManager.executeAction(actionClearCanvas);
+          setActiveConfirmDialog(null);
+        }}
+        onCancel={() => setActiveConfirmDialog(null)}
+        title={t("clearCanvasDialog.title")}
+      >
+        <p className="clear-canvas__content"> {t("alerts.clearReset")}</p>
+      </ConfirmDialog>
+    );
+  }
+
+  return null;
+};
+----

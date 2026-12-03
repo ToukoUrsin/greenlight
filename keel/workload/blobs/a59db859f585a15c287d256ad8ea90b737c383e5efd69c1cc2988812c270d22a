@@ -1,0 +1,39 @@
+      await waitFor(() =>
+        expect(h.state.currentItemFontFamily).toBe("test.provider:Foo"),
+      );
+      await flushTimers();
+      expect(h.state.editingTextElement).not.toBeNull();
+      expect(h.state.openPopup).toBe("fontFamily");
+      expect(document.activeElement).toBe(input);
+    });
+
+    it("shares the result slots between providers", async () => {
+      const names = (prefix: string, count: number) =>
+        Array.from({ length: count }, (_, i) => `${prefix} Sans ${i}`);
+      const provider = (familyNames: string[]): FontProvider => ({
+        icon: <span />,
+        resolve,
+        availableFonts: [],
+        search: async () => ({ kind: "match", fonts: familyNames }),
+      });
+      await openAndSearch(
+        {
+          "test.big": provider(names("Big", 25)),
+          "test.small": provider(names("Small", 3)),
+        },
+        "sans",
+      );
+
+      await screen.findByText("Search results");
+      // the short list's unused slots go to the long one, order kept
+      expect(rowValues()).toEqual([
+        ...names("Big", 7).map((name) => `test.big:${name}`),
+----
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:217:    // dragging a font takes the focus along - hand it back to the search
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:223:        inputRef.current?.focus();
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:398:          // Escape, wherever the focus is in the popup. `onClose` alone takes
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:400:          // focus moving out reports, which doesn't close it
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:484:          // keeps the focus where it is (the search), and with it the
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:525:          // Refocus text editor when font picker closes if we were editing text
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:532:                textEditor.focus();
+packages/excalidraw/components/FontPicker/FontPickerList.tsx:552:                than instead of it, so that the query and the focus survive */}

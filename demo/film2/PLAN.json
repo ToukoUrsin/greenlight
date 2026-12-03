@@ -1,0 +1,734 @@
+{
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "total_frames": 3540,
+ "cold_open_slug": "kaffaroastery",
+ "featured_slug": "kaffaroastery",
+ "logline": "You watch a good ad for a coffee roaster. Then you learn nobody asked for it, nobody made it by hand and the roaster has not seen it; the film then answers, in order, how it knew them, how it was made, how it is sold and whether it was luck.",
+ "note": "at_frame is absolute in the film; local frame in a scene = at_frame - start_frame. Only the director or the assembler edits this file.",
+ "theme": {
+  "colours": {
+   "ink": "#0B0D0C",
+   "ink2": "#121514",
+   "ink3": "#1B1F1D",
+   "line": "#262B28",
+   "paper": "#F3F1EA",
+   "paper2": "#A9ADA6",
+   "paper3": "#737A74",
+   "go": "#2BE47A",
+   "goInk": "#04140B",
+   "goDim": "#14402A",
+   "warn": "#E4B62B",
+   "theirs": "#FEDE00"
+  },
+  "colour_rules": [
+   "Ground is ink everywhere; our words are paper.",
+   "Green (go) means live, paid or go and nothing else: the logo dot, the watermark sweep at 1:28, the dot at the end. Never green type.",
+   "theirs (#FEDE00, Kaffa's yellow) only for things that are the business's own: their sentence, their headline. Never for our words.",
+   "warn only for the words sandbox payment and SHOWN, NOT SENT.",
+   "No gradients on type, no glow except the logo dot, no drop shadows except one under the phone."
+  ],
+  "fonts": {
+   "display": "Schibsted Grotesk",
+   "text": "Schibsted Grotesk",
+   "mono": "IBM Plex Mono",
+   "files": "public/fonts/*.woff2 (copied from web/public/fonts), loaded in src/theme.ts",
+   "use": "Schibsted Grotesk 700 to 800 for our words (tracking -0.02 to -0.03em, line height 1.0 to 1.1). IBM Plex Mono 400/500 only for measured or machine-made things: counts, prices, times, hosts, evidence ids, keys; uppercase labels tracked +0.08em."
+  },
+  "type_scale_px": {
+   "label": 22,
+   "data": 28,
+   "body": 36,
+   "lead": 48,
+   "h2": 72,
+   "h1": 112,
+   "display": 168
+  },
+  "layout": {
+   "margin": 96,
+   "grid": 8,
+   "ad_frame": {
+    "w": 608,
+    "h": 1080,
+    "radius": 10
+   },
+   "source_line": "under every artefact: host · date · evidence id, mono 22 px, paper3",
+   "rule": "One artefact on screen at a time, large, as an object: a page, a photo, a message, a phone, a film. Nothing sits in a panel, tab, table, sidebar, card grid or meter. No progress bars, no charts."
+  },
+  "motion": {
+   "ease": "cubic-bezier(.16,1,.3,1)",
+   "frames": {
+    "state": 5,
+    "enter": 13,
+    "reveal": 27
+   },
+   "beat_frames": 15,
+   "bar_frames": 60,
+   "rules": [
+    "Every cut and every landing sits on the 15-frame beat grid (120 bpm); scene cuts sit on bar lines.",
+    "Type appears whole or by masked line; no typewriter effect, no bounce, no spin.",
+    "Between artefacts: hard cuts or one camera move; inside an artefact the camera never fully stops (slow drift).",
+    "The green hairline sweep (\"the light comes on\") is used exactly once in the film: the watermark wipe at frame 2640.",
+    "The vertical ad always plays at full height and is never cropped, re-cut or re-graded (the reverse in s1 and freezes are the only treatment)."
+   ]
+  }
+ },
+ "scenes": [
+  {
+   "id": "s1",
+   "title": "The ad, then the fact",
+   "start_frame": 0,
+   "frames": 720,
+   "question_out": "Then who made it, and how did it know anything about this roastery?",
+   "beats": [
+    {
+     "at_frame": 0,
+     "picture": "The Kaffa Roastery ad from its frame 0, untouched and uncut, full height (608x1080) centred on ink. No frame, no label, no mark of ours, no voice.",
+     "on_screen": "only the ad's own words",
+     "source_files_or_data": "public/shared/kaffa-ad.mp4 0.0 to 10.0 s (frozen copy of RUNS/biz/kaffaroastery/studio/out/final.mp4, taken 12:00 UTC)"
+    },
+    {
+     "at_frame": 300,
+     "picture": "JAW DROP 1. Hard cut to black, mid phrase, two seconds after the ad's own drop. One second of nothing.",
+     "on_screen": "(black)",
+     "source_files_or_data": "-"
+    },
+    {
+     "at_frame": 330,
+     "picture": "Black. Line one, set left at display size, appears whole (no typing).",
+     "on_screen": "Nobody asked for this ad.",
+     "source_files_or_data": "-"
+    },
+    {
+     "at_frame": 390,
+     "picture": "Line two under line one.",
+     "on_screen": "Nobody made it by hand.",
+     "source_files_or_data": "-"
+    },
+    {
+     "at_frame": 450,
+     "picture": "Line three. Behind the type, the ad frame at 10.0 s frozen at 8 % brightness.",
+     "on_screen": "Kaffa Roastery has not seen it.",
+     "source_files_or_data": "public/shared/kaffa-ad.mp4 frame at 10.0 s"
+    },
+    {
+     "at_frame": 510,
+     "picture": "The lines clear. The ad comes back in the centre and runs backwards, 10.0 s to 2.0 s, easing to a stop. Top left the green dot comes on with the wordmark; the one sentence sets under it clause by clause with the voice.",
+     "on_screen": "Greenlight · Our agents find a business, make its ad without being asked, and sell it to the owner.",
+     "source_files_or_data": "public/shared/kaffa-ad.mp4 reversed (pre-reverse on the farm into public/s1/)"
+    },
+    {
+     "at_frame": 690,
+     "picture": "The ad lands and freezes on its frame 60 (2.0 s), the whole yellow sentence with its attribution \"Autumn K. on Postcard\": HOLY MOTHER OF COFFEE BEANS! Hold one second. s2 starts from this exact frame.",
+     "on_screen": "(the ad frame; the sentence stays)",
+     "source_files_or_data": "public/shared/kaffa-ad.mp4 frame 60 (PLAN.ad.match_frame)"
+    }
+   ],
+   "vo": [
+    {
+     "id": "v1",
+     "at_frame": 330,
+     "text": "Nobody asked for this ad."
+    },
+    {
+     "id": "v2",
+     "at_frame": 390,
+     "text": "Nobody made it by hand."
+    },
+    {
+     "id": "v3",
+     "at_frame": 450,
+     "text": "Kaffa Roastery has not seen it."
+    },
+    {
+     "id": "v4",
+     "at_frame": 516,
+     "text": "Greenlight. Our agents find a business, make its ad without being asked, and sell it to the owner."
+    }
+   ],
+   "sfx": [
+    {
+     "at_frame": 0,
+     "what": "the ad's own mix, untouched, full level (120 bpm, its drop at 8.00 s)"
+    },
+    {
+     "at_frame": 300,
+     "what": "music cut dead on frame 300, 0.3 s tail, then room tone only"
+    },
+    {
+     "at_frame": 330,
+     "what": "low soft hit, line one"
+    },
+    {
+     "at_frame": 390,
+     "what": "low soft hit, line two"
+    },
+    {
+     "at_frame": 450,
+     "what": "low soft hit, line three; under it the film's pulse starts at 120 bpm"
+    },
+    {
+     "at_frame": 510,
+     "what": "tape-rewind texture under the reversed ad, pitch falling, ends on the bar line at 0:24"
+    },
+    {
+     "at_frame": 690,
+     "what": "soft thump as the frame lands (the thump the ad opens with)"
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "title": "How it knew them (Keenable)",
+   "start_frame": 720,
+   "frames": 660,
+   "question_out": "Fine, it knows them. How does that become a film?",
+   "beats": [
+    {
+     "at_frame": 720,
+     "picture": "The frozen yellow frame slides to the right third and dims. Left: the first real calls of the hunt as film type, one line per beat, verbatim query or URL, no latencies, no boxes. The word Keenable top left, stays for the whole scene.",
+     "on_screen": "Keenable · search / fetch / time machine lines verbatim · small: first call {FIRST_CALL_UTC} UTC, 3 Dec 2026",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/keenable_log.json entries[]; RUNS/biz/kaffaroastery/deep/keenable_log.jsonl"
+    },
+    {
+     "at_frame": 810,
+     "picture": "The pages those calls returned slide past behind as tall captures; one count runs to the real number and stops.",
+     "on_screen": "{FEATURED_CALLS} calls · one coffee roaster",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/studio/capture/desktop-full.png, pages/, deep/raw/"
+    },
+    {
+     "at_frame": 900,
+     "picture": "Then and now. Left: kaffaroastery.fi as Keenable's time machine holds it, 9 Feb 2016 sliding to 21 Feb 2017. Right: the page today. A year line 2016 to 2026 under both. The line \"Kahvin on tehtävä vaikutus.\" is underlined on the 2017 page and on today's.",
+     "on_screen": "kaffaroastery.fi · 9 Feb 2016 · Keenable time machine / today · the same line on their site since 2017",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/dossier.json history[]; deep/evidence.json d62, d10; deep/raw time machine fetches; studio/capture/desktop-01.png. If the old page cannot be shown as a page, set the fetched text plainly and label it \"text as fetched\"; never redraw their site."
+    },
+    {
+     "at_frame": 1020,
+     "picture": "One plain card: what Meta's Ad Library shows for them, read through Keenable.",
+     "on_screen": "Meta Ad Library, read through Keenable · ads running today: 0",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/dossier.json own_ads (e8). No competitor name on screen."
+    },
+    {
+     "at_frame": 1065,
+     "picture": "The Postcard page about Kaffa as fetched. The camera pushes into one review, by Autumn K.; everything else on the page dims until only its first sentence is lit.",
+     "on_screen": "Autumn K. on Postcard · postcard.inc · fetched 3 Dec 2026 · e14",
+     "source_files_or_data": "dossier.json reviews[] (e14, postcard.inc/places/kaffa-roastery-helsinki); capture the page for this beat if no image exists (bun REPO/studio/capture.ts URL RUNS/demo2/s2/postcard --pages 0)"
+    },
+    {
+     "at_frame": 1140,
+     "picture": "The sentence lifts off the page, crosses the frame and re-sets itself line by line in the ad's yellow capitals. At 0:39.0 it is the exact frame 60 of the ad (2.0 s, PLAN.ad.match_frame): match cut, and the ad plays on from there for two seconds at full height.",
+     "on_screen": "(the sentence itself)",
+     "source_files_or_data": "public/shared/kaffa-ad.mp4 from frame 60; type matched to the ad frame (font from RUNS/biz/kaffaroastery/studio/film/)"
+    },
+    {
+     "at_frame": 1260,
+     "picture": "Same move, faster. Their home page headline \"Joulukahvi on täällä!\" lifts off the capture and lands as the title of the ad's candle shot.",
+     "on_screen": "their headline · kaffaroastery.fi · e3",
+     "source_files_or_data": "studio/capture/desktop-01.png; ad at 5.5 s"
+    },
+    {
+     "at_frame": 1320,
+     "picture": "Their shop packshot peels off the product page and lands on the hero pack of the ad.",
+     "on_screen": "their product photo · kaffaroastery.fi/products/joulukahvi",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/assets/photo-15.jpg; ad at 10.0 s"
+    }
+   ],
+   "vo": [
+    {
+     "id": "v5",
+     "at_frame": 726,
+     "text": "Before today we did not know they existed."
+    },
+    {
+     "id": "v6",
+     "at_frame": 816,
+     "text": "Keenable found them. 159 calls on one coffee roaster. Their site back to 2016. The ad library. And one stranger's review."
+    },
+    {
+     "id": "v7",
+     "at_frame": 1149,
+     "text": "That sentence became the first frame."
+    },
+    {
+     "id": "v8",
+     "at_frame": 1266,
+     "text": "Their headline became the title. Their photo became the pack."
+    }
+   ],
+   "sfx": [
+    {
+     "at_frame": 720,
+     "what": "pulse at 120 bpm; a tick on each call line"
+    },
+    {
+     "at_frame": 810,
+     "what": "hi-hat enters; count ticks stop dead on the number"
+    },
+    {
+     "at_frame": 900,
+     "what": "tape-rewind under the year line, stops on the beat at 0:34"
+    },
+    {
+     "at_frame": 1065,
+     "what": "music thins to the pulse; riser from 0:37.0"
+    },
+    {
+     "at_frame": 1170,
+     "what": "HIT on the landing at 0:39.0: the same thump the ad opens with; the ad's own audio for two seconds"
+    },
+    {
+     "at_frame": 1260,
+     "what": "whoosh, then hit on the landing at 0:43.0"
+    },
+    {
+     "at_frame": 1320,
+     "what": "whoosh, then hit on the landing at 0:45.0"
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "title": "How it was made (plan, make, critic; Verda)",
+   "start_frame": 1380,
+   "frames": 780,
+   "question_out": "And then what, you send it to them?",
+   "beats": [
+    {
+     "at_frame": 1380,
+     "picture": "Three concept cards, each with its real name. Three judges' marks land on each with the real scores. Two cards fall away; the quote concept stays.",
+     "on_screen": "Really Tasty, Proven · Red Bag, No Wrapping · One Bag Carousel · judges: thumb, evidence, shootable · scores from the file · 3 concepts, 3 judges",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/director/concepts.json (3), director/judges.json (thumb 6/5/5, evidence 8/6/6, shootable 7.5/6/6.5). Show names and scores only; the card's own hook text quotes another reviewer and is not shown as if it were the film."
+    },
+    {
+     "at_frame": 1530,
+     "picture": "The film as code: real lines of the Kaffa film's source at reading size, and beside them the frame those lines draw, assembling. Text and frame only, no editor window.",
+     "on_screen": "file name in small mono type",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/studio/film/src/"
+    },
+    {
+     "at_frame": 1620,
+     "picture": "Full 16:9: the grey low-poly Blender blockout of the mug shot, camera pushing in.",
+     "on_screen": "Blender blockout",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/studio/blockout/s2C/blockout.mp4 (check studio/MAKING.md for the blockout that fed the kept take); RUNS/demo/footage/blockout-*.mp4 as second source"
+    },
+    {
+     "at_frame": 1680,
+     "picture": "JAW DROP 2, first music drop. A hard vertical wipe crosses in 12 frames: grey blocks become the finished take, same camera, same layout: the mug shot the viewer saw at 0:02.5. Hold. At 0:59 the take shrinks into the centre column and is the ad again (2.47 to 5.0 s).",
+     "on_screen": "Blender blockout / LTX-2 on a Verda B200 · {LTX_TAKE_S} s",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/studio/shots/s2_ltxC5.mp4 (kept take: confirm in MAKING.md), ltxC5.log for the seconds; studio/review/s2_pair.jpg"
+    },
+    {
+     "at_frame": 1830,
+     "picture": "The pack. Their packshot wraps onto the pouch and becomes the hero. Then a take that failed: the Wan 2.2 take over their candle photo with the changed label ringed, struck through.",
+     "on_screen": "The label is their own photo. · Wan 2.2 changed the label. Rejected.",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/assets/photo-15.jpg; studio/review/hero_pair.jpg; studio/review/s3_wan.jpg, s3_crop.jpg; studio/shots/s3_wan.mp4"
+    },
+    {
+     "at_frame": 1950,
+     "picture": "The critic. The verdict verbatim, large, over the frames it is about. The score. At 1:06.5 the words SENT BACK set across it. Then the revisions flip past as contact sheets, oldest to newest.",
+     "on_screen": "verdict verbatim · 6.6 / 10 · SENT BACK · revision times from the file names",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/critique.json (score 6.57, fixes[]); RUNS/review/studio/kaffaroastery/final-1036 to final-1150, r1.jpg to r5.jpg; RUNS/demo/footage/crit-before.jpg, crit-after.jpg"
+    },
+    {
+     "at_frame": 2100,
+     "picture": "The final render arrives as strips of frames from the machines and closes into one film.",
+     "on_screen": "rendered on {FARM_CORES} cores across the same Verda machines",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/studio/out/render*.log, parts/; RUNS/farm/jobs.jsonl. Strips of the film's own frames, not bars or meters."
+    }
+   ],
+   "vo": [
+    {
+     "id": "v9",
+     "at_frame": 1386,
+     "text": "Three concepts. Three judges. The quote wins."
+    },
+    {
+     "id": "v10",
+     "at_frame": 1536,
+     "text": "A film agent writes the ad as code."
+    },
+    {
+     "id": "v11",
+     "at_frame": 1695,
+     "text": "Grey blocks in Blender become the shot you saw, through LTX on Verda GPUs."
+    },
+    {
+     "id": "v12",
+     "at_frame": 1836,
+     "text": "The label stays their photo."
+    },
+    {
+     "id": "v13",
+     "at_frame": 1956,
+     "text": "A critic scored an early cut 6.6 and sent it back."
+    }
+   ],
+   "sfx": [
+    {
+     "at_frame": 1380,
+     "what": "kick enters; card flicks on beats; low thud as two cards fall"
+    },
+    {
+     "at_frame": 1530,
+     "what": "bass adds"
+    },
+    {
+     "at_frame": 1620,
+     "what": "riser over one bar, peak placed on 0:56.0"
+    },
+    {
+     "at_frame": 1680,
+     "what": "FIRST DROP: hit plus sub on the wipe, full kit"
+    },
+    {
+     "at_frame": 1890,
+     "what": "low thud on the strike-through"
+    },
+    {
+     "at_frame": 1995,
+     "what": "hit on SENT BACK; music to half"
+    },
+    {
+     "at_frame": 2025,
+     "what": "one snare per sheet flip"
+    },
+    {
+     "at_frame": 2100,
+     "what": "strips land on sixteenths; music falls to bass and pulse by 1:12.0"
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "title": "The message and the sale (CREEM)",
+   "start_frame": 2160,
+   "frames": 720,
+   "question_out": "Is this one lucky ad?",
+   "beats": [
+    {
+     "at_frame": 2160,
+     "picture": "Near black. The message, English text large, one sentence at a time; the Finnish original smaller beside it. A stamp sits above it for the whole beat.",
+     "on_screen": "message verbatim · stamp: SHOWN, NOT SENT · 3 Dec 2026 · EUR 99, or EUR 79.20 within 48 hours",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/reachout.md, reachout.json (editor's final, 11:37 UTC)"
+    },
+    {
+     "at_frame": 2370,
+     "picture": "The link in the message opens into a phone: the private buyer page, the ad playing under its watermark, one price, one button.",
+     "on_screen": "the page as it is · EUR 99",
+     "source_files_or_data": "NEW capture of the live buyer page /v/kaffaroastery (one price, one button) into RUNS/demo2/s4/. The 10:50 UTC capture is stale (old tiers): do not use it. Watermarked ad: public/shared/kaffa-preview.mp4"
+    },
+    {
+     "at_frame": 2490,
+     "picture": "A tap on the button. The CREEM checkout as it really is, the sandbox store name readable, total EUR 79.20.",
+     "on_screen": "CREEM checkout · sandbox payment (plain type beside the phone, not small)",
+     "source_files_or_data": "NEW capture of the CREEM sandbox checkout, same session"
+    },
+    {
+     "at_frame": 2580,
+     "picture": "Pay is tapped. The processing state. Two seconds with no sound at all.",
+     "on_screen": "(only what the checkout shows)",
+     "source_files_or_data": "same capture; hold the processing frame, cut CREEM's real wait to 2.0 s and say so in the README of the scene"
+    },
+    {
+     "at_frame": 2640,
+     "picture": "JAW DROP 3, main drop. Back on the page: one green hairline sweeps left to right and the watermark is gone behind it. The phone grows to full height: it is simply the ad again, clean, playing.",
+     "on_screen": "sandbox payment",
+     "source_files_or_data": "public/shared/kaffa-preview.mp4 cross-wiped to public/shared/kaffa-ad.mp4 (frame-identical apart from the watermark; check length first)"
+    },
+    {
+     "at_frame": 2760,
+     "picture": "Under the ad two things slide up: the clean file and the licence key (first five characters, the rest dotted).",
+     "on_screen": "clean 1080x1920 file · licence key · sandbox payment, CREEM's own order and licence key",
+     "source_files_or_data": "the capture after payment; RUNS/creem/events/evt_*.json for the order"
+    }
+   ],
+   "vo": [
+    {
+     "id": "v14",
+     "at_frame": 2166,
+     "text": "The message our agent would send. Shown today, not sent."
+    },
+    {
+     "id": "v15",
+     "at_frame": 2376,
+     "text": "A private page. One price. One CREEM checkout,"
+    },
+    {
+     "id": "v16",
+     "at_frame": 2496,
+     "text": "a sandbox payment today."
+    },
+    {
+     "id": "v17",
+     "at_frame": 2670,
+     "text": "The watermark comes off."
+    },
+    {
+     "id": "v18",
+     "at_frame": 2766,
+     "text": "The clean file and licence key are theirs."
+    }
+   ],
+   "sfx": [
+    {
+     "at_frame": 2160,
+     "what": "almost silent: pulse only, one soft key per sentence"
+    },
+    {
+     "at_frame": 2370,
+     "what": "the ad's own music returns, filtered, as if from the phone speaker"
+    },
+    {
+     "at_frame": 2490,
+     "what": "tap; card click"
+    },
+    {
+     "at_frame": 2520,
+     "what": "riser from 1:24.0"
+    },
+    {
+     "at_frame": 2580,
+     "what": "tap on Pay, then TOTAL SILENCE 1:26.0 to 1:28.0 (no room tone, no tail)"
+    },
+    {
+     "at_frame": 2640,
+     "what": "MAIN DROP on frame 2640: peel on the first wipe frame, filter opens, the ad's music at full band with the film's kit"
+    },
+    {
+     "at_frame": 2760,
+     "what": "two soft ticks; chime on the key"
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "title": "It learns, and it is not one ad",
+   "start_frame": 2880,
+   "frames": 660,
+   "question_out": "(none: the story is told at the out point)",
+   "beats": [
+    {
+     "at_frame": 2880,
+     "picture": "One picture. The critic's phrase from s3, \"overlays that cover both labels\", travels across black and becomes the first sentence of a rule, set large. Two small source lines stand under it, left and right.",
+     "on_screen": "BL-03. Never put type, a price pill or a gradient over the product or its label. · left: CREEM events, the reward (the real event names of this sandbox sale) · right: Keenable Monitor on kaffaroastery.fi, what they do next",
+     "source_files_or_data": "RUNS/biz/kaffaroastery/critique.json; REPO/brain/LESSONS.md line 19 (BL-03); RUNS/creem/events/evt_*.json; RUNS/hunter/monitors.json (kaffaroastery.fi)"
+    },
+    {
+     "at_frame": 3045,
+     "picture": "Half a second of silence on a single frame: the clean Kaffa pack alone on ink.",
+     "on_screen": "(nothing)",
+     "source_files_or_data": "public/shared/kaffa-ad.mp4 hero frame"
+    },
+    {
+     "at_frame": 3060,
+     "picture": "JAW DROP 4, the last drop. Every finished business film of the day at once, all playing, edge to edge, no gaps, no labels, Kaffa in the centre. Each tile starts on its own strongest frame.",
+     "on_screen": "(only the films)",
+     "source_files_or_data": "RUNS/biz/*/studio/out/final.mp4 without boat, creem, keenable, verda and underscore slugs (21 at 11:58 UTC; count again at build and use that count). Pre-compose the wall as one mp4 on the farm (ffmpeg xstack) into RUNS/demo2/s5/. Look at every tile: no real person's face. A finished presenter cut may be one tile, marked \"AI-made presenter\"; a draft may not."
+    },
+    {
+     "at_frame": 3120,
+     "picture": "Two lines set over the wall, centre, on an ink band.",
+     "on_screen": "{WALL_FILMS} films today. · Nobody asked for any of them.",
+     "source_files_or_data": "count = tiles on screen"
+    },
+    {
+     "at_frame": 3240,
+     "picture": "CLEAN OUT POINT at 1:48.0 (frame 3240): full wall, every tile moving, bar line, one beat of air, no voice across it. Then the wall clears to black from the edges.",
+     "on_screen": "-",
+     "source_files_or_data": "-"
+    },
+    {
+     "at_frame": 3255,
+     "picture": "Black. The green dot comes on, then the wordmark, then the one sentence, set as in s1.",
+     "on_screen": "Greenlight · Our agents find a business, make its ad without being asked, and sell it to the owner.",
+     "source_files_or_data": "REPO/web/BRAND.md logo rules"
+    },
+    {
+     "at_frame": 3360,
+     "picture": "The price, one line.",
+     "on_screen": "EUR 99 · EUR 79.20 if greenlit within 48 h",
+     "source_files_or_data": "SPEC.md director note 13:40 EET"
+    },
+    {
+     "at_frame": 3420,
+     "picture": "Small type, three lines.",
+     "on_screen": "Hunt: Keenable. Sale: CREEM (payments in this film are sandbox payments). GPUs and render farm: Verda. · Open models and software: LTX-2, Wan 2.2, Blender, Remotion, ElevenLabs. · No message was sent to any business. No real person appears.",
+     "source_files_or_data": "REPO/status/ltx-serve.md, wan-serve.md, audio.md for the exact model list (LTX-2.3 and LTX-2.5 both appear there; All-In-One only if the music lane still uses it)"
+    }
+   ],
+   "vo": [
+    {
+     "id": "v19",
+     "at_frame": 2886,
+     "text": "The payment is the reward. Keenable watches what they do next. The next ad learns."
+    },
+    {
+     "id": "v20",
+     "at_frame": 3120,
+     "text": "Nobody asked for any of them."
+    },
+    {
+     "id": "v21",
+     "at_frame": 3264,
+     "text": "Greenlight."
+    }
+   ],
+   "sfx": [
+    {
+     "at_frame": 2880,
+     "what": "build: bass back, hats, a rising pad; tick per source line"
+    },
+    {
+     "at_frame": 3045,
+     "what": "SILENCE for 15 frames"
+    },
+    {
+     "at_frame": 3060,
+     "what": "LAST DROP on frame 3060: full band; tiles need no ticks"
+    },
+    {
+     "at_frame": 3240,
+     "what": "one beat of air on the bar line at 1:48.0 so another ending can start on a downbeat"
+    },
+    {
+     "at_frame": 3255,
+     "what": "the three soft hits of s1, one for the dot, one for the name, one for the sentence"
+    },
+    {
+     "at_frame": 3420,
+     "what": "last chord rings out, silence by 1:57.5"
+    }
+   ]
+  }
+ ],
+ "music": {
+  "bpm": 120,
+  "beat_frames": 15,
+  "bar_frames": 60,
+  "shape": "0:00 to 0:10 the ad's own mix (120 bpm, same tempo as the film's score). 0:10 dead cut, room tone, three soft hits. 0:15 pulse starts; 0:24 to 0:46 pulse plus one layer per beat of the hunt, hit at 0:39. 0:46 kick and bass, riser at 0:54, FIRST DROP 0:56. Half time at 1:06.5, down to bass and pulse by 1:12. 1:12 to 1:26 nearly empty, riser from 1:24, TOTAL SILENCE 1:26 to 1:28, MAIN DROP 1:28 with the ad's own music opening up. 1:36 build, 15 frames of silence at 1:41.5, LAST DROP 1:42, one beat of air at 1:48.0 (out point), then three soft hits and a chord that is silent by 1:57.5. One calm voice, dry and close; never duck the music more than 6 dB.",
+  "drop_frame": 2640,
+  "drops": [
+   {
+    "frame": 1680,
+    "what": "first drop: blockout wipes into the LTX take"
+   },
+   {
+    "frame": 2640,
+    "what": "main drop: the watermark wipes off"
+   },
+   {
+    "frame": 3060,
+    "what": "last drop: every film at once"
+   }
+  ],
+  "silences": [
+   {
+    "from": 300,
+    "to": 330
+   },
+   {
+    "from": 2580,
+    "to": 2640
+   },
+   {
+    "from": 3045,
+    "to": 3060
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "name": "FEATURED_CALLS",
+   "value": 159,
+   "source": "RUNS/biz/kaffaroastery/deep/keenable_log.jsonl lines (138) + RUNS/biz/kaffaroastery/keenable_log.json entries (21); counted 11:59 UTC. Spoken in v6: recount before the voice is recorded."
+  },
+  {
+   "name": "FIRST_CALL_UTC",
+   "value": "2026-12-03T10:18:57.999Z",
+   "source": "timestamp of the first entry of RUNS/biz/kaffaroastery/keenable_log.json; s2 builder reads it; if the entries carry no time, leave the small line out"
+  },
+  {
+   "name": "HISTORY_FROM_YEAR",
+   "value": 2016,
+   "source": "RUNS/biz/kaffaroastery/dossier.json history[].as_of (9 Feb 2016), demo/numbers.json HISTORY_FROM_YEAR"
+  },
+  {
+   "name": "TAGLINE_SINCE",
+   "value": 2017,
+   "source": "RUNS/biz/kaffaroastery/deep/evidence.json d62, d10"
+  },
+  {
+   "name": "OWN_ADS_RUNNING",
+   "value": 0,
+   "source": "RUNS/biz/kaffaroastery/dossier.json own_ads (e8): s2 builder confirms before showing"
+  },
+  {
+   "name": "PLAN_CONCEPTS",
+   "value": 3,
+   "source": "RUNS/biz/kaffaroastery/director/concepts.json length"
+  },
+  {
+   "name": "PLAN_JUDGES",
+   "value": 3,
+   "source": "RUNS/biz/kaffaroastery/director/judges.json length (thumb, evidence, shootable)"
+  },
+  {
+   "name": "CRITIC_SCORE",
+   "value": 6.6,
+   "source": "RUNS/biz/kaffaroastery/critique.json score 6.57, rounded to one decimal"
+  },
+  {
+   "name": "LTX_TAKE_S",
+   "value": null,
+   "source": "RUNS/biz/kaffaroastery/studio/shots/ltxC5.log (GPU seconds of the kept take); s3 builder reads it, shows nothing if not found"
+  },
+  {
+   "name": "FARM_CORES",
+   "value": 164,
+   "source": "REPO/status/farm.md line 20: 200 cores on six Verda machines, 6 left free on each; confirm with bun factory/farm.ts status"
+  },
+  {
+   "name": "AD_SECONDS",
+   "value": 16.5,
+   "source": "ffprobe RUNS/biz/kaffaroastery/studio/out/final.mp4 (11:57 UTC)"
+  },
+  {
+   "name": "PRICE_EUR",
+   "value": 99,
+   "source": "SPEC.md director note 13:40 EET"
+  },
+  {
+   "name": "PRICE_48H_EUR",
+   "value": 79.2,
+   "source": "SPEC.md director note 13:40 EET; must match the total on the CREEM sandbox checkout capture"
+  },
+  {
+   "name": "WALL_FILMS",
+   "value": 21,
+   "source": "count of RUNS/biz/*/studio/out/final.mp4 without boat, creem, keenable, verda and underscore slugs, 11:58 UTC; s5 builder recounts and shows the number of tiles actually on screen"
+  },
+  {
+   "name": "WIPE_S",
+   "value": null,
+   "source": "not measured: never shown"
+  },
+  {
+   "name": "COST_PER_AD",
+   "value": null,
+   "source": "not shown: the ledger mean mixes template ads and studio films (numbers.json said $12.14 at 11:50, $10.00 at 11:49, drafts said $6.35)"
+  }
+ ],
+ "out_point_frame": 3240,
+ "vo_words_spoken": 186,
+ "ad": {
+  "file": "public/shared/kaffa-ad.mp4",
+  "width": 1080,
+  "height": 1920,
+  "frames": 495,
+  "match_frame": 60,
+  "shots": "hook type 0 to 2.47 s (whole sentence and attribution set by frame 60), mug 2.47 to 5.0 s (take s2_ltxC5, shown in the ad scaled 1.16x anchored on the left edge plus a 0.06 push: see RUNS/biz/kaffaroastery/studio/MAKING.md line 93), candle and pack 5.0 to 8.0 s, hero pack from 8.0 s, end card from about 14 s",
+  "preview": "public/shared/kaffa-preview.mp4 is 720x1280, 495 frames: same cut, scale it to the ad frame for the wipe",
+  "music": "120 bpm, drop at 8.00 s"
+ }
+}

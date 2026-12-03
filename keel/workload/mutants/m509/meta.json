@@ -1,0 +1,24 @@
+{
+ "id": "m509",
+ "file": "packages/element/src/mutateElement.ts",
+ "line": 100,
+ "op": "eq-flip",
+ "description": "eq-flip at packages/element/src/mutateElement.ts:100: 'if (prevScale[0] === nextScale[0] && prevScale[1] === nextScale[1]) {' -> 'if (prevScale[0] === nextScale[0] && prevScale[1] !== nextScale[1]) {'",
+ "package": "element",
+ "orig_line": "        if (prevScale[0] === nextScale[0] && prevScale[1] === nextScale[1]) {",
+ "new_line": "        if (prevScale[0] === nextScale[0] && prevScale[1] !== nextScale[1]) {",
+ "failing_tests": [
+  "packages/excalidraw/tests/flip.test.tsx > image flips an unrotated image vertically correctly",
+  "packages/excalidraw/tests/flip.test.tsx > image flips an rotated image vertically correctly",
+  "packages/excalidraw/tests/flip.test.tsx > image flips an image both vertically & horizontally"
+ ],
+ "tests_run": [
+  "packages/excalidraw/components/Stats/stats.test.tsx",
+  "packages/excalidraw/tests/element/cropElement.test.tsx",
+  "packages/excalidraw/tests/element/resize.test.tsx",
+  "packages/excalidraw/tests/flip.test.tsx"
+ ],
+ "check": "tsc passes (pnpm test:typecheck exit 0); failing_tests fail when running tests_run (tests chosen by per-test-file coverage of the mutated line)",
+ "miner_test_s": 24.9,
+ "miner_tsc_s": 16.8
+}

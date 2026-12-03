@@ -1,0 +1,41 @@
+packages/element/src/utils.ts:126:export function deconstructLinearOrFreeDrawElement(
+packages/element/src/utils.ts-127-  element: ExcalidrawLinearElement | ExcalidrawFreeDrawElement,
+packages/element/src/utils.ts-128-  elementsMap: ElementsMap,
+packages/element/src/utils.ts-129-): ElementShape {
+packages/element/src/utils.ts-130-  const cachedShape = getElementShapesCacheEntry(element, 0);
+packages/element/src/utils.ts-131-
+packages/element/src/utils.ts-132-  if (cachedShape) {
+packages/element/src/utils.ts-133-    return cachedShape;
+packages/element/src/utils.ts-134-  }
+packages/element/src/utils.ts-135-
+packages/element/src/utils.ts-136-  const ops = generateLinearCollisionShape(element, elementsMap);
+packages/element/src/utils.ts-137-  const lines: LineSegment<GlobalPoint>[] = [];
+packages/element/src/utils.ts-138-  const curves: Curve<GlobalPoint>[] = [];
+packages/element/src/utils.ts-139-
+packages/element/src/utils.ts-140-  for (let idx = 0; idx < ops.length; idx += 1) {
+packages/element/src/utils.ts-141-    const op = ops[idx];
+packages/element/src/utils.ts-142-    const prevPoint =
+packages/element/src/utils.ts-143-      ops[idx - 1] && pointFromArray<LocalPoint>(ops[idx - 1].data.slice(-2));
+packages/element/src/utils.ts-144-    switch (op.op) {
+packages/element/src/utils.ts-145-      case "move":
+packages/element/src/utils.ts-146-        continue;
+packages/element/src/utils.ts-147-      case "lineTo":
+packages/element/src/utils.ts-148-        if (!prevPoint) {
+packages/element/src/utils.ts-149-          throw new Error("prevPoint is undefined");
+packages/element/src/utils.ts-150-        }
+packages/element/src/utils.ts-151-
+packages/element/src/utils.ts-152-        lines.push(
+packages/element/src/utils.ts-153-          lineSegment<GlobalPoint>(
+packages/element/src/utils.ts-154-            pointFrom<GlobalPoint>(
+packages/element/src/utils.ts-155-              element.x + prevPoint[0],
+packages/element/src/utils.ts-156-              element.y + prevPoint[1],
+packages/element/src/utils.ts-157-            ),
+packages/element/src/utils.ts-158-            pointFrom<GlobalPoint>(
+packages/element/src/utils.ts-159-              element.x + op.data[0],
+packages/element/src/utils.ts-160-              element.y + op.data[1],
+packages/element/src/utils.ts-161-            ),
+packages/element/src/utils.ts-162-          ),
+packages/element/src/utils.ts-163-        );
+packages/element/src/utils.ts-164-        continue;
+packages/element/src/utils.ts-165-      case "bcurveTo":
+packages/element/src/utils.ts-166-        if (!prevPoint) {

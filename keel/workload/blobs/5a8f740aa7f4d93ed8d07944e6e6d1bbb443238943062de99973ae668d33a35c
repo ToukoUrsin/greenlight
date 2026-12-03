@@ -1,0 +1,46 @@
+163:export const getSelectedElements = (
+164-  elements: ElementsMapOrArray,
+165-  appState: Pick<ElementsState, "selectedElementIds">,
+166-  opts?: {
+167-    includeBoundTextElement?: boolean;
+168-    includeElementsInFrames?: boolean;
+169-  },
+170-) => {
+171-  const addedElements = new Set<ExcalidrawElement["id"]>();
+172-  // selection can only contain non-deleted elements
+173-  const selectedElements: NonDeletedExcalidrawElement[] = [];
+174-  for (const element of elements.values()) {
+175-    if (appState.selectedElementIds[element.id]) {
+176-      if (isNonDeletedElement(element)) {
+177-        selectedElements.push(element as NonDeletedExcalidrawElement);
+178-        addedElements.add(element.id);
+179-      } else {
+180-        console.error(
+181-          "[NONDELETED][INVARIANT] getSelectedElements skipping deleted selected element which should not be in the selection",
+182-        );
+183-      }
+184-      continue;
+185-    }
+186-    if (
+187-      opts?.includeBoundTextElement &&
+188-      isBoundToContainer(element) &&
+189-      isNonDeletedElement(element) &&
+190-      appState.selectedElementIds[element?.containerId]
+191-    ) {
+192-      selectedElements.push(element as NonDeletedExcalidrawElement);
+193-      addedElements.add(element.id);
+194-      continue;
+195-    }
+196-  }
+197-
+198-  if (opts?.includeElementsInFrames) {
+199-    const elementsToInclude: NonDeletedExcalidrawElement[] = [];
+200-    selectedElements.forEach((element) => {
+201-      if (isFrameLikeElement(element)) {
+202-        getFrameChildren(elements, element.id).forEach(
+203-          (e) =>
+204-            !addedElements.has(e.id) &&
+205-            elementsToInclude.push(e as NonDeletedExcalidrawElement),
+206-        );
+207-      }
+208-      elementsToInclude.push(element);

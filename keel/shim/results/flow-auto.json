@@ -1,0 +1,555 @@
+{
+ "mode": "auto",
+ "url": "https://box-node-ee11f949fd88f3e0-8790.on.boat.dev",
+ "total_s": 7.5,
+ "rows": [
+  {
+   "step": "3 bugs",
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TC_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.97,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "tsc",
+     "argv": [],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 0,
+     "handler": "memo-tsc-1",
+     "handler_ms": 416.4,
+     "info": {
+      "apply_ms": 0.3,
+      "check_ms": 218.8,
+      "build_ms": 37.9,
+      "syntactic_ms": 0.2,
+      "global_ms": 0,
+      "semantic_ms": 179.9,
+      "semantic_all_ms": 0.7,
+      "rechecked_files": 3,
+      "program_files": 1547,
+      "ndiag": 0,
+      "reseeded": 7,
+      "restore_ms": 194,
+      "rss_mb": 1247,
+      "pool_wait_ms": 196.0,
+      "driver": 7711,
+      "blob_ms": 0.1
+     },
+     "ms": 417.3
+    }
+   ],
+   "tail": [
+    "$ tsc",
+    "TC_EXIT=0"
+   ]
+  },
+  {
+   "step": "3 bugs",
+   "cmd": "pnpm test:code 2>&1 | tail -20; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.4,
+   "how": "cold",
+   "exit": 0,
+   "shim": null,
+   "tail": [
+    "The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.",
+    "The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.",
+    "LINT_EXIT=0"
+   ]
+  },
+  {
+   "step": "3 bugs",
+   "cmd": "pnpm test:app --watch=false 2>&1 | tail -60; echo \"TESTS_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.48,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "vitest",
+     "argv": [
+      "--watch=false"
+     ],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 1,
+     "handler": "memo-test-1",
+     "handler_ms": 37.4,
+     "info": {
+      "selected": 5,
+      "ran": 0,
+      "memo": 5,
+      "base_reused": 156,
+      "full": false,
+      "coverage_only": true,
+      "worker": 7721,
+      "blob_ms": 0.2,
+      "select_ms": 2.9,
+      "worker_ms": 31.0,
+      "queue_ms": 1.9,
+      "inflight_wait_ms": 0.0,
+      "est": 0,
+      "inflight_units": 0
+     },
+     "ms": 38.0
+    }
+   ],
+   "tail": [
+    "   Duration  4ms (transform 9.84s, setup 15.77s, collect 67.77s, tests 197.72s, environment 23.68s, prepare 5.23s)",
+    "[ELIFECYCLE] Command failed with exit code 1.",
+    "TESTS_EXIT=1"
+   ]
+  },
+  {
+   "step": "fix m013",
+   "cmd": "git status --short; git diff --stat | tail -1",
+   "s": 0.11,
+   "how": "cold",
+   "exit": 0,
+   "shim": null,
+   "tail": [
+    "M packages/element/src/zindex.ts",
+    " M packages/excalidraw/fonts/resolvers.ts",
+    " 2 files changed, 2 insertions(+), 2 deletions(-)"
+   ]
+  },
+  {
+   "step": "fix m013",
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TC_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.67,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "tsc",
+     "argv": [],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 0,
+     "handler": "memo-tsc-1",
+     "handler_ms": 161.6,
+     "info": {
+      "apply_ms": 0.6,
+      "check_ms": 83.7,
+      "build_ms": 44.1,
+      "syntactic_ms": 0.3,
+      "global_ms": 0,
+      "semantic_ms": 38.5,
+      "semantic_all_ms": 0.7,
+      "rechecked_files": 2,
+      "program_files": 1547,
+      "ndiag": 0,
+      "reseeded": 7,
+      "restore_ms": 73,
+      "rss_mb": 1245,
+      "pool_wait_ms": 75.9,
+      "driver": 7711,
+      "blob_ms": 0.1
+     },
+     "ms": 162.3
+    }
+   ],
+   "tail": [
+    "$ tsc",
+    "TC_EXIT=0"
+   ]
+  },
+  {
+   "step": "fix m013",
+   "cmd": "pnpm test:code 2>&1 | tail -20; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.43,
+   "how": "cold",
+   "exit": 0,
+   "shim": null,
+   "tail": [
+    "The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.",
+    "The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.",
+    "LINT_EXIT=0"
+   ]
+  },
+  {
+   "step": "fix m013",
+   "cmd": "pnpm test:app --watch=false 2>&1 | tail -60; echo \"TESTS_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.43,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "vitest",
+     "argv": [
+      "--watch=false"
+     ],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 1,
+     "handler": "memo-test-1",
+     "handler_ms": 23.3,
+     "info": {
+      "selected": 5,
+      "ran": 0,
+      "memo": 5,
+      "base_reused": 156,
+      "full": false,
+      "coverage_only": true,
+      "worker": 7721,
+      "blob_ms": 0.2,
+      "select_ms": 2.3,
+      "worker_ms": 18.6,
+      "queue_ms": 1.5,
+      "inflight_wait_ms": 0.0,
+      "est": 0,
+      "inflight_units": 0
+     },
+     "ms": 24.1
+    }
+   ],
+   "tail": [
+    "   Duration  3ms (transform 9.84s, setup 15.41s, collect 64.93s, tests 193.11s, environment 23.52s, prepare 5.19s)",
+    "[ELIFECYCLE] Command failed with exit code 1.",
+    "TESTS_EXIT=1"
+   ]
+  },
+  {
+   "step": "fix m014",
+   "cmd": "git status --short; git diff --stat | tail -1",
+   "s": 0.12,
+   "how": "cold",
+   "exit": 0,
+   "shim": null,
+   "tail": [
+    "M packages/excalidraw/fonts/resolvers.ts",
+    " 1 file changed, 1 insertion(+), 1 deletion(-)"
+   ]
+  },
+  {
+   "step": "fix m014",
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TC_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.47,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "tsc",
+     "argv": [],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 0,
+     "handler": "memo-tsc-1",
+     "handler_ms": 69.0,
+     "info": {
+      "apply_ms": 0.3,
+      "check_ms": 33,
+      "build_ms": 29,
+      "syntactic_ms": 0.3,
+      "global_ms": 0,
+      "semantic_ms": 3.5,
+      "semantic_all_ms": 0.2,
+      "rechecked_files": 1,
+      "program_files": 1547,
+      "ndiag": 0,
+      "reseeded": 7,
+      "restore_ms": 33,
+      "rss_mb": 1245,
+      "pool_wait_ms": 35.0,
+      "driver": 7711,
+      "blob_ms": 0.1
+     },
+     "ms": 69.6
+    }
+   ],
+   "tail": [
+    "$ tsc",
+    "TC_EXIT=0"
+   ]
+  },
+  {
+   "step": "fix m014",
+   "cmd": "pnpm test:code 2>&1 | tail -20; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.42,
+   "how": "cold",
+   "exit": 0,
+   "shim": null,
+   "tail": [
+    "The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.",
+    "The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.",
+    "LINT_EXIT=0"
+   ]
+  },
+  {
+   "step": "fix m014",
+   "cmd": "pnpm test:app --watch=false 2>&1 | tail -60; echo \"TESTS_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.45,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "vitest",
+     "argv": [
+      "--watch=false"
+     ],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 1,
+     "handler": "memo-test-1",
+     "handler_ms": 24.9,
+     "info": {
+      "selected": 2,
+      "ran": 0,
+      "memo": 2,
+      "base_reused": 159,
+      "full": false,
+      "coverage_only": true,
+      "worker": 7721,
+      "blob_ms": 0.2,
+      "select_ms": 0.7,
+      "worker_ms": 21.5,
+      "queue_ms": 0.5,
+      "inflight_wait_ms": 0.0,
+      "est": 0,
+      "inflight_units": 0
+     },
+     "ms": 25.6
+    }
+   ],
+   "tail": [
+    "   Duration  4ms (transform 9.84s, setup 15.40s, collect 66.63s, tests 193.09s, environment 23.16s, prepare 5.17s)",
+    "[ELIFECYCLE] Command failed with exit code 1.",
+    "TESTS_EXIT=1"
+   ]
+  },
+  {
+   "step": "fix m041",
+   "cmd": "git status --short; git diff --stat | tail -1",
+   "s": 0.12,
+   "how": "cold",
+   "exit": 0,
+   "shim": null,
+   "tail": []
+  },
+  {
+   "step": "fix m041",
+   "cmd": "pnpm test:typecheck 2>&1 | tail -20; echo \"TC_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.49,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "tsc",
+     "argv": [],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 0,
+     "handler": "memo-tsc-1",
+     "handler_ms": 77.0,
+     "info": {
+      "apply_ms": 0.4,
+      "check_ms": 33.1,
+      "build_ms": 32.5,
+      "syntactic_ms": 0.2,
+      "global_ms": 0,
+      "semantic_ms": 0,
+      "semantic_all_ms": 0.3,
+      "rechecked_files": 0,
+      "program_files": 1547,
+      "ndiag": 0,
+      "reseeded": 7,
+      "restore_ms": 41,
+      "rss_mb": 1245,
+      "pool_wait_ms": 42.8,
+      "driver": 7711,
+      "blob_ms": 0.1
+     },
+     "ms": 77.6
+    }
+   ],
+   "tail": [
+    "$ tsc",
+    "TC_EXIT=0"
+   ]
+  },
+  {
+   "step": "fix m041",
+   "cmd": "pnpm test:code 2>&1 | tail -20; echo \"LINT_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.4,
+   "how": "cold",
+   "exit": 0,
+   "shim": null,
+   "tail": [
+    "The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.",
+    "The prop value with an expression type of MetaProperty could not be resolved. Please file an issue ( https://github.com/jsx-eslint/jsx-ast-utils/issues/new ) to get this fixed immediately.",
+    "LINT_EXIT=0"
+   ]
+  },
+  {
+   "step": "fix m041",
+   "cmd": "pnpm test:app --watch=false 2>&1 | tail -60; echo \"TESTS_EXIT=${PIPESTATUS[0]}\"",
+   "s": 0.43,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "vitest",
+     "argv": [
+      "--watch=false"
+     ],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 0,
+     "handler": "memo-test-1",
+     "handler_ms": 10.1,
+     "info": {
+      "selected": 0,
+      "ran": 0,
+      "memo": 0,
+      "base_reused": 161,
+      "full": false,
+      "coverage_only": true,
+      "worker": 7721,
+      "blob_ms": 0.2,
+      "select_ms": 0.1,
+      "worker_ms": 7.6,
+      "queue_ms": 0.1,
+      "inflight_wait_ms": 0.0,
+      "est": 0,
+      "inflight_units": 0
+     },
+     "ms": 10.7
+    }
+   ],
+   "tail": [
+    "   Start at  14:46:04",
+    "   Duration  3ms (transform 9.84s, setup 15.42s, collect 66.35s, tests 192.81s, environment 23.18s, prepare 5.19s)",
+    "TESTS_EXIT=0"
+   ]
+  },
+  {
+   "step": "final",
+   "cmd": "(pnpm test:typecheck > /tmp/a.log 2>&1; echo \"tc $?\"); (pnpm test:code > /tmp/b.log 2>&1; echo \"lint $?\"); (pnpm test:app --watch=false > /tmp/c.log 2>&1; echo \"test $?\"); grep -E \"Test Files|Tests \" /tmp/c.log",
+   "s": 1.14,
+   "how": "warm-proc",
+   "exit": 0,
+   "shim": [
+    {
+     "tool": "tsc",
+     "argv": [],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 0,
+     "handler": "memo-tsc-1",
+     "handler_ms": 61.2,
+     "info": {
+      "apply_ms": 0.3,
+      "check_ms": 28.8,
+      "build_ms": 28.4,
+      "syntactic_ms": 0.1,
+      "global_ms": 0,
+      "semantic_ms": 0,
+      "semantic_all_ms": 0.2,
+      "rechecked_files": 0,
+      "program_files": 1547,
+      "ndiag": 0,
+      "reseeded": 7,
+      "restore_ms": 30,
+      "rss_mb": 1245,
+      "pool_wait_ms": 30.9,
+      "driver": 7711,
+      "blob_ms": 0.1
+     },
+     "ms": 61.8
+    },
+    {
+     "tool": "vitest",
+     "argv": [
+      "--watch=false"
+     ],
+     "merged": true,
+     "delta_n": 3,
+     "delta": [
+      "packages/element/src/zindex.ts",
+      "packages/excalidraw/actions/actionAddToLibrary.ts",
+      "packages/excalidraw/fonts/resolvers.ts"
+     ],
+     "how": "warm-proc",
+     "exit": 0,
+     "handler": "memo-test-1",
+     "handler_ms": 7.0,
+     "info": {
+      "selected": 0,
+      "ran": 0,
+      "memo": 0,
+      "base_reused": 161,
+      "full": false,
+      "coverage_only": true,
+      "worker": 7721,
+      "blob_ms": 0.2,
+      "select_ms": 0.1,
+      "worker_ms": 4.8,
+      "queue_ms": 0.1,
+      "inflight_wait_ms": 0.0,
+      "est": 0,
+      "inflight_units": 0
+     },
+     "ms": 7.7
+    }
+   ],
+   "tail": [
+    "test 0",
+    " Test Files  161 passed (161)",
+    "      Tests  2970 passed | 47 skipped | 1 todo (3018)"
+   ]
+  }
+ ]
+}

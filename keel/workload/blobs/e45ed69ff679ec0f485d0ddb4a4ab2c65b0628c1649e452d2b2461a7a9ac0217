@@ -1,0 +1,39 @@
+    ) as HTMLElement | null;
+  };
+
+  static queryStats = () => {
+    return GlobalTestState.renderResult.container.querySelector(
+      ".exc-stats",
+    ) as HTMLElement | null;
+  };
+
+  static queryStatsProperty = (label: string) => {
+    const elementStats = UI.queryStats()?.querySelector("#elementStats");
+
+    expect(elementStats).not.toBeNull();
+
+    if (elementStats) {
+      return (
+        elementStats?.querySelector(
+          `.exc-stats__row .drag-input-container[data-testid="${label}"]`,
+        ) || null
+      );
+    }
+
+    return null;
+  };
+}
+packages/excalidraw/components/Stats/FontSize.tsx:100:      label="F"
+packages/excalidraw/components/Stats/Angle.tsx:94:      label="A"
+packages/excalidraw/components/Stats/Dimension.tsx:348:      label={property === "width" ? "W" : "H"}
+packages/excalidraw/components/Stats/MultiDimension.tsx:510:      label={property === "width" ? "W" : "H"}
+packages/excalidraw/components/Stats/index.tsx:203:            label={<h3>{t("stats.generalStats")}</h3>}
+packages/excalidraw/components/Stats/index.tsx:256:                label={<h3>{t("stats.elementProperties")}</h3>}
+packages/excalidraw/components/Stats/index.tsx:301:                        data-testid="stats-element-type"
+packages/excalidraw/components/Stats/DragInput.tsx:235:      data-testid={label}
+packages/excalidraw/components/Stats/Position.tsx:204:      label={property === "x" ? "X" : "Y"}
+packages/excalidraw/components/Stats/MultiAngle.tsx:122:      label="A"
+packages/excalidraw/components/Stats/MultiFontSize.tsx:157:      label="F"
+packages/excalidraw/components/Stats/stats.test.tsx:207:        stats!.querySelector?.(`.drag-input-container[data-testid="${label}"]`),
+packages/excalidraw/components/Stats/MultiPosition.tsx:269:      label={property === "x" ? "X" : "Y"}
+packages/excalidraw/components/Stats/CanvasGrid.tsx:27:      label="Grid step"

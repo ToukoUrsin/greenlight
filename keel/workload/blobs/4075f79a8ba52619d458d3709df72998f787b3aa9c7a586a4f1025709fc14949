@@ -1,0 +1,49 @@
+packages/element/src/index.ts:36:export * from "./positionElementsOnGrid";
+packages/element/src/positionElementsOnGrid.ts:7:export const positionElementsOnGrid = <TElement extends ExcalidrawElement>(
+packages/element/src/positionElementsOnGrid.ts
+7:export const positionElementsOnGrid = <TElement extends ExcalidrawElement>(
+8-  elements: TElement[] | TElement[][],
+9-  centerX: number,
+10-  centerY: number,
+11-  padding = 50,
+12-): TElement[] => {
+13-  // Ensure there are elements to position
+14-  if (!elements || elements.length === 0) {
+15-    return [];
+16-  }
+17-
+18-  const res: TElement[] = [];
+19-  // Normalize input to work with atomic units (groups of elements)
+20-  // If elements is a flat array, treat each element as its own atomic unit
+21-  const atomicUnits: TElement[][] = Array.isArray(elements[0])
+22-    ? (elements as TElement[][])
+23-    : (elements as TElement[]).map((element) => [element]);
+24-
+25-  // Determine the number of columns for atomic units
+26-  // A common approach for a "grid-like" layout without specific column constraints
+27-  // is to aim for a roughly square arrangement.
+28-  const numUnits = atomicUnits.length;
+29-  const numColumns = Math.max(1, Math.ceil(Math.sqrt(numUnits)));
+30-
+31-  // Group atomic units into rows based on the calculated number of columns
+32-  const rows: TElement[][][] = [];
+33-  for (let i = 0; i < numUnits; i += numColumns) {
+34-    rows.push(atomicUnits.slice(i, i + numColumns));
+35-  }
+36-
+37-  // Calculate properties for each row (total width, max height)
+38-  // and the total actual height of all row content.
+39-  let totalGridActualHeight = 0; // Sum of max heights of rows, without inter-row padding
+40-  const rowProperties = rows.map((rowUnits) => {
+41-    let rowWidth = 0;
+42-    let maxUnitHeightInRow = 0;
+43-
+44-    const unitBounds = rowUnits.map((unit) => {
+45-      const [minX, minY, maxX, maxY] = getCommonBounds(unit);
+46-      return {
+47-        elements: unit,
+48-        bounds: [minX, minY, maxX, maxY] as const,
+49-        width: maxX - minX,
+50-        height: maxY - minY,
+51-      };
+52-    });

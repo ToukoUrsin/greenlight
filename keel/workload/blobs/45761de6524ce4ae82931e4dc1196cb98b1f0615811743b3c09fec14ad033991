@@ -1,0 +1,148 @@
+[31m⎯⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 7 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/lasso.test.tsx[2m > [22mBasic lasso selection tests[2m > [22mNone should be selected
+[31m[1mAssertionError[22m: expected 4 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 4[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/lasso.test.tsx:[2m466:37[22m[39m
+    [90m464| [39m    const selectedElements = getSelectedElements(h.elements, h.app.sta…
+    [90m465| [39m
+    [90m466| [39m    [34mexpect[39m(selectedElements[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m467| [39m  })[33m;[39m
+    [90m468| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/lasso.test.tsx[2m > [22mBasic lasso selection tests[2m > [22mIntersects some, does not enclose/intersect the rest
+[31m[1mAssertionError[22m: expected 4 to be 3 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3[39m
+[31m+ 4[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/lasso.test.tsx:[2m647:37[22m[39m
+    [90m645| [39m    [34mupdatePath[39m(startPoint[33m,[39m points)[33m;[39m
+    [90m646| [39m    [35mconst[39m selectedElements [33m=[39m [34mgetSelectedElements[39m(h[33m.[39melements[33m,[39m h[33m.[39mstate)[33m;[39m
+    [90m647| [39m    [34mexpect[39m(selectedElements[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m648| [39m    expect(selectedElements.filter((e) => e.type === "arrow").length).…
+    [90m649| [39m    expect(selectedElements.filter((e) => e.type === "rectangle").leng…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/lasso.test.tsx[2m > [22mBasic lasso selection tests[2m > [22mIntersects some and encloses some
+[31m[1mAssertionError[22m: expected 1 to be 4 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 4[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m packages/excalidraw/tests/lasso.test.tsx:[2m870:37[22m[39m
+    [90m868| [39m
+    [90m869| [39m    [35mconst[39m selectedElements [33m=[39m [34mgetSelectedElements[39m(h[33m.[39melements[33m,[39m h[33m.[39mstate)[33m;[39m
+    [90m870| [39m    [34mexpect[39m(selectedElements[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m4[39m)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m871| [39m    expect(selectedElements.filter((e) => e.type === "line").length).t…
+    [90m872| [39m    expect(selectedElements.filter((e) => e.type === "ellipse").length…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/lasso.test.tsx[2m > [22mBox selection mode (through the lasso tool)[2m > [22mlasso enclosing one element and cutting through another[2m > [22mselects intersected elements as well in 'overlap' mode
+[31m[1mAssertionError[22m: expected [ 'enclosed' ] to deeply equal [ 'crossed', 'enclosed' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "crossed",[39m
+[2m    "enclosed",[22m
+[2m  ][22m
+
+[36m [2m❯[22m packages/excalidraw/tests/lasso.test.tsx:[2m1924:29[22m[39m
+    [90m1922| [39m      [34mdrawLasso[39m([33mLASSO[39m)[33m;[39m
+    [90m1923| [39m
+    [90m1924| [39m      [34mexpect[39m([34mselectedIds[39m())[33m.[39m[34mtoEqual[39m([[32m"crossed"[39m[33m,[39m [32m"enclosed"[39m])[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m1925| [39m    })[33m;[39m
+    [90m1926| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/lasso.test.tsx[2m > [22mBox selection mode (through the lasso tool)[2m > [22mlasso enclosing a single member of a group[2m > [22mselects the whole group once all its members are enclosed
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'member1', 'member2' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "member1",[39m
+[32m-   "member2",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m packages/excalidraw/tests/lasso.test.tsx:[2m2089:29[22m[39m
+    [90m2087| [39m      )[33m;[39m
+    [90m2088| [39m
+    [90m2089| [39m      [34mexpect[39m([34mselectedIds[39m())[33m.[39m[34mtoEqual[39m([[32m"member1"[39m[33m,[39m [32m"member2"[39m])[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m2090| [39m    })[33m;[39m
+    [90m2091| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/lasso.test.tsx[2m > [22mBox selection mode (through the lasso tool)[2m > [22mcontains an element whose frame-clipped part is enclosed
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'overflowing' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "overflowing",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m packages/excalidraw/tests/lasso.test.tsx:[2m2134:27[22m[39m
+    [90m2132| [39m    [34mdrawLasso[39m([33mLASSO[39m)[33m;[39m
+    [90m2133| [39m
+    [90m2134| [39m    [34mexpect[39m([34mselectedIds[39m())[33m.[39m[34mtoEqual[39m([[32m"overflowing"[39m])[33m;[39m
+    [90m   | [39m                          [31m^[39m
+    [90m2135| [39m  })[33m;[39m
+    [90m2136| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m packages/excalidraw/tests/selection.test.tsx[2m > [22mlasso reselection[2m > [22mshould allow ctrl+alt lasso reselection when starting inside the active common bounds
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m Module.assertSelectedElements packages/excalidraw/tests/test-utils.ts:[2m216:37[22m[39m
+    [90m214| [39m    [33m.[39m[34mflat[39m()
+    [90m215| [39m    [33m.[39m[34mmap[39m((item) [33m=>[39m ([35mtypeof[39m item [33m===[39m [32m"string"[39m [33m?[39m item [33m:[39m item[33m.[39mid))[33m;[39m
+    [90m216| [39m  [34mexpect[39m(selectedElementIds[33m.[39mlength)[33m.[39m[34mtoBe[39m(ids[33m.[39mlength)[33m;[39m
+    [90m   | [39m                                    [31m^[39m
+    [90m217| [39m  [34mexpect[39m(selectedElementIds)[33m.[39m[34mtoEqual[39m(expect[33m.[39m[34marrayContaining[39m(ids))[33m;[39m
+    [90m218| [39m}[33m;[39m
+[90m [2m❯[22m packages/excalidraw/tests/selection.test.tsx:[2m205:5[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m159 passed[39m[22m[90m (161)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m2963 passed[39m[22m[2m | [22m[33m47 skipped[39m[2m | [22m[90m1 todo[39m[90m (3018)[39m
+[2m   Start at [22m 13:04:28
+[2m   Duration [22m 68.44s[2m (transform 14.15s, setup 54.80s, collect 335.16s, tests 468.45s, environment 73.38s, prepare 16.65s)[22m

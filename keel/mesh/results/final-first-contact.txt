@@ -1,0 +1,13 @@
+# final first-contact runs after A's memory was freed and the page server serves template memory from tmpfs (12:23-12:26 UTC)
+# each run: remote_fork.py run --src <A> --flush --no-local --ws <name> ... ; ms = setup (vmstate, working set, disk mount) + restore + job
+## mesh-b (bx_h9c6ka2k, ping 2.2 ms)
+box-node-8c53aa41d2e9fb36
+first contact true, n=8 ok=8: min 110 p50 115 max 130 ms; all [110, 110, 113, 114, 115, 118, 121, 130]; MB/run 6.2
+first contact node, n=8 ok=8: min 536 p50 550 max 577 ms; all [536, 538, 541, 550, 550, 551, 551, 577]; MB/run 40.3
+first contact tsc, n=4 ok=4: min 2402 p50 2651 max 3086 ms; all [2402, 2602, 2651, 3086]; MB/run 212.3
+
+## mesh-d (bx_m4egd8dd, ping 11.3 ms)
+box-node-0088844e01efef8a
+first contact true, n=5 ok=5: min 372 p50 376 max 385 ms; all [372, 374, 376, 382, 385]; MB/run 6.2
+first contact node, n=5 ok=5: min 1271 p50 1320 max 1372 ms; all [1271, 1301, 1320, 1336, 1372]; MB/run 40.4
+first contact tsc, n=3 ok=3: min 6772 p50 7378 max 9426 ms; all [6772, 7378, 9426]; MB/run 214.2

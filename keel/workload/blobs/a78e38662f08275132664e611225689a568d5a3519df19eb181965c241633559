@@ -1,0 +1,111 @@
+import { KEYS } from "@excalidraw/common";
+
+import {
+  actionAlignVerticallyCentered,
+  actionAlignHorizontallyCentered,
+  actionGroup,
+  actionAlignTop,
+  actionAlignBottom,
+  actionAlignLeft,
+  actionAlignRight,
+} from "../../actions/index";
+import { defaultLang, setLanguage } from "../../i18n";
+import { Excalidraw } from "../../index";
+
+import { API } from "../helpers/api";
+import { UI, Pointer, Keyboard } from "../helpers/ui";
+import { act, unmountComponent, render } from "../test-utils";
+
+const mouse = new Pointer("mouse");
+
+const createAndSelectTwoRectangles = () => {
+  UI.clickTool("rectangle");
+  mouse.down();
+  mouse.up(100, 100);
+
+  UI.clickTool("rectangle");
+  mouse.down(10, 10);
+  mouse.up(100, 100);
+
+  // Select the first element.
+  // The second rectangle is already reselected because it was the last element created
+  mouse.reset();
+  Keyboard.withModifierKeys({ shift: true }, () => {
+    mouse.moveTo(10, 0);
+    mouse.click();
+  });
+};
+
+const createAndSelectTwoRectanglesWithDifferentSizes = () => {
+  UI.clickTool("rectangle");
+  mouse.down();
+  mouse.up(100, 100);
+
+  UI.clickTool("rectangle");
+  mouse.down(10, 10);
+  mouse.up(110, 110);
+
+  // Select the first element.
+  // The second rectangle is already reselected because it was the last element created
+  mouse.reset();
+  Keyboard.withModifierKeys({ shift: true }, () => {
+    mouse.moveTo(10, 0);
+    mouse.click();
+  });
+};
+
+describe("aligning", () => {
+  beforeEach(async () => {
+    unmountComponent();
+    mouse.reset();
+
+    await act(() => {
+      return setLanguage(defaultLang);
+    });
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+  });
+
+  it("aligns two objects correctly to the top", () => {
+    createAndSelectTwoRectangles();
+
+    expect(API.getSelectedElements()[0].x).toEqual(0);
+    expect(API.getSelectedElements()[1].x).toEqual(110);
+
+    expect(API.getSelectedElements()[0].y).toEqual(0);
+    expect(API.getSelectedElements()[1].y).toEqual(110);
+
+    Keyboard.withModifierKeys({ ctrl: true, shift: true }, () => {
+      Keyboard.keyPress(KEYS.ARROW_UP);
+    });
+
+446:  const createAndSelectNestedGroupAndRectangle = () => {
+477:    // Create the nested group
+485:    // Select the nested group, the rectangle is already selected
+493:  it("aligns nested group and other element correctly to the top", () => {
+494:    createAndSelectNestedGroupAndRectangle();
+509:  it("aligns nested group and other element correctly to the bottom", () => {
+510:    createAndSelectNestedGroupAndRectangle();
+525:  it("aligns nested group and other element correctly to the left", () => {
+526:    createAndSelectNestedGroupAndRectangle();
+541:  it("aligns nested group and other element correctly to the right", () => {
+542:    createAndSelectNestedGroupAndRectangle();
+557:  it("centers nested group and other element correctly vertically", () => {
+558:    createAndSelectNestedGroupAndRectangle();
+573:  it("centers nested group and other element correctly horizontally", () => {
+574:    createAndSelectNestedGroupAndRectangle();
+685:  const createNestedGroupAndSelectInEditGroupMode = () => {
+724:    // select nested group and other element within the group
+731:  it("aligns element and nested group while in group edit mode correctly to the top", () => {
+732:    createNestedGroupAndSelectInEditGroupMode();
+744:  it("aligns element and nested group while in group edit mode correctly to the bottom", () => {
+745:    createNestedGroupAndSelectInEditGroupMode();
+757:  it("aligns element and nested group while in group edit mode correctly to the left", () => {
+758:    createNestedGroupAndSelectInEditGroupMode();
+770:  it("aligns element and nested group while in group edit mode correctly to the right", () => {
+771:    createNestedGroupAndSelectInEditGroupMode();
+783:  it("aligns element and nested group while in group edit mode correctly to the vertical center", () => {
+784:    createNestedGroupAndSelectInEditGroupMode();
+796:  it("aligns elements and nested group within a group while in group edit mode correctly to the horizontal center", () => {
+797:    createNestedGroupAndSelectInEditGroupMode();
+897:  const createAndSelectSingleGroupWithNestedGroup = () => {
+actionAlign.tsx

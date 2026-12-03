@@ -1,0 +1,46 @@
+  font: FontString,
+  lineHeight: ExcalidrawTextElement["lineHeight"],
+  env?: RenderEnvironment,
+) => {
+  return measureText("", font, lineHeight, env).width + BOUND_TEXT_PADDING * 2;
+};
+
+export const isMeasureTextSupported = () => {
+  const width = getTextWidth(
+    DUMMY_TEXT,
+    getFontString({
+      fontSize: DEFAULT_FONT_SIZE,
+      fontFamily: DEFAULT_FONT_FAMILY,
+    }),
+  );
+  return width > 0;
+};
+
+export const normalizeText = (text: string) => {
+  return (
+    normalizeEOL(text)
+      // replace tabs with spaces so they render and measure correctly
+      .replace(/\t/g, "        ")
+  );
+};
+
+2552:                                          errorMessage:
+2761:        this.setState({ errorMessage: error.message });
+2828:        errorMessage: "No diagram to code plugin found",
+2841:        this.setState({ errorMessage: "Cannot generate from an empty frame" });
+3121:      const errorMessage =
+3122:        actionResult?.appState?.errorMessage ?? this.state.errorMessage;
+3168:          errorMessage,
+3581:          errorMessage:
+3851:        errorMessage: <BraveMeasureTextError />,
+10717:            errorMessage: error.message || t("errors.imageInsertError"),
+packages/excalidraw/components/App.tsx:2552:                                          errorMessage:
+packages/excalidraw/components/App.tsx:2761:        this.setState({ errorMessage: error.message });
+packages/excalidraw/components/App.tsx:2828:        errorMessage: "No diagram to code plugin found",
+packages/excalidraw/components/App.tsx:2841:        this.setState({ errorMessage: "Cannot generate from an empty frame" });
+packages/excalidraw/components/App.tsx:3121:      const errorMessage =
+packages/excalidraw/components/App.tsx:3122:        actionResult?.appState?.errorMessage ?? this.state.errorMessage;
+packages/excalidraw/components/App.tsx:3168:          errorMessage,
+packages/excalidraw/components/App.tsx:3581:          errorMessage:
+packages/excalidraw/components/App.tsx:3851:        errorMessage: <BraveMeasureTextError />,
+packages/excalidraw/components/App.tsx:10717:            errorMessage: error.message || t("errors.imageInsertError"),

@@ -1,0 +1,62 @@
+3543:    it("should not let remote changes to interfere with in progress dragging", async () => {
+    it("should not let remote changes to interfere with in progress dragging", async () => {
+      const rect1 = UI.createElement("rectangle", { x: 10, y: 10 });
+      const rect2 = UI.createElement("rectangle", { x: 30, y: 30 });
+
+      mouse.select([rect1, rect2]);
+      mouse.downAt(20, 20);
+      mouse.moveTo(50, 50);
+
+      assertSelectedElements(rect1, rect2);
+      expect(API.getUndoStack().length).toBe(4);
+
+      const rect3Props = {
+        type: "rectangle",
+        strokeColor: blue,
+      } as const;
+
+      const rect3 = API.createElement({ ...rect3Props });
+
+      // Simulate remote update
+      API.updateScene({
+        elements: [...h.elements, rect3],
+        captureUpdate: CaptureUpdateAction.NEVER,
+      });
+
+      mouse.moveTo(100, 100);
+      mouse.up();
+
+      expect(API.getUndoStack().length).toBe(5);
+      expect(API.getRedoStack().length).toBe(0);
+      assertSelectedElements(rect1, rect2);
+      expect(h.elements).toEqual([
+        expect.objectContaining({
+          id: rect1.id,
+          x: 90,
+          y: 90,
+          isDeleted: false,
+        }),
+        expect.objectContaining({
+          id: rect2.id,
+          x: 110,
+          y: 110,
+          isDeleted: false,
+        }),
+        expect.objectContaining(rect3Props),
+      ]);
+
+      Keyboard.undo();
+      assertSelectedElements(rect1, rect2);
+      expect(h.elements).toEqual([
+        expect.objectContaining({
+          id: rect1.id,
+          x: 10,
+          y: 10,
+          isDeleted: false,
+        }),
+        expect.objectContaining({
+          id: rect2.id,
+          x: 30,
+          y: 30,
+          isDeleted: false,
+        }),

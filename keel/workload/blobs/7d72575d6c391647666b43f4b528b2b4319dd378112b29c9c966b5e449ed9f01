@@ -1,0 +1,182 @@
+restored
+300:    !!enclosingFrame &&
+301:    isFrameLikeElement(enclosingFrame) &&
+302:    !pointInsideBounds(point, getElementBounds(enclosingFrame, elementsMap))
+303:  );
+304:};
+305:
+306:const bindableElementBorderDistanceIfClose = (
+307:  element: NonDeleted<ExcalidrawBindableElement>,
+308:  point: GlobalPoint,
+309:  elementsMap: ElementsMap,
+310:  tolerance: number = 0,
+311:) => {
+312:  // PERF: Run a cheap test to see if the binding element
+313:  // is even close to the element
+314:  const [x, y] = point;
+315:  const t = Math.max(1, tolerance);
+316:  const bounds = [x - t, y - t, x + t, y + t] as Bounds;
+317:  const elementBounds = getElementBounds(element, elementsMap);
+318:  if (!doBoundsIntersect(bounds, elementBounds)) {
+319:    return -Infinity;
+320:  }
+321:
+322:  const isInside = isPointInElement(point, element, elementsMap);
+323:  // frames are only bindable from the outside, so arrows ending inside
+324:  // a frame can bind to its children (or stay unbound)
+325:  if (isInside && isFrameLikeElement(element)) {
+326:    return -Infinity;
+327:  }
+328:
+329:  const distance = distanceToElement(element, elementsMap, point);
+330:  if (isInside) {
+331:    return distance;
+332:  }
+333:
+334:  return distance > tolerance ? -Infinity : -distance;
+335:};
+336:
+337:/**
+338: * Whether an arrow endpoint at the point could bind to the element: inside it,
+339: * or within binding distance of its outline. Unlike `getBindingCandidates`,
+340: * it ignores frame clipping, as frames may not be sized yet (e.g. while
+341: * converting skeletons, where frames are sized around their children last)
+342: */
+343:export const isPointInBindingArea = (
+344:  point: GlobalPoint,
+345:  element: NonDeleted<ExcalidrawBindableElement>,
+346:  elementsMap: ElementsMap,
+347:  zoom: ElementsState["zoom"],
+348:) => {
+349:  const maxDistance = maxBindingDistance_simple(zoom);
+350:  return (
+351:    bindableElementBorderDistanceIfClose(
+352:      element,
+353:      point,
+354:      elementsMap,
+355:      maxDistance,
+356:    ) > -maxDistance
+357:  );
+358:};
+359:
+360:type BindingCandidate = {
+361:  element: NonDeleted<ExcalidrawBindableElement>;
+362:  /** distance to the outline: positive inside, negative outside */
+363:  distance: number;
+364:};
+365:
+366:/**
+367: * Whether the element hides what is behind it from binding — an arrow's or a
+368: * text label's. Images count as opaque, and frames once they support a
+369: * background.
+370: */
+371:export const isOpaqueForBinding = (element: ExcalidrawElement) =>
+372:  isImageElement(element) ||
+373:  (hasBackground(element.type) && !isTransparent(element.backgroundColor));
+374:
+375:/**
+376: * Bindable elements within binding distance of the point, front to back.
+377: * Stops at the first opaque element containing the point, since it hides
+378: * everything behind it. Locked elements can't be bound to, but still hide
+379: * what is behind them.
+380: */
+381:const getBindingCandidates = (
+382:  point: Readonly<GlobalPoint>,
+383:  elements: readonly Ordered<NonDeletedExcalidrawElement>[],
+384:  elementsMap: NonDeletedSceneElementsMap,
+385:  zoom: ElementsState["zoom"],
+386:): BindingCandidate[] => {
+387:  const maxDistance = maxBindingDistance_simple(zoom);
+388:  const candidates: BindingCandidate[] = [];
+389:  // A frame's children sit just below it in z-order, so a frame's background
+390:  // can't end the search: it only hides the non-children behind it
+391:  let occludingFrameId: ExcalidrawElement["id"] | null = null;
+392:  // We need to do hit testing from front (end of the array) to back (beginning of the array)
+393:  // because array is ordered from lower z-index to highest and we want element z-index
+394:  // with higher z-index
+395:  for (let index = elements.length - 1; index >= 0; --index) {
+396:    const element = elements[index];
+397:
+398:    invariant(
+399:      !element.isDeleted,
+400:      "Elements passed to binding hit tests should not contain deleted elements",
+401:    );
+402:
+403:    if (occludingFrameId && element.frameId !== occludingFrameId) {
+404:      continue;
+405:    }
+406:
+407:    if (!isBindableElement(element)) {
+408:      continue;
+409:    }
+410:
+411:    if (isFrameLikeElement(element)) {
+412:      if (
+413:        isOpaqueForBinding(element) &&
+414:        isPointInElement(point, element, elementsMap)
+415:      ) {
+416:        occludingFrameId = element.id;
+417:      }
+418:    }
+419:
+420:    if (isPointClippedByEnclosingFrame(element, point, elementsMap)) {
+421:      continue;
+422:    }
+423:
+424:    const distance = bindableElementBorderDistanceIfClose(
+425:      element,
+426:      point,
+427:      elementsMap,
+428:      maxDistance,
+429:    );
+430:
+431:    if (distance > -maxDistance) {
+432:      if (!element.locked) {
+433:        candidates.push({ element, distance });
+434:      }
+435:
+436:      if (distance >= 0 && isOpaqueForBinding(element)) {
+437:        break;
+438:      }
+439:    }
+440:  }
+441:
+442:  return candidates;
+443:};
+444:
+445:/**
+446: * Whether `point` is inside the bindable element and not clipped away by the
+447: * frame enclosing it.
+448: */
+449:export const isPointInsideBindable = (
+450:  point: Readonly<GlobalPoint>,
+451:  element: ExcalidrawBindableElement,
+452:  elementsMap: ElementsMap,
+453:) =>
+454:  !isPointClippedByEnclosingFrame(element, point, elementsMap) &&
+455:  isPointInElement(point, element, elementsMap);
+456:
+457:/**
+458: * All bindable non-frame elements containing `point`, front to back. Unlike
+459: * `getBindingCandidates`, it does not stop at opaque non-frame shapes so
+460: * enclosing containers behind a filled child are included too.
+461: */
+462:const getEnclosingBindableElements = (
+463:  point: Readonly<GlobalPoint>,
+464:  elements: readonly Ordered<NonDeletedExcalidrawElement>[],
+465:  elementsMap: NonDeletedSceneElementsMap,
+466:): ExcalidrawBindableElement[] => {
+467:  const enclosing: ExcalidrawBindableElement[] = [];
+468:  let occludingFrameId: ExcalidrawElement["id"] | null = null;
+469:  for (let index = elements.length - 1; index >= 0; --index) {
+470:    const element = elements[index];
+471:    if (occludingFrameId && element.frameId !== occludingFrameId) {
+472:      continue;
+473:    }
+474:    if (!isBindableElement(element)) {
+475:      continue;
+476:    }
+477:    if (isFrameLikeElement(element)) {
+478:      if (
+479:        isOpaqueForBinding(element) &&
+480:        isPointInElement(point, element, elementsMap)

@@ -1,0 +1,55 @@
+291:  it("two-finger scroll works", () => {
+292-    // scroll horizontally vertically
+293-
+294-    const startScrollY = h.state.scrollY;
+295-
+296-    finger1.downAt(0, 0);
+297-    finger2.downAt(10, 0);
+298-
+299-    finger1.clientY -= 10;
+300-    finger2.clientY -= 10;
+301-
+302-    finger1.moveTo();
+303-    finger2.moveTo();
+304-
+305-    finger1.upAt();
+306-    finger2.upAt();
+307-    expect(h.state.scrollY).toBeLessThan(startScrollY);
+308-
+309-    // scroll horizontally
+310-
+311-    const startScrollX = h.state.scrollX;
+312-
+313-    finger1.downAt();
+314-    finger2.downAt();
+315-
+316-    finger1.clientX += 10;
+317-    finger2.clientX += 10;
+318-
+319-    finger1.moveTo();
+320-    finger2.moveTo();
+321-
+322-    finger1.upAt();
+323-    finger2.upAt();
+324-
+325-    expect(h.state.scrollX).toBeGreaterThan(startScrollX);
+326-  });
+327-
+328-  it("spacebar + drag scrolls the canvas", () => {
+329-    const { scrollX: startScrollX, scrollY: startScrollY } = h.state;
+330-    Keyboard.keyDown(KEYS.SPACE);
+331-    mouse.down(50, 50);
+1:400:import { AppWheel } from "./App.wheel";
+2:644:  public wheel: AppWheel = new AppWheel(this);
+4:873:   * Whether the editor accepts user input (pointer, keyboard, wheel, touch,
+5:937:   * Whether the browser's own zoom (ctrl/cmd + wheel, pinch, keyboard
+9:4011:      // NOTE by not attaching the wheel/touch/gesture listeners below (which
+10:4015:        // wheel pan/zoom & pinch — the editor consumes these again, so the
+11:4021:            this.wheel.handle,
+12:4033:          // wheel zoom is anchored on `viewport.lastPosition`
+13:4066:          // with navigation enabled, wheel & pinch are consumed by the
+14:4072:              this.wheel.preventBrowserZoom,
+15:4129:        this.wheel.handle,
+16:4197:        this.wheel.handle,
+21:8103:            scrollY: zoomedViewport.scrollY + (2 * deltaY) / zoomValue,
+24:10670:      // NOTE wheel, touchstart, touchend events must be registered outside

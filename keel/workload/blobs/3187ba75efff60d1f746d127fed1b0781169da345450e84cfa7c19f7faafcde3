@@ -1,0 +1,64 @@
+440:      { name: "shallow", from: [100, 160] as [number, number] },
+480:  describe("drag-sizing", () => {
+500:    it("sets a fixed width without moving the anchor (left-bound)", async () => {
+   ✓ binding text to an arrow endpoint > hover affordance > does not offer a label midpoint away from the arrow's center 540ms
+   ✓ binding text to an arrow endpoint > hover affordance > does not highlight endpoints for other tools
+   ✓ binding text to an arrow endpoint > hover affordance > clears the highlight on escape 534ms
+   ✓ binding text to an arrow endpoint > binding toggle (ctrl/cmd) > does not offer an endpoint while binding is disabled 395ms
+   ✓ binding text to an arrow endpoint > binding toggle (ctrl/cmd) > still offers the label anchor — a label is not an arrow binding 603ms
+   ✓ binding text to an arrow endpoint > binding toggle (ctrl/cmd) > clears the highlight the moment ctrl is pressed, restores on release 730ms
+   ✓ binding text to an arrow endpoint > binding toggle (ctrl/cmd) > drops plain text instead of binding the endpoint 983ms
+   ✓ binding text to an arrow endpoint > binding toggle (ctrl/cmd) > does not highlight an endpoint that is already bound 428ms
+   ✓ binding text to an arrow endpoint > binding toggle (ctrl/cmd) > clears the highlight when switching away from the text tool 608ms
+   ✓ binding text to an arrow endpoint > placement strategy > 'arrow pointing up binds the text\'s b…' 664ms
+   ✓ binding text to an arrow endpoint > placement strategy > 'arrow pointing right binds the text\'…' 4674ms
+   ✓ binding text to an arrow endpoint > placement strategy > 'arrow pointing down binds the text\'s…'
+   ✓ binding text to an arrow endpoint > placement strategy > 'arrow pointing left binds the text\'s…' 3179ms
+   ✓ binding text to an arrow endpoint > placement strategy > binds the start point when that is the endpoint under the cursor 3350ms
+   ✓ binding text to an arrow endpoint > the arrow stays put > does not move the arrow when the text is created and typed into 765ms
+   ✓ binding text to an arrow endpoint > the arrow stays put > keeps the bound side midpoint pinned as the text grows 902ms
+   ✓ binding text to an arrow endpoint > the arrow stays put > does not shift a diagonal arrow's tip ('45°') 437ms
+   ✓ binding text to an arrow endpoint > the arrow stays put > does not shift a diagonal arrow's tip ('steep') 1103ms
+   × binding text to an arrow endpoint > the arrow stays put > does not shift a diagonal arrow's tip ('shallow') 1066ms
+     → expected 302.57142857142856 to be close to 300, received difference is 2.571428571428555, but expected 0.05
+   ✓ binding text to an arrow endpoint > the arrow stays put > does not shift when the text's stroke width differs (arrow 2 vs 'bold') 602ms
+   ✓ binding text to an arrow endpoint > the arrow stays put > does not shift when the text's stroke width differs (arrow 4 vs 'thin') 851ms
+   ✓ binding text to an arrow endpoint > the arrow stays put > does not shift when the text's stroke width differs (arrow 1 vs 'medium') 538ms
+   × binding text to an arrow endpoint > drag-sizing > sets a fixed width without moving the anchor (left-bound) 2879ms
+     → expected true to be false // Object.is equality
+   × binding text to an arrow endpoint > drag-sizing > grows leftwards for a right-bound text, pinning its right edge 5085ms
+     → expected true to be false // Object.is equality
+   ✓ binding text to an arrow endpoint > drag-sizing > keeps a centred text centred on the anchor 926ms
+   × binding text to an arrow endpoint > drag-sizing > does not let the drag run back over the arrow 7260ms
+     → expected Infinity to be close to 306, received difference is Infinity, but expected 0.5
+   × binding text to an arrow endpoint > drag-sizing > does not move the arrow when the text is un-wrapped 5694ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ binding text to an arrow endpoint > drag-sizing > re-routes the other arrows bound to the text 365ms
+   ✓ binding text to an arrow endpoint > drag-sizing > leaves the arrow endpoint where it was 5153ms
+   ✓ binding text to an arrow endpoint > occlusion > does not reach through an element stacked above the endpoint 349ms
+   ✓ binding text to an arrow endpoint > occlusion > still offers the endpoint when the arrow is stacked above 343ms
+   ✓ binding text to an arrow endpoint > occlusion > is not occluded by a transparent element above it 502ms
+   ✓ binding text to an arrow endpoint > history > removes the text and its binding in a single undo 1687ms
+   ✓ binding text to an arrow endpoint > history > restores the text and its binding on redo 712ms
+   ✓ binding text to an arrow endpoint > interaction with existing text-tool behavior > adds a label to the arrow when clicking away from the endpoints 1023ms
+   ✓ binding text to an arrow endpoint > interaction with existing text-tool behavior > yields to a container-bound label overlapping the endpoint from above 522ms
+   ✓ binding text to an arrow endpoint > interaction with existing text-tool behavior > yields to a free text stacked above the arrow 740ms
+   ✓ binding text to an arrow endpoint > interaction with existing text-tool behavior > wins over a free text stacked below the arrow 1608ms
+   ✓ binding text to an arrow endpoint > interaction with existing text-tool behavior > keeps the endpoint while crossing the covered text's edge inside the hit circle 456ms
+   ✓ binding text to an arrow endpoint > interaction with existing text-tool behavior > creates a fresh text instead of adopting the selected one 1071ms
+   ✓ binding text to an arrow endpoint > interaction with existing text-tool behavior > creates a fresh text instead of adopting one lying beyond the tip 408ms
+   ✓ binding text to an arrow endpoint > interaction with existing text-tool behavior > removes the binding when the text is submitted empty 1203ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx > binding text to an arrow endpoint > the arrow stays put > does not shift a diagonal arrow's tip ('shallow')
+AssertionError: expected 302.57142857142856 to be close to 300, received difference is 2.571428571428555, but expected 0.05
+ ❯ expectPointsClose packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:75:21
+     73|   expected: readonly [number, number],
+     74| ) => {
+     75|   expect(actual[0]).toBeCloseTo(expected[0], 1);
+       |                     ^
+     76|   expect(actual[1]).toBeCloseTo(expected[1], 1);
+     77| };
+ ❯ packages/excalidraw/tests/arrowEndpointTextBinding.test.tsx:446:7

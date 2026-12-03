@@ -1,0 +1,494 @@
+{
+ "note": "Written by bun demo/numbers.ts. A null value is not measured yet and shows as a {TOKEN} placeholder in the film.",
+ "measured_at": "2026-12-03T15:01:22.725Z",
+ "featured": "kaffaroastery",
+ "tokens": {
+  "ADS_MADE": {
+   "value": "36",
+   "source": "finished films that passed their critics: 32 in RUNS/films/done.jsonl (leipomovayrynen, kakkugalleria, lumikajo, xocolab, studiomuoto, piilola, goodlifecoffee, stadinpanimo, kaiuku, vegaliciouspastry, ryechocolates, kaffaroastery, soilofbeauty, slurp, kirjalanpaahtimo, teetao, monicabakka, ettrumforsmycken, ekberg, mnop, rimitagreen, cafetoria, havu, store-driftaway, recreocoffee, marianella, brooklyncandlestudio, fatwitch, littlegicecream, phillipschocolate, pixlcatbuttermochi, swmsweets) plus the studio lane's five (creem, keenable, boat, verda, kaffaroastery; four of them are the sponsor ads), each with a final.mp4 on disk",
+   "how": "director decision 13:20 EET"
+  },
+  "FILMS_PASSED": {
+   "value": "32",
+   "source": "RUNS/films/done.jsonl, distinct slugs: films for real businesses that passed two critics (sponsor ads and the studio lane's five not counted)",
+   "how": ""
+  },
+  "BEST_FILM": {
+   "value": "kakkugalleria",
+   "source": "RUNS/films/done.jsonl: the film with the highest mean critic score (7.93, critics 8.4 and 7.4 and 8)",
+   "how": ""
+  },
+  "BEST_FILM_SCORE": {
+   "value": "7.9",
+   "source": "RUNS/films/done.jsonl: mean of the two critics for BEST_FILM",
+   "how": ""
+  },
+  "WALL_FILMS": {
+   "value": "48",
+   "source": "RUNS/biz/*/final.mp4 without the sponsor ads (creem, keenable, boat, verda), _test and stand-in slugs and film.json wall.exclude (myomy, opalwhiteatelier). Finished files, not all passed by critics.",
+   "how": ""
+  },
+  "WALL_TILES": {
+   "value": "35",
+   "source": "RUNS/demo/footage/wall.marks.json count: the tiles of the grid cut for the old film (bun demo/film/prep.ts wall, 2026-12-03T14:30:43.354Z)",
+   "how": "bun demo/film/prep.ts wall"
+  },
+  "REACHOUTS": {
+   "value": "37",
+   "source": "count of RUNS/biz/*/reachout.md: messages written, shown, never sent",
+   "how": ""
+  },
+  "BACKTEST_N": {
+   "value": "346",
+   "source": "RUNS/scout/backtest.json gate.n: businesses found as of 2025-12-03 through Keenable Time Machine and checked today",
+   "how": ""
+  },
+  "BACKTEST_STARTED": {
+   "value": "18",
+   "source": "RUNS/scout/backtest.json per_city[].started_ads: of those, how many run a Meta ad today that started after that date (label started_ads, see its caveats)",
+   "how": ""
+  },
+  "ADS_CLIPS": {
+   "value": "2844",
+   "source": "RUNS/learn/ads-round1/counts.json clips_captioned: single shots cut from real video ads (Meta Ad Library)",
+   "how": ""
+  },
+  "ADS_USABLE": {
+   "value": "507",
+   "source": "counts.json usable: shots left after screening (not our niche, face-led, heavy text, graphics, dated offers)",
+   "how": ""
+  },
+  "ADS_BRANDS": {
+   "value": "160",
+   "source": "counts.json brands",
+   "how": ""
+  },
+  "ADS_PERF": {
+   "value": "417",
+   "source": "counts.json by_label.performer: shots from ads shown 30 days or more (rule in gpu/train-ads/label.py)",
+   "how": ""
+  },
+  "ADS_NONPERF": {
+   "value": "90",
+   "source": "counts.json by_label.non_performer: shots from ads stopped within 7 days",
+   "how": ""
+  },
+  "ADS_PERF_DAYS": {
+   "value": "196",
+   "source": "counts.json days_running_median.p",
+   "how": ""
+  },
+  "ADS_NONPERF_DAYS": {
+   "value": "3",
+   "source": "counts.json days_running_median.n",
+   "how": ""
+  },
+  "ADS_TRAIN_P": {
+   "value": "70",
+   "source": "RUNS/learn/ads-round1/round.json runs.p.clips: the training set of LoRA P (performer shots)",
+   "how": ""
+  },
+  "ADS_TRAIN_MIN": {
+   "value": "15",
+   "source": "round.json runs.p.train_s (902 s on arctic-ads, preprocessing 91 s not included)",
+   "how": ""
+  },
+  "ADS_TRAIN_COST": {
+   "value": "$2.81",
+   "source": "round.json runs.p.gpu_usd",
+   "how": ""
+  },
+  "ADS_EVAL_N": {
+   "value": "24",
+   "source": "RUNS/learn/ads-round1/gate.json base.n: held-out shots",
+   "how": ""
+  },
+  "ADS_PREF_N": {
+   "value": "102",
+   "source": "RUNS/learn/ads-round2/pref/r1_p.json clips (held-out brands only)",
+   "how": ""
+  },
+  "ADS_PREF_BRANDS": {
+   "value": "40",
+   "source": "r1_p.json n.brands",
+   "how": ""
+  },
+  "ADS_PREF_MODELS": {
+   "value": "12",
+   "source": "models in /bulk3/runs/arctichack/learn/ads-round2/pref with an AUC (scale > 0; the -1 slider is the same model reversed): s 0.391 [0.256, 0.527]; slider_s 0.477 [0.332, 0.613]; ps 0.364 [0.243, 0.484]; slider 0.509 [0.368, 0.639]; sd10 0.365 [0.26, 0.484]; r1_d05 0.400 [0.272, 0.531]; r1_p 0.387 [0.263, 0.507]; r1_n 0.450 [0.329, 0.567]; r1_x2 0.384 [0.257, 0.515]; dpo 0.387 [0.254, 0.522]; r1_d10 0.387 [0.258, 0.519]; ns 0.395 [0.268, 0.522]",
+   "how": ""
+  },
+  "ADS_PREF_LINE": {
+   "value": "none of 12 fine-tunes beat chance (best AUC 0.51).",
+   "source": "pref/*.json: beats chance only if the whole 95% brand-bootstrap interval of the AUC is above 0.5; 0 do; best slider 0.5093",
+   "how": ""
+  },
+  "ADS_GATE_LINE": {
+   "value": "no gain beyond the noise yet.",
+   "source": "gate.json winner (null) at 2026-12-03T12:43:28.875Z; decided by: critic fitted on real ad outcomes + embedding fidelity + motion; no language model. Candidates so far: pw no (p does not rise beyond its noise), d10 no (p does not rise beyond its noise), d05 no (p does not rise beyond its noise), p no (p does not rise beyond its noise), c no (p does not rise beyond its noise; no more than the random-label control), r no (p does not rise beyond its noise; control, never published), n no (p does not rise beyond its noise; no more than the random-label control; non-performers only, never published), p20 no (p does not rise beyond its noise; no more than the random-label control), x2 no (p does not rise beyond its noise; no more than the random-label control), x3 no (p does not rise beyond its noise; no more than the random-label control)",
+   "how": ""
+  },
+  "FARM_CORES": {
+   "value": "164",
+   "source": "status/farm.md: \"... so N farm cores\" (cores of the GPU machines minus 6 kept free on each)",
+   "how": ""
+  },
+  "FARM_JOBS": {
+   "value": "15922",
+   "source": "RUNS/farm/jobs.jsonl, rows with code 0",
+   "how": ""
+  },
+  "FARM_MACHINES": {
+   "value": "7",
+   "source": "RUNS/farm/jobs.jsonl, distinct machines that ran a job",
+   "how": ""
+  },
+  "FEATURED_CALLS": {
+   "value": "159",
+   "source": "RUNS/biz/kaffaroastery/keenable_log.json entries (21) + deep/keenable_log.jsonl lines (138)",
+   "how": ""
+  },
+  "CALLS_BY_TYPE": {
+   "value": "search 90 · time machine 48 · fetch 21",
+   "source": "the same two logs of kaffaroastery, counted by endpoint",
+   "how": ""
+  },
+  "FEATURED_COST": {
+   "value": "$117.86",
+   "source": "RUNS/ledger.jsonl: sum of cost_usd (else list_price_usd) over the 36 rows of kaffaroastery, stage total left out. Every run and revision of that business today, tokens at list price (Claude gateway, not billed).",
+   "how": ""
+  },
+  "STUDIO_FILMS": {
+   "value": "45",
+   "source": "RUNS/ledger.jsonl: distinct slugs with lane studio, stage film (ads written as code by a film agent)",
+   "how": ""
+  },
+  "COST_PER_AD": {
+   "value": "$20.65",
+   "source": "bun pipeline/gl.ts stats: cost_per_ad_real_usd_mean (RUNS/ledger.jsonl)",
+   "how": "GPU seconds on Verda x machine USD/h + Keenable calls + tokens at list price, per ad"
+  },
+  "MIN_PER_AD": {
+   "value": "24.2",
+   "source": "bun pipeline/gl.ts stats: minutes_per_ad_real_median (RUNS/ledger.jsonl)",
+   "how": ""
+  },
+  "DOSSIERS": {
+   "value": "125",
+   "source": "count of RUNS/biz/*/dossier.json, stand-ins excluded",
+   "how": ""
+  },
+  "US_DOSSIERS": {
+   "value": "63",
+   "source": "count of RUNS/biz/*/dossier.json with country US (New York and Boston hunt, bun hunter/cli.ts --country US)",
+   "how": ""
+  },
+  "HUNT_BUSINESSES": {
+   "value": "415",
+   "source": "RUNS/hunter/candidates.jsonl, distinct businesses (bun hunter/cli.ts hunt)",
+   "how": ""
+  },
+  "REVIEWS_READ": {
+   "value": "743",
+   "source": "sum of dossier.reviews.length over 125 dossiers",
+   "how": ""
+  },
+  "KEENABLE_CALLS": {
+   "value": "2692",
+   "source": "sum of dossier.keenable.calls over 125 dossiers",
+   "how": ""
+  },
+  "HISTORY_FROM_YEAR": {
+   "value": "2016",
+   "source": "RUNS/biz/kaffaroastery/dossier.json history[].as_of (Keenable Time Machine)",
+   "how": ""
+  },
+  "COMP_AD_DAYS": {
+   "value": "279",
+   "source": "RUNS/biz/kaffaroastery/dossier.json competitor_ads[].days_running (Meta Ad Library)",
+   "how": ""
+  },
+  "EVIDENCE_LINKS": {
+   "value": "16",
+   "source": "RUNS/biz/kaffaroastery/storyboard.json why.length",
+   "how": ""
+  },
+  "GPU_COUNT": {
+   "value": "8",
+   "source": "RUNS/gpu/machines.json",
+   "how": ""
+  },
+  "ADS_GPU_N": {
+   "value": "5",
+   "source": "RUNS/learn/ads-round1/machines.json machines[] + deleted[] (ads-train lane; all deleted by 14:13 UTC; arctic-ads5 type and price from status/ads-train.md)",
+   "how": ""
+  },
+  "ADS_GPU_RATE": {
+   "value": "$52.92",
+   "source": "RUNS/learn/ads-round1/machines.json, sum of usd_h",
+   "how": ""
+  },
+  "ADS_K_BIZ": {
+   "value": "1696",
+   "source": "RUNS/learn/ads-round1/keenable/advertisers.jsonl lines: businesses with published campaign evidence found through Keenable (ads-train child)",
+   "how": ""
+  },
+  "ADS_K_VIDEOS": {
+   "value": "7758",
+   "source": "RUNS/learn/ads-round1/keenable/account-videos.jsonl lines: their videos with view counts against the account median",
+   "how": ""
+  },
+  "FT_GPUS": {
+   "value": "3",
+   "source": "RUNS/gpu/machines.json, role fine-tune",
+   "how": ""
+  },
+  "GEN_GPUS": {
+   "value": "3",
+   "source": "RUNS/gpu/machines.json, role generate",
+   "how": ""
+  },
+  "GPU_HOURS": {
+   "value": "25.2",
+   "source": "RUNS/gpu/usage.jsonl, sum of job seconds (1409 jobs). Job time, not rented time.",
+   "how": ""
+  },
+  "GPU_COST": {
+   "value": "$183.14",
+   "source": "RUNS/gpu/usage.jsonl, sum of usd over jobs (job seconds x machine USD/h)",
+   "how": ""
+  },
+  "GPU_JOBS": {
+   "value": "1409",
+   "source": "RUNS/gpu/usage.jsonl, rows",
+   "how": ""
+  },
+  "GPU_RATE_PER_H": {
+   "value": "$45.92",
+   "source": "RUNS/gpu/machines.json, sum of usd_per_h over the 8 machines",
+   "how": ""
+  },
+  "GPU_RENTED_USD": {
+   "value": "$225",
+   "source": "RUNS/gpu/machines.json: sum over machines of (now - started_at) x usd_per_h, at the time numbers.ts ran. Assumes each machine stayed up since started_at; it is not read from the Verda bill.",
+   "how": ""
+  },
+  "LTX_SHOT_S": {
+   "value": "61.5",
+   "source": "RUNS/gpu/usage.jsonl, median seconds of LTX shots",
+   "how": "or status/ltx-serve.md measured speed"
+  },
+  "BLOCKOUT_RENDER_S": {
+   "value": "21.4",
+   "source": "RUNS/gpu/usage.jsonl, median seconds of blockout renders",
+   "how": "or status/blender.md"
+  },
+  "CANDS": {
+   "value": "64",
+   "source": "RUNS/learn/round1/selection_a.json candidates (base-model clips generated for the round)",
+   "how": ""
+  },
+  "CANDS_PASSED": {
+   "value": "29",
+   "source": "RUNS/learn/round1/selection_a.json passed_floor",
+   "how": ""
+  },
+  "CANDS_SELECTED": {
+   "value": "26",
+   "source": "RUNS/learn/round1/selection_a.json selected (the training set of LoRA run A)",
+   "how": ""
+  },
+  "CRITIC_SCORE": {
+   "value": "6.6",
+   "source": "RUNS/demo/data/kaffaroastery.critique.json score: the critic verdict on the first cut of the featured ad (copied from RUNS/biz/kaffaroastery/critique.json at 11:20 UTC)",
+   "how": ""
+  },
+  "LORA_TRAIN_MIN": {
+   "value": "47.1",
+   "source": "RUNS/learn/summary.json models[ltx].rounds[0].minutes (run A on arctic-ft1, preprocessing included)",
+   "how": ""
+  },
+  "LORA_COST": {
+   "value": "$5.64",
+   "source": "RUNS/learn/summary.json models[ltx].rounds[0].train_cost_usd",
+   "how": ""
+  },
+  "JUDGE_BEFORE": {
+   "value": "5.51",
+   "source": "RUNS/learn/summary.json judge_before: blind judge mean of the base model on 24 held-out inputs",
+   "how": ""
+  },
+  "JUDGE_AFTER": {
+   "value": "5.46",
+   "source": "RUNS/learn/summary.json judge_after: the same inputs with LoRA v1. Not distinguishable from the base (status/ltx-train.md)",
+   "how": ""
+  },
+  "EVAL_N": {
+   "value": "24",
+   "source": "RUNS/learn/summary.json n_eval",
+   "how": ""
+  },
+  "PAIR_V0": {
+   "value": "7.3",
+   "source": "RUNS/learn/round1/eval/scores_v0.jsonl, clip glasshousehelsinki-1_orbit (the pair in the film)",
+   "how": ""
+  },
+  "PAIR_V1": {
+   "value": "7.7",
+   "source": "RUNS/learn/round1/eval/scores_a.jsonl, clip glasshousehelsinki-1_orbit",
+   "how": ""
+  },
+  "LORA_CLIPS": {
+   "value": "26",
+   "source": "RUNS/learn/summary.json clips, else RUNS/learn/round1/timings.json train_a.clips",
+   "how": ""
+  },
+  "WEBHOOK_MS": {
+   "value": "381",
+   "source": "RUNS/demo/footage/phone.marks.json: paid_at - back",
+   "how": "time from landing back on the page to the page showing paid, in the capture itself"
+  },
+  "WEB_URL": {
+   "value": "greenlight-arctic.fly.dev",
+   "source": "RUNS/env/web_url",
+   "how": ""
+  }
+ },
+ "verda": [
+  {
+   "name": "arctic-ltx1",
+   "gpu": "B200 180GB",
+   "role": "generate",
+   "lane": "ltx-serve",
+   "usd_per_h": 10.19,
+   "started_at": "2026-12-03T10:05:30Z",
+   "jobs": 354,
+   "job_seconds": 6416.5,
+   "job_usd": 18.162,
+   "kinds": [
+    "ltx control",
+    "ltx i2v",
+    "ltx t2v",
+    "ltx25 i2v"
+   ]
+  },
+  {
+   "name": "arctic-ltx2",
+   "gpu": "B200 180GB",
+   "role": "generate",
+   "lane": "ltx-serve",
+   "usd_per_h": 10.19,
+   "started_at": "2026-12-03T10:05:30Z",
+   "jobs": 193,
+   "job_seconds": 6772.8,
+   "job_usd": 19.171,
+   "kinds": [
+    "ltx i2v",
+    "ltx t2v",
+    "ltx control",
+    "ltx25 control",
+    "ltx25 ingredients",
+    "ltx ingredients",
+    "ltx25 i2v",
+    "ltx25 t2v"
+   ]
+  },
+  {
+   "name": "arctic-ft1",
+   "gpu": "H200 141GB",
+   "role": "fine-tune",
+   "lane": "ltx-train",
+   "usd_per_h": 7.184,
+   "started_at": "2026-12-03T10:05:30Z",
+   "jobs": 65,
+   "job_seconds": 10316,
+   "job_usd": 20.586,
+   "kinds": [
+    "candidate clips",
+    "fine-tune (LoRA)",
+    "evaluation clips",
+    "ltx25 i2v",
+    "ltx25 t2v"
+   ]
+  },
+  {
+   "name": "arctic-ft2",
+   "gpu": "H200 141GB",
+   "role": "fine-tune",
+   "lane": "ltx-train",
+   "usd_per_h": 7.184,
+   "started_at": "2026-12-03T10:05:30Z",
+   "jobs": 40,
+   "job_seconds": 8326.1,
+   "job_usd": 16.614,
+   "kinds": [
+    "candidate clips",
+    "evaluation clips",
+    "fine-tune (LoRA)",
+    "ltx25 t2v",
+    "ltx25 i2v"
+   ]
+  },
+  {
+   "name": "arctic-video",
+   "gpu": "RTX PRO 6000 Blackwell 96GB",
+   "role": "generate",
+   "lane": "wan-serve",
+   "usd_per_h": 3.041,
+   "started_at": "2026-12-03T09:46:11Z",
+   "jobs": 17,
+   "job_seconds": 1350.5,
+   "job_usd": 1.141,
+   "kinds": [
+    "wan i2v"
+   ]
+  },
+  {
+   "name": "arctic-train",
+   "gpu": "A100 80GB",
+   "role": "fine-tune",
+   "lane": "wan-train",
+   "usd_per_h": 2.545,
+   "started_at": "2026-12-03T09:56:09Z",
+   "jobs": 1,
+   "job_seconds": 1596.3,
+   "job_usd": 1.129,
+   "kinds": [
+    "wan i2v"
+   ]
+  },
+  {
+   "name": "arctic-3d",
+   "gpu": "A100 80GB",
+   "role": "3d+audio",
+   "lane": "blender,audio",
+   "usd_per_h": 2.545,
+   "started_at": "2026-12-03T09:56:09Z",
+   "jobs": 258,
+   "job_seconds": 9996.1,
+   "job_usd": 7.066,
+   "kinds": [
+    "blockout",
+    "hero",
+    "sting",
+    "composite",
+    "blockout+real"
+   ]
+  },
+  {
+   "name": "arctic-cycles",
+   "gpu": "RTX PRO 6000 Blackwell 96GB",
+   "role": "blender-gpu",
+   "lane": "studio,films",
+   "usd_per_h": 3.041,
+   "started_at": "2026-12-03T11:15:10Z",
+   "jobs": 16,
+   "job_seconds": 1440.1,
+   "job_usd": 1.216,
+   "kinds": [
+    "sting",
+    "hero"
+   ]
+  }
+ ]
+}

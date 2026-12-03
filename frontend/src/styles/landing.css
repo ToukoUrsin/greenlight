@@ -1,0 +1,707 @@
+/* The landing page. Paper and ink, large and finished: a small studio's own site.
+   Green appears only where an owner said yes. */
+
+.ld {
+  --ld-max: 1200px;
+  --ld-pad: clamp(20px, 5vw, 64px);
+  --paper-2: #F6F6F7;
+  --paper-up: #FFFFFF;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.ld button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ld-wrap {
+  max-width: calc(var(--ld-max) + 2 * var(--ld-pad));
+  margin: 0 auto;
+  padding: 0 var(--ld-pad);
+}
+
+/* ---------------------------------------------------------------- header */
+
+.ld-top {
+  max-width: calc(var(--ld-max) + 2 * var(--ld-pad));
+  margin: 0 auto;
+  padding: 22px var(--ld-pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ld-mark {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+
+.ld-mark i {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: var(--go);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.ld-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 32px);
+}
+
+.ld-navlink {
+  font-size: 16px;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms;
+}
+
+.ld-navlink:hover {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.ld .ld-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  padding: 0 30px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background 160ms;
+}
+
+.ld .ld-btn:hover {
+  background: #232825;
+  transform: translateY(-1px);
+}
+
+.ld .ld-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+.ld .ld-btn {
+  white-space: nowrap;
+}
+
+.ld .ld-btn-s {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+.ld .ld-btn-line {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.ld .ld-btn-line:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ld .ld-btn-full {
+  width: 100%;
+}
+
+.ld .ld-textlink {
+  font-size: 18px;
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 2px;
+}
+
+.ld .ld-textlink span {
+  display: inline-block;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ld .ld-textlink:hover span {
+  transform: translateX(4px);
+}
+
+/* ---------------------------------------------------------------- hero */
+
+.ld-hero {
+  max-width: calc(var(--ld-max) + 2 * var(--ld-pad));
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 72px) var(--ld-pad) clamp(64px, 9vw, 128px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+}
+
+.ld-hero h1 {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(44px, 6.4vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.ld-lead {
+  margin: 28px 0 0;
+  max-width: 34em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.ld-actions {
+  margin-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 28px;
+}
+
+.ld-note {
+  margin: 22px 0 0;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.ld-films {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(14px, 2vw, 28px);
+}
+
+.ld-film {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ld-films-2 .ld-film-a {
+  max-width: 340px;
+}
+
+.ld-films-2 .ld-film-b {
+  max-width: 270px;
+  margin-top: clamp(40px, 7vw, 104px);
+}
+
+.ld-films-1 .ld-film {
+  max-width: 380px;
+}
+
+.ld .ld-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #101312;
+  box-shadow: 0 40px 80px -36px rgba(11, 13, 12, 0.55), 0 0 0 1px rgba(11, 13, 12, 0.06);
+}
+
+.ld-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ld-sound {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(11, 13, 12, 0.62);
+  color: #F3F1EA;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 160ms;
+}
+
+.ld-frame:hover .ld-sound,
+.ld-frame:focus-visible .ld-sound {
+  opacity: 1;
+}
+
+.ld-film figcaption {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.ld-film figcaption strong {
+  width: 100%;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ld-green {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ld-green i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--go);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.ld-green em {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------- the promise band */
+
+.ld-band {
+  background: var(--paper-2);
+  padding: clamp(64px, 9vw, 128px) 0;
+}
+
+.ld-statement {
+  margin: 0;
+  max-width: 15em;
+  font-weight: 800;
+  font-size: clamp(36px, 5.6vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.ld-statement span {
+  display: block;
+  color: var(--ink-3);
+}
+
+.ld-statement .ld-yes {
+  color: var(--ink);
+}
+
+.ld-statement-note {
+  margin: 32px 0 0;
+  max-width: 32em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------------- sections */
+
+.ld-section {
+  padding: clamp(64px, 9vw, 128px) 0;
+}
+
+.ld-section + .ld-section {
+  padding-top: 0;
+}
+
+.ld h2 {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.ld h3 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.ld-steps {
+  list-style: none;
+  margin: clamp(36px, 5vw, 64px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 64px);
+}
+
+.ld-steps li {
+  border-top: 1.5px solid var(--ink);
+  padding-top: 22px;
+}
+
+.ld-num {
+  display: block;
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ink-3);
+  margin-bottom: 26px;
+}
+
+.ld-steps p {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+}
+
+/* the owner's page, shown live */
+
+.ld-owner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+
+.ld-points {
+  list-style: none;
+  margin: 28px 0 36px;
+  padding: 0;
+}
+
+.ld-points li {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font-size: 19px;
+}
+
+.ld-points li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.ld-phone {
+  width: 340px;
+  height: 680px;
+  border-radius: 40px;
+  overflow: hidden;
+  background: var(--paper-up);
+  box-shadow: 0 0 0 10px #101312, 0 50px 90px -40px rgba(11, 13, 12, 0.55);
+}
+
+.ld-phone iframe {
+  width: 390px;
+  height: 780px;
+  border: 0;
+  transform: scale(0.8718);
+  transform-origin: 0 0;
+}
+
+/* price */
+
+.ld-price-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: end;
+  padding-top: clamp(48px, 6vw, 80px);
+  padding-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+
+.ld-amount {
+  margin: 20px 0 0;
+  font-weight: 800;
+  font-size: clamp(88px, 13vw, 184px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.ld-amount span {
+  display: block;
+  margin-top: 18px;
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  white-space: normal;
+}
+
+.ld-price .ld-points {
+  margin-bottom: 0;
+}
+
+/* questions */
+
+.ld-faq {
+  margin: clamp(28px, 4vw, 56px) 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(32px, 6vw, 96px);
+}
+
+.ld-faq > div {
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+
+.ld-faq dt {
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.015em;
+}
+
+.ld-faq dd {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------------- order */
+
+.ld-order-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.ld-form {
+  background: var(--paper-up);
+  border-radius: 22px;
+  padding: clamp(22px, 3vw, 36px);
+  box-shadow: 0 30px 60px -40px rgba(11, 13, 12, 0.4), 0 0 0 1px rgba(11, 13, 12, 0.06);
+  display: grid;
+  gap: 18px;
+}
+
+.ld-form label {
+  display: grid;
+  gap: 8px;
+}
+
+.ld-form label > span {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ld-form input {
+  height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+  transition: border-color 160ms;
+}
+
+.ld-form input::placeholder {
+  color: #A9ADA6;
+}
+
+.ld-form input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.ld-form input[aria-invalid='true'] {
+  border-color: #B4541E;
+}
+
+.ld-form em,
+.ld-failed {
+  font-style: normal;
+  font-size: 15px;
+  color: #B4541E;
+  margin: 0;
+}
+
+.ld-thanks p {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.ld-foot {
+  padding: 48px 0 56px;
+}
+
+.ld-foot-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 24px 48px;
+  align-items: start;
+}
+
+.ld-foot p {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.ld-foot-links {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  height: 28px;
+}
+
+.ld-foot-note {
+  grid-column: 1 / -1;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------------------------------------------------------------- phone */
+
+@media (max-width: 860px) {
+  .ld-wide {
+    display: none;
+  }
+
+  .ld-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .ld-films-2 .ld-film-a,
+  .ld-films-2 .ld-film-b {
+    max-width: none;
+  }
+
+  .ld-films-2 .ld-film-b {
+    margin-top: 48px;
+  }
+
+  .ld-steps,
+  .ld-owner-grid,
+  .ld-price-grid,
+  .ld-faq,
+  .ld-order-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ld-steps {
+    gap: 36px;
+  }
+
+  .ld-phone {
+    justify-self: center;
+  }
+
+  .ld .ld-btn {
+    height: 56px;
+    padding: 0 24px;
+    font-size: 17px;
+  }
+
+  .ld .ld-btn-s {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .ld-nav {
+    gap: 12px;
+  }
+
+  .ld-mark {
+    font-size: 19px;
+  }
+
+  .ld-actions .ld-btn {
+    width: 100%;
+  }
+
+  .ld-sound {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A phone header holds the mark, the owner's door and the order button on one line. */
+@media (max-width: 430px) {
+  .ld-top {
+    gap: 10px;
+  }
+
+  .ld-nav {
+    gap: 12px;
+  }
+
+  .ld-mark {
+    font-size: 19px;
+    white-space: nowrap;
+  }
+
+  .ld .ld-btn-s {
+    height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .ld-navlink {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
+/* The narrowest phones: the same three things, each a little smaller. */
+@media (max-width: 375px) {
+  .ld-top {
+    gap: 8px;
+  }
+
+  .ld-nav {
+    gap: 8px;
+  }
+
+  .ld-mark {
+    font-size: 15px;
+  }
+
+  .ld .ld-btn-s {
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .ld-navlink {
+    font-size: 14px;
+  }
+}

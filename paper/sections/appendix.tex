@@ -1,0 +1,16 @@
+\section{Training recipe}\label{app:recipe}
+\begin{table}[h]\centering\small
+\caption{The ads-train adapter recipe (\texttt{gpu/train-ads/config.ts}).}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{ll}\toprule
+Base for training & LTX-2.3 22B dev; served on LTX-2.3 22B distilled 1.1, no CFG\\
+Trainer & ltx-trainer (Lightricks), strategy ``flexible'', LoRA mode\\
+Adapter & rank 32, $\alpha=32$, dropout 0; video self- and cross-attention $q,k,v,o$\\
+Data & $704\times1280$, 73 or 49 frames at 24 fps, audio skipped\\
+Conditioning & clean first frame with probability 0.8 (image-to-video)\\
+Optimiser & AdamW, learning rate $10^{-4}$, linear schedule, gradient clip 1.0, bf16\\
+Steps / batch & 600 / 1; timestep sampling shifted logit-normal\\
+Hardware, time & one B200, about 15 minutes, about USD 2.8 per adapter\\
+\bottomrule\end{tabular}}\end{table}
+
+\section{Search and source log}
+The literature was searched and every cited page fetched on 3 December 2026 through the Keenable search and fetch API (and a plain web fetch where Keenable returned nothing); \texttt{paper/sources.jsonl} lists each URL with the time it was fetched.

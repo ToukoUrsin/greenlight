@@ -1,0 +1,98 @@
+            )}
+            <DefaultSidebarTriggerTunnel.Out />
+          </>
+        )}
+        {defaultUIEnabled &&
+          appState.viewModeEnabled &&
+          app.isInteractionEnabled() && (
+            <ExitViewModeButton actionManager={actionManager} />
+          )}
+      </div>
+    );
+
+    const topLeftUI = (
+      <div className="exc-region-top-left-content">
+        <div className="exc-region-top-left-host-slot">
+          {renderTopLeftUI?.(true, appState)}
+        </div>
+        <MainMenuTunnel.Out />
+        <RegionPhoneItems area="top-left" />
+      </div>
+    );
+
+    return (
+      <div
+        className="App-toolbar-content"
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "space-between",
+        }}
+      >
+        {topLeftUI}
+        {topRightUI}
+      </div>
+    );
+  };
+
+  const renderToolbar = () => {
+    return <MobileToolbar app={app} setAppState={setAppState} />;
+  };
+
+  const shouldRenderScrollBackToContent =
+    scrollBackToContentUIEnabled && appState.scrolledOutside;
+  const shouldRenderDefaultBottomBar =
+    defaultUIEnabled || !appState.viewModeEnabled;
+  const scrollBackToContentButton =
+    shouldRenderScrollBackToContent &&
+    !appState.openMenu &&
+    !appState.openSidebar ? (
+      <button
+        type="button"
+----
+          onClose={() =>
+            setAppState({
+              openDialog: null,
+            })
+          }
+        />
+      )}
+      {editorInterface.formFactor === "phone" && (
+        <MobileMenu
+          app={app}
+          appState={appState}
+          elements={elements}
+          actionManager={actionManager}
+          renderJSONExportDialog={renderJSONExportDialog}
+          renderImageExportDialog={renderImageExportDialog}
+          setAppState={setAppState}
+          onPenModeToggle={onPenModeToggle}
+          renderTopLeftUI={renderTopLeftUI}
+          renderTopRightUI={renderTopRightUI}
+          renderSidebars={renderSidebars}
+          renderWelcomeScreen={renderWelcomeScreen}
+          defaultUIEnabled={defaultUIEnabled}
+          scrollBackToContentUIEnabled={scrollBackToContentUIEnabled}
+        />
+      )}
+      {editorInterface.formFactor !== "phone" && (
+----
+81:const queryContainer = (selector: string) =>
+82-  GlobalTestState.renderResult.container.querySelector(selector);
+83-
+84-beforeEach(() => {
+85-  localStorage.clear();
+86-  mouse.reset();
+87-});
+88-
+89-describe("baseline (interactive & ui enabled by default)", () => {
+--
+698:  const scrollAwayFromContent = async () => {
+699-    act(() => {
+700-      h.app.setState({ scrollX: -10_000, scrollY: -10_000 });
+701-    });
+702-    await waitFor(() => expect(h.state.scrolledOutside).toBe(true));
+703-  };
+704-
+705-  it("renders opted-in zoom controls while the rest of the default UI stays hidden", async () => {
+706-    await render(<Excalidraw ui={{ enabled: { zoom: true } }} />);

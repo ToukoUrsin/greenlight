@@ -1,0 +1,77 @@
+514:    it("grows leftwards for a right-bound text, pinning its right edge", async () => {
+515-      API.setElements([createArrow("arrow", [500, 100], [300, 100])]);
+516-
+517-      await dragTextAt([300, 100], 80, "a label long enough to wrap");
+518-
+519-      const text = getText();
+520-      expect(text.autoResize).toBe(false);
+521-      expect(text.textAlign).toBe("right");
+522-      // the right edge is the anchor
+523-      expect(text.x + text.width).toBeCloseTo(294, 0);
+524-    });
+525-
+526-    it("keeps a centred text centred on the anchor", async () => {
+527-      API.setElements([createArrow("arrow", [300, 100], [300, 300])]);
+528-
+529-      await dragTextAt([300, 300], 430, "a label long enough to wrap");
+530-
+531-      const text = getText();
+532-      expect(text.autoResize).toBe(false);
+533-      expect(text.textAlign).toBe("center");
+534-      expect(text.x + text.width / 2).toBeCloseTo(300, 0);
+535-    });
+536-
+537-    it("does not let the drag run back over the arrow", async () => {
+538-      API.setElements([createArrow("arrow", [100, 100], [300, 100])]);
+539-
+540-      // drag towards the arrow, i.e. the wrong side of the anchor
+541-      await dragTextAt([300, 100], 150, "label");
+542-
+543-      const text = getText();
+544-      // treated as no drag at all — the text keeps autogrowing
+545-      expect(text.autoResize).toBe(true);
+546-      expect(text.x).toBeCloseTo(306, 0);
+547-    });
+548-
+549-    // the autoResize handle unwraps the text back to one line; anchoring that
+550-    // resize by alignment is what keeps the arrow still
+551-    it("does not move the arrow when the text is un-wrapped", async () => {
+552-      API.setElements([createArrow("arrow", [500, 100], [300, 100])]);
+553-      const tipBefore = endpointOf(getArrow("arrow"), "end");
+554-
+555:      // grows leftwards off the text's right edge
+556-      await dragTextAt([300, 100], 80, "a label long enough to wrap");
+557-      Keyboard.exitTextEditor(await getTextEditor());
+558-
+559-      const text = getText();
+560-      expect(text.autoResize).toBe(false);
+561-      const rightEdge = text.x + text.width;
+562-
+563-      API.setAppState({ selectedElementIds: { [text.id]: true } });
+564-      API.executeAction(actionTextAutoResize);
+565-
+566-      const resized = getText();
+567-      expect(resized.autoResize).toBe(true);
+568-      expect(resized.x + resized.width).toBeCloseTo(rightEdge, 4);
+569-      expectPointsClose(endpointOf(getArrow("arrow"), "end"), tipBefore);
+570-    });
+571-
+572-    // the anchor can only pin one point, so every other arrow bound to the text
+573-    // has to be re-routed to the resized box
+574-    it("re-routes the other arrows bound to the text", () => {
+575-      const wrapped = {
+576-        ...API.createElement({
+577-          type: "text",
+578-          id: "text",
+579-          x: 200,
+580-          y: 280,
+581-          width: 300,
+582-          height: 50,
+583-          text: "this is it my friends\nald aksdl askdlasdk",
+packages/excalidraw/fonts/FontRegistry.ts:88:  // `loadingdone` also delivers the host page's own font faces - pinning
+packages/excalidraw/components/FontPicker/FontPicker.test.tsx:2222:      // pinning doesn't pick the font
+packages/excalidraw/components/FontPicker/FontPicker.test.tsx:2276:    it("refuses pinning an already pinned font", async () => {
+packages/excalidraw/components/FontPicker/fontTopPicksDnD.ts:99:/** pinning fonts from the font picker list to the top-picks strip,
+packages/excalidraw/components/ColorPicker/colorTopPicksDnD.ts:51:/** pinning colors from the picker popup (palette/shades/custom) or the
+packages/excalidraw/components/TopPicksDnD/topPicksDnD.tsx:6: * Custom (non-native) drag & drop for pinning values (colors, font families)
+packages/excalidraw/subset/harfbuzz/harfbuzz-bindings.ts:121:  //           `hb_subset_input_pin_axis_location (harfbuzz) returned zero when pinning ${axisName} to ${value}, indicating failure. Maybe the axis does not exist in the font?`,

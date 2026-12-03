@@ -1,0 +1,1209 @@
+@import "tailwindcss";
+
+/* Tomorrow Studio in the look of the pitch screen (world/src/tokens.css, the light look of 16:07 EET):
+   white ground, ink text, grey hairlines, Inter Tight headlines over Inter text, no monospace.
+   The button is one black pill. Green is the light itself: it comes on when an owner has said yes
+   (the line across the film, the dot beside a bought film), and nowhere before that. */
+
+@font-face {
+  font-family: "Inter Var";
+  src: url("/fonts/inter-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter Tight Var";
+  src: url("/fonts/inter-tight-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* The pitch screen's --l-bg, --l-bg-2, --l-hair, --l-ink, --l-ink-2, --l-paid. */
+  --paper: #FFFFFF;
+  --paper-2: #F6F6F7;
+  --ink: #0B0B0C;
+  --ink-2: #5B5F67;
+  /* The screen's third grey is #9A9EA6, set there at 18 px and up. Here it also carries 14 px lines, so it is a step darker to stay readable. */
+  --ink-3: #777B83;
+  --line: #E6E7EA;
+  --go: #2BE47A;
+  --go-ink: #04140B;
+  --paid: #0E9F4F;
+  --warn: #7A5D00;
+  --title: "Inter Tight Var", "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --sans: "Inter Var", "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* No monospace in this look: keys, codes and clock times are set in the text face with even-width figures. */
+  --mono: "Inter Var", "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --wipe-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --gutter: clamp(20px, 4.5vw, 64px);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(43, 228, 122, 0.35);
+}
+
+/* Headlines and the big numbers: Inter Tight at 600, tight, as .dz-headline and .dz-num on the pitch screen.
+   Stated once here and forced, because every page sets its headings with its own font shorthand. */
+h1,
+h2,
+h3,
+.mark,
+.ld-mark,
+.price b,
+.buybar b,
+.ld-amount,
+.ld-statement {
+  font-family: var(--title) !important;
+}
+
+h1,
+h2,
+.price b,
+.buybar b,
+.ld-amount,
+.ld-statement {
+  font-weight: 600 !important;
+}
+
+code,
+time,
+input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- shared pieces ---------- */
+
+.page {
+  min-height: 100dvh;
+  background: var(--paper);
+}
+
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px var(--gutter) 0;
+}
+
+.mark {
+  font: 700 20px/1 var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.38em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* The dot keeps its green on paper, with an ink ring (BRAND.md, light version). */
+.mark i,
+.dot {
+  width: 0.58em;
+  height: 0.58em;
+  flex: none;
+  border-radius: 50%;
+  background: var(--go);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  display: inline-block;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+}
+
+.top-r {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 4px 18px;
+  font-size: 15px;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--ink);
+}
+
+/* Test data is always named, in small type. */
+.tag {
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--warn);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.go-btn,
+.ink-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 10px 34px;
+  border-radius: 999px;
+  font: 700 19px/1.15 var(--sans);
+  letter-spacing: -0.01em;
+  text-align: center;
+  cursor: pointer;
+  transition: filter 160ms var(--ease), transform 160ms var(--ease);
+}
+
+/* The buy button: one black pill, as on the pitch screen's price beat. */
+.go-btn {
+  background: var(--ink);
+  color: #FFFFFF;
+}
+
+.ink-btn {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.go-btn:hover,
+.ink-btn:hover {
+  filter: brightness(1.06);
+}
+
+.go-btn:active,
+.ink-btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- the film (Film.tsx depends on these three rules) ---------- */
+
+.film-frame {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0B0D0C;
+  box-shadow: 0 0 0 1px var(--line), 0 34px 70px -34px rgba(11, 13, 12, 0.5);
+}
+
+.film-frame.wide {
+  aspect-ratio: 16 / 9;
+}
+
+.film-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wm-video-clearing {
+  animation: wm-clear 1150ms var(--wipe-ease) forwards;
+}
+
+@keyframes wm-clear {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 0 100%); }
+}
+
+/* The one moving thing: a green line crosses the film and the watermark is gone. */
+.film-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.film-wrap .sweep-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.film-wrap .sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--go);
+  box-shadow: -10px 0 22px 2px rgba(43, 228, 122, 0.6);
+  opacity: 0;
+}
+
+.film-wrap.wiping .sweep {
+  animation: sweep-x 1150ms var(--wipe-ease) forwards;
+}
+
+@keyframes sweep-x {
+  0% { opacity: 1; left: 0; }
+  94% { opacity: 1; }
+  100% { opacity: 0; left: 100%; }
+}
+
+.film-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 4;
+  font-size: 15px;
+  font-weight: 600;
+  color: #F3F1EA;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+/* ---------- 1. the letter ---------- */
+
+.offer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 30px var(--gutter) 150px;
+}
+
+.o-hello h1 {
+  margin: 0;
+  font: 800 clamp(30px, 4.3vw, 54px)/1.04 var(--sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.letter p {
+  margin: 14px 0 0;
+  max-width: 30em;
+  font-size: clamp(18px, 1.55vw, 21px);
+  line-height: 1.5;
+}
+
+.letter p + p {
+  margin-top: 10px;
+}
+
+.film-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.buy,
+.yours {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.price b {
+  font: 800 clamp(46px, 6vw, 68px)/1 var(--sans);
+  letter-spacing: -0.035em;
+}
+
+.price s {
+  font-size: 21px;
+  color: var(--ink-3);
+}
+
+.price span {
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.offer-line {
+  margin: 12px 0 0;
+  max-width: 30em;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.buy .go-btn {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 24px;
+}
+
+.gets {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.gets li + li {
+  margin-top: 8px;
+}
+
+.dateline {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.reassure {
+  margin: 12px 0 0;
+  max-width: 30em;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.buy h2.sub {
+  margin: 36px 0 4px;
+  font: 700 20px/1.3 var(--sans);
+  letter-spacing: -0.01em;
+}
+
+.get {
+  margin: 6px 0 0;
+  max-width: 30em;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+/* Two plain links: a way to ask for a change, and a way to say no. */
+.o-links {
+  display: grid;
+  gap: 12px;
+  margin-top: 34px;
+  font-size: 17px;
+}
+
+.aside {
+  margin: 6px 0 0;
+  max-width: 30em;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* The owner's reply slip. Words to pick, not controls: the chosen one turns to ink. */
+.slip {
+  padding: 22px 0 24px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.slip-title {
+  margin: 0;
+  font: 700 20px/1.3 var(--sans);
+  letter-spacing: -0.01em;
+}
+
+.slip-row {
+  display: grid;
+  gap: 4px;
+  margin-top: 18px;
+}
+
+.slip-label {
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+
+.opts.stack {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opt {
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.opt:hover {
+  color: var(--ink);
+}
+
+.opt.on {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
+.slip input {
+  width: 100%;
+  padding: 6px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--ink-3);
+  border-radius: 0;
+  background: transparent;
+  font: 400 17px/1.4 var(--sans);
+  color: var(--ink);
+}
+
+.slip input::placeholder {
+  color: var(--ink-3);
+}
+
+.slip input:focus {
+  outline: none;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 7px;
+}
+
+.slip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 24px;
+}
+
+.slip-actions .ink-btn {
+  min-height: 52px;
+  padding: 8px 28px;
+  font-size: 17px;
+}
+
+.ink-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  filter: none;
+}
+
+.sent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+}
+
+.sent li + li {
+  margin-top: 4px;
+}
+
+/* What came back from an edit, and the switch between the versions of the film. */
+.slip-label.after {
+  margin-top: 14px;
+}
+
+.slip [role='status'] {
+  margin-bottom: 14px;
+}
+
+/* The owner's edit loop, in the open: its own section right under the film on a phone. */
+.o-direct {
+  max-width: 520px;
+}
+
+.o-direct .sub {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.o-direct .slip {
+  margin-top: 6px;
+  padding: 0 0 4px;
+  border: 0;
+}
+
+/* Every version the owner asked for, with the plain state of each. */
+.versions {
+  margin: 10px 0 14px;
+  max-width: 30em;
+}
+
+.versions ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.versions li + li {
+  margin-top: 2px;
+}
+
+.versions b {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.versions .link.on {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration-color: var(--ink);
+}
+
+.fine {
+  margin: 30px 0 0;
+  max-width: 34em;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.sign {
+  margin: 40px 0 0;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.sign b,
+.sign span,
+.sign a {
+  display: block;
+}
+
+.sign b {
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.yours h2 {
+  margin: 0;
+  font: 800 clamp(38px, 5vw, 60px)/1 var(--sans);
+  letter-spacing: -0.035em;
+}
+
+.yours .when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 14px 0 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.yours .note {
+  margin: 14px 0 0;
+  max-width: 30em;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.dls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.key {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.key code {
+  display: block;
+  margin: 6px 0 8px;
+  font: 500 clamp(17px, 2.1vw, 21px)/1.35 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.key .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+/* On a phone the price and the button stay within reach of the thumb. */
+.buybar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+  background: rgba(243, 241, 234, 0.94);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+}
+
+.buybar {
+  transition: transform 420ms var(--ease);
+}
+
+/* Away while the letter's own button is on screen: never two green buttons at once. */
+.buybar.is-away {
+  transform: translateY(110%);
+}
+
+.buybar b {
+  font: 800 26px/1 var(--sans);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.buybar .go-btn {
+  min-height: 52px;
+  padding: 8px 24px;
+  font-size: 17px;
+}
+
+@media (min-width: 980px) {
+  .offer-main {
+    grid-template-columns: auto minmax(0, 520px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "film hello" "film body";
+    justify-content: center;
+    align-items: start;
+    column-gap: clamp(56px, 8vw, 128px);
+    row-gap: 34px;
+    padding-top: 36px;
+    padding-bottom: 96px;
+  }
+
+  .o-film {
+    grid-area: film;
+    position: sticky;
+    top: 28px;
+  }
+
+  .o-hello {
+    grid-area: hello;
+    padding-top: clamp(20px, 7vh, 84px);
+  }
+
+  .o-body {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  /* On a wide screen the film is sized by the window's height: as tall as it can stand. */
+  .o-film .film-wrap {
+    width: fit-content;
+  }
+
+  .o-film .film-frame {
+    width: auto;
+    height: min(calc(100dvh - 150px), 900px);
+  }
+
+  .o-film .film-frame.wide {
+    height: auto;
+    width: min(54vw, 800px);
+  }
+
+  .o-film .film-note {
+    max-width: min(calc((100dvh - 150px) * 9 / 16), 506px);
+  }
+
+  .o-film .film-wrap:has(.wide) + .film-note {
+    max-width: none;
+  }
+
+  .buybar {
+    display: none;
+  }
+
+  /* The wide cut takes the full measure: letter above, film across, offer below. */
+  .offer-main.is-wide {
+    grid-template-columns: minmax(0, 880px);
+    grid-template-rows: none;
+    grid-template-areas: "hello" "film" "body";
+  }
+
+  .offer-main.is-wide .o-film {
+    position: static;
+  }
+
+  .offer-main.is-wide .o-hello {
+    padding-top: 12px;
+  }
+
+  .offer-main.is-wide .o-film .film-wrap,
+  .offer-main.is-wide .o-film .film-frame.wide {
+    width: 100%;
+  }
+
+  .offer-main.is-wide .o-film .film-note {
+    max-width: none;
+  }
+
+  .offer-main.is-wide .o-body {
+    max-width: 520px;
+  }
+}
+
+/* ---------- 2. the portfolio ---------- */
+
+.pf-head,
+.pf-grid,
+.pf-steps {
+  max-width: 1480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pf-head {
+  padding: clamp(40px, 7vw, 96px) var(--gutter) 0;
+}
+
+.pf-head h1 {
+  margin: 0;
+  max-width: 17em;
+  font: 800 clamp(32px, 5.1vw, 76px)/1.02 var(--sans);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.pf-head .sub {
+  margin: 20px 0 0;
+  max-width: 34em;
+  font-size: clamp(18px, 1.6vw, 22px);
+  color: var(--ink-2);
+}
+
+.pf-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 14px 0 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.pf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 30px 16px;
+  padding: clamp(34px, 5vw, 68px) var(--gutter);
+}
+
+.pf-item {
+  display: block;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pf-item .thumb {
+  display: block;
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 46px -28px rgba(11, 13, 12, 0.45);
+  transition: transform 420ms var(--ease), box-shadow 420ms var(--ease);
+}
+
+.pf-item:hover .thumb,
+.pf-item:focus-visible .thumb {
+  transform: translateY(-5px);
+  box-shadow: 0 0 0 1px var(--ink-3), 0 34px 56px -28px rgba(11, 13, 12, 0.55);
+}
+
+.pf-item .thumb img,
+.pf-item .thumb video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pf-cap {
+  display: block;
+  margin-top: 13px;
+}
+
+.pf-cap b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.pf-cap span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 3px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.pf-cap .bought {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* A film opened from the grid: the film at phone size over a dimmed page. */
+.pf-view {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 13, 12, 0.72);
+}
+
+.pf-view-in {
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+}
+
+.pf-view video {
+  display: block;
+  height: min(78vh, 760px);
+  aspect-ratio: 9 / 16;
+  max-width: calc(100vw - 40px);
+  border-radius: 12px;
+  background: #000;
+}
+
+.pf-view-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0;
+  color: #fff;
+  font-size: 17px;
+}
+
+.pf-view-cap .link {
+  color: #fff;
+}
+
+button.mark {
+  cursor: pointer;
+}
+
+.pf-steps {
+  display: grid;
+  gap: 28px;
+  margin: 0 var(--gutter);
+  padding: clamp(34px, 5vw, 64px) 0 clamp(56px, 8vw, 110px);
+  border-top: 1px solid var(--line);
+}
+
+.pf-steps h2 {
+  margin: 0;
+  font: 800 24px/1.15 var(--sans);
+  letter-spacing: -0.02em;
+}
+
+.pf-steps p {
+  margin: 8px 0 0;
+  max-width: 26em;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+@media (min-width: 700px) {
+  .pf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
+}
+
+@media (min-width: 1000px) {
+  .pf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px 30px; }
+  .pf-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px; }
+}
+
+@media (min-width: 1500px) {
+  .pf-steps { margin-left: auto; margin-right: auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+}
+
+@media (min-width: 1300px) {
+  .pf-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1700px) {
+  .pf-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+/* ---------- 3. the paper trail ---------- */
+
+.trail-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 34px var(--gutter) 110px;
+}
+
+.trail-film .film-wrap {
+  max-width: 300px;
+}
+
+.trail h1 {
+  margin: 0;
+  font: 800 clamp(30px, 3.7vw, 50px)/1.05 var(--sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.trail .lede {
+  margin: 16px 0 0;
+  max-width: 32em;
+  font-size: clamp(18px, 1.5vw, 20px);
+  color: var(--ink-2);
+}
+
+.steps {
+  margin-top: 34px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  column-gap: 18px;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+}
+
+.step > time,
+.read > time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.step > time {
+  padding-top: 4px;
+  font-size: 15px;
+}
+
+.step h2 {
+  margin: 0;
+  font: 800 22px/1.25 var(--sans);
+  letter-spacing: -0.015em;
+}
+
+.step p {
+  margin: 6px 0 0;
+  max-width: 34em;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.step ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.step li + li {
+  margin-top: 3px;
+}
+
+.reads {
+  margin-top: 14px;
+}
+
+.read {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 10px 0;
+  border-top: 1px dotted var(--line);
+}
+
+.read > time {
+  padding-top: 3px;
+  font-size: 13px;
+}
+
+.read b {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.read span {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+a.read:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.quote {
+  margin: 14px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--line);
+  max-width: 34em;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.quote cite {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-style: normal;
+  color: var(--ink-3);
+}
+
+.step .keyline {
+  margin-top: 10px;
+  font: 500 16px/1.4 var(--mono);
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.step .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+@media (min-width: 980px) {
+  .trail-main {
+    grid-template-columns: 300px minmax(0, 660px);
+    column-gap: clamp(56px, 8vw, 120px);
+    justify-content: center;
+    align-items: start;
+    padding-top: 44px;
+  }
+
+  .trail-film {
+    position: sticky;
+    top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-video-clearing,
+  .film-wrap.wiping .sweep {
+    animation-duration: 1ms;
+  }
+
+  .pf-item .thumb {
+    transition: none;
+  }
+}
+
+/* The wordmark (brand/logo, Veikka's artwork) in place of the typed name. */
+.mark img.logo,
+.ld-mark img.logo {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+@media (max-width: 640px) {
+  .mark img.logo,
+  .ld-mark img.logo {
+    height: 34px;
+  }
+}
