@@ -4,7 +4,7 @@
 
 Built on 3 December 2026 at the Arctic Express hackathon (NS27 × Iterate × Aaltoes), main track Keenable × CREEM.
 
-- Demo video (2 min): https://youtu.be/HXhqGxWmre0
+- Demo video (2 min): https://youtu.be/PPGXmM2R9Sc
 - Live site: https://greenlight-arctic.fly.dev
 - The paper we wrote on what makes an ad sell: [paper/paper.pdf](paper/paper.pdf) (one page: [paper/ONE-PAGER.md](paper/ONE-PAGER.md))
 - The 3-minute live demo, beat by beat: [DEMO.md](DEMO.md)
