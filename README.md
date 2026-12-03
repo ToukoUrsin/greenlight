@@ -1,4 +1,4 @@
-# Greenlight
+# Tomorrows Studio
 
 **Our agents find a small business, make its video ad before anyone asks, and sell it to the owner.** One price (EUR 99, EUR 79.20 within 48 hours), one CREEM checkout.
 
@@ -24,10 +24,10 @@ This repo holds two things we built today.
 
 | | What | Where | Entered in |
 |---|---|---|---|
-| **Greenlight** | The product: agents that make and sell video ads | everything outside `keel/` | Main track (Keenable × CREEM), Verda challenge |
+| **Tomorrows Studio** | The product: agents that make and sell video ads | everything outside `keel/` | Main track (Keenable × CREEM), Verda challenge |
 | **keel** | The compute layer under the agents: makes each tool call of a coding agent do a fraction of the work | [keel/](keel/) | Boat challenge |
 
-Why both. Every Greenlight film is written as code by coding agents, and an ad costs us about USD 20 and 24 minutes of machine time. Coding agents spend most of their session waiting for tools: in the Claude Code sessions keel recorded, tool calls were 91% of session time, mostly tests, typecheck and lint. keel sits under unmodified agents on Boat sandboxes and answers each heavy call with less work: only the tests an edit can affect (33.85 s to 6.18 s median), a type checker that stays loaded (11.14 s to 195 ms), lint for what is proven unchanged (58.21 s to 100 ms). Anything it cannot prove equal to the real command runs the real command.
+Why both. Every Tomorrows Studio film is written as code by coding agents, and an ad costs us about USD 20 and 24 minutes of machine time. Coding agents spend most of their session waiting for tools: in the Claude Code sessions keel recorded, tool calls were 91% of session time, mostly tests, typecheck and lint. keel sits under unmodified agents on Boat sandboxes and answers each heavy call with less work: only the tests an edit can affect (33.85 s to 6.18 s median), a type checker that stays loaded (11.14 s to 195 ms), lint for what is proven unchanged (58.21 s to 100 ms). Anything it cannot prove equal to the real command runs the real command.
 
 keel is the part that makes a studio of agents cheap enough to run for every small business. It was measured on excalidraw, a public repo with a slow test suite, so that anyone can rerun every number; it is not wired under the film agents yet. Its own README says where it wins, where it loses, and how to rerun each claim: [keel/README.md](keel/README.md).
 
@@ -71,7 +71,7 @@ Everything here was written during the hackathon. This is a clean copy of our tw
 
 ## Credits
 
-Greenlight is built on open-source code and pre-trained models. Licences were checked on 3 Dec 2026 around 13:00 UTC on each model's Hugging Face page (API field `license`) or the project's GitHub licence, unless the line says "not checked". 
+Tomorrows Studio is built on open-source code and pre-trained models. Licences were checked on 3 Dec 2026 around 13:00 UTC on each model's Hugging Face page (API field `license`) or the project's GitHub licence, unless the line says "not checked". 
 
 ### Models
 | Model | By | Used for | Licence |
