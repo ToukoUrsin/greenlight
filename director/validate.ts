@@ -2,6 +2,7 @@
 import type { Dossier, Storyboard, Shot } from '../contracts/types.ts'
 import { presets, PRODUCTS, heroWorks } from './blockout.ts'
 import { existsSync } from 'node:fs'
+import { filmLang } from './lib.ts'
 import { join } from 'node:path'
 
 export interface Issue { level: 'error' | 'warn'; where: string; msg: string }
@@ -80,7 +81,9 @@ export function validate(sb: Storyboard, d: Dossier, opts: { fast?: boolean; pla
   const fast = opts.fast ?? (sb as any).director?.mode === 'fast'
   // The plan stage (plan/PLAN.md) may decide that the film speaks the business's own language (a Stockholm shop's ad in Swedish). Only then is copy
   // in another language than English right: `Storyboard.language` names it, and every worded overlay carries an English gloss in overlay.translation.
-  const lang: string = (opts.plan ?? (sb as any).director?.mode === 'plan') && (sb as any).language && !/^en/i.test((sb as any).language) ? String((sb as any).language) : 'en'
+  // Since 4 Dec 00:56 UTC the dossier decides first: a business that speaks another language with its customers gets its film in that language.
+  const dl = filmLang(d)
+  const lang: string = dl.local ? dl.code : (opts.plan ?? (sb as any).director?.mode === 'plan') && (sb as any).language && !/^en/i.test((sb as any).language) ? String((sb as any).language) : 'en'
   const local = lang !== 'en'
   const notEn = (t: string) => local ? null : notEnglish(t, d)
   // their own words, to the letter (an evidence quote from deep research or the dossier): style rules for our copy do not apply to a line we did not write

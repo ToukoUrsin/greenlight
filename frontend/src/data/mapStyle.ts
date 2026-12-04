@@ -21,7 +21,7 @@ export const greenlightMapStyle: StyleSpecification = {
     },
   },
   layers: [
-    { id: 'land', type: 'background', paint: { 'background-color': '#141816' } },
+    { id: 'land', type: 'background', paint: { 'background-color': '#161B18' } },
     {
       id: 'green',
       type: 'fill',
@@ -71,7 +71,7 @@ export const greenlightMapStyle: StyleSpecification = {
       'source-layer': 'transportation',
       minzoom: 11,
       filter: roadClass(['rail']),
-      paint: { 'line-color': '#222825', 'line-width': 1, 'line-dasharray': [4, 3] },
+      paint: { 'line-color': '#2A312D', 'line-width': 1, 'line-dasharray': [4, 3] },
     },
     {
       id: 'road-minor',
@@ -82,7 +82,7 @@ export const greenlightMapStyle: StyleSpecification = {
       filter: roadClass(['minor', 'service']),
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': '#222825',
+        'line-color': '#2B332F',
         'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, 0.4, 14, 1, 17, 5],
       },
     },
@@ -95,7 +95,7 @@ export const greenlightMapStyle: StyleSpecification = {
       filter: roadClass(['primary', 'secondary', 'tertiary', 'trunk']),
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': '#2C332F',
+        'line-color': '#39423D',
         'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 9, 0.5, 13, 1.6, 17, 9],
       },
     },
@@ -108,7 +108,7 @@ export const greenlightMapStyle: StyleSpecification = {
       filter: roadClass(['motorway']),
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': '#333B36',
+        'line-color': '#434D47',
         'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 6, 0.5, 13, 2.2, 17, 11],
       },
     },
@@ -128,10 +128,33 @@ export const greenlightMapStyle: StyleSpecification = {
         'text-max-width': 7,
       },
       paint: {
-        'text-color': '#5F6761',
+        'text-color': '#7C857E',
         'text-halo-color': '#0B0D0C',
         'text-halo-width': 1.2,
       },
     },
   ],
 };
+
+// The same map on paper, for our own console: land is the page, water a pale grey-blue, streets white.
+// Made from the ink style by swapping each tone, so the two can never drift apart in structure.
+const ON_PAPER: Record<string, string> = {
+  '#161B18': '#EFECE3',
+  '#151B18': '#E3E8DA',
+  '#0B0D0C': '#D3DDE0',
+  '#1A1F1C': '#E3DFD3',
+  '#141816': '#EFECE3',
+  '#2A312D': '#CDC8BA',
+  '#2B332F': '#FDFCF9',
+  '#39423D': '#FFFFFF',
+  '#434D47': '#FFFFFF',
+  '#7C857E': '#6B716B',
+};
+
+export const paperMapStyle: StyleSpecification = JSON.parse(
+  JSON.stringify(greenlightMapStyle).replace(/#[0-9A-Fa-f]{6}/g, (hex) => ON_PAPER[hex.toUpperCase()] ?? ON_PAPER[hex] ?? hex)
+);
+// On paper the label's halo is the land colour, not ink.
+for (const layer of paperMapStyle.layers) {
+  if (layer.type === 'symbol' && layer.paint) (layer.paint as Record<string, unknown>)['text-halo-color'] = '#EFECE3';
+}

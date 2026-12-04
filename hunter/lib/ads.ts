@@ -3,7 +3,7 @@
 // consumer businesses of that segment (no marketplaces, no unrelated advertisers) -> creative thumbnail downloaded -> sorted by days running.
 //   bun hunter/cli.ts ads --segment coffee-roastery     -> RUNS/hunter/ads/<segment>.json (+ <segment>/<library_id>.jpg)
 import { Ledger, fetchPages } from './keenable.ts';
-import { RUNS, ensure, host, now, norm, pool, daysSince, ccOf, type CC } from './util.ts';
+import { RUNS, ensure, host, now, norm, pool, daysSince, ccOf, poolSfx, type CC } from './util.ts';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 
 export const AD_TERMS: Record<string, string[]> = {
@@ -85,13 +85,13 @@ const advSchema = { type: 'object', properties: {
   matches: { type: 'boolean', description: 'PLACEHOLDER' }, is_big_chain: { type: 'boolean', description: 'a large chain, supermarket or multinational' },
 } };
 
-export function poolFile(segment: string, cc: CC = 'FI') { return RUNS + '/hunter/ads/' + segment + (cc === 'US' ? '-us' : '') + '.json'; }
+export function poolFile(segment: string, cc: CC = 'FI') { return RUNS + '/hunter/ads/' + segment + poolSfx(cc) + '.json'; }
 export function readPool(segment: string, cc: CC = 'FI'): any | null { const f = poolFile(segment, cc); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; }
 
 export async function buildAdPool(segment: string, o: { log?: (s: string) => void; cc?: CC } = {}) {
   const cc: CC = o.cc || 'FI';
   const log = o.log || ((s: string) => console.error('[ads] ' + s)); const t0 = Date.now(); const L = new Ledger();
-  const terms = (cc === 'US' ? AD_TERMS_US[segment] : AD_TERMS[segment]) || [segment.replace(/-/g, ' ')]; const long = new Date(Date.now() - 200 * 86400000).toISOString().slice(0, 10);
+  const terms = (cc !== 'FI' ? AD_TERMS_US[segment] : AD_TERMS[segment]) || [segment.replace(/-/g, ' ')]; const long = new Date(Date.now() - 200 * 86400000).toISOString().slice(0, 10);
   const reads = await pool([...terms.map(t => [t, undefined]), ...terms.slice(0, 4).map(t => [t, long])] as [string, string | undefined][], 6, ([t, b]) => readAdLib(L, t, cc, b).then(r => ({ term: t, before: b, ...r })));
   const ads = new Map<string, any>();
   const add = (a: any, search_url: string, term: string) => { if (!a.advertiser || JUNK.test(a.advertiser)) return; const ex = ads.get(a.id); if (!ex) ads.set(a.id, { ...a, search_url, term }); };
@@ -109,7 +109,7 @@ export async function buildAdPool(segment: string, o: { log?: (s: string) => voi
   const origins = advs.map(a => { try { return /instagram\.com|facebook\.com/.test(a.advertiser) ? 'https://' + a.advertiser : new URL(a.landing).origin + '/'; } catch { return ''; } });
   const cls: any[] = [];
   for (let i = 0; i < advs.length; i += 20) { const r = await fetchPages(L, origins.slice(i, i + 20).map(u => u || 'https://example.com'), { content: { schema, max_chars: 5000 } }).catch(() => null); for (let k = 0; k < 20 && i + k < advs.length; k++) cls[i + k] = r?.results?.[k]?.structured || null; }
-  const dir = ensure(RUNS + '/hunter/ads/' + segment + (cc === 'US' ? '-us' : ''));
+  const dir = ensure(RUNS + '/hunter/ads/' + segment + poolSfx(cc));
   // social-only advertisers (no own site) are dropped: the segment cannot be checked and the page name is often a person's name
   const keep = advs.map((a, i) => ({ a, c: cls[i] })).filter(({ a, c }) => c && c.matches && !c.is_marketplace_or_platform && !/instagram\.com|facebook\.com/.test(a.advertiser));
   await pool(keep, 6, async ({ a }) => { if (!a.image) return; const f = dir + '/' + a.id + '.jpg'; if (existsSync(f) && Bun.file(f).size > 6000) { a.image_file = f; return; } try { const r = await fetch(a.image, { signal: AbortSignal.timeout(20000) }); const b = await r.arrayBuffer(); if (r.ok && b.byteLength > 6000) { await Bun.write(f, b); a.image_file = f; } } catch {} });

@@ -3,6 +3,7 @@
 //   hsec exec --only ELEVENLABS_API_KEY -- bun demo/film2/tools/el.ts music PLAN.json   OUT.mp3
 //   hsec exec --only ELEVENLABS_API_KEY -- bun demo/film2/tools/el.ts sfx   SFX.json    OUTDIR [id ...]
 import fs from 'fs'
+import { elFetch } from '../../../audio/elgate.ts'   // the machine's 5 ElevenLabs slots (audio/elgate.sh)
 const key = process.env.ELEVENLABS_API_KEY
 if (!key) { console.error('run through: hsec exec --only ELEVENLABS_API_KEY -- bun ...'); process.exit(2) }
 const H = { 'xi-api-key': key, 'content-type': 'application/json' }
@@ -10,7 +11,7 @@ const [cmd, cfgPath, outArg, ...only] = process.argv.slice(2)
 const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'))
 let slots = 4; const gate = async () => { while (slots <= 0) await new Promise((r) => setTimeout(r, 120)); slots-- }
 const post = async (url: string, body: any) => { let r: Response | null = null
-  for (let n = 0; n < 7; n++) { r = await fetch(url, { method: 'POST', headers: H, body: JSON.stringify(body) }); if (r.status !== 429 && r.status < 500) break; await new Promise((res) => setTimeout(res, 1200 * (n + 1))) }
+  for (let n = 0; n < 7; n++) { r = await elFetch(url, { method: 'POST', headers: H, body: JSON.stringify(body) }); if (r.status !== 429 && r.status < 500) break; await new Promise((res) => setTimeout(res, 1200 * (n + 1))) }
   return r! }
 
 if (cmd === 'tts') {

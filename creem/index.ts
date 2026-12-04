@@ -97,8 +97,8 @@ export async function creem<T = any>(method: string, path: string, body?: unknow
 
 // ---------- catalog ----------
 export const PLANS: Record<Plan, { external_id: string; name: string; description: string; price: number; billing: "onetime" | "recurring"; videos: number }> = {
-  single:  { external_id: "gl-one-video",  name: "Greenlight one video", description: "The finished ad we made for your business: clean 1080x1920 file without watermark, full commercial rights, and a license key that proves it.", price: 9900, billing: "onetime", videos: 1 },
-  pack5:   { external_id: "gl-five-videos", name: "5 videos", description: "Five Greenlight video ads as credits. Spend one credit per ad, from the web or over the API (agents welcome). Credits never expire.", price: 34900, billing: "onetime", videos: 5 },
+  single:  { external_id: "gl-one-video",  name: "Tomorrows Studio: one video ad", description: "The finished ad we made for your business: clean 1080x1920 file without watermark, full commercial rights, and a license key that proves it.", price: 9900, billing: "onetime", videos: 1 },
+  pack5:   { external_id: "gl-five-videos", name: "5 videos", description: "Five Tomorrows Studio video ads as credits. Spend one credit per ad, from the web or over the API. Credits never expire.", price: 34900, billing: "onetime", videos: 5 },
   monthly: { external_id: "gl-monthly-4",   name: "4 ads a month", description: "Four new video ads every month, each tuned on what sold for you last month. Cancel any time.", price: 29900, billing: "recurring", videos: 4 },
 };
 export const CREDIT_BUCKET = "videos";
@@ -106,7 +106,7 @@ export const CREDIT_BUCKET = "videos";
 export function productBody(plan: Plan, successUrl?: string) {
   const p = PLANS[plan];
   const features: any[] = [];
-  features.push({ type: "licenseKey", external_id: plan + "-license", description: plan === "single" ? "License key for your ad (proof of full rights)" : "License key: proof of rights to your ads, and the API key for agents (Bearer token for /api/agent/orders)", license_key: { activation_limit: null, expiry: null } });
+  features.push({ type: "licenseKey", external_id: plan + "-license", description: plan === "single" ? "License key for your ad (proof of full rights)" : "License key: proof of rights to your ads, and your key for ordering over the API", license_key: { activation_limit: null, expiry: null } });
   if (plan === "pack5" || plan === "monthly") features.push({ type: "customerCredits", external_id: plan + "-credits", description: p.videos + " video credits", customer_credits: { amount: String(p.videos), unit_label: "videos", bucket_name: CREDIT_BUCKET, ...(plan === "monthly" ? { resets_each_period: true } : {}) } });
   return {
     external_id: p.external_id, name: p.name, description: p.description, price: p.price, currency: "EUR",
@@ -139,6 +139,7 @@ export interface CheckoutInput {
   kind?: string;                    // free label stored in metadata.kind (default = plan)
   successUrl?: string;              // default <web_url>/v/<slug>/unlocked
   email?: string;                   // prefill
+  name?: string;                    // prefill, only used with email
   discountCode?: string;            // e.g. from launchDiscount()
   requestId?: string;               // default gl_<slug>_<ts>
   metadata?: Record<string, string | number>;
@@ -155,7 +156,7 @@ export async function createCheckout(inp: CheckoutInput, cfg = creemConfig()): P
     product_id: productId, request_id: requestId, success_url: successUrl,
     metadata: { slug: inp.slug, kind: inp.kind ?? plan, plan, app: "greenlight", ...(inp.metadata ?? {}) },
   };
-  if (inp.email) body.customer = { email: inp.email };
+  if (inp.email) body.customer = { email: inp.email, ...(inp.name ? { name: inp.name } : {}) };
   if (inp.discountCode) body.discount_code = inp.discountCode;
   const r = await creem("POST", "/v1/checkouts", body, undefined, cfg);
   return { id: r.id, url: r.checkout_url, status: r.status, request_id: requestId, product_id: productId, raw: r };
@@ -292,14 +293,14 @@ export const customerLicenses = (customerId: string, cfg = creemConfig()) => cre
 export async function launchDiscount(slug: string, opts: { percent?: number; hours?: number; maxRedemptions?: number; plans?: Plan[] } = {}, cfg = creemConfig()) {
   const percent = opts.percent ?? 20, hours = opts.hours ?? 48;
   const products = (opts.plans ?? ["single"]).map((p) => cfg.products[p]).filter(Boolean);
-  const code = ("GL" + slug.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 8) + hash(slug).slice(0, 2).toUpperCase() + String(percent)).slice(0, 14); // CREEM: max 14 chars
+  const code = ("TS" + slug.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 8) + hash(slug).slice(0, 2).toUpperCase() + String(percent)).slice(0, 14); // CREEM: max 14 chars
   const expiry = new Date(Date.now() + hours * 3600e3).toISOString();
   // idempotent: an existing launch code for this business is returned as is (CREEM refuses edits of a Stripe-backed coupon)
   const existing = await creem("GET", "/v1/discounts", undefined, { discount_code: code }, cfg).catch(() => null);
   if (existing?.id) return { id: existing.id as string, code: existing.code as string, percent: existing.percentage ?? percent, expires_at: existing.expiry_date, reused: true, raw: existing };
   const d = await creem("POST", "/v1/discounts", {
     name: "Launch price " + slug + " (" + hours + " h)", code, type: "percentage", percentage: percent, duration: "once",
-    expiry_date: expiry, max_redemptions: opts.maxRedemptions ?? 1, applies_to_products: products, external_id: "gl-launch-" + slug.replace(/[^a-zA-Z0-9_.:-]/g, "-"),
+    expiry_date: expiry, max_redemptions: opts.maxRedemptions ?? 1, applies_to_products: products, external_id: "ts-launch-" + slug.replace(/[^a-zA-Z0-9_.:-]/g, "-"),
   }, undefined, cfg);
   return { id: d.id as string, code: d.code as string, percent, expires_at: d.expiry_date ?? expiry, raw: d };
 }
@@ -424,7 +425,7 @@ export const listTransactions = (cfg = creemConfig()) => creem("GET", "/v1/trans
 // ---------- usage reporting (live in the sandbox): a CREEM meter counting videos ordered per customer ----------
 export const USAGE_EVENT = "greenlight.video.ordered";
 export async function ensureMeter(cfg = creemConfig()) {
-  return creem("POST", "/v1/meters", { external_id: "gl-videos-ordered", name: "Greenlight videos ordered", event_name: USAGE_EVENT, aggregation: "count", unit_label: "ads" }, undefined, cfg);
+  return creem("POST", "/v1/meters", { external_id: "gl-videos-ordered", name: "Tomorrows Studio videos ordered", event_name: USAGE_EVENT, aggregation: "count", unit_label: "ads" }, undefined, cfg);
 }
 /** Report one video ordered for a customer (idempotent per orderId). Shows in CREEM usage events / meter consumed. */
 export async function reportUsage(customerId: string, orderId: string, properties: Record<string, string | number> = {}, cfg = creemConfig()) {
@@ -466,7 +467,7 @@ export async function checkoutResult(checkoutId: string, cfg = creemConfig()): P
   const plan = normalizePlan(r.metadata?.plan ?? r.metadata?.kind);
   const customerId = idOf(r.customer) ?? r.order?.customer;
   const lk = r.license_keys?.[0]?.key;
-  return { paid: r.status === "completed", status: r.status, checkoutId, slug: r.metadata?.slug, plan, orderId: idOf(r.order), customerId, licenseKey: lk, agentCredential: lk && customerId && plan !== "single" ? agentCredential(customerId, lk) : undefined, subscriptionId: idOf(r.subscription), test: r.mode !== "live" };
+  return { paid: r.status === "completed", status: r.status, checkoutId, slug: r.metadata?.slug, plan, orderId: idOf(r.order), customerId, licenseKey: lk, agentCredential: lk && customerId && plan !== "single" ? agentCredential(customerId, lk) : undefined, subscriptionId: idOf(r.subscription), test: r.mode !== "live" && r.mode !== "prod" };
 }
 /** For the success_url page: verify Creem's redirect signature, then confirm with the API. Unlock instantly, before the webhook lands. */
 export async function unlockFromRedirect(url: string | URL, cfg = creemConfig()): Promise<{ ok: false; error: string } | ({ ok: true } & CheckoutResult)> {

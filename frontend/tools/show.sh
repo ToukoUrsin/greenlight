@@ -15,6 +15,7 @@ if ! up http://localhost:5180/health; then
 fi
 up http://localhost:5180/health || { echo "sheet service did not start; see /tmp/gl-sheets-server.log"; exit 1; }
 
+"$ROOT/frontend/tools/sync_world.sh" >/dev/null || true
 (cd "$ROOT/frontend" && node node_modules/.bin/vite build >/tmp/gl-show-build.log 2>&1) || { echo "build failed; see /tmp/gl-show-build.log"; exit 1; }
 
 if ! up "http://localhost:$PORT/"; then
@@ -34,6 +35,7 @@ Ready. Walk it in this order:
   2  http://localhost:$PORT/login             the owner's door: the code is filled in for a demo owner; "Open my page"
   3  http://localhost:$PORT/v/$SLUG           the owner's page, four sections: Your ad (press R for unpaid, W for a test payment),
                                               Changes (change the last line, play Take 2), Files, About you (correct a line)
-  4  http://localhost:$PORT/studio            our own view (typed, never linked): the order from step 1 and the owner's changes are at the top
-  5  http://localhost:$PORT/studio/$SLUG      that business's file: the sheet with sources, every revision, the payment
+  4  http://localhost:$PORT/portal            our own pages (typed, never linked): Today, Pipeline, Businesses, Customers, Money.
+                                              Click any business for its file; the order from step 1 and the owner's changes are under "What needs us"
+  5  http://localhost:$PORT/studio/$SLUG      that business's full file: the sheet with sources, every revision, the payment
 TXT

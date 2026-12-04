@@ -176,7 +176,7 @@ try {
       if (JSON.stringify(s.fin) !== lastFin) { lastFin = JSON.stringify(s.fin); console.log('finale state at', s.t.toFixed(2), s.beat, lastFin) }
       if (s.beat === 'world' && !inWorld) inWorld = Date.now()
       if (s.beat === 'orbit') { inOrbit = Date.now(); break }
-      if (inWorld && Date.now() - inWorld > 9000) { await p.keyboard.press('ArrowRight'); await sleep(300); await snap('stepped to orbit'); inOrbit = Date.now(); break }
+      if (inWorld && Date.now() - inWorld > 9000) { await p.keyboard.press('PageDown'); await sleep(300); if ((await snap('PageDown in world')).beat === 'world') await p.keyboard.press('ArrowRight'); await sleep(300); await snap('stepped to orbit'); inOrbit = Date.now(); break }
       if (Date.now() - w0 > 22000) { console.log('NO CUT by the finale within 22 s of the sale: stepping with ArrowRight'); await p.keyboard.press('ArrowRight'); w0 = Date.now() }
     }
     while (Date.now() - inOrbit < Number(orbitS) * 1000) { await sleep(1000); await snap('orbit') }
@@ -210,6 +210,16 @@ try {
       // level in dB per second of the music tap
       R.level_db_per_s = []
       for (let n = Math.max(0, from); n + sr <= music.length; n += sr) { let e = 0; for (let i = 0; i < sr; i++) e += music[n + i] * music[n + i]; R.level_db_per_s.push(+(10 * Math.log10(e / sr + 1e-12)).toFixed(1)) }
+      // the time base of the tap against the plan: the first sample of the track that is not zero, in ms after T0
+      if (start?.T0 != null) { let n = Math.max(0, idx(start.T0) - 4800); while (n < music.length && Math.abs(music[n]) < 1e-5) n++; R.track_first_ms_after_T0 = +((n - idx(start.T0)) / sr * 1000).toFixed(2) }
+      // a hand over (the 3D film takes the music): where the track really went silent against the bar line it returned
+      const ho = [...log].reverse().find((l) => l.what === 'hand over')
+      if (ho) {
+        const n0 = idx(ho.at); let last = Math.min(music.length - 1, n0 + 4800); while (last > 0 && Math.abs(music[last]) < 1e-5) last--
+        const w = Math.round(sr * 0.002), rms: number[] = []
+        for (let k = -15; k < 3; k++) { let e = 0; for (let i = 0; i < w; i++) e += (music[n0 + k * w + i] ?? 0) ** 2; rms.push(+(10 * Math.log10(e / w + 1e-12)).toFixed(0)) }
+        R.hand = { note: 'the tap clock can sit a few quanta off the context clock (see track_first_ms_after_T0, measured the same way on the first sample of the track): the difference of the two is the real figure', last_sound_ms_after_at_against_the_start: R.track_first_ms_after_T0 != null ? +((last - n0) / sr * 1000 - R.track_first_ms_after_T0).toFixed(2) : null, asked_t: ho.t, at: ho.at, recorded_to: +((music.length + f0) / sr).toFixed(3), last_sound_ms_after_at: +((last - n0) / sr * 1000).toFixed(2), rms_db_2ms_windows_from_minus_30ms: rms, segs: tr.segs.slice(-4) }
+      }
       if (endL) {
         // the resolve: the tap from the bar line on against end.wav (correlation), and where the bar line fell in the track
         const meta = hm.meta, bar = meta.bar_s

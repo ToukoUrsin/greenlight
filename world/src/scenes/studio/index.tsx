@@ -68,7 +68,7 @@ function Studio({ beat, active }: SceneProps) {
     if (!active) { entered.current = false; prev.current = -1; setShown(-1); setFull(false); return }
     // same machine as the beat before (fine-tune to paper): no pipeline moment, the paper has three seconds
     // a page opened straight on a later beat (probes, a reload mid-show) gets the station at once
-    const hold = NOPIPE || AT[prev.current] === AT[idx] || (!entered.current && idx > 0) ? 0 : entered.current ? 700 : 1500
+    const hold = NOPIPE || AT[prev.current] === AT[idx] || (!entered.current && idx > 0) ? 0 : 0 /* judge review 17:30 EET: the deck stays docked, only the active slab lights */
     entered.current = true; prev.current = idx
     setShown(-1); setFull(hold > 0)
     const h = window.setTimeout(() => { setFull(false); setShown(idx) }, hold)
@@ -162,7 +162,7 @@ const scene: SceneModule = {
     forSlug(a, main)
     const f = d.finetune as any
     a.walk(d.blender); a.walk(d.paper); a.walk({ ...f, pairs: undefined }) // the old base-against-ours pairs are not on screen
-    a.walk((d.revision?.items ?? []).slice(0, 1)); a.walk({ ...(d.revision as any), items: undefined })
+    a.walk({ ...(d.revision as any), items: undefined })
     const ready = (src: string) => new Promise<boolean>((res) => {
       const v = video(src)
       if (v.readyState >= 4) return res(true)

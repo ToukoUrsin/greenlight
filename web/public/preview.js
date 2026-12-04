@@ -5,7 +5,10 @@ var q=new URLSearchParams(location.search);
 var sess;try{sess=localStorage.gl_s||(localStorage.gl_s=Math.random().toString(36).slice(2)+Date.now().toString(36))}catch(e){sess=Math.random().toString(36).slice(2)}
 var isTest=q.get('r')!=='1';var tq='t='+encodeURIComponent(G.t||'');
 function ev(type,value){var b=JSON.stringify({slug:G.slug,t:G.t,type:type,value:value,session:sess,at:new Date().toISOString(),test:isTest});
-  if(navigator.sendBeacon)navigator.sendBeacon('/api/events',b);else fetch('/api/events',{method:'POST',body:b,keepalive:true});}
+  if(navigator.sendBeacon)navigator.sendBeacon('/api/events',b);else fetch('/api/events',{method:'POST',body:b,keepalive:true});
+  // the same event to PostHog (ph.js), under the names the owner site uses (frontend/src/analytics.ts)
+  try{if(window.posthog)posthog.capture(PH[type]||type,{slug:G.slug,value:value==null?null:value,pct:type==='progress'?value:undefined,private_link:!isTest,gl_session:sess})}catch(e){}}
+var PH={open:'buyer_page_opened',play:'film_play',progress:'film_progress',complete:'film_complete',checkout_start:'buy_clicked',download:'film_downloaded'};
 var body=document.body,frame=$('#frame'),wm=$('#wm'),clean=$('#clean'),prog=$('#prog');
 var isVid=wm&&wm.tagName==='VIDEO';
 var fmt='v',unlock=null;
@@ -27,6 +30,7 @@ function setFmt(f){if(!G.w||f===fmt)return;fmt=f;var src=G[f];
   if(isVid){wm.poster=src.poster||'';wm.src=src.src;var p=wm.play();if(p&&p.catch)p.catch(function(){})}
   if(unlock&&body.classList.contains('paid')){var s=f==='w'?unlock.stream_wide:unlock.stream;if(s){clean.src=s;var p2=clean.play();if(p2&&p2.catch)p2.catch(function(){})}}}
 document.querySelectorAll('.fmt button').forEach(function(b){b.addEventListener('click',function(){setFmt(b.dataset.f)})});
+if(isVid&&G.w&&G.w.src)window.addEventListener('load',function(){setTimeout(function(){window.__glWarm=[G.w.src,G.w.poster].map(function(u){return u?fetch(u).then(function(r){return r.blob()}).catch(function(){}):null})},1200)});
 document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;
   if(a.dataset.plan){ev('checkout_start',a.dataset.price?Number(a.dataset.price):99);a.href=a.href.split('#')[0]+(a.href.indexOf('?')<0?'?':'&')+'s='+sess;}
   if(a.classList.contains('dl')&&a.getAttribute('href'))ev('download');});

@@ -24,17 +24,20 @@ local_wait() {
 }
 if [ "$1" = ffmpeg ] && [ "$GL_OFFBOX" != 0 ] && [ "$GL_LOOK_REMOTE" != 1 ] && farm_open; then
   REPO="$(readlink -f "$(dirname "$(readlink -f "$0")")/../..")"
-  ok=1; seek=0; one=0; nin=0; nout=0; prev=""; last="${@: -1}"
+  ok=1; seek=0; one=0; many=0; aud=0; nin=0; nout=0; prev=""; last="${@: -1}"
   for a in "${@:2}"; do
     case "$a" in *fontfile=*|*movie=*|*subtitles=*|*ass=*|*textfile=*|*lut3d=*|*%0*d*|pipe:0|concat|concat:*|*_script) ok=0;; esac
     if [ "$prev" = "-i" ]; then nin=$((nin+1)); [ -f "$a" ] || ok=0; fi
     [ "$prev" = "-ss" ] && seek=1
+    case "$a" in *tile=*|*thumbnail*|*select=*) many=1;; esac; { [ "$prev" = "-t" ] || [ "$prev" = "-to" ]; } && many=1   # a contact sheet or a pick out of a span decodes the whole span, although one image comes out
     { [ "$prev" = "-frames:v" ] || [ "$prev" = "-vframes" ]; } && [ "$a" = 1 ] && one=1
+    [ "$prev" = "-f" ] && case "$a" in f32le|f64le|s16le|s24le|s32le) aud=1;; esac
     if [ "$prev" != "-i" ]; then case "$a" in -*) ;; *.mp4|*.mov|*.mkv|*.webm|*.wav|*.mp3|*.m4a|*.aac|*.flac|*.jpg|*.jpeg|*.png|*.webp|*.gif|*.json|*.txt|*.srt) nout=$((nout+1));; esac; fi
     prev="$a"
   done
   [ "$nin" -ge 1 ] || ok=0
-  [ "$seek" = 1 ] && [ "$one" = 1 ] && ok=0                       # one frame after a seek: cheaper here than the trip
+  [ "$seek" = 1 ] && [ "$one" = 1 ] && [ "$many" = 0 ] && ok=0                       # one frame after a seek: cheaper here than the trip
+  case "$last" in -|pipe:1) [ "$aud" = 1 ] && ok=0;; esac                                # raw audio to a pipe (the dsp and mix readers, hundreds a minute): a fraction of a second here, the trip costs more
   case "$last" in -|pipe:1) [ "$nout" = 0 ] || ok=0;; -*) ok=0;; *) [ "$nout" = 1 ] || ok=0;; esac
   if [ "$ok" = 1 ] && [ -f "$REPO/factory/farm.ts" ]; then
     tmp="$(mktemp -d /tmp/gl-ffgate.XXXXXX)"; t0=$(date +%s)
@@ -45,7 +48,7 @@ if [ "$1" = ffmpeg ] && [ "$GL_OFFBOX" != 0 ] && [ "$GL_LOOK_REMOTE" != 1 ] && f
       { echo "$(date -u +%H:%M:%S) ffgate route=farm s=$(( $(date +%s) - t0 )) $(grep -o '"machine":"[^"]*"' "$tmp/err") last=$last" >> /bulk3/runs/arctichack/offbox/gate.log; } 2>/dev/null
       rm -rf "$tmp"; exit 0
     fi
-    { echo "$(date -u +%H:%M:%S) ffgate route=farm-failed code=$code $(tail -c 200 "$tmp/err" | tr '\n' ' ') last=$last" >> /bulk3/runs/arctichack/offbox/gate.log; } 2>/dev/null
+    { echo "$(date -u +%H:%M:%S) ffgate route=farm-failed code=$code $({ grep -m1 -iE 'error|refused|timed out|denied|no machine' "$tmp/err" || tail -c 200 "$tmp/err"; } | cut -c1-260 | tr '\n' ' ') last=$last" >> /bulk3/runs/arctichack/offbox/gate.log; } 2>/dev/null
     { [ "$code" = 124 ] || [ "$code" = 254 ]; } && touch "$BRK"
     rm -rf "$tmp"
   fi

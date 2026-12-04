@@ -1,0 +1,27 @@
+# Agent ALPHA: the luxury real-estate listing film (brand rules, craft, market, law, offer)
+
+*Started 2026-12-04 14:49 EET (UTC+2). Research agent ALPHA for Tomorrows Studio. Builds on [studio/HIGH_PRODUCTION.md](../../../studio/HIGH_PRODUCTION.md) (Snellman Sotheby's house style measured, the material ladder, the listing-film factory) and [studio/LUXURY.md](../../../studio/LUXURY.md). Slice: luxury real-estate film only (hotels and the stills-to-motion technique are other agents' slices). Every factual claim carries its URL; my judgement is marked **[judgement]**. Load-bearing claims carry `T<n> A<n>` (T = uncertainty, 0 cold to 50+ fog; A = value if right).*
+
+*Context: on 4.12 Soile Goodall (Snellman Sotheby's International Realty; Hiiralankaari 24, Westend, EUR 4.2M) wrote "For international distribution we need a 15s and 60s video for every listing" and "our videos never have text, speech or people; the international brand rules are strict". Matias von Schantz (Bo LKV; Liisankatu 27, Kruununhaka, EUR 1.95M) also answered.*
+
+**Opportunity question first:** what does a repeatable listing-film service for high-end Nordic brokers buy, and what must be true for it to be right? It buys a per-listing line item that today either costs a videographer day or is simply skipped (Sotheby's makes the 60 s and only rarely the 15 s). For it to be right: (1) the brand rules must allow a film made from photographs, (2) the films must be indistinguishable in quality from their filmed ones at web resolution, (3) the law must allow moved photographs without disclosure burdens that kill the look, (4) the price must sit under what they pay now while the margin holds, and (5) delivery must be faster. The sections below check each.
+
+---
+
+## Working log (findings appended as they land)
+
+### F1 (14:58). Sotheby's International Realty has a written spec for exactly the two films Soile asked for, and it is stricter than our sketch
+
+The brand's style guide ("SIR Style Guide | The Voice of the Brand", Sotheby's International Realty Affiliates LLC, 2020 edition, republished by affiliates; copies at https://issuu.com/cascadehassonsir.com/docs/sir_style_guide/s/16151231 , https://issuu.com/cascadehassonsir.com/docs/sir_style_guide/s/16151228 and as PDF at https://peaktraining.org/SIR_Style_Guide.pdf) has two property-video products, and Soile's "15s and 60s for every listing" maps onto them one to one. As indexed by search (the issuu text is JS-rendered; I am pulling the PDF to quote it exactly, see F1b):
+
+- **The Property Video (full length).** 1 to 3 minutes ("longer videos tend to get passed over on the web"); professionally produced; **no on-screen logos, graphics or text** because identification appears on the listing page; smooth, stabilised movement only; still images only where footage is not possible and **at most 20 % of the running time**; a 16:9 thumbnail required; highest resolution expected.
+- **The 15 Second Property Clip.** A "Preview" of the full property video, "meant to be displayed on a large-format screen, including the Apple TV eGallery and sothebysrealty.com home page", and re-used on social and advertising channels. **"Videos that exceed 15 seconds will be automatically rejected."** Three or fewer shots preferred, **six at most**. **No still images.** No actors or on-camera talent ("emphasize the property, location, or lifestyle"). No shaky footage; moves on a stabiliser. Any major file format, web-friendly MP4 preferred, **under 300 MB**.
+- Agent videos are a separate product with brand templates ("Person Identifier & End Title Card", After Effects template); that is where branded cards live, not in listing films.
+
+So "international distribution" in Soile's mail most likely means: the 60 s film goes to the listing on sothebysrealty.com (and from there to the syndication partners, F3) and the global YouTube; the 15 s clip is the preview that the brand surfaces on its homepage, the Apple TV eGallery and its social/advertising. *T20 A80* (the guide is 2020 and quoted via affiliates; the Finnish affiliate's own films match it: no voice, no people, no captions).
+
+**Surprises to carry:**
+1. **"No still images" in the 15 s clip, and at most 20 % stills in the long film.** A Ken Burns slideshow of listing photographs is out by rule, not only by taste. A photograph that genuinely moves as footage (depth parallax, or a video-model take that holds the room true) is what passes. This turns our material ladder from a craft preference into a compliance gate: the bottom rung ("slow push on a still") is exactly what the brand forbids. *T25 A85.* [judgement on interpretation: a reviewer judges what reads as a still; a 3 to 6 % push may read as a still, a parallax move with occlusion does not.]
+2. **Six shots at most in 15 s**, three preferred. Our sketch in HIGH_PRODUCTION 8.2 has eight shots at 1.5 to 2 s, and the Loviisa short has about eight. The global rule wants 2.5 to 5 s holds. That is better for us: fewer, longer, truer shots are cheaper to make and to check, and it is the luxury grammar anyway. *T25 A60.*
+3. **Their wordmark bookends are an affiliate habit, not the global listing-video rule**, which says no on-screen logos at all. For the 15 s preview that the global brand serves on sothebysrealty.com, the safest master is clean (no wordmark), with a bookended version for the affiliate's own YouTube. Offer both; it costs one extra render. *T30 A55.*
+

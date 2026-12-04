@@ -1,9 +1,15 @@
 // Build one business dossier: RUNS/biz/<slug>/dossier.json + assets/. Every claim is an Evidence with a source URL.
-import { Ledger, search, fetchPages, tmVersions, tmFetch } from './keenable.ts';
+import { Ledger, search, fetchPages, tmVersions, tmFetch, kstat } from './keenable.ts';
 import { captureSite, collectPageImages, phoneShots, type SiteCapture } from './site.ts';
 import { claude, parseJson, imageBlock, OPUS, HAIKU } from './llm.ts';
-import { RUNS, now, slugOf, host, ensure, pool, sh, initialName, norm, daysSince, ccOf, usArea, inArea, areaOk, streetOk, nominatim, type CC } from './util.ts';
-import { existsSync, readdirSync, renameSync, rmSync, writeFileSync, readFileSync, copyFileSync } from 'fs';
+import { RUNS, now, slugOf, host, ensure, pool, sh, initialName, norm, daysSince, ccOf, usArea, inArea, areaOk, streetOk, nominatim, areaOf, auArea, inferCC, geocodeAU, poolSfx, plainPage, CUR, LOCALE, type CC } from './util.ts';
+import { existsSync, readdirSync, renameSync, rmSync, writeFileSync, readFileSync, copyFileSync, cpSync } from 'fs';
+// Site capture made off the box (hunter/precapture.ts on Fly): GL_CAPTURE_DIR/<slug>/{capture.json, assets/*}. No Chrome runs on the box then.
+const PRE = new Map<string, any[]>();
+function preCapture(url: string, assets: string): SiteCapture | null {
+  const d = process.env.GL_CAPTURE_DIR ? process.env.GL_CAPTURE_DIR + '/' + slugOf(url) : ''; if (!d || !existsSync(d + '/capture.json')) return null;
+  try { const c = JSON.parse(readFileSync(d + '/capture.json', 'utf8')); if (!c.site || c.site.error || !c.site.shots?.desktop) return null; if (existsSync(d + '/assets')) cpSync(d + '/assets', assets, { recursive: true }); PRE.set(assets, c.more || []); return c.site; } catch { return null; }
+}
 import { createHash } from 'crypto';
 
 type Via = 'keenable-search' | 'keenable-fetch' | 'keenable-time-machine' | 'keenable-select' | 'keenable-monitor';
@@ -28,7 +34,11 @@ export async function buildDossier(url: string, o: Opts = {}) {
   const used = new Set<string>();
   const ev = (claim: string, source_url: string, source: string, via: Via, quote?: string) => { const k = source_url + '|' + (quote || claim.slice(0, 40)); let id = oldKey.get(k); if (!id || used.has(id)) id = 'e' + (++eid); used.add(id); evidence.push({ id, claim, ...(quote ? { quote } : {}), source_url, source, fetched_at: now(), via }); return id; };
   const fast = !!o.fast;
-  const cc: CC = o.country ? ccOf(o.country) : old ? ccOf(old) : usArea(o.city) ? 'US' : 'FI'; // a US dossier remembers its country
+  const cc: CC = o.country ? ccOf(o.country) : old ? ccOf(old) : inferCC(o.city); // a US / AU dossier remembers its country
+  // lean (4.12 night, Keenable nearly empty): pages are read with plain fetch + the Claude gateway; Keenable only for one Ad Library read and one review search; no Time Machine, no geocoding
+  const lean = !!(o as any).lean;
+  const ext = lean || (cc !== 'FI' && cc !== 'US') || (cc === 'US' && !!usArea(o.city)?.cur); // the markets added 4.12 (everything but FI and the first two US areas): right currency, owner name and public e-mails recorded
+  const cur = ext ? CUR[cc] : 'EUR';
   const kind = o.kind || 'smb'; const dom = host(url);
   // director 12:57 EET: once a storyboard exists the dossier is frozen (append-only ids, no re-crawl) unless --force
   if (existsSync(dir + '/storyboard.json') && existsSync(dir + '/dossier.json') && !(o as any).force) { log('frozen: ' + slug + ' has a storyboard; returning the existing dossier (pass --force to re-crawl)'); return JSON.parse(readFileSync(dir + '/dossier.json', 'utf8')); }
@@ -48,14 +58,22 @@ export async function buildDossier(url: string, o: Opts = {}) {
     tone_words: { type: 'array', items: { type: 'string' }, description: '3 adjectives for how the brand speaks' },
     language: { type: 'string', description: 'ISO code of the site main language' },
     ...(cc === 'US' ? { state: { type: 'string', description: 'US state of the street address (e.g. NY, MA)' } } : {}),
+    ...(cc === 'AU' ? { state: { type: 'string', description: 'Australian state or territory of the street address (e.g. NSW, VIC)' } } : {}),
+    ...(cc !== 'FI' && cc !== 'US' && cc !== 'AU' ? { state: { type: 'string', description: 'state, province, region or county of the street address' } } : {}),
+    ...(ext ? { owner_or_founder_name: { type: 'string', description: 'full name of the owner, founder or maker of this business exactly as written on the page; empty if no person is named' }, owner_role: { type: 'string', description: 'their role as written (founder, owner, ceramicist, head baker...)' }, contact_emails: { type: 'array', items: { type: 'string' }, description: 'every e-mail address written on the page, verbatim' } } : {}),
     products: { type: 'array', items: { type: 'object', properties: { name: { type: 'string' }, price: { type: 'string' }, url: { type: 'string' } } } },
     news_or_launch: { type: 'string', description: 'any new product, opening, collection or launch announced on this page, with its date if shown' },
   } };
   const [site, prof] = await Promise.all([
-    captureSite(url, assets),
-    fetchPages(L, [url], { content: { schema: profileSchema, max_chars: 4000, links: 150 } }).catch(e => ({ error: String(e) })),
+    preCapture(url, assets) || (process.env.GL_CAPTURE_ONLY_PRE ? Promise.reject(new Error('no pre-capture for ' + url + ' (GL_CAPTURE_ONLY_PRE: no Chrome on the box)')) : cc !== 'FI' && cc !== 'US' ? captureSite(url, assets, { locale: LOCALE[cc] }) : captureSite(url, assets)),
+    lean ? llmProfile(url, profileSchema).catch(e => ({ error: String(e) })) : fetchPages(L, [url], { content: { schema: profileSchema, max_chars: 4000, links: 150 } }).catch(e => ({ error: String(e) })),
   ]);
-  const p0 = (prof as any).results?.[0] || {}; const P: any = p0.structured || {};
+  let prof1: any = prof; const incomplete: string[] = [];
+  if (!lean && !(prof1 as any).results?.[0]?.structured) { // Keenable gave no profile (out of credits, timeout): read the page ourselves instead of writing an empty dossier
+    log('keenable profile failed (' + String((prof1 as any).error || 'no structured answer').slice(0, 120) + '); reading the site with plain fetch + Claude gateway'); incomplete.push('profile read without Keenable');
+    prof1 = await llmProfile(url, profileSchema).catch(e => ({ error: String(e) })); }
+  const p0 = (prof1 as any).results?.[0] || {}; const P: any = p0.structured || {};
+  if (!P.name && !P.one_liner_en) incomplete.push('no profile (' + String((prof1 as any).error || 'page unreadable').slice(0, 80) + ')');
   const homeEv = ev('Homepage: ' + (P.one_liner_en || site.title), url, dom, 'keenable-fetch', P.headline_original);
   // about / contact pages for more facts
   const allLinks = [...(site.links || []).map(l => l.href), ...((p0.links || []).map((l: any) => l.url))].filter(h => host(h) === dom);
@@ -64,8 +82,8 @@ export async function buildDossier(url: string, o: Opts = {}) {
   const contact = pick(/(contact|yhteys|ota-yhteytta|kontakt)/i);
   const extra = [about, contact].filter(Boolean) as string[];
   let P2: any = {};
-  if (extra.length && !fast) {
-    const r = await fetchPages(L, extra, { content: { schema: profileSchema, max_chars: 4000 } }).catch(() => null);
+  if (extra.length && !fast && !lean && !incomplete.length) {
+    const r = await fetchPages(L, extra, { content: { schema: profileSchema, max_chars: ext ? 8000 : 4000 } }).catch(() => null);
     for (const x of r?.results || []) for (const [k, v] of Object.entries(x.structured || {})) if (v && (P2[k] == null || P2[k] === '' || (Array.isArray(P2[k]) && !P2[k].length))) P2[k] = v;
     if (about) ev('About page', about, dom, 'keenable-fetch', (r?.results?.[0]?.structured?.one_liner_en) || undefined);
   }
@@ -82,19 +100,22 @@ export async function buildDossier(url: string, o: Opts = {}) {
   }
   const F = (k: string) => { const a = P[k], b = P2[k]; const ok = (v: any) => v != null && v !== '' && v !== 'null' && !(Array.isArray(v) && !v.length); return ok(a) ? a : ok(b) ? b : undefined; };
   const name = o.name || F('name') || site.title.split(/[|\-–]/)[0].trim();
-  const area = cc === 'US' ? usArea(o.city || F('city')) : undefined; const locality = F('city');
-  const city = cc === 'US' ? (area?.city || o.city || F('city')) : (o.city || F('city')); const segment = o.segment || (kind === 'tech' ? 'tech-launch' : 'unknown');
+  const area = areaOf(cc, o.city || F('city')); const locality = F('city');
+  const city = cc !== 'FI' ? (area?.city || o.city || F('city')) : (o.city || F('city')); const segment = o.segment || (kind === 'tech' ? 'tech-launch' : 'unknown');
   log('name=' + name + ' city=' + city);
 
   // ---------- 2. fan out: reviews, ads, history, products, trigger, geo -- and, in parallel, 3. images + 4. brand ----------
   (site as any).fast = fast;
-  const prodP = readProducts(url, site, F('products') || []);
+  const prodP = readProducts(url, site, F('products') || [], cur);
+  const ownerP = ext ? siteContacts([site.final_url || url, about, contact].filter(Boolean) as string[], dom).catch(() => ({ emails: [] as any[] })) : Promise.resolve({ emails: [] as any[] });
   const fanP = Promise.all([
-    findReviews(L, ev, name, city, dom, kind, log, fast, undefined, undefined, cc),
-    readAds(L, ev, name, segment, kind, log, dom, fast, cc),
-    readHistory(L, ev, url, log, name, fast),
+    lean ? findReviews(L, ev, name, city, dom, kind, log, fast, [[name + ' ' + (city || '') + ' reviews', {}]], undefined, cc, true) : findReviews(L, ev, name, city, dom, kind, log, fast, undefined, undefined, cc),
+    lean ? readAds(L, ev, name, segment, kind, log, dom, true, cc, true) : readAds(L, ev, name, segment, kind, log, dom, fast, cc),
+    lean ? Promise.resolve([] as any[]) : readHistory(L, ev, url, log, name, fast),
     prodP,
-    findTrigger(L, ev, name, dom, F('news_or_launch'), url, kind === 'smb' ? city : undefined),
+    findTrigger(L, ev, name, dom, F('news_or_launch'), url, kind === 'smb' ? city : undefined, lean),
+    lean ? Promise.resolve(null) :
+    cc === 'AU' ? (kind === 'smb' && F('street_address') && /\d/.test(F('street_address')) ? geocodeAU([F('street_address'), /\b(NSW|VIC)\b|\d{4}\s*$/i.test(F('street_address')) ? '' : [locality, [F('state') || area?.st, F('postal_code')].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join(', '), area, { suburb: locality, pc: F('postal_code') }) : Promise.resolve(null)) :
     cc === 'US' ? (kind === 'smb' && F('street_address') && /\d/.test(F('street_address')) ? geocodeUS([F('street_address'), locality || city, F('state') || area?.st, F('postal_code')].filter(Boolean).join(', '), area) : Promise.resolve(null)) :
     kind === 'smb' && (F('street_address') || city) ? geocode([F('street_address'), F('postal_code'), city, F('country') || 'Finland'].filter(Boolean).join(', ')) : Promise.resolve(null),
   ]);
@@ -102,7 +123,7 @@ export async function buildDossier(url: string, o: Opts = {}) {
     let images: any[] = []; let logo: string | undefined;
     if (!o.skipImages) {
       const imgPages = [...new Set(allLinks.filter(h => /\/(shop|kauppa|verkkokauppa|tuotteet|products?|collections?|galleria|gallery|menu|tarjonta|valikoima|portfolio|works|teokset|store)(\/|$)/i.test(new URL(h).pathname) && !/\/(cart|account|login|checkout)/.test(h)).map(h => h.split('#')[0]))].slice(0, 4);
-      if (kind === 'smb' && imgPages.length && !fast) { const more = await collectPageImages(imgPages).catch(() => []); site.images.push(...more.map(m => ({ src: m.src, w: m.w, h: m.h, alt: m.alt, area: m.area, header: false }))); log('crawled ' + imgPages.length + ' pages for photos, +' + more.length); }
+      if (kind === 'smb' && imgPages.length && !fast) { const more = PRE.get(assets) || await collectPageImages(imgPages).catch(() => []); site.images.push(...more.map(m => ({ src: m.src, w: m.w, h: m.h, alt: m.alt, area: m.area, header: false }))); log('crawled ' + imgPages.length + ' pages for photos, +' + more.length); }
       const r = await collectImages(site, await prodP, assets, name, log, fast);
       images = r.images; logo = r.logo;
     }
@@ -132,18 +153,30 @@ export async function buildDossier(url: string, o: Opts = {}) {
 
   const products = prodRes.products.slice(0, 12).map((p: any) => ({ name: p.name, price: p.price, url: p.url, image: images.find(i => i.product === p.name)?.file }));
   const d: any = {
-    slug, name, url: site.final_url || url, kind, segment, city, country: cc === 'US' ? 'US' : F('country') || (kind === 'smb' ? 'Finland' : undefined),
-    lat: geo?.lat, lon: geo?.lon, language: cc === 'US' ? 'en' : F('language') || site.lang || 'en',
+    slug, name, url: site.final_url || url, kind, segment, city, country: cc !== 'FI' ? cc : F('country') || (kind === 'smb' ? 'Finland' : undefined),
+    lat: geo?.lat, lon: geo?.lon, language: cc !== 'FI' ? 'en' : F('language') || site.lang || 'en',
     one_liner: F('one_liner_en') || site.description,
     brand, products, images: images.map(({ product, hash, ...i }) => i), reviews, competitor_ads: adsRes.competitor_ads, own_ads: own, history: histRes,
     signals: { rating, review_count: reviewsRes.review_count, no_video_ads: !own.has_video_ads, trigger: trig?.trigger, score, why },
     contact: F('business_email') && /@/.test(F('business_email')) ? { email: F('business_email'), source_url: contact || url } : undefined,
     evidence,
-    keenable: { calls: L.calls, cost_usd: L.cost, features: [...L.features], seconds: Math.round((Date.now() - t0) / 100) / 10 },
+    keenable: { calls: L.calls, cost_usd: L.cost, features: [...L.features], seconds: Math.round((Date.now() - t0) / 100) / 10, ...(L.entries.some(e => !e.ok) ? { failed: L.entries.filter(e => !e.ok).length, ...(kstat.dry ? { out_of_credits: true } : {}), ...(kstat.fallback ? { fallback_key: true } : {}) } : {}) },
     created_at: now(),
     // additive (see status/CONTRACT-CHANGES.md)
-    facts: { headline: F('headline_original'), tagline: F('tagline_original'), tagline_en: F('tagline_en'), founded: F('founded_year'), address: (cc === 'US' ? [F('street_address'), locality || city, [F('state') || area?.st, F('postal_code')].filter(Boolean).join(' ')] : [F('street_address'), F('postal_code'), city]).filter(Boolean).join(', ') || undefined, ...(cc === 'US' ? { locality, geo_precision: (geo as any)?.precision, address_source: geo ? url : undefined } : {}), staff_hint: F('staff_hint'), geocoder: geo?.source, home_evidence: homeEv },
+    facts: { headline: F('headline_original'), tagline: F('tagline_original'), tagline_en: F('tagline_en'), founded: F('founded_year'), address: (cc !== 'FI' ? [F('street_address'), locality || city, [F('state') || area?.st, F('postal_code')].filter(Boolean).join(' ')] : [F('street_address'), F('postal_code'), city]).filter(Boolean).join(', ') || undefined, ...(cc !== 'FI' ? { locality, geo_precision: (geo as any)?.precision, address_source: geo ? url : undefined } : {}), ...(ext ? { currency: cur, site_language: F('language') || site.lang } : {}), staff_hint: F('staff_hint'), geocoder: geo?.source, home_evidence: homeEv },
   };
+  if (lean) d.facts.build = 'lean';
+  if (!own.read_ok) incomplete.push('Meta Ad Library not read');
+  if (kind === 'smb' && !images.filter((i: any) => ['product', 'place', 'people'].includes(i.kind)).length) incomplete.push('no photos');
+  if ((site as any).error) incomplete.push('site capture: ' + String((site as any).error).slice(0, 80));
+  if (L.entries.some(e => !e.ok)) incomplete.push('Keenable calls failed: ' + L.entries.filter(e => !e.ok).length + (kstat.dry ? ' (out of credits)' : ''));
+  if (incomplete.length) { d.incomplete = incomplete; log('INCOMPLETE: ' + incomplete.join('; ')); }
+  if (ext) { // owner / founder as named on the site, and every e-mail address the site itself publishes (read from its HTML, so verbatim)
+    const oc = await ownerP; const on = String(F('owner_or_founder_name') || '').trim();
+    if (on && !/^(none|null|n\/a|unknown|not (named|specified|mentioned|provided))$/i.test(on)) d.owner = { name: on, role: F('owner_role') || undefined, source_url: (P.owner_or_founder_name ? url : about || contact || url), evidence_id: ev('Owner or founder named on the site: ' + on, (P.owner_or_founder_name ? url : about || contact || url), dom, 'keenable-fetch') };
+    if (oc.emails.length) { d.contact = { ...(d.contact || {}), email: oc.emails[0].email, source_url: oc.emails[0].source_url, emails: oc.emails, verified_on_site: true }; ev('Public e-mail on the site: ' + oc.emails[0].email, oc.emails[0].source_url, dom, 'keenable-fetch'); }
+    else if (d.contact) d.contact.verified_on_site = false;
+  }
   if (old) { // never silently lose a verified quote or an evidence id a storyboard may cite
     const have = new Set(d.reviews.map((r: any) => norm(r.quote)));
     for (const r of old.reviews || []) if (!have.has(norm(r.quote)) && d.reviews.length < 20) { d.reviews.push(r); have.add(norm(r.quote)); }
@@ -153,8 +186,8 @@ export async function buildDossier(url: string, o: Opts = {}) {
   writeFileSync(dir + '/keenable_log.json', JSON.stringify({ calls: L.calls, cost_usd: L.cost, entries: L.entries }, null, 2));
   if (!o.noRefresh) { // checks + segment ad pool + street geocode + font mapping (hunter/lib/refresh.ts)
     const { refreshDossier } = await import('./refresh.ts'); const { readPool, buildAdPool } = await import('./ads.ts');
-    if (kind === 'smb' && segment !== 'unknown' && !readPool(segment, cc) && !fast && cc !== 'US') await buildAdPool(segment, { log }).catch(e => log('ad pool failed ' + e));
-    await refreshDossier(slug, { log, geo: true, ads: true, fromDossier: true, fast, country: cc } as any).catch(e => log('refresh failed ' + e));
+    if (kind === 'smb' && segment !== 'unknown' && !readPool(segment, cc) && !fast && cc === 'FI') await buildAdPool(segment, { log }).catch(e => log('ad pool failed ' + e));
+    await refreshDossier(slug, { log, geo: !lean, ads: true, fromDossier: true, fast, country: cc } as any).catch(e => log('refresh failed ' + e));
     const { classifyShow } = await import('./show.ts'); const { addFonts } = await import('./fonts.ts');
     await Promise.all([classifyShow(slug).catch(e => log('show failed ' + e)), fast ? null : addFonts(slug).catch(e => log('fonts failed ' + e))]);
     const r = JSON.parse(readFileSync(dir + '/dossier.json', 'utf8')); r.keenable.seconds = Math.round((Date.now() - t0) / 100) / 10; writeFileSync(dir + '/dossier.json', JSON.stringify(r, null, 2)); Object.assign(d, r);
@@ -164,8 +197,9 @@ export async function buildDossier(url: string, o: Opts = {}) {
 }
 
 // ---------- reviews ----------
-export async function findReviews(L: Ledger, ev: any, name: string, city: string | undefined, dom: string, kind: string, log: any, fast = false, deepQs?: [string, any][], skipUrls?: Set<string>, cc: CC = 'FI') {
-  const qs = cc === 'US' && kind !== 'tech' ? [[name + ' ' + (city || '') + ' reviews', {}], [name + ' ' + (city || ''), { site: 'yelp.com' }], [name + ' ' + (city || ''), { site: 'tripadvisor.com' }], [name + ' ' + (city || ''), { site: 'reddit.com' }], [name + ' ' + (city || '') + ' blog', {}], [name + ' ' + (city || ''), { site: 'theinfatuation.com' }], [name + ' ' + (city || '') + ' google reviews', {}]]
+export async function findReviews(L: Ledger, ev: any, name: string, city: string | undefined, dom: string, kind: string, log: any, fast = false, deepQs?: [string, any][], skipUrls?: Set<string>, cc: CC = 'FI', plain = false) {
+  const qs = cc === 'AU' && kind !== 'tech' ? [[name + ' ' + (city || '') + ' reviews', {}], [name + ' ' + (city || ''), { site: 'tripadvisor.com.au' }], [name + ' ' + (city || ''), { site: 'tripadvisor.com' }], [name + ' ' + (city || ''), { site: 'reddit.com' }], [name + ' ' + (city || '') + ' blog', {}], [name + ' ' + (city || ''), { site: 'broadsheet.com.au' }], [name + ' ' + (city || '') + ' google reviews', {}]]
+    : cc === 'US' && kind !== 'tech' ? [[name + ' ' + (city || '') + ' reviews', {}], [name + ' ' + (city || ''), { site: 'yelp.com' }], [name + ' ' + (city || ''), { site: 'tripadvisor.com' }], [name + ' ' + (city || ''), { site: 'reddit.com' }], [name + ' ' + (city || '') + ' blog', {}], [name + ' ' + (city || ''), { site: 'theinfatuation.com' }], [name + ' ' + (city || '') + ' google reviews', {}]]
     : kind === 'tech'
     ? [[name + ' ' + dom + ' review', {}], [name + ' ' + dom, { site: 'reddit.com' }], [name + ' ' + dom, { site: 'news.ycombinator.com' }], [name + ' ' + dom, { site: 'x.com' }], [name + ' ' + dom + ' users say', {}], [name, { site: 'producthunt.com' }]]
     : [[name + ' ' + (city || '') + ' reviews', {}], [name + ' ' + (city || '') + ' arvostelu kokemuksia', {}], [name + ' ' + (city || ''), { site: 'tripadvisor.com' }], [name + ' ' + (city || ''), { site: 'reddit.com' }], [name + ' ' + (city || '') + ' blog', {}], [name, { site: 'postcard.inc' }], [name + ' ' + (city || '') + ' google reviews', {}]];
@@ -180,10 +214,11 @@ export async function findReviews(L: Ledger, ev: any, name: string, city: string
   }
   const rank = (u: string) => /tripadvisor|trustpilot|postcard\.inc|google\.|yelp|reddit|news\.ycombinator|producthunt|x\.com|twitter|foursquare|g2\.com|capterra/.test(u) ? 0 : 1;
   cands.sort((a, b) => rank(a.url) - rank(b.url));
-  const top = cands.slice(0, fast ? 6 : 10).map(c => c.url);
+  const top = cands.slice(0, plain ? 3 : fast ? 6 : 10).map(c => c.url);
   log('review sources: ' + top.length);
   if (!top.length) return { reviews: [], rating: undefined, review_count: undefined };
-  const raw = await fetchPages(L, top, { content: { max_chars: 40000 } }).catch(() => null);
+  // plain: the pages are read with plain fetch; a page that blocks it is judged on the search snippet alone (the verbatim check still holds: page text + snippet)
+  const raw = plain ? { results: await Promise.all(top.map(async (u, i) => { const p = await plainPage(u, 8000); return { content: p.text.length > 400 ? p.text.slice(0, 40000) : (cands[i].title || '') + '\n' + (cands[i].snippet || ''), title: p.title || cands[i].title }; })) } as any : await fetchPages(L, top, { content: { max_chars: 40000 } }).catch(() => null);
   const reviews: any[] = []; let rating: number | undefined, review_count: number | undefined;
   await pool(top, 5, async (u, i) => {
     const content = raw?.results?.[i]?.content || ''; const title = raw?.results?.[i]?.title || '';
@@ -235,27 +270,27 @@ async function readAdLib(L: Ledger, q: string, country = 'FI', startedBefore?: s
   const r = await fetchPages(L, [u], { content: { max_chars: 120000 }, retrieval: { max_age_hours: 0 } }).catch(() => null);
   const c = r?.results?.[0]?.content; return { url: u, data: c ? parseAdLib(c) : null };
 }
-export async function readAds(L: Ledger, ev: any, name: string, segment: string, kind: string, log: any, dom = '', fast = false, cc: CC = 'FI') {
+export async function readAds(L: Ledger, ev: any, name: string, segment: string, kind: string, log: any, dom = '', fast = false, cc: CC = 'FI', lean = false) {
   const country = kind === 'tech' ? 'ALL' : cc;
   const TECH: Record<string, string[]> = { creem: ['Paddle', 'Lemon Squeezy'], keenable: ['Exa', 'Tavily'], boat: ['E2B', 'Daytona'], verda: ['Lambda', 'RunPod'] };
   const tc = TECH[norm(name).split(' ')[0]] || ['developer platform', 'API'];
-  const term = kind === 'tech' ? tc[0] : cc === 'US' ? (SEG_FI[segment]?.[1] || segment.replace(/-/g, ' ')) : (SEG_FI[segment]?.[0] || segment);
+  const term = kind === 'tech' ? tc[0] : cc !== 'FI' ? (SEG_FI[segment]?.[1] || segment.replace(/-/g, ' ')) : (SEG_FI[segment]?.[0] || segment);
   const longAgo = new Date(Date.now() - 150 * 86400000).toISOString().slice(0, 10);
-  const skipComp = fast || (kind === 'smb' && (() => { try { return JSON.parse(readFileSync(RUNS + '/hunter/ads/' + segment + (cc === 'US' ? '-us' : '') + '.json', 'utf8')).ads.length > 0; } catch { return false; } })()); // the segment pool (ads.ts) replaces per-dossier competitor reads
+  const skipComp = fast || (kind === 'smb' && (() => { try { return JSON.parse(readFileSync(RUNS + '/hunter/ads/' + segment + poolSfx(cc) + '.json', 'utf8')).ads.length > 0; } catch { return false; } })()); // the segment pool (ads.ts) replaces per-dossier competitor reads
   const none = Promise.resolve({ url: '', data: null as any });
-  const [mine, compLong, comp] = await Promise.all([readAdLib(L, name, country, undefined, cc === 'US' && kind === 'smb'), skipComp ? none : readAdLib(L, term, country, kind === 'tech' ? undefined : longAgo), skipComp ? none : readAdLib(L, cc === 'US' && kind === 'smb' ? term + ' ' + (segment === 'coffee-roastery' ? 'shop' : 'nyc') : kind === 'smb' && SEG_FI[segment]?.[1] ? SEG_FI[segment][1] : tc[1] || term, country)]);
+  const [mine, compLong, comp] = await Promise.all([readAdLib(L, name, country, undefined, cc !== 'FI' && kind === 'smb'), skipComp ? none : readAdLib(L, term, country, kind === 'tech' ? undefined : longAgo), skipComp ? none : readAdLib(L, cc === 'AU' && kind === 'smb' ? term + ' australia' : cc === 'US' && kind === 'smb' ? term + ' ' + (segment === 'coffee-roastery' ? 'shop' : 'nyc') : kind === 'smb' && SEG_FI[segment]?.[1] ? SEG_FI[segment][1] : tc[1] || term, country)]);
   const nn = norm(name).replace(/ /g, ''); const dn = dom.split('.')[0];
-  const isMine = (a: any) => cc === 'US' && kind === 'smb'
+  const isMine = (a: any) => cc !== 'FI' && kind === 'smb'
     ? (a.advertiser && !/\/|^(facebook|instagram)\.com$|^fb\.me$|linktr\.ee/.test(a.advertiser) ? (a.advertiser === dom || a.advertiser.endsWith('.' + dom) || dom.endsWith('.' + a.advertiser)) : (!!a.page && norm(a.page).replace(/ /g, '') === nn) || (() => { const h = (String(a.advertiser || '').match(/^(?:instagram|facebook)\.com\/([^/?#]+)/) || [])[1]; return !!h && (norm(h).replace(/ /g, '') === norm(dn).replace(/ /g, '') || norm(h).replace(/ /g, '') === nn); })()) // US: the landing domain is the site's, or a social-only ad from a page with exactly this name (no namesakes)
     : (dom && a.advertiser.includes(dn)) || norm(a.advertiser).replace(/ /g, '').includes(nn);
   let myAds = (mine.data?.ads || []).filter(isMine);
-  if (cc === 'US' && kind === 'smb' && dn && dn.length >= 4 && norm(dn) !== norm(name)) { // also the domain stem ("swmsweets"): ads whose name differs from the page's still land on the site
+  if (cc !== 'FI' && kind === 'smb' && dn && dn.length >= 4 && norm(dn) !== norm(name) && !lean) { // also the domain stem ("swmsweets"): ads whose name differs from the page's still land on the site
     const m2 = await readAdLib(L, dn, country); for (const a of (m2.data?.ads || []).filter(isMine)) if (!myAds.some((x: any) => x.id === a.id)) myAds.push(a);
     if (!mine.data && m2.data) Object.assign(mine, { data: m2.data }); (mine as any).domain_url = m2.url;
     if (!myAds.length) { const m3 = await readAdLib(L, name.replace(/[’‘]/g, "'"), country); for (const a of (m3.data?.ads || []).filter(isMine)) if (!myAds.some((x: any) => x.id === a.id)) myAds.push(a); (mine as any).name_url = m3.url; } } // exact phrase misses pages named differently ("Mia's Brooklyn Bakery"): the landing-domain check keeps namesakes out
   const vids = myAds.filter((a: any) => a.format === 'video');
   const ownId = ev(mine.data ? 'Meta Ad Library (' + country + ', searched "' + name + '"): ' + myAds.length + ' active ads point to ' + name + ', ' + vids.length + ' video; ' + (mine.data.total || 0) + ' keyword matches in total' : 'Meta Ad Library read failed', mine.url, 'facebook.com/ads/library', 'keenable-fetch');
-  const own = { running: myAds.length, has_video_ads: vids.length > 0, source_url: mine.url, ...((mine as any).domain_url ? { domain_source_url: (mine as any).domain_url } : {}), ...(cc === 'US' && kind === 'smb' ? { domain_read: true } : {}), ...((mine as any).name_url ? { name_source_url: (mine as any).name_url } : {}), evidence_id: ownId, read_ok: !!mine.data, ads: myAds.slice(0, 5).map((a: any) => ({ ...a, library_id: a.id, source_url: 'https://www.facebook.com/ads/library/?id=' + a.id })) };
+  const own = { running: myAds.length, has_video_ads: vids.length > 0, source_url: mine.url, ...((mine as any).domain_url ? { domain_source_url: (mine as any).domain_url } : {}), ...(cc !== 'FI' && kind === 'smb' ? { domain_read: true } : {}), ...((mine as any).name_url ? { name_source_url: (mine as any).name_url } : {}), evidence_id: ownId, read_ok: !!mine.data, ads: myAds.slice(0, 5).map((a: any) => ({ ...a, library_id: a.id, source_url: 'https://www.facebook.com/ads/library/?id=' + a.id })) };
   const competitor_ads: any[] = [];
   for (const src of [compLong, comp]) for (const a of src?.data?.ads || []) {
     if (!a.advertiser || isMine(a) || competitor_ads.some(c => c.advertiser === a.advertiser)) continue;
@@ -263,7 +298,7 @@ export async function readAds(L: Ledger, ev: any, name: string, segment: string,
     if (kind === 'tech' && (/instagram\.com|facebook\.com/.test(a.advertiser) || !tc.some(t => a.advertiser.replace(/[^a-z0-9]/gi, '').toLowerCase().startsWith(norm(t).replace(/ /g, ''))))) continue;
     competitor_ads.push({ advertiser: a.advertiser, started: a.started, days_running: daysSince(a.started), text: a.text, format: a.format, source_url: 'https://www.facebook.com/ads/library/?id=' + a.id, landing: a.landing, search_url: src!.url, evidence_id: '' });
   }
-  const local = (a: any) => cc === 'US' ? 0 : /\.fi(\/|$)|instagram\.com/.test(a.advertiser) ? 1 : 0;
+  const local = (a: any) => cc !== 'FI' ? 0 : /\.fi(\/|$)|instagram\.com/.test(a.advertiser) ? 1 : 0;
   competitor_ads.sort((a, b) => local(b) - local(a) || (b.days_running || 0) - (a.days_running || 0));
   const top = competitor_ads.slice(0, 8);
   for (const c of top) c.evidence_id = ev('Active Meta ad by ' + c.advertiser + ', running ' + (c.days_running ?? '?') + ' days since ' + (c.started || '?') + ' (' + c.format + ')', c.source_url, 'facebook.com/ads/library', 'keenable-fetch', c.text);
@@ -296,7 +331,7 @@ async function readHistory(L: Ledger, ev: any, url: string, log: any, nameHint?:
 }
 
 // ---------- products (Shopify JSON when present, else schema extraction) ----------
-async function readProducts(url: string, site: SiteCapture, schemaProducts: any[]) {
+async function readProducts(url: string, site: SiteCapture, schemaProducts: any[], cur = 'EUR') {
   const origin = new URL(site.final_url || url).origin; const products: any[] = []; const photos: { src: string; product?: string }[] = [];
   const UA = { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36' };
   try {
@@ -305,7 +340,7 @@ async function readProducts(url: string, site: SiteCapture, schemaProducts: any[
     if (r.ok && (r.headers.get('content-type') || '').includes('json')) {
       const j: any = await r.json();
       for (const p of j.products || []) {
-        const price = p.variants?.[0]?.price; products.push({ name: p.title, price: price ? price + ' EUR' : undefined, url: origin + '/products/' + p.handle, shopify: true, type: p.product_type });
+        const price = p.variants?.[0]?.price; products.push({ name: p.title, price: price ? price + ' ' + cur : undefined, url: origin + '/products/' + p.handle, shopify: true, type: p.product_type });
         for (const im of (p.images || []).slice(0, 2)) photos.push({ src: im.src, product: p.title });
       }
     }
@@ -314,9 +349,39 @@ async function readProducts(url: string, site: SiteCapture, schemaProducts: any[
   return { products, photos };
 }
 
+// ---------- profile without Keenable: home + about + contact read with plain fetch, one Claude gateway call with the same schema ----------
+export async function llmProfile(url: string, schema: any) {
+  let home = await plainPage(url, 15000);
+  for (const w of [6000, 15000, 30000]) { if (home.html || ![429, 503, 0].includes(home.status)) break; await Bun.sleep(w + Math.random() * 3000); home = await plainPage(url, 15000); } // Shopify answers 429 when the discover probe, the capture and this read land within seconds
+  if (!home.html) throw new Error('plain fetch failed (http ' + home.status + ')');
+  const pickL = (re: RegExp) => home.links.find(h => { try { return re.test(new URL(h).pathname); } catch { return false; } });
+  const about = pickL(/(about|our-story|story|who-we|meet|founder|maker)/i), contact = pickL(/(contact|get-in-touch|find-us|visit)/i);
+  const extra = await Promise.all([about, contact].filter(Boolean).map(u => plainPage(u as string, 10000)));
+  const pages = [{ p: home, n: 5000 }, ...extra.map((p, i) => ({ p, n: i === 0 && about ? 7000 : 3000 }))].filter(x => x.p.text);
+  const txt = await claude('Pages of one business website, read just now.\n\n' + pages.map(({ p, n }) => '### PAGE ' + p.final + '\nTitle: ' + p.title + '\nMeta description: ' + p.desc + (p.jsonld ? '\nJSON-LD: ' + p.jsonld.slice(0, 1500) : '') + '\nText:\n' + p.text.slice(0, n)).join('\n\n') + '\n\n---\nFill this profile from the pages only. Leave a field out when the pages do not say; never guess; quote names, headlines and e-mail addresses exactly as written. Fields (JSON schema properties):\n' + JSON.stringify(schema.properties) + '\n\nReturn ONE JSON object, JSON only.', { model: HAIKU, max_tokens: 3000 });
+  const s = parseJson<any>(txt); if (!s || Array.isArray(s)) throw new Error('profile answer unreadable');
+  return { results: [{ structured: s, links: home.links.slice(0, 150).map(u => ({ url: u })), title: home.title }], via: 'plain-fetch+Claude gateway' };
+}
+
+// ---------- public e-mail addresses in the site's own HTML (plain fetch, no model: mailto links, written addresses, Cloudflare-protected ones) ----------
+export async function siteContacts(urls: string[], dom: string) {
+  const UA = { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36' }; const emails: { email: string; source_url: string; own_domain: boolean }[] = [];
+  const cf = (h: string) => { try { const k = parseInt(h.slice(0, 2), 16); let s = ''; for (let i = 2; i < h.length; i += 2) s += String.fromCharCode(parseInt(h.slice(i, i + 2), 16) ^ k); return s; } catch { return ''; } };
+  const origin = new URL(urls[0]).origin; const list = [...new Set([...urls, origin + '/pages/contact', origin + '/contact', origin + '/pages/about', origin + '/about'])].slice(0, 7);
+  await pool(list, 4, async u => {
+    const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(15000), redirect: 'follow' }).catch(() => null); if (!r || !r.ok || !/html/.test(r.headers.get('content-type') || '')) return;
+    const html = (await r.text()).slice(0, 1500000); const txt = html.replace(/&#64;|&commat;|%40/gi, '@').replace(/&#46;|&period;/gi, '.');
+    const found = [...txt.matchAll(/[a-z0-9][a-z0-9._%+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,10}/gi)].map(m => m[0]); for (const m of html.matchAll(/data-cfemail="([0-9a-f]+)"|email-protection#([0-9a-f]+)/gi)) found.push(cf(m[1] || m[2]));
+    for (let e of found) { e = e.toLowerCase().replace(/^(u003e|u003c|22|20|3a)+(?=[a-z])/, '').replace(/\.$/, ''); if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e) || /\.(png|jpe?g|webp|gif|svg|css|js|avif|woff2?)$/.test(e) || /(sentry|wixpress|example|domain|email|yourname|shopify|squarespace|godaddy|sentry-next|mysite|company|test)\.(com|io|net|org)$|^(you|your|name|email|user|example|test|xxx)@|@\dx\./.test(e) || e.length > 60) continue;
+      if (!emails.some(x => x.email === e)) emails.push({ email: e, source_url: u, own_domain: e.endsWith('@' + dom) || dom.endsWith(e.split('@')[1]) }); }
+  });
+  const rank = (x: any) => (x.own_domain ? 0 : /@(gmail|outlook|hotmail|yahoo|icloud|bigpond|live|me|proton|protonmail)\./.test(x.email) ? 1 : 2) * 10 + (/^(hello|hi|info|contact|shop|studio|orders?|sales|enquir|hey|team|admin|mail|office)/.test(x.email) ? 0 : 1);
+  return { emails: emails.sort((a, b) => rank(a) - rank(b)).slice(0, 6) };
+}
+
 // ---------- trigger (recent launch / news) ----------
-async function findTrigger(L: Ledger, ev: any, name: string, dom: string, onSite: string | undefined, url: string, city?: string) {
-  const r = await search(L, name + ' new launch opening collection', { max_results: 8, published_after: new Date(Date.now() - 120 * 86400000).toISOString().slice(0, 10) }).catch(() => null);
+async function findTrigger(L: Ledger, ev: any, name: string, dom: string, onSite: string | undefined, url: string, city?: string, noSearch = false) {
+  const r = noSearch ? null : await search(L, name + ' new launch opening collection', { max_results: 8, published_after: new Date(Date.now() - 120 * 86400000).toISOString().slice(0, 10) }).catch(() => null);
   const full = norm(name), first = full.split(' ')[0], dn = norm(dom.split('.')[0]);
   const named = (t: string) => t.includes(full) || (dn.length >= 5 && t.replace(/ /g, '').includes(dn)) || (first.length >= 5 && new RegExp('\\b' + first + '\\b').test(t));
   const hit = (r?.results || []).find((x: any) => { const t = norm(x.title + ' ' + (x.snippet || '')); if (!city) return host(x.url) === dom || host(x.url).endsWith('.' + dom) || (x.title + ' ' + (x.snippet || '')).toLowerCase().includes(dom.toLowerCase()); return named(t) && (host(x.url) === dom || (t.includes(norm(city)) && !/\b(\w+) based\b/.test(t.replace(norm(city) + ' based', '')))); });
@@ -463,7 +528,7 @@ async function measureBrand(site: SiteCapture, assets: string, logo: string | un
 
 async function svgToPng(svg: string, png: string) {
   const { chromium } = await import('playwright-core');
-  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
+  const b = await chromium.launch({ executablePath: process.env.GL_CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
   try {
     const p = await b.newPage({ deviceScaleFactor: 4 });
     await p.setContent('<html><body style="margin:0;background:transparent"><img id="i" src="data:image/svg+xml;base64,' + readFileSync(svg).toString('base64') + '" style="height:150px;display:block"></body></html>');

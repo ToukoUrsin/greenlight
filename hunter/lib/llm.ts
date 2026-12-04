@@ -1,12 +1,13 @@
 // Claude through the Claude gateway (ANTHROPIC_BASE_URL + ANTHROPIC_API_KEY set by claude-gateway). cli.ts re-execs itself under hsec when missing.
 // SPEC 14:16 EET: every call is Fable 5.2 at high effort; the old names stay so callers need no change
-export const FABLE = 'claude-fable-5-2', HAIKU = FABLE, OPUS = FABLE;
+export const FABLE = process.env.GL_HUNTER_MODEL || 'claude-opus-5-5', HAIKU = FABLE, OPUS = FABLE;   // 4 Dec 01:28 UTC: research on Opus 5.5, Fable seats are kept for storyboard final and critique
 export let llmCalls = 0;
-export async function claude(content: any[] | string, opts: { model?: string; max_tokens?: number; system?: string } = {}): Promise<string> {
+export async function claude(content: any[] | string, opts: { model?: string; max_tokens?: number; system?: string; tools?: any[] } = {}): Promise<string> {
   const base = process.env.ANTHROPIC_BASE_URL, key = process.env.ANTHROPIC_API_KEY;
   if (!base || !key) throw new Error('no Claude gateway env (run via hsec exec --only CLAUDE_GATEWAY_KEY -- claude-gateway)');
   const body: any = { model: opts.model || FABLE, max_tokens: Math.max(opts.max_tokens || 4000, 32000), output_config: { effort: 'high' }, messages: [{ role: 'user', content: typeof content === 'string' ? [{ type: 'text', text: content }] : content }] };
   if (opts.system) body.system = opts.system;
+  if (opts.tools) body.tools = opts.tools; // e.g. the server-side web search tool
   let last = '';
   for (let a = 0; a < 3; a++) {
     try {

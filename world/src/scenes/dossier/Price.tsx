@@ -60,16 +60,16 @@ function Body({ on, d, slug }: { on: boolean; d: PriceData; slug: string }) {
       return (last = Math.round(Math.max(T_RUN, last + MIN_GAP, real)))
     })
     const stages: PipeStage[] = pipe.stages.map((s) => ({ id: s.id, label: s.label.replace(' ', '\n'), ...(s.count != null ? { count: s.count } : {}), ...(s.unit ? { unit: s.unit } : {}) }))
-    const flows: PipeFlow[] = stages.slice(1).map((s, i) => ({ from: stages[i].id, to: s.id, rate: pipe.rate }))
+    // what rides the rail is the ad that is being bought: a frame of their film, no words over the slabs
+    const flows: PipeFlow[] = stages.slice(1).map((s, i) => ({ from: stages[i].id, to: s.id, rate: pipe.rate, ...(film?.poster ? { thumbs: ['film:' + film.poster] } : {}) }))
     return { stages, flows, times: [...times, last + T_BACK], paid: stages.findIndex((s) => s.id === 'paid') }
-  }, [creem])
+  }, [creem, film])
   const step = useSteps(on, plan ? plan.times : NONE)
   const active = plan && step > 0 && step <= plan.stages.length ? plan.stages[step - 1].id : null
   const paid = !!plan && plan.paid >= 0 && step > plan.paid   // from the moment the payment lands: the only green on the beat
   const up = useSteps(on, CARD_IN) > 0               // the plane settles from twice the tilt: the class goes on one step after mounting
   const offer = !!(ph && !ph.paid && ph.code)        // the launch price is on this owner's page right now
   const list = d.price.list_eur, now = offer ? d.price.launch_eur : list
-  const address = d.site.replace(/^https?:\/\//, '') + '/v/' + slug
   return (
     <>
       <h1 className="dz-headline pr-head pr-in" style={delay(T_HEAD)}>EUR {list}. One button.</h1>
@@ -77,7 +77,8 @@ function Body({ on, d, slug }: { on: boolean; d: PriceData; slug: string }) {
       <div className="pr-stage l-deck">
         <div className={up && on ? 'pr-plane l-plane is-right is-in' : 'pr-plane l-plane is-right'}>
           <div className="pr-card l-z1">
-            <div className="pr-url">{address}</div>
+            {/* the page carries the studio's name; its address (a host with another name in it) is not shown: director 17:30 EET */}
+            <div className="pr-url">Tomorrows Studio</div>
             <div className="pr-film l-z2">
               {film && (film.video || film.poster)
                 ? film.video
@@ -92,15 +93,10 @@ function Body({ on, d, slug }: { on: boolean; d: PriceData; slug: string }) {
         </div>
       </div>
 
+      {/* one hero price; the launch price is one line under it */}
       <div className="pr-side">
-        {offer && <div className="pr-was pr-in" style={delay(T_SIDE)}><s>EUR {list}</s></div>}
-        <div className="pr-now pr-in" style={delay(T_SIDE + 70)}>
-          <span className="pr-cur">EUR</span>
-          <Count on={on} from={offer ? list : 0} to={now} dp={now % 1 ? 2 : 0} at={T_NUM} />
-        </div>
-        <div className="pr-launch dz-sub pr-in" style={delay(T_SIDE + 140)}>
-          {offer ? <>first {d.price.hours} hours</> : <>EUR {d.price.launch_eur.toFixed(2)} in the first {d.price.hours} hours</>}
-        </div>
+        <div className="pr-now pr-in" style={delay(T_SIDE)}><span className="pr-cur">EUR</span><div className="pr-n">{list}</div></div>
+        <div className="pr-launch pr-in" style={delay(T_SIDE + 70)}>EUR {d.price.launch_eur.toFixed(2)} in the first {d.price.hours} hours</div>
       </div>
 
       {creem && plan && (
@@ -113,16 +109,4 @@ function Body({ on, d, slug }: { on: boolean; d: PriceData; slug: string }) {
       )}
     </>
   )
-}
-
-/** the price, counted once from the list price to what the button charges, written straight to the DOM; the hidden copy holds the width */
-function Count({ on, from, to, dp, at }: { on: boolean; from: number; to: number; dp: number; at: number }) {
-  const el = useRef<HTMLElement>(null), done = useRef(false)
-  useFrame(on, (t) => {
-    if (done.current || !el.current) return
-    const k = Math.min(1, Math.max(0, (t - at) / COUNT_MS))
-    el.current.textContent = (from + (to - from) * (1 - Math.pow(1 - k, 3))).toFixed(dp)
-    if (k >= 1) done.current = true
-  })
-  return <div className="pr-n"><i>{to.toFixed(dp)}</i><b ref={el}>{from.toFixed(dp)}</b></div>
 }

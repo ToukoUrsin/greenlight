@@ -12,9 +12,14 @@ const read = (p: string) => { try { return readFileSync(p, 'utf8').trim(); } cat
 const URL0 = (arg('url') || process.env.GL_WEB_URL || read(RUNS + '/env/web_url') || 'http://localhost:8841').replace(/\/$/, '');
 const KEY = process.env.GL_KEY || read(RUNS + '/env/web_key');
 const only = arg('slug'); const force = !!arg('force'); const watch = !!arg('watch');
-const stateFile = RUNS + '/web/sync-' + URL0.replace(/[^a-z0-9]+/gi, '_') + '.json';
-mkdirSync(RUNS + '/web/thumbs', { recursive: true });
-let state: Record<string, string> = {}; try { state = JSON.parse(readFileSync(stateFile, 'utf8')); } catch {}
+const mainStateFile = RUNS + '/web/sync-' + URL0.replace(/[^a-z0-9]+/gi, '_') + '.json';
+// GL_SYNC_SLUG_STATE=1 with --slug (pipeline/night-publish.ts, 4 Dec 06:00 UTC): this run keeps its state in a file of its own, so several slugs can be sent at once
+// (one shared file meant one sync at a time, about 7 s a film: the limit of the night's publishing). It starts from the shared file's lines for this slug, sends
+// only the slug's bundle (no learn or films part), and the caller merges its file back into the shared one.
+const slugState = !!only && only !== '1' && process.env.GL_SYNC_SLUG_STATE === '1';
+const stateFile = slugState ? RUNS + '/web/sync-state.d/' + URL0.replace(/[^a-z0-9]+/gi, '_') + '/' + only + '.json' : mainStateFile;
+mkdirSync(RUNS + '/web/thumbs', { recursive: true }); if (slugState) mkdirSync(RUNS + '/web/sync-state.d/' + URL0.replace(/[^a-z0-9]+/gi, '_'), { recursive: true });
+let state: Record<string, string> = {}; try { state = JSON.parse(readFileSync(stateFile, 'utf8')); } catch { if (slugState) try { const all = JSON.parse(readFileSync(mainStateFile, 'utf8')); for (const k of Object.keys(all)) if (k.startsWith(only + '/')) state[k] = all[k]; } catch {} }
 const sig = (p: string) => { const s = statSync(p); return s.mtimeMs + ':' + s.size; };
 const fresh = (p: string) => Date.now() - statSync(p).mtimeMs < 2500;
 
@@ -23,6 +28,7 @@ function listBundle(dir: string) {
   const add = (rel: string, abs = join(dir, rel)) => { if (existsSync(abs) && statSync(abs).isFile()) out.push({ rel, abs }); };
   // poster.jpg and preview.mp4 are made here from the clean film with the web lane's own watermark (studioPreviews), so nothing clean and unbought leaves the box
   for (const f of ['dossier.json', 'storyboard.json', 'status.json', 'final.mp4', 'MAKING.md', 'critique.json', 'studio.bundle.json', 'audio/music.json', 'audio/grid.json', 'audio/mix.json']) add(f);
+  if (process.env.GL_INGEST_FULL !== '1') return out;   // coordinator 4 Dec 01:46 UTC: only what the page serves goes up (no raw shots, no blockouts): the volume filled at 295 films
   for (const sub of ['shots']) if (existsSync(join(dir, sub))) for (const f of readdirSync(join(dir, sub))) if (/\.mp4$/.test(f) && !/tmp|part/.test(f)) add(sub + '/' + f);
   if (existsSync(join(dir, 'blockout'))) for (const id of readdirSync(join(dir, 'blockout'))) { const d = join(dir, 'blockout', id); if (!statSync(d).isDirectory()) { if (/\.mp4$/.test(id)) add('blockout/' + id); continue; } for (const f of ['blockout.mp4', 'depth.mp4', 'scene.json']) add('blockout/' + id + '/' + f); }
   return out;
@@ -122,6 +128,7 @@ async function pass() {
       writeFileSync(stateFile, JSON.stringify(state));   // after every slug: a restart mid-pass sends nothing twice
     } catch (e: any) { console.error('sync', slug, e.message); }
   }
+  if (slugState) return sent;
   // learning: arms + round summaries + media
   try {
     const L = RUNS + '/learn'; const body: any = {};

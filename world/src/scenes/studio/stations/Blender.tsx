@@ -7,13 +7,13 @@ import { clamp, count, useClock } from '../common'
 const HOLD = Number(new URLSearchParams(location.search).get('st_t') ?? NaN) // screenshots: same freeze as useClock
 const inOut = (x: number) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
 // the blockout stands alone until the station has landed and entered, then one wipe, then the line keeps moving by itself
-const ALL_GREY = 0.94, ALL_FINAL = 0.12, T_WIPE = 1.2, T_DONE = 2.4, T_SWEEP = 3.0
+const ALL_GREY = 0.94, ALL_FINAL = 0.4, T_WIPE = 1.2, T_DONE = 2.4, T_SWEEP = 3.0
 /** where the divider stands t seconds after the key: the blockout alone, one deliberate wipe to the finished shot, then a slow sweep */
 function dividerAt(t: number) {
   if (t < T_WIPE) return ALL_GREY
   if (t < T_DONE) return ALL_GREY + (ALL_FINAL - ALL_GREY) * inOut((t - T_WIPE) / (T_DONE - T_WIPE))
   if (t < T_SWEEP) return ALL_FINAL
-  return 0.46 - (0.46 - ALL_FINAL) * Math.cos((t - T_SWEEP) * 0.8) // sweeps 0.12 .. 0.80: the finished shot keeps the larger share
+  return 0.5 - (0.5 - ALL_FINAL) * Math.cos((t - T_SWEEP) * 0.8) // sweeps 0.40 .. 0.60: the grey Blender side stays in view with its label
 }
 const enter = (i: number, more?: CSSProperties) => ({ '--i': i, ...more }) as CSSProperties
 
@@ -44,8 +44,8 @@ function Wipe({ src, w: fullW, h, on, width, height, delay, posterL, posterR }: 
       }
       if (line.current) line.current.style.transform = 'translateX(' + (x * width) + 'px)'
       // one chip at a time: the side that holds more of the picture names itself
-      if (tagL.current) tagL.current.style.opacity = String(clamp((x - 0.52) / 0.1))
-      if (tagR.current) tagR.current.style.opacity = String(clamp((0.48 - x) / 0.1))
+      if (tagL.current) tagL.current.style.opacity = String(clamp((x - 0.12) / 0.1))
+      if (tagR.current) tagR.current.style.opacity = String(clamp((0.88 - x) / 0.1))
       if (on) raf = requestAnimationFrame(draw)
     }
     draw()
@@ -78,7 +78,7 @@ const COLS = 9, BOX_H = 848, NAME_H = 45, // the tilted plane comes towards the 
 export function Blender({ d, on }: { d: B | null; on: boolean }) {
   const t = useClock(on)
   const want = useShow((st) => st.show?.biz?.[st.city]) as string | undefined
-  const all = (d?.pairs ?? []) as Pair[]
+  const all = ((d?.pairs ?? []) as Pair[]).filter((p) => p.slug !== 'stadinpanimo') // judge review 17:30 EET: the lettering on that glass is garbled
   const totals = (d as (B & { totals?: { blockouts: number; businesses: number } }) | null)?.totals
   if (!all.length) return <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}><div className="st-sub">The blockouts are not built yet.</div></div>
   // when the business of this city has its own pair it leads; the rest keep their rank
@@ -96,7 +96,7 @@ export function Blender({ d, on }: { d: B | null; on: boolean }) {
         {totals && totals.blockouts > 0 && (
           <div className="st-enter" style={enter(6, { marginTop: 'auto' })}>
             <div className="st-num">{count(totals.blockouts, t, 0.9, 1.3)}</div>
-            <div className="st-label" style={{ marginTop: 12, fontSize: 22 }}>blockouts today</div>
+            <div className="st-label" style={{ marginTop: 12, fontSize: 24 }}>blockouts today</div>
           </div>
         )}
       </div>

@@ -2,9 +2,12 @@
 import { Hono } from 'hono';
 import { Database } from 'bun:sqlite';
 import { createHmac, timingSafeEqual, randomBytes } from 'node:crypto';
+import { lookup as dnsLookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { renameSync, mkdirSync, existsSync, readFileSync, rmSync, statSync, readdirSync } from 'node:fs';
 import { dirname, join, extname } from 'node:path';
 import { previewPage, consolePage, notFoundPage, agentDoc, frontPage, agentsPage } from './src/pages.ts';
+import { PARTNER_PRESETS, PARTNER_ALIASES } from './src/partner_presets.ts';
 
 const ROOT = import.meta.dir;
 const DATA = process.env.DATA_DIR || join(ROOT, 'data');
@@ -24,7 +27,13 @@ db.exec(
   'CREATE INDEX IF NOT EXISTS ev_slug ON events(slug, type);' +
   'CREATE TABLE IF NOT EXISTS feed (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, kind TEXT, slug TEXT, data TEXT);' +
   'CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);' +
-  'CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, url TEXT, agent TEXT, status TEXT, slug TEXT, payment TEXT, note TEXT, created_at TEXT, updated_at TEXT);'
+  'CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, url TEXT, agent TEXT, status TEXT, slug TEXT, payment TEXT, note TEXT, created_at TEXT, updated_at TEXT);' +
+  'CREATE TABLE IF NOT EXISTS partner_orders (id TEXT PRIMARY KEY, partner TEXT, kind TEXT, slug TEXT, store_url TEXT, buyer_email TEXT, plan TEXT, amount_eur REAL, test INTEGER DEFAULT 0, status TEXT, order_id TEXT, license_key TEXT, created_at TEXT);' +
+  'CREATE INDEX IF NOT EXISTS po_partner ON partner_orders(partner);' +
+  'CREATE TABLE IF NOT EXISTS suite_notes (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT, note TEXT, sender TEXT, mode TEXT, title TEXT, price TEXT, page TEXT, ip TEXT, ua TEXT, at TEXT);' +
+  'CREATE INDEX IF NOT EXISTS sn_slug ON suite_notes(slug);' +
+  'CREATE TABLE IF NOT EXISTS suite_views (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT, event TEXT, mode TEXT, title TEXT, price TEXT, session TEXT, ip TEXT, ua TEXT, at TEXT);' +
+  'CREATE INDEX IF NOT EXISTS sv_slug ON suite_views(slug);'
 );
 const kvGet = (k: string) => { const r = db.query('SELECT v FROM kv WHERE k=?').get(k) as any; return r ? JSON.parse(r.v) : null; };
 const kvSet = (k: string, v: unknown) => db.query('INSERT INTO kv (k,v) VALUES (?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, JSON.stringify(v));
@@ -176,13 +185,14 @@ function verifySig(raw: string, sig: string, secret: string) {
   const mac = createHmac('sha256', secret).update(raw).digest('hex');
   return mac.length === sig.length && timingSafeEqual(Buffer.from(mac), Buffer.from(sig));
 }
-function markPaid(slug: string, o: { test: boolean; order_id?: string; license_key?: string; receipt_url?: string; plan?: string }) {
+function markPaid(slug: string, o: { test: boolean; order_id?: string; license_key?: string; receipt_url?: string; plan?: string; ph?: string; email?: string; amount?: number; currency?: string }) {
   const r = getBiz(slug); if (!r) return null;
   if (r.paid_at) return r;
   const lic = o.license_key || 'GL-' + createHmac('sha256', SIGN).update(slug + ':' + (o.order_id || randomBytes(8).toString('hex'))).digest('hex').toUpperCase().slice(0, 20).replace(/(.{5})(?=.)/g, '$1-');
   db.query('UPDATE biz SET paid_at=?, paid_test=?, license_key=?, order_id=?, receipt_url=?, plan=?, updated_at=? WHERE slug=?').run(now(), o.test ? 1 : 0, lic, o.order_id || null, o.receipt_url || null, o.plan || 'single', now(), slug);
   addEvent({ slug, type: 'paid', value: o.plan === 'pack' ? 349 : o.plan === 'monthly' ? 299 : 99, session: 'creem:' + (o.order_id || 'manual'), at: now(), test: o.test });
   broadcast('paid', slug, { test: o.test, plan: o.plan || 'single' });
+  try { ph('paid', o.ph || 'biz:' + slug, { slug, plan: o.plan || 'single', list_eur: o.plan === 'pack' ? 349 : o.plan === 'monthly' ? 299 : 99, amount: o.amount ?? null, currency: o.currency || null, test: o.test, order_id: o.order_id || null, $set: { paid: true, paid_slug: slug, ...(o.email ? { email: o.email } : {}) } }); } catch {}
   try { const gc = goCode.get(slug); if (gc) { offerUsed(slug, gc); goCode.delete(slug); } } catch {}
   renderAspects(slug);
   return getBiz(slug);
@@ -223,11 +233,41 @@ function stats() {
   return { businesses: biz.filter(b => !b.standin && !hid(b.slug) && !isSponsorRow(b)).length, sponsor_ads: sponsorAds, in_production: inprod, ads, paid, revenue_eur: revenue, all_payments_test: !biz.some(b => b.paid_at && !b.paid_test), avg_seconds_per_ad: tN ? Math.round(tSum / tN) : null, avg_cost_usd_per_ad: cN ? Math.round(cSum / cN * 100) / 100 : null, measured_ads: tN, segments: Object.values(seg), events: totals, standins: biz.filter(b => b.standin).length, at: now() };
 }
 
+// ---------- PostHog (project "Tomorrows Studio", EU cloud) ----------
+// The pages report for themselves (public/ph.js, public/preview.js). The server adds what only it knows: every read of a buyer page with
+// the reader's user agent and address (offer_page_served; offer_started says this read started the 48 h price), checkout_started and paid.
+// The key is the public one the pages carry. A copy of this server off Fly sends nothing unless POSTHOG_KEY is set.
+const PH_PUBLIC = 'phc_tMZxbzFSutxhDUPzCyynfqGLo29edsG66KKhnMEqquZ7';
+const PH_KEY = process.env.POSTHOG_KEY ?? (process.env.FLY_APP_NAME ? PH_PUBLIC : '');
+const PH_INGEST = 'https://eu.i.posthog.com', PH_ASSETS = 'https://eu-assets.i.posthog.com';
+const clientIp = (c: any): string => (c.req.header('x-forwarded-for') || '').split(',')[0].trim() || c.req.header('fly-client-ip') || '';
+// PostHog's id for this browser, from the cookie its script sets (the owner site and this one share it under tomorrowsstudio.com)
+function phId(c: any): string { try { const m = new RegExp('(?:^|; )ph_' + PH_PUBLIC + '_posthog=([^;]+)').exec(c.req.header('cookie') || ''); const id = m ? JSON.parse(decodeURIComponent(m[1])).distinct_id : ''; return typeof id === 'string' ? id.slice(0, 100) : ''; } catch { return ''; } }
+function ph(event: string, distinct: string, props: Record<string, any> = {}, c?: any, at?: string) {
+  if (!PH_KEY) return;
+  const p: Record<string, any> = { ...props, site: 'films', $lib: 'greenlight-server' };
+  if (c) { try { const u = new URL(c.req.url); const host = c.req.header('x-forwarded-host') || c.req.header('host') || u.host; Object.assign(p, { $ip: clientIp(c) || undefined, $raw_user_agent: c.req.header('user-agent') || '', $referrer: c.req.header('referer') || '$direct', $current_url: 'https://' + host + u.pathname + u.search.replace(/([?&]t=)[^&]+/, '$1…'), $host: host, $pathname: u.pathname, accept_language: (c.req.header('accept-language') || '').slice(0, 60), sec_fetch_dest: c.req.header('sec-fetch-dest') || '' }); } catch {} }
+  if (props.slug && !p.$groups) p.$groups = { business: String(props.slug) };   // PostHog group analytics: every server event of one business under its slug (same key as the owner site)
+  if (!distinct) p.$process_person_profile = false;
+  fetch(PH_INGEST + '/i/v0/e/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ api_key: PH_KEY, event, distinct_id: distinct || 'srv-' + randomBytes(8).toString('hex'), properties: p, timestamp: at || now() }) }).catch(() => {});
+}
+
 // ---------- app ----------
 const app = new Hono();
 app.use('*', async (c, next) => { await next(); c.header('x-robots-tag', 'noindex, nofollow'); });
 app.get('/robots.txt', c => c.text('User-agent: *\nDisallow: /\n'));
 app.get('/healthz', c => c.json({ ok: true, up_s: Math.round((Date.now() - BOOT) / 1000) }));
+// PostHog's script, settings and events go through this server's own /ingest path (public/ph.js), so blockers do not hide visitors.
+app.all('/ingest/*', async c => {
+  const u = new URL(c.req.url); const path = u.pathname.replace(/^\/ingest/, '') || '/';
+  const h = new Headers(c.req.raw.headers); for (const k of ['host', 'cookie', 'content-length', 'connection', 'accept-encoding']) h.delete(k);
+  const ip = clientIp(c); if (ip) h.set('x-forwarded-for', ip);
+  try {
+    const res = await fetch((/^\/(static|array)\//.test(path) ? PH_ASSETS : PH_INGEST) + path + u.search, { method: c.req.method, headers: h, body: c.req.method === 'GET' || c.req.method === 'HEAD' ? undefined : await c.req.arrayBuffer(), redirect: 'manual' });
+    const rh = new Headers(res.headers); for (const k of ['content-encoding', 'content-length', 'transfer-encoding', 'connection']) rh.delete(k);
+    return new Response(res.body, { status: res.status, headers: rh });
+  } catch { return c.json({ error: 'ingest' }, 502); }
+});
 // The console's own code and styles live in web/ops/ and are served only with the key or the console cookie.
 app.get('/ops/static/*', c => !authed(c) ? c.html(notFoundPage(), 404) : serveFile(c.req.raw, join(ROOT, 'ops', c.req.path.replace(/^\/ops\/static\//, '').replace(/\.\./g, '')), { 'cache-control': 'private, no-cache' }));
 app.get('/static/*', c => serveFile(c.req.raw, join(ROOT, 'public', c.req.path.replace(/^\/static\//, '').replace(/\.\./g, '')), { 'cache-control': process.env.FLY_APP_NAME ? 'public, max-age=300' : 'no-cache' }));
@@ -333,48 +373,120 @@ const originOf = (c: any) => { if (process.env.PUBLIC_URL) return process.env.PU
 function laneCfg(origin: string) { const c = creemCfg(); return creemLane.toConfig({ apiKey: c.apiKey, base: c.base, webhookSecret: c.webhookSecret, products: c.products, webUrl: origin }); }
 // Launch codes are one use. Once a code has paid for a sale (or CREEM refuses it), the buyer page stops offering it.
 const goCode = new Map<string, string>();
+const OWNER_ORIGINS = (process.env.OWNER_ORIGINS || 'https://tomorrowstudio.fly.dev,https://tomorrowsstudio.com,https://www.tomorrowsstudio.com,https://private.tomorrowsstudio.com').split(',').map(s => s.trim().replace(/\/$/, '')).filter(Boolean);
+// A buyer who pressed the button on tomorrowsstudio.com comes back to this same server under the studio's own name (films.tomorrowsstudio.com is a second
+// host name of this app); every other buyer (tomorrowstudio.fly.dev, a private link here) comes back to PUBLIC_URL as before. OWN_RETURN_ORIGIN='' turns it off.
+const ROBOT_UA = /bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|whatsapp\/|slack|telegram|discord|headless|lighthouse|pagespeed|curl\/|wget|python|go-http|node-fetch|axios|okhttp|java\/|libwww|scrapy|monitor|proofpoint|mimecast|barracuda/i;
+const OWN_RETURN_ORIGIN = (process.env.OWN_RETURN_ORIGIN ?? 'https://films.tomorrowsstudio.com').replace(/\/$/, '');
+const returnOrigin = (c: any, origin: string) => OWN_RETURN_ORIGIN && /^https:\/\/(www\.)?tomorrowsstudio\.com\//.test(c.req.header('referer') || '') ? OWN_RETURN_ORIGIN : origin;
+// One price, EUR 99 (Touko, 4.12.2026). The 48 h launch price is started for nobody new. It is kept only for the owners whose message already
+// promised it: kv 'promised' holds their slugs (POST /api/admin/promised {"slugs":[...]} replaces the list, {"add":[...]} adds to it).
+let promisedSet: Set<string> | null = null;
+const promised = (slug: string) => { if (!promisedSet) promisedSet = new Set<string>(kvGet('promised')?.slugs || []); return promisedSet.has(slug); };
+app.post('/api/admin/promised', async c => { if (!authed(c)) return c.json({ error: 'key' }, 401); const b = await c.req.json().catch(() => ({}));
+  const cur: string[] = kvGet('promised')?.slugs || []; const next = [...new Set((Array.isArray(b.slugs) ? b.slugs : cur.concat(Array.isArray(b.add) ? b.add : [])).map((s: any) => String(s)).filter(okSlug))];
+  kvSet('promised', { slugs: next, at: now() }); promisedSet = new Set(next); return c.json({ ok: true, n: next.length }); });
+app.get('/api/admin/promised', c => { if (!authed(c)) return c.json({ error: 'key' }, 401); return c.json(kvGet('promised') || { slugs: [] }); });
 function offerUsed(slug: string, code: string) { const o = kvGet('offer:' + slug); if (o?.code && o.code === code && !o.used) kvSet('offer:' + slug, { ...o, used: true }); }
+// {buyers: {slug: {email, name?} | null}}: who each film was mailed to, for the checkout prefill; null forgets one
+app.post('/api/admin/buyers', async c => { if (!authed(c)) return c.json({ error: 'key' }, 401); const b = await c.req.json().catch(() => ({})); let set = 0, cleared = 0;
+  for (const [slug, v] of Object.entries(b.buyers || {}) as [string, any][]) { if (v === null) { kvSet('buyer:' + slug, null); cleared++; continue; } const email = String(v?.email || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) continue; const name = String(v?.name || '').trim().slice(0, 80); kvSet('buyer:' + slug, { email, ...(name ? { name } : {}) }); set++; }
+  return c.json({ ok: true, set, cleared, total: (db.query("SELECT count(*) n FROM kv WHERE k LIKE 'buyer:%' AND v != 'null'").get() as any).n }); });
 app.get('/go/:slug', async c => {
   const slug = c.req.param('slug'); const credits = slug === 'agent-credits'; const r = credits ? null : getBiz(slug); if (!credits && !r) return c.html(notFoundPage(), 404);  const plan = ['single', 'pack', 'monthly'].includes(c.req.query('plan') || '') ? c.req.query('plan')! : credits ? 'pack' : 'single';
   const cfg = creemCfg(); const origin = originOf(c);
   if (r && !(J(r.files) || {})['preview.mp4']) return c.html(notFoundPage('This ad is still rendering', 'There is nothing to buy yet. Nothing was charged.'), 409);
   if (!cfg.apiKey || !cfg.products[plan]) return c.html(notFoundPage('Checkout is not connected yet', 'The CREEM product for this plan has not been set on this server. Nothing was charged.'), 503);
-  const successUrl = credits ? origin + '/api/agent' : privateLink(origin, slug) + '&paid=1';
+  const successUrl = credits ? origin + '/api/agent' : privateLink(returnOrigin(c, origin), slug) + '&paid=1';
   if (r && c.req.query('code')) goCode.set(slug, String(c.req.query('code')));
+  // who pressed buy, for PostHog: the id the owner page adds to the link, else the PostHog cookie. It rides in the order so the payment lands on the same visitor.
+  const who = String(c.req.query('ph') || '').replace(/[^\w.:-]/g, '').slice(0, 60) || phId(c).slice(0, 60);
+  // who we mailed this film to (pipeline/buyers-sync.ts fills buyer:<slug>): the checkout opens with their e-mail and name filled in
+  const buyer: any = r ? kvGet('buyer:' + slug) : null;
+  ph('checkout_started', who || 'biz:' + slug, { slug, plan, launch_code: !!c.req.query('code'), prefilled: !!buyer?.email }, c);
   try {
-    if (creemLane?.createCheckout) { const s = await creemLane.createCheckout({ slug, plan, successUrl, discountCode: c.req.query('code') || undefined, metadata: { session: String(c.req.query('s') || '').slice(0, 60) } }, laneCfg(origin)); return c.redirect(s.url, 302); }
-    const res = await fetch(cfg.base + '/v1/checkouts', { method: 'POST', headers: { 'x-api-key': cfg.apiKey, 'content-type': 'application/json' }, body: JSON.stringify({ product_id: cfg.products[plan], request_id: slug + '--' + Date.now().toString(36), success_url: successUrl, metadata: { slug, plan } }) });
+    if (creemLane?.createCheckout) { const mk = (pre: any) => creemLane.createCheckout({ ...{ slug, plan, successUrl, discountCode: c.req.query('code') || undefined, metadata: { session: String(c.req.query('s') || '').slice(0, 60), ...(who ? { ph: who } : {}) } }, ...pre }, laneCfg(origin));
+      // the owner's e-mail and name open filled in; if CREEM refuses them, the checkout opens empty rather than not at all
+      let s: any; try { s = await mk(buyer?.email ? { email: buyer.email, name: buyer.name || undefined } : {}); } catch (e: any) { if (!buyer?.email) throw e; console.error('checkout prefill', e?.message); s = await mk({}); }
+      return c.redirect(s.url, 302); }
+    const res = await fetch(cfg.base + '/v1/checkouts', { method: 'POST', headers: { 'x-api-key': cfg.apiKey, 'content-type': 'application/json' }, body: JSON.stringify({ product_id: cfg.products[plan], request_id: slug + '--' + Date.now().toString(36), success_url: successUrl, metadata: { slug, plan }, ...(buyer?.email ? { customer: { email: buyer.email, ...(buyer.name ? { name: buyer.name } : {}) } } : {}) }) });
     const j: any = await res.json();
     if (!res.ok || !j.checkout_url) return c.html(notFoundPage('CREEM did not open a checkout', 'Nothing was charged. ' + String(j.message || j.error || res.status).slice(0, 200)), 502);
     return c.redirect(j.checkout_url, 302);
   } catch (e: any) { console.error('checkout', e?.message);
     // a launch code that CREEM no longer takes (one use, already used): the page stops offering it and shows the list price
-    const code = c.req.query('code'); if (r && code && /CREEM 400\b.*Discount/i.test(String(e?.message || ''))) { offerUsed(slug, code); const t = c.req.query('t'); return c.redirect('/v/' + slug + (t ? '?t=' + encodeURIComponent(t) : ''), 302); }
+    const code = c.req.query('code'); if (r && code && /CREEM 40[04]\b.*Discount/i.test(String(e?.message || ''))) { offerUsed(slug, code); const t = c.req.query('t'); return c.redirect('/v/' + slug + (t ? '?t=' + encodeURIComponent(t) : ''), 302); }
     return c.html(notFoundPage('CREEM did not open a checkout', 'Nothing was charged. Try again in a moment.'), 502); }
 });
+// A sale nothing here can place: no film behind the slug and no partner (the bare CREEM product link, a custom film sent by hand).
+// It is still a sale, so it is written down once per order: a partner_orders row (partner 'direct', kind 'unmatched', status 'paid_unmatched'),
+// a line in the live feed and a PostHog 'paid'. A later delivery of the same order changes nothing (the status may have been set by hand since).
+function recordUnmatchedSale(o: { order_id?: string; checkout_id?: string; slug?: string; plan?: string; amount?: number; currency?: string; email?: string; name?: string; country?: string; customer_id?: string; license_key?: string; test?: boolean; ph?: string; at?: string }) {
+  const pid = String(o.order_id || o.checkout_id || ('po_' + Date.now().toString(36)));
+  if (db.query('SELECT id FROM partner_orders WHERE id=?').get(pid)) return { id: pid, first: false };
+  const plan = o.plan === 'pack5' ? 'pack' : String(o.plan || 'single');
+  const cents = Number(o.amount ?? 0); const eur = cents > 0 ? Math.round(cents) / 100 : (plan === 'pack' ? 349 : plan === 'monthly' ? 299 : 99);
+  const at = o.at || now(); const email = String(o.email || '').slice(0, 200);
+  db.query('INSERT INTO partner_orders (id, partner, kind, slug, store_url, buyer_email, plan, amount_eur, test, status, order_id, license_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)')
+    .run(pid, 'direct', 'unmatched', String(o.slug || ''), '', email, plan, eur, o.test ? 1 : 0, 'paid_unmatched', String(o.order_id || ''), String(o.license_key || ''), at);
+  broadcast('partner_paid', null, { id: pid, partner: 'direct', kind: 'unmatched', plan, amount_eur: eur, store_url: '', status: 'paid_unmatched', test: !!o.test });
+  try { ph('paid', o.ph || (o.customer_id ? 'creem:' + o.customer_id : 'order:' + pid), { slug: o.slug || null, unmatched: true, plan, list_eur: plan === 'pack' ? 349 : plan === 'monthly' ? 299 : 99, amount: cents || null, amount_eur: eur, currency: o.currency || null, test: !!o.test, order_id: o.order_id || null, checkout_id: o.checkout_id || null, customer_id: o.customer_id || null, country: o.country || null, $set: { paid: true, ...(email ? { email } : {}), ...(o.name ? { name: String(o.name).slice(0, 120) } : {}), ...(o.country ? { country: o.country } : {}) } }, undefined, at); } catch {}
+  return { id: pid, first: true };
+}
+// The same record by hand, for a sale whose webhook came before this was written: {order_id, amount (cents), currency, email, name, country, customer_id, license_key, plan?, slug?, test?, at?}
+app.post('/api/admin/unmatched-sale', async c => { if (!authed(c)) return c.json({ error: 'key' }, 401); const b = await c.req.json().catch(() => ({})); if (!b.order_id) return c.json({ error: 'order_id' }, 400); const r = recordUnmatchedSale(b); return c.json({ ok: true, ...r, row: db.query('SELECT * FROM partner_orders WHERE id=?').get(r.id) }); });
 app.post('/api/creem/webhook', async c => {
   const raw = await c.req.text(); const sig = c.req.header('creem-signature') || '';
   const cfg = creemCfg(); const k = kvGet('creem') || {};
   const secrets = [cfg.webhookSecret, process.env.CREEM_CLI_WEBHOOK_SECRET, k.cliWebhookSecret].filter(Boolean) as string[];
-  let action: any = null, type = '';
+  let action: any = null, type = '', who = '', rawObj: any = {};
   if (creemLane?.handleWebhook) {
     const h = creemLane.handleWebhook(raw, sig, secrets);
     if (!h.ok) return c.json({ error: h.error }, h.status);
     action = h.action; type = h.event.eventType;
-    const o: any = h.event.object || {};
-    if (action.type === 'unlock') action.receipt_url = o.receipt_url || o.order?.receipt_url || o.order?.invoice_url || undefined;
+    rawObj = h.event.object || {};
+    who = String(rawObj.metadata?.ph || '');
+    if (action.type === 'unlock') action.receipt_url = rawObj.receipt_url || rawObj.order?.receipt_url || rawObj.order?.invoice_url || undefined;
   } else {
     if (!secrets.some(s => verifySig(raw, sig, s))) return c.json({ error: 'bad creem-signature' }, 401);
     let ev: any; try { ev = JSON.parse(raw); } catch { return c.json({ error: 'json' }, 400); }
-    type = ev.eventType || ''; const o = ev.object || {};
-    if (type === 'checkout.completed') action = { type: 'unlock', slug: o.metadata?.slug, plan: o.metadata?.plan, orderId: o.order?.id, checkoutId: o.id, licenseKey: o.license_keys?.[0]?.key, test: o.mode !== 'live' && o.mode !== 'prod' };
+    type = ev.eventType || ''; rawObj = ev.object || {}; who = String(rawObj.metadata?.ph || '');
+    if (type === 'checkout.completed') action = { type: 'unlock', slug: rawObj.metadata?.slug, plan: rawObj.metadata?.plan, orderId: rawObj.order?.id, checkoutId: rawObj.id, licenseKey: rawObj.license_keys?.[0]?.key, test: rawObj.mode !== 'live' && rawObj.mode !== 'prod' };
   }
   kvSet('creem_last_webhook', { at: now(), type, action: action?.type });
+  if (action?.type === 'refund' && action.orderId) db.query("UPDATE partner_orders SET status='refunded' WHERE order_id=? AND kind='unmatched'").run(String(action.orderId));
   if (action?.type === 'refund' && action.slug && getBiz(action.slug)?.paid_at) { unpay(action.slug); return c.json({ ok: true, locked: action.slug }); }
-  if (action?.type === 'unlock' && action.slug && getBiz(action.slug)) { markPaid(action.slug, { test: !!action.test, order_id: action.orderId || action.checkoutId, license_key: action.licenseKey, receipt_url: action.receipt_url, plan: action.plan === 'pack5' ? 'pack' : action.plan }); return c.json({ ok: true, unlocked: action.slug }); }
+  if (action?.type === 'unlock') {
+    const md: any = rawObj?.metadata || {};
+    const sess = String(md.session || '');
+    const mSess = /^(?:partner|closer|ref)-([a-z0-9_-]{1,40})$/i.exec(sess);
+    const partnerTag = canonPartner(String(md.partner || (mSess ? mSess[1] : '') || ''));
+    const hasBiz = !!(action.slug && getBiz(action.slug));
+    if (partnerTag || md.kind === 'partner_new_store' || md.kind === 'reseller_pack') {
+      const rawAmt = Number(rawObj?.order?.amount_paid ?? rawObj?.order?.amount ?? action.amount ?? 0);
+      const planKey = action.plan === 'pack5' ? 'pack' : String(action.plan || md.plan || 'single');
+      const amtEur = rawAmt > 0 ? Math.round(rawAmt) / 100 : (planKey === 'pack' ? 349 : planKey === 'monthly' ? 299 : 99);
+      const pid = String(action.orderId || action.checkoutId || ('po_' + Date.now().toString(36)));
+      const buyerEmail = String(action.email || rawObj?.customer?.email || md.buyer_email || '').slice(0, 200);
+      const storeUrl = String(md.store_url || (hasBiz ? J(getBiz(action.slug)?.dossier)?.url || '' : '')).slice(0, 400);
+      const st = hasBiz ? 'unlocked' : (md.kind === 'reseller_pack' ? 'pack_ready' : 'paid_pending');
+      db.query(
+        'INSERT INTO partner_orders (id, partner, kind, slug, store_url, buyer_email, plan, amount_eur, test, status, order_id, license_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ' +
+        'ON CONFLICT(id) DO UPDATE SET status=excluded.status, license_key=COALESCE(excluded.license_key, partner_orders.license_key), amount_eur=excluded.amount_eur'
+      ).run(pid, partnerTag || 'direct', String(md.kind || 'partner'), String(action.slug || ''), storeUrl, buyerEmail, planKey, amtEur, action.test ? 1 : 0, st, String(action.orderId || ''), String(action.licenseKey || ''), now());
+      broadcast('partner_paid', action.slug || null, { id: pid, partner: partnerTag || 'direct', kind: md.kind || 'partner', plan: planKey, amount_eur: amtEur, store_url: storeUrl, status: st, test: !!action.test });
+    }
+    if (hasBiz) { markPaid(action.slug, { test: !!action.test, order_id: action.orderId || action.checkoutId, license_key: action.licenseKey, receipt_url: action.receipt_url, plan: action.plan === 'pack5' ? 'pack' : action.plan, ph: who, email: action.email, amount: action.amount, currency: action.currency }); return c.json({ ok: true, unlocked: action.slug }); }
+    if (partnerTag || md.kind === 'partner_new_store' || md.kind === 'reseller_pack') return c.json({ ok: true, partner_order: true, partner: partnerTag || 'direct' });
+    const cu: any = rawObj?.customer && typeof rawObj.customer === 'object' ? rawObj.customer : {};
+    const u = recordUnmatchedSale({ order_id: action.orderId, checkout_id: action.checkoutId, slug: action.slug, plan: action.plan, amount: action.amount ?? rawObj?.order?.amount_paid ?? rawObj?.order?.amount, currency: action.currency || rawObj?.order?.currency, email: action.email || cu.email, name: cu.name, country: cu.country, customer_id: action.customerId || cu.id, license_key: action.licenseKey, test: !!action.test, ph: who });
+    return c.json({ ok: true, action: 'unlock', unmatched_order: u.id });
+  }
   return c.json({ ok: true, action: action?.type || 'ignore' });
 });
 app.post('/api/admin/config', async c => { if (!authed(c)) return c.json({ error: 'key' }, 401); const b = await c.req.json(); if (b.creem) kvSet('creem', { ...(kvGet('creem') || {}), ...b.creem }); if (Array.isArray(b.hidden)) { kvSet('hidden', b.hidden.map(String)); HIDDEN = null; } if (Array.isArray(b.keenable_secrets)) kvSet('keenable_secrets', b.keenable_secrets.map(String)); if (Array.isArray(b.front)) kvSet('front', b.front.map(String)); if (Array.isArray(b.public)) kvSet('public', b.public.map(String)); if (Array.isArray(b.front_lead)) kvSet('front_lead', b.front_lead.map(String)); const cfg = creemCfg(); return c.json({ ok: true, front: kvGet('front') || [], public: kvGet('public') || [], front_lead: kvGet('front_lead') || null, hidden: kvGet('hidden') ?? (process.env.GL_HIDE ?? '').split(',').filter(Boolean), creem: { apiKey: !!cfg.apiKey, webhookSecret: !!cfg.webhookSecret, products: cfg.products, base: cfg.base } }); });
+// Forget stored launch offers so the next first open makes a new code with a fresh 48 h: {"slugs":[...]} or {"except":[...]} for all the others.
+app.post('/api/admin/offer-reset', async c => { if (!authed(c)) return c.json({ error: 'key' }, 401); const b = await c.req.json().catch(() => ({})); const all = (db.query("SELECT k FROM kv WHERE k LIKE 'offer:%'").all() as any[]).map(x => String(x.k).slice(6)); const pick = Array.isArray(b.slugs) ? all.filter(s => b.slugs.includes(s)) : Array.isArray(b.except) ? all.filter(s => !b.except.includes(s)) : []; const reset: any = {}; for (const s of pick) { const o = kvGet('offer:' + s); if (o) { reset[s] = { code: o.code, expires_at: o.expires_at, used: !!o.used }; kvSet('offer:' + s, null); } } return c.json({ ok: true, reset, kept: all.filter(s => !pick.includes(s) && kvGet('offer:' + s)) }); });
 app.post('/api/admin/paid/:slug', c => { if (!authed(c)) return c.json({ error: 'key' }, 401); const r = markPaid(c.req.param('slug'), { test: true, order_id: 'manual-' + Date.now().toString(36) }); return r ? c.json({ ok: true, license_key: r.license_key }) : c.json({ error: 'not found' }, 404); });
 function unpay(slug: string) { db.query('UPDATE biz SET paid_at=NULL, paid_test=0, license_key=NULL, order_id=NULL, receipt_url=NULL WHERE slug=?').run(slug); db.query("DELETE FROM events WHERE slug=? AND type='paid'").run(slug); rmSync(join(MEDIA, slug, 'final-1x1.mp4'), { force: true }); if (!hasWide(slug)) rmSync(join(MEDIA, slug, 'final-16x9.mp4'), { force: true }); broadcast('unpaid', slug, {}, false); }
 app.post('/api/admin/unpay/:slug', c => { if (!authed(c)) return c.json({ error: 'key' }, 401); unpay(c.req.param('slug')); return c.json({ ok: true }); });
@@ -388,6 +500,21 @@ app.get('/api/unlock/:slug', c => {
   const has = (n: string) => existsSync(join(MEDIA, slug, n));
   return c.json({ paid: true, test: !!r.paid_test, at: r.paid_at, license_key: r.license_key, receipt_url: r.receipt_url, order_id: r.order_id, stream: has('final.mp4') ? signedUrl(slug, 'final.mp4', 6 * 3600) : null, stream_wide: hasWide(slug) ? signedUrl(slug, 'final-16x9.mp4', 6 * 3600) : null,
     files: { '9:16': has('final.mp4') ? signedUrl(slug, 'final.mp4', 3600, true) : null, '16:9': hasWide(slug) ? signedUrl(slug, 'final-16x9.mp4', 3600, true) : null } });
+});
+// The owner's page plays the finished film, without a watermark, before it is bought (Touko, 4.12.2026). This is a stream for a <video> element and
+// nothing else: the address is signed and lasts six hours, it is never sent as an attachment, and a browser that navigates to it (the address bar,
+// "open in new tab", a pasted link) is refused, so there is no plain way to save the file. The download belongs to the buyer (/api/unlock, /dl).
+const WATCH: Record<string, true> = { 'final.mp4': true, 'final-16x9.mp4': true };
+app.get('/api/watch/:slug', c => {
+  const slug = c.req.param('slug'); const r = getBiz(slug); if (!r) return c.json({ error: 'not found' }, 404);
+  const e = Math.floor(Date.now() / 1000) + 6 * 3600; const u = (n: string) => existsSync(join(MEDIA, slug, n)) ? '/api/film/' + slug + '/' + n + '?e=' + e + '&s=' + sign(slug, 'watch:' + n, e) : null;
+  c.header('cache-control', 'no-store'); return c.json({ src: u('final.mp4'), wide: u('final-16x9.mp4') });
+});
+app.get('/api/film/:slug/:name', c => {
+  const { slug, name } = c.req.param(); const e = Number(c.req.query('e') || 0); const s = c.req.query('s') || '';
+  if (!WATCH[name] || !getBiz(slug) || e < Date.now() / 1000 || s !== sign(slug, 'watch:' + name, e)) return c.text('not found', 404);
+  const dest = c.req.header('sec-fetch-dest'); if (dest && dest !== 'video') return c.text('not found', 404);
+  return serveFile(c.req.raw, join(MEDIA, slug, name), { 'cache-control': 'private, max-age=3600', 'content-disposition': 'inline' });
 });
 app.get('/dl/:slug/:name', c => {
   const { slug, name } = c.req.param(); const e = Number(c.req.query('e') || 0); const s = c.req.query('s') || '';
@@ -406,7 +533,7 @@ app.get('/m/:slug/*', c => {
   if (isClean(path)) return c.text('The clean file is served only after payment.', 402);
   // public: the watermarked films and their posters; everything else in a bundle (notes, research, shots) is for the console
   if (!PUBLIC_MEDIA.test(path) && !authed(c)) return c.text('not found', 404);
-  return serveFile(c.req.raw, join(MEDIA, slug, path), { 'cache-control': 'public, max-age=60' });
+  return serveFile(c.req.raw, join(MEDIA, slug, path), { 'cache-control': c.req.query('v') ? 'public, max-age=86400, immutable' : 'public, max-age=60' });   // a ?v= URL names one version of the file
 });
 
 // Keenable monitor webhooks land here (hunter: `monitor create --webhook <origin>/api/keenable/monitor`). The box has no public address,
@@ -483,18 +610,27 @@ app.get('/v/:slug', async c => {
     try {
       const u: any = await creemLane.unlockFromRedirect(originOf(c) + c.req.path + '?' + new URL(c.req.url).searchParams.toString(), laneCfg(originOf(c)));
       const uslug = u?.slug ?? u?.metadata?.slug;
-      if (u?.ok && (!uslug || uslug === r.slug)) { markPaid(r.slug, { test: u.test !== false, order_id: u.orderId || u.checkoutId || c.req.query('order_id'), license_key: u.licenseKey, plan: u.plan === 'pack5' ? 'pack' : u.plan }); r = getBiz(r.slug); }
+      if (u?.ok && (!uslug || uslug === r.slug)) { markPaid(r.slug, { test: u.test !== false, order_id: u.orderId || u.checkoutId || c.req.query('order_id'), license_key: u.licenseKey, plan: u.plan === 'pack5' ? 'pack' : u.plan, ph: phId(c) }); r = getBiz(r.slug); }
     } catch (e: any) { console.error('redirect unlock', e?.message); }
   }
   const b: any = fullBiz(r); const cfg = creemCfg(); b.dossier = { ...(b.dossier || {}), name: displayName(b.dossier?.name || r.slug) };
   const sold = !!r.paid_at && !open ? { test: !!r.paid_test } : null; if (sold) b.paid = null;
   // 48 h launch price (director, 13:15 EET): a real CREEM discount code per business, made by the creem lane the first time the page is opened
-  let offer: any = null;
-  if (!r.paid_at && b.files['preview.mp4'] && !b.standin && cfg.apiKey && cfg.products.single && creemLane?.launchOffer) {
+  // The owner page (tomorrowstudio.fly.dev/v/<slug>) reads this page through its own /live proxy on its first open; that open starts the 48 h as the private link does.
+  // A plain visit to the bare page here (the reel, a crawler) starts nothing.
+  const ownerPage = OWNER_ORIGINS.some(o => (c.req.header('referer') || '').startsWith(o + '/'));
+  // A crawler or a link preview is not the owner: it gets the page, but never starts the one-time 48 h price. (4.12.2026: PostHog showed Googlebot
+  // following the front page's links to owner pages and reading them through /live, which until then started that business's clock.)
+  const ua = c.req.header('user-agent') || ''; const robot = !ua || ROBOT_UA.test(ua);
+  let offer: any = null, started = false;
+  // The outreach counts an owner's first open from here (pipeline/night-sender-offers.js), now that most pages start no launch price.
+  if ((byLink || ownerPage) && !robot && !r.paid_at && !kvGet('opened:' + r.slug)) kvSet('opened:' + r.slug, { at: now() });
+  if (promised(r.slug) && !r.paid_at && b.files['preview.mp4'] && !b.standin && cfg.apiKey && cfg.products.single && creemLane?.launchOffer) {
     offer = kvGet('offer:' + r.slug);
-    if (!offer && byLink) { try { offer = await Promise.race([creemLane.launchOffer(r.slug, {}, laneCfg(originOf(c))), new Promise(res => setTimeout(() => res(null), 4000))]); if (offer?.code) kvSet('offer:' + r.slug, offer); } catch (e: any) { console.error('offer', e?.message); offer = null; } }
+    if (!offer && (byLink || ownerPage) && !robot) { try { offer = await Promise.race([creemLane.launchOffer(r.slug, {}, laneCfg(originOf(c))), new Promise(res => setTimeout(() => res(null), 4000))]); if (offer?.code) { kvSet('offer:' + r.slug, offer); started = true; } } catch (e: any) { console.error('offer', e?.message); offer = null; } }
     if (!offer?.code || offer.used || !offer.expires_at || Date.parse(offer.expires_at) < Date.now()) offer = null;
   }
+  try { ph('offer_page_served', phId(c), { slug: r.slug, owner_page: ownerPage, private_link: byLink, ours: authed(c), robot, offer_started: started, launch_price: !!offer, price_eur: offer?.price_eur ?? null, expires_at: offer?.expires_at ?? null, paid: !!r.paid_at }, c); } catch {}
   return c.html(previewPage(b, { t: open ? vt(r.slug) : et(r.slug), sold, origin: originOf(c), wide: !!b.files['preview-16x9.mp4'], paidWide: hasWide(r.slug), checkout: !!(cfg.apiKey && cfg.products.single), packs: { pack: !!cfg.products.pack, monthly: !!cfg.products.monthly }, why: kvGet('why:' + r.slug) || {}, offer, mode: bundleMode(r.slug, b) }));
 });
 app.get('/v/:slug/unlocked', c => c.redirect('/v/' + c.req.param('slug') + '?t=' + encodeURIComponent(c.req.query('t') || '') + '&paid=1' + (c.req.query('checkout_id') ? '&checkout_id=' + encodeURIComponent(c.req.query('checkout_id')!) : ''), 302));
@@ -550,11 +686,338 @@ app.get('/', c => c.html(frontPage({ ads: frontAds(), origin: originOf(c) })));
 app.get('/api/admin/link/:slug', c => { if (!authed(c)) return c.json({ error: 'key' }, 401); const s = c.req.param('slug'); if (!getBiz(s)) return c.json({ error: 'not found' }, 404); return c.json({ slug: s, t: vt(s), url: privateLink(originOf(c), s) }); });
 app.get('/api/admin/links', c => { if (!authed(c)) return c.json({ error: 'key' }, 401); const o = originOf(c); return c.json(Object.fromEntries((db.query('SELECT slug FROM biz').all() as any[]).map(r => [r.slug, privateLink(o, r.slug)]))); });
 // "We may have made yours already": the owner types the site, and lands on the ad if one is finished.
+function findRenderedByHost(site: string) {
+  const h = hostOf(site.trim()); if (!h) return null;
+  const rows = db.query('SELECT slug, name, dossier, files, standin, paid_at FROM biz').all() as any[];
+  return rows.find(x => !x.standin && !hid(x.slug) && hostOf(J(x.dossier)?.url || '') === h && (J(x.files) || {})['preview.mp4']) || null;
+}
 app.get('/find', c => {
-  if (!authed(c)) return c.redirect('/', 302);
-  const h = hostOf(String(c.req.query('site') || '').trim()); if (!h) return c.redirect('/', 302);
-  const r = (db.query('SELECT slug, dossier, files, standin FROM biz').all() as any[]).find(x => !x.standin && !hid(x.slug) && hostOf(J(x.dossier)?.url || '') === h && (J(x.files) || {})['preview.mp4']);
-  return c.redirect(r ? '/v/' + r.slug + '?t=' + vt(r.slug) : '/', 302);
+  const r = findRenderedByHost(String(c.req.query('site') || ''));
+  return c.redirect(r ? '/v/' + r.slug + (authed(c) ? '?t=' + vt(r.slug) : '') : '/', 302);
+});
+app.get('/api/find', c => {
+  const r = findRenderedByHost(String(c.req.query('site') || ''));
+  if (!r) return c.json({ found: false });
+  const d = J(r.dossier) || {}, f = J(r.files) || {};
+  return c.json({ found: true, slug: r.slug, name: displayName(d.name || r.name || r.slug), url: d.url || '', paid: !!r.paid_at, preview: '/m/' + r.slug + '/preview.mp4', wide: f['preview-16x9.mp4'] ? '/m/' + r.slug + '/preview-16x9.mp4' : null, poster: f['poster.jpg'] ? '/m/' + r.slug + '/poster.jpg' : null });
+});
+
+// ---------- Distribution Whale Partner & Closer Engine (/api/partner/*) ----------
+const okPartner = (s: string) => /^[a-z0-9][a-z0-9_-]{0,39}$/i.test(s);
+const prettyTag = (tag: string) => tag.replace(/[-_]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+// One spelling per partner: lower case, and an alias (PARTNER_ALIASES) resolves to its preset's tag, so a page, its checkouts and its earnings board agree.
+function canonPartner(raw: string) { const t = String(raw || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40); return PARTNER_ALIASES[t] || t; }
+// A partner's page: the built-in preset (web/src/partner_presets.ts), with anything stored through POST /api/admin/partner laid over it.
+const partnerCfgOf = (rawTag: string) => {
+  const tag = canonPartner(rawTag) || 'partner';
+  const stored: any = { ...(PARTNER_PRESETS[tag] || {}), ...(kvGet('partner:' + tag) || {}) };
+  const code = String(stored.code || process.env.GL_PARTNER_CODE || 'TODAY49');
+  const priceEur = Number(stored.priceEur || (code === 'TRAIN29' ? 29.7 : 49.5));
+  return {
+    tag,
+    displayName: String(stored.displayName || prettyTag(tag)),
+    kind: String(stored.kind || 'community'), // 'community' | 'app' | 'closer'
+    code,
+    priceEur,
+    listPriceEur: 99,
+    splitPct: Number(stored.splitPct ?? 50),
+    headline: String(stored.headline || ''),
+    sampleSlugs: Array.isArray(stored.sampleSlugs) ? stored.sampleSlugs.map(String) : [],
+    samplesTitle: String(stored.samplesTitle || ''),
+    cutoffIso: String(stored.cutoffIso || '2026-12-04T15:30:00Z'),
+    preset: !!PARTNER_PRESETS[tag],
+  };
+};
+app.get('/api/partner/config/:tag', c => {
+  const tag = String(c.req.param('tag') || '').toLowerCase();
+  if (!okPartner(tag)) return c.json({ error: 'bad partner tag' }, 400);
+  const cfg = partnerCfgOf(tag);
+  const samples = (cfg.sampleSlugs.length ? cfg.sampleSlugs.map(s => getBiz(s)).filter((r: any) => r && !r.standin && !hid(r.slug)) : [])
+    .map((r: any) => { const d = J(r.dossier) || {}, f = J(r.files) || {}; return f['preview.mp4'] ? { slug: r.slug, name: displayName(d.name || r.name || r.slug), url: d.url || '', preview: '/m/' + r.slug + '/preview.mp4', poster: f['poster.jpg'] ? '/m/' + r.slug + '/poster.jpg' : null } : null; })
+    .filter(Boolean);
+  return c.json({ ...cfg, samples });
+});
+app.post('/api/admin/partner', async c => {
+  if (!authed(c)) return c.json({ error: 'key' }, 401);
+  const b = await c.req.json();
+  const list = Array.isArray(b) ? b : [b];
+  const saved: string[] = [];
+  for (const item of list) {
+    const tag = canonPartner(String(item?.tag || ''));
+    if (!okPartner(tag)) continue;
+    kvSet('partner:' + tag, { ...(kvGet('partner:' + tag) || {}), ...item, tag, updated_at: now() });
+    saved.push(tag);
+  }
+  return c.json({ ok: true, saved });
+});
+// Public browse of already-finished unpaid commercials for closers & resellers (zero private contact data exposed).
+app.get('/api/partner/vault', c => {
+  const lim = Math.min(120, Math.max(1, Number(c.req.query('limit') || 60)));
+  const country = String(c.req.query('country') || '').trim().toUpperCase();
+  const q = String(c.req.query('q') || '').trim().toLowerCase();
+  const staticOnly = c.req.query('staticOnly') === '1';
+  const cardsOnly = c.req.query('cardsOnly') === '1';
+  const rows = (db.query('SELECT slug, name, segment, kind, standin, dossier, files, paid_at FROM biz ORDER BY updated_at DESC').all() as any[]);
+  const out: any[] = [];
+  for (const r of rows) {
+    if (r.standin || hid(r.slug) || r.paid_at) continue;
+    const f = J(r.files) || {}; if (!f['preview.mp4']) continue;
+    const d = J(r.dossier) || {};
+    if (isSponsorRow(d) || d?.signals?.show?.ok === false) continue;
+    const cc = String(d.country || '').toUpperCase();
+    const seg = String(r.segment || d.segment || '');
+    const ownAds = d.own_ads || d.signals?.own_ads || {};
+    const running = Number(ownAds.running || 0);
+    const hasVid = Boolean(ownAds.has_video || ownAds.has_video_ads);
+    if (country && cc !== country) continue;
+    if (staticOnly && !(running >= 5 && !hasVid)) continue;
+    if (cardsOnly && !/card|tcg/i.test(seg + ' ' + String(d.category || '') + ' ' + String(d.name || ''))) continue;
+    const name = displayName(d.name || r.name || r.slug);
+    const url = String(d.url || '');
+    if (q && !(name.toLowerCase().includes(q) || url.toLowerCase().includes(q) || seg.toLowerCase().includes(q) || String(d.city || '').toLowerCase().includes(q))) continue;
+    out.push({
+      slug: r.slug, name, url, city: String(d.city || ''), country: cc, segment: seg,
+      running_ads: running, has_video_ads: hasVid,
+      preview: '/m/' + r.slug + '/preview.mp4',
+      wide: f['preview-16x9.mp4'] ? '/m/' + r.slug + '/preview-16x9.mp4' : null,
+      poster: f['poster.jpg'] ? '/m/' + r.slug + '/poster.jpg' : (f['poster-s.jpg'] ? '/m/' + r.slug + '/poster-s.jpg' : null),
+    });
+  }
+  out.sort((a, b) => (b.running_ads - a.running_ads) || (a.name < b.name ? -1 : 1));
+  return c.json({ total: out.length, items: out.slice(0, lim) });
+});
+// 3-second zero-GPU instant preview: checks our 1,700+ vault first, else scrapes public OG title/image/theme-color safely.
+// Strict SSRF guard: blocks non-http(s), internal/local/flycast domains, private/reserved IPv4 & IPv6 ranges (including DNS resolution), and validates every redirect hop manually.
+const isBadHost = (h: string) => {
+  const s = h.replace(/^\[|\]$/g, '').toLowerCase();
+  if (!s || (!isIP(s) && !s.includes('.'))) return true;
+  if (s === 'localhost' || /\.(internal|local|localhost|localdomain|flycast|home\.arpa|arpa|lan|corp|intranet)$/i.test(s)) return true;
+  return false;
+};
+const isPrivateIp = (ip: string) => {
+  const s = ip.toLowerCase();
+  if (s.startsWith('::ffff:')) return isPrivateIp(s.slice(7));
+  if (isIP(s) === 4) {
+    const p = s.split('.').map(Number);
+    if (p.length !== 4 || p.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+    const [a, b] = p;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;   // CGNAT 100.64.0.0/10
+    if (a === 169 && b === 254) return true;             // link-local / cloud metadata
+    if (a === 172 && b >= 16 && b <= 31) return true;    // RFC1918
+    if (a === 192 && b === 168) return true;             // RFC1918
+    if (a === 192 && b === 0 && (p[2] === 0 || p[2] === 2)) return true;
+    if (a === 198 && (b === 18 || b === 19)) return true;
+    if (a >= 224) return true;                           // multicast / reserved
+    return false;
+  }
+  if (isIP(s) === 6) {
+    if (s === '::' || s === '::1') return true;
+    const head = s.split(':')[0] || '';
+    if (/^(fc|fd|fe[89ab]|ff)/i.test(head)) return true; // ULA (incl. Fly 6PN fdaa::), link-local, multicast
+    if (s.startsWith('2001:db8:')) return true;
+    return false;
+  }
+  return true;
+};
+async function assertSafePublicUrl(u: URL): Promise<boolean> {
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+  if (u.username || u.password) return false;
+  const rawHost = u.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  if (isBadHost(rawHost)) return false;
+  if (isIP(rawHost)) return !isPrivateIp(rawHost);
+  try {
+    const addrs = await dnsLookup(rawHost, { all: true });
+    if (!addrs.length) return false;
+    return addrs.every(a => !isPrivateIp(a.address));
+  } catch {
+    return false;
+  }
+}
+async function safeFetchPublic(start: URL): Promise<{ res: Response; finalUrl: URL } | null> {
+  let cur = start;
+  for (let hop = 0; hop < 3; hop++) {
+    if (!(await assertSafePublicUrl(cur))) return null;
+    const res = await fetch(cur.toString(), {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(4000),
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; TomorrowsStudioPreview/1.0)' },
+    });
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get('location');
+      if (!loc) return null;
+      try { cur = new URL(loc, cur); } catch { return null; }
+      continue;
+    }
+    return { res, finalUrl: cur };
+  }
+  return null;
+}
+const decodeHtml = (s: string) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+app.get('/api/partner/preview', async c => {
+  const raw = String(c.req.query('url') || '').trim();
+  if (!raw) return c.json({ error: 'url required' }, 400);
+  const full = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+  let parsed: URL; try { parsed = new URL(full); } catch { return c.json({ error: 'invalid url' }, 400); }
+  const rawHost = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const host = rawHost.replace(/^www\./, '');
+  if (isBadHost(rawHost) || (isIP(rawHost) && isPrivateIp(rawHost))) return c.json({ error: 'public domain required' }, 400);
+  const hit = findRenderedByHost(full);
+  if (hit) {
+    const d = J(hit.dossier) || {}, f = J(hit.files) || {};
+    return c.json({
+      matched: true, slug: hit.slug, domain: host, name: displayName(d.name || hit.name || hit.slug),
+      paid: !!hit.paid_at, preview: '/m/' + hit.slug + '/preview.mp4',
+      wide: f['preview-16x9.mp4'] ? '/m/' + hit.slug + '/preview-16x9.mp4' : null,
+      poster: f['poster.jpg'] ? '/m/' + hit.slug + '/poster.jpg' : null,
+    });
+  }
+  let name = prettyTag(host.split('.')[0] || host), tagline = '', heroImage = '', accent = '#111111';
+  try {
+    const got = await safeFetchPublic(parsed);
+    if (got) {
+      const html = (await got.res.text()).slice(0, 120000);
+      const meta = (prop: string) => {
+        const m = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']+)["']`, 'i').exec(html)
+          || new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${prop}["']`, 'i').exec(html);
+        return m ? decodeHtml(m[1]) : '';
+      };
+      const titleTag = /<title[^>]*>([^<]+)<\/title>/i.exec(html);
+      const ogSite = meta('og:site_name');
+      const ogTitle = meta('og:title') || (titleTag ? decodeHtml(titleTag[1]) : '');
+      if (ogSite) name = ogSite.slice(0, 60);
+      else if (ogTitle) name = ogTitle.split(/[|–—·:]/)[0].trim().slice(0, 60) || name;
+      tagline = (meta('og:description') || meta('description') || ogTitle).slice(0, 140);
+      const rawImg = meta('og:image') || meta('twitter:image');
+      if (rawImg) { try { const imgUrl = new URL(rawImg, got.finalUrl.origin); if ((imgUrl.protocol === 'https:' || imgUrl.protocol === 'http:') && !isBadHost(imgUrl.hostname)) heroImage = imgUrl.toString(); } catch {} }
+      const tc = meta('theme-color');
+      if (/^#[0-9a-f]{3,6}$/i.test(tc)) accent = tc;
+    }
+  } catch {}
+  return c.json({ matched: false, domain: host, url: parsed.toString(), name, tagline, heroImage, accent, favicon: 'https://www.google.com/s2/favicons?sz=128&domain=' + encodeURIComponent(host) });
+});
+// A partner page that was opened on its own host name (partners. / sell.) gets its buyer back there after paying; every other buyer returns to the studio's domain.
+const partnerReturn = (c: any, origin: string, tag: string) => {
+  const m = /^https:\/\/(?:partners|sell)\.[a-z0-9.-]+(?=\/|$)/i.exec(c.req.header('referer') || '');
+  if (m) return m[0] + '/' + encodeURIComponent(tag);
+  return (OWN_RETURN_ORIGIN ? 'https://tomorrowsstudio.com' : origin) + '/p/' + encodeURIComponent(tag);
+};
+// CREEM refused the checkout as asked (400/404: a code that does not exist, has expired, is used up, or does not apply to the product).
+const creemRefused = (e: any) => e?.status === 400 || e?.status === 404 || /CREEM 40[04]\b/.test(String(e?.message || ''));
+app.post('/api/partner/checkout', async c => {
+  let b: any; try { b = await c.req.json(); } catch { return c.json({ error: 'json' }, 400); }
+  const tag = canonPartner(String(b.partner || 'direct')) || 'direct';
+  const plan = b.plan === 'pack' ? 'pack' : 'single';
+  const email = String(b.email || '').trim().slice(0, 200);
+  const rawUrl = String(b.url || '').trim();
+  const cfg = creemCfg(); const origin = originOf(c);
+  if (!cfg.apiKey || !cfg.products[plan] || !creemLane?.createCheckout) return c.json({ error: 'checkout not configured' }, 503);
+  const pcfg = partnerCfgOf(tag);
+  const code = (plan === 'single' ? String(b.code || pcfg.code || '') : String(b.code || '')).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+  const hit = rawUrl ? findRenderedByHost(rawUrl) : null;
+  const host = rawUrl ? hostOf(rawUrl) : '';
+  const slug = hit ? hit.slug : (plan === 'pack' ? ('reseller-' + tag) : ('p-' + host.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || ('store-' + Date.now().toString(36))));
+  const kind = hit ? 'partner_vault' : (plan === 'pack' ? 'reseller_pack' : 'partner_new_store');
+  const successUrl = hit
+    ? privateLink(returnOrigin(c, origin), hit.slug) + '&paid=1'
+    : partnerReturn(c, origin, tag) + '?ordered=1&plan=' + plan + (rawUrl ? '&url=' + encodeURIComponent(rawUrl) : '');
+  const meta: Record<string, string | number> = { partner: tag, session: 'partner-' + tag, kind, store_url: rawUrl.slice(0, 400), ...(email ? { buyer_email: email } : {}) };
+  // The price steps down, the sale never stops: the partner's own code (HEATH49), then today's shared code (TODAY49, one film only), then no code at all.
+  // A code CREEM does not know yet, or one that has run out, must not turn a buyer away with a 502.
+  const ladder: (string | undefined)[] = [];
+  for (const k of [code || undefined, plan === 'single' ? 'TODAY49' : undefined, undefined]) if (!ladder.includes(k)) ladder.push(k);
+  let lastErr: any = null;
+  for (let i = 0; i < ladder.length; i++) {
+    const discountCode = ladder[i];
+    try {
+      const s: any = await creemLane.createCheckout({ slug, plan, email: email || undefined, successUrl, discountCode, metadata: { ...meta, ...(discountCode ? { code: discountCode } : {}) } }, laneCfg(origin));
+      if (i > 0) console.error('partner-checkout', tag, 'fell back from', code, 'to', discountCode || 'no code');
+      return c.json({ ok: true, checkout_url: s.url, checkout_id: s.id, slug, matched: !!hit, code_applied: discountCode || null, code_requested: code || null });
+    } catch (e: any) {
+      lastErr = e;
+      // only a refusal with a code attached is worth another try without it
+      if (!(discountCode && creemRefused(e))) break;
+    }
+  }
+  console.error('partner-checkout', lastErr?.message);
+  return c.json({ error: 'Could not open checkout: ' + String(lastErr?.message || '').slice(0, 160) }, 502);
+});
+app.get('/api/partner/stats/:tag', c => {
+  const tag = canonPartner(String(c.req.param('tag') || ''));
+  if (!okPartner(tag)) return c.json({ error: 'bad partner tag' }, 400);
+  const pcfg = partnerCfgOf(tag);
+  const includeTest = c.req.query('include_test') === '1';
+  const rows = (db.query('SELECT * FROM partner_orders WHERE partner=? ORDER BY created_at DESC LIMIT 200').all(tag) as any[])
+    .filter(r => includeTest || !r.test);
+  const grossEur = Math.round(rows.reduce((sum, r) => sum + Number(r.amount_eur || 0), 0) * 100) / 100;
+  const partnerEarningsEur = Math.round(grossEur * (pcfg.splitPct / 100) * 100) / 100;
+  return c.json({
+    tag, displayName: pcfg.displayName, kind: pcfg.kind, code: pcfg.code, priceEur: pcfg.priceEur, splitPct: pcfg.splitPct, cutoffIso: pcfg.cutoffIso,
+    paidCount: rows.length, grossEur, partnerEarningsEur,
+    orders: rows.map(r => ({
+      id: r.id, brand: hostOf(r.store_url || '') || r.slug, slug: r.slug, plan: r.plan,
+      amount_eur: Number(r.amount_eur || 0), partner_eur: Math.round(Number(r.amount_eur || 0) * (pcfg.splitPct / 100) * 100) / 100,
+      status: r.status, at: r.created_at, test: !!r.test,
+    })),
+  });
+});
+app.get('/api/admin/partner-orders', c => {
+  if (!authed(c)) return c.json({ error: 'key' }, 401);
+  const st = c.req.query('status');
+  const rows = (st ? db.query('SELECT * FROM partner_orders WHERE status=? ORDER BY created_at DESC LIMIT 300').all(st) : db.query('SELECT * FROM partner_orders ORDER BY created_at DESC LIMIT 300').all()) as any[];
+  return c.json({ orders: rows });
+});
+app.post('/api/admin/partner-orders/:id', async c => {
+  if (!authed(c)) return c.json({ error: 'key' }, 401);
+  const id = c.req.param('id'); const b = await c.req.json();
+  if (b.status) db.query('UPDATE partner_orders SET status=?, slug=COALESCE(?, slug) WHERE id=?').run(String(b.status), b.slug ? String(b.slug) : null, id);
+  return c.json({ ok: true });
+});
+// ---------- The screening room (/s/<slug> on the studio's site): a guest's revision note ----------
+// Public, because the guest has no key: one address sends at most 12 notes in 10 minutes, and a note is plain text of at most 4,000 characters.
+// The notes hold what a prospect wrote and how to reach them, so reading them needs the key (GET /api/admin/suite-notes).
+const noteRate = new Map<string, { n: number; at: number }>();
+app.post('/api/suite/note/:slug', async c => {
+  const slug = String(c.req.param('slug') || ''); if (!okSlug(slug)) return c.json({ error: 'bad slug' }, 400);
+  let b: any; try { b = JSON.parse(await c.req.text()); } catch { return c.json({ error: 'json' }, 400); }
+  const note = String(b?.note ?? '').trim().slice(0, 4000); if (!note) return c.json({ error: 'note is empty' }, 400);
+  const ip = (c.req.header('fly-client-ip') || c.req.header('x-forwarded-for') || 'x').split(',')[0].trim(); const nowMs = Date.now();
+  const r = noteRate.get(ip); const cur = r && nowMs - r.at < 600000 ? r : { n: 0, at: nowMs }; cur.n++; noteRate.set(ip, cur);
+  if (noteRate.size > 5000) for (const [k, v] of noteRate) if (nowMs - v.at > 600000) noteRate.delete(k);
+  if (cur.n > 12) return c.json({ error: 'slow down' }, 429);
+  const short = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
+  const row = { slug, note, sender: short(b.from ?? b.sender, 200), mode: short(b.mode, 40), title: short(b.title, 120), price: short(b.price, 20), page: short(b.page, 400), at: now() };
+  const id = Number(db.query('INSERT INTO suite_notes (slug, note, sender, mode, title, price, page, ip, ua, at) VALUES (?,?,?,?,?,?,?,?,?,?)').run(row.slug, row.note, row.sender, row.mode, row.title, row.price, row.page, ip, String(c.req.header('user-agent') || '').slice(0, 200), row.at).lastInsertRowid);
+  broadcast('suite_note', null, { id, ...row, known: !!getBiz(slug) });
+  return c.json({ ok: true, id, at: row.at });
+});
+app.get('/api/admin/suite-notes', c => {
+  if (!authed(c)) return c.json({ error: 'key' }, 401);
+  const slug = c.req.query('slug'); const since = Number(c.req.query('since') || 0); const lim = Math.min(1000, Math.max(1, Number(c.req.query('limit') || 300)));
+  const rows = (slug ? db.query('SELECT * FROM suite_notes WHERE slug=? AND id>? ORDER BY id DESC LIMIT ?').all(slug, since, lim) : db.query('SELECT * FROM suite_notes WHERE id>? ORDER BY id DESC LIMIT ?').all(since, lim)) as any[];
+  return c.json({ notes: rows, last: rows.length ? rows[0].id : since });
+});
+// Silent view/watch pings for /s/<slug>: records opens, unmutes, and checkout clicks without minting any public launch offer.
+const pingRate = new Map<string, { n: number; at: number }>();
+app.post('/api/suite/ping/:slug', async c => {
+  const slug = String(c.req.param('slug') || ''); if (!okSlug(slug)) return c.json({ error: 'bad slug' }, 400);
+  let b: any = {}; try { b = JSON.parse(await c.req.text()); } catch {}
+  const ip = (c.req.header('fly-client-ip') || c.req.header('x-forwarded-for') || 'x').split(',')[0].trim(); const nowMs = Date.now();
+  const r = pingRate.get(ip); const cur = r && nowMs - r.at < 600000 ? r : { n: 0, at: nowMs }; cur.n++; pingRate.set(ip, cur);
+  if (pingRate.size > 5000) for (const [k, v] of pingRate) if (nowMs - v.at > 600000) pingRate.delete(k);
+  if (cur.n > 60) return c.json({ error: 'slow down' }, 429);
+  const short = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
+  const ev = ['open', 'unmute', 'mirror', 'checkout_click'].includes(String(b?.event || '')) ? String(b.event) : 'open';
+  const row = { slug, event: ev, mode: short(b.mode, 40), title: short(b.title, 120), price: short(b.price, 20), session: short(b.session, 60), at: now() };
+  const id = Number(db.query('INSERT INTO suite_views (slug, event, mode, title, price, session, ip, ua, at) VALUES (?,?,?,?,?,?,?,?,?)').run(row.slug, row.event, row.mode, row.title, row.price, row.session, ip, String(c.req.header('user-agent') || '').slice(0, 200), row.at).lastInsertRowid);
+  broadcast('suite_view', null, { id, ...row });
+  return c.json({ ok: true, id });
+});
+app.get('/api/admin/suite-views', c => {
+  if (!authed(c)) return c.json({ error: 'key' }, 401);
+  const slug = c.req.query('slug'); const since = Number(c.req.query('since') || 0); const lim = Math.min(1000, Math.max(1, Number(c.req.query('limit') || 300)));
+  const rows = (slug ? db.query('SELECT * FROM suite_views WHERE slug=? AND id>? ORDER BY id DESC LIMIT ?').all(slug, since, lim) : db.query('SELECT * FROM suite_views WHERE id>? ORDER BY id DESC LIMIT ?').all(since, lim)) as any[];
+  return c.json({ views: rows, last: rows.length ? rows[0].id : since });
 });
 const AGENT_DOCS = process.env.GL_AGENT_DOCS === '1';   // the docs page with curl and the MCP endpoint are off the public site (director, 13:35 EET)
 app.get('/agents', c => AGENT_DOCS ? c.html(agentsPage(originOf(c), sandbox())) : c.html(notFoundPage(), 404));
@@ -581,7 +1044,7 @@ app.post('/mcp', async c => {
   if (Array.isArray(m)) return c.json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'send one request at a time' } }, 400);
   if (m.id === undefined || m.id === null) return c.body(null, 202);   // notifications
   const ok = (result: any) => c.json({ jsonrpc: '2.0', id: m.id, result }); const o = originOf(c);
-  if (m.method === 'initialize') return ok({ protocolVersion: m.params?.protocolVersion || '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'greenlight', version: '1' }, instructions: 'Order a finished video ad for a business and pay with CREEM credits. Plain HTTP docs: ' + o + '/llms.txt' });
+  if (m.method === 'initialize') return ok({ protocolVersion: m.params?.protocolVersion || '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'tomorrows-studio', version: '1' }, instructions: 'Order a finished video ad for a business and pay with CREEM credits. Plain HTTP docs: ' + o + '/llms.txt' });
   if (m.method === 'ping') return ok({});
   if (m.method === 'tools/list') return ok({ tools: MCP_TOOLS });
   if (m.method === 'tools/call') {

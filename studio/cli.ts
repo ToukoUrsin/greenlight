@@ -2,7 +2,7 @@
 // Greenlight studio mode: one headless Fable 5.2 film agent writes one ad as code.
 //   bun studio/cli.ts film SLUG [--url URL] [--minutes 70] [--note "direction"] [--kind tech|smb] [--fresh] [--no-bundle]
 //       --no-bundle: leave the film in studio/out and RUNS/review/studio/SLUG (do not replace the bundle's final.mp4); promote later with finish
-//   bun studio/cli.ts revise SLUG --note "what to fix" [--minutes 25]     resume the same agent session with director's notes
+//   bun studio/cli.ts revise SLUG --note "what to fix" [--minutes 25] [--swarm]   resume the same agent session with director's notes (--swarm: send the swarm to a film a lone agent made)
 //   bun studio/cli.ts capture SLUG --url URL                              site capture only (1440 wide + phone), stand-in dossier
 //   bun studio/cli.ts prompt SLUG [--url URL]                             print the assembled prompt
 //   bun studio/cli.ts finish SLUG                                         verify out/final.mp4, make preview + poster, copy the bundle
@@ -12,18 +12,25 @@ import { join, dirname, resolve } from 'node:path';
 const STUDIO = dirname(resolve(import.meta.path));
 const REPO = dirname(STUDIO);
 const RUNS = process.env.GL_RUNS || '/bulk3/runs/arctichack';
-const MODEL_DEFAULT = 'claude-fable-5-2';
-const TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill,WebFetch,WebSearch';   // no Agent/Task tool: the film agent works alone
+const MODEL_DEFAULT = process.env.GL_STUDIO_MODEL || 'claude-opus-5-5';   // 4 Dec 00:40 UTC: the film agent on Opus 5.5 (Fable seats ran out); storyboard and critique stay on Fable
+// Swarm (Touko 4 Dec 15:17 EET: "every video should be worked on by a massive swarm"): the film agent is the director and has the Agent tool; one agent per shot,
+// a kit, a world and a sound agent and critics work at once (studio/SWARM.md, agent briefs in studio/swarm/). --solo or GL_STUDIO_SWARM=0 gives the old lone agent.
+// Which films (Touko 4 Dec, asked which films get the best-film treatment: "only to the ones that haven't been started like properly"): a new film is made by the swarm
+// and is marked WORK/swarm-born.json. A revise round of a film that a lone agent made stays with a lone agent, so a finished film is not rebuilt scene by scene; a film
+// the swarm made is revised by the swarm. --swarm or GL_STUDIO_SWARM=1 sends the swarm to any film.
+const BORN = join(RUNS, 'biz', process.argv[3] || '_', 'studio', 'swarm-born.json');
+const SOLO = process.argv.includes('--solo') || process.env.GL_STUDIO_SWARM === '0' || (process.argv[2] === 'revise' && !process.argv.includes('--swarm') && process.env.GL_STUDIO_SWARM !== '1' && !existsSync(BORN));
+const TOOLS = 'Bash,Read,Write,Edit,Glob,Grep,Skill,WebFetch,WebSearch' + (SOLO ? '' : ',Agent');
 const FENCE = '~~~';
 
 const argv = process.argv.slice(2);
 const cmd = argv[0]; const slug = argv[1];
 const flag = (n: string, d?: string) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const has = (n: string) => argv.includes('--' + n);
-if (!cmd || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) { console.error('usage: bun studio/cli.ts film|revise|capture|prompt|finish SLUG [--url URL] [--minutes 70] [--note TEXT] [--kind tech|smb] [--fresh]'); process.exit(2); }
+if (!cmd || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) { console.error('usage: bun studio/cli.ts film|revise|capture|prompt|finish SLUG [--url URL] [--minutes 70] [--note TEXT] [--kind tech|smb] [--fresh] [--solo]'); process.exit(2); }
 
 const BIZ = join(RUNS, 'biz', slug); const WORK = join(BIZ, 'studio'); const OUT = join(WORK, 'out'); const REVIEW = join(RUNS, 'review', 'studio', slug);
-for (const d of [WORK, OUT, join(WORK, 'audio'), join(WORK, 'blender'), join(WORK, 'review'), REVIEW]) mkdirSync(d, { recursive: true });
+for (const d of [WORK, OUT, join(WORK, 'audio'), join(WORK, 'blender'), join(WORK, 'review'), REVIEW, ...(SOLO ? [] : [join(WORK, 'shots'), join(WORK, 'kit'), join(WORK, 'world')])]) mkdirSync(d, { recursive: true });
 const readJson = (p: string) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return undefined; } };
 const readText = (p: string, max = 1e9) => { try { const t = readFileSync(p, 'utf8'); return t.length > max ? t.slice(0, max) + '\n[... cut at ' + max + ' chars; full file: ' + p + ']' : t; } catch { return ''; } };
 const iso = () => new Date().toISOString();
@@ -83,6 +90,37 @@ async function inputs() {
 }
 
 const graceMs = (minutes: number) => Math.max(4, minutes * 0.15) * 60000;
+// the film's language is the language the business uses with its own customers: dossier.language (coordinator 4 Dec 00:56 UTC; as director/lib.ts filmLang)
+const LANG_NAMES: Record<string, string> = { en: 'English', fi: 'Finnish', sv: 'Swedish', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', nl: 'Dutch', da: 'Danish', no: 'Norwegian', nb: 'Norwegian', et: 'Estonian', pt: 'Portuguese', pl: 'Polish' };
+function langRule(dossier: any): string {
+  const code = String(process.env.GL_FILM_LANG || dossier?.language || 'en').trim().toLowerCase().slice(0, 2) || 'en'; const name = LANG_NAMES[code] || code;
+  return '**Language of this film: ' + name + '** (dossier.language: the language this business uses with its own customers). Every word on screen and every spoken word is ' + name + ': the hook, each line, the words around a price, the call to action, the end card, the voice-over. Use their own lines from the site verbatim where they exist (THE SITE\'S OWN WORDS, WORK/capture/copy.md) and never translate their lines into another language; a new line is written in plain, natural ' + name + '. The business name, product, dish and street names and URLs stay as written. ' + (code === 'en' ? '' : 'If the storyboard carries English lines for this film, they are a fault of the storyboard: set them in ' + name + ' from the site\'s own words. overlay.translation in the storyboard is an English gloss for our reviewers and never goes on screen. ') + 'A film whose copy is in another language is rejected at any score.';
+}
+// ---------- the swarm: reference sheets, round times, agent kinds ----------
+const REFS = ['bonkers36.jpg', 'candy16.jpg', 'viran60.jpg'].map((f) => join(RUNS, 'review', 'what-worked', f)).filter((f) => existsSync(f));
+const refsLine = () => (REFS.length ? REFS.join(', ') + ' (contact sheets of the two best films)' : '(no sheets on this machine)') + '; one frame of that class: ' + join(STUDIO, 'epic-reference.jpg') + (existsSync(join(RUNS, 'review', 'what-worked', 'night_keiki.jpg')) ? '; what a slide deck looks like, the film yours must not be: ' + join(RUNS, 'review', 'what-worked', 'night_keiki.jpg') : '');
+function swarmClock(start: Date, minutes: number, revise: boolean) {
+  const at = (f: number) => hhmmss(new Date(start.getTime() + minutes * 60000 * f));
+  if (minutes < 20) return '- **Swarm, a short run** (cap under 20 minutes, SWARM.md section 3): make the change yourself, then two critic agents and one truth agent on the result by ' + at(0.7) + ', their stops fixed by ' + at(0.92) + '.';
+  if (revise) return '- **Swarm clock for this round.** Orders on WORK/BOARD.md and the agents sent by ' + hhmmss(new Date(start.getTime() + Math.min(minutes * 0.1, 6) * 60000)) + '. R1 (the notes worked, every agent back) ' + at(0.55) + '. New cut of both formats in out/next*.mp4 by ' + at(0.62) + '. R2 (critics\' and truth\'s fixes worked) ' + at(0.86) + '. Last cut, mix check, poster and MAKING.md from ' + at(0.9) + '.';
+  const more = minutes >= 80 ? ' R3 ' + at(0.8) + ', R4 ' + at(0.9) + '.' : ' R3 ' + at(0.89) + '.';
+  return '- **Swarm clock (SWARM.md section 3).** BRIEF.md and BOARD.md written and round 1 sent by ' + hhmmss(new Date(start.getTime() + Math.min(minutes * 0.08, 8) * 60000)) + (minutes >= 45 ? ' (idea agents first when there is no plan/PLAN.md: 4 minutes)' : '') + '. R1 (every draft back) **' + at(0.4) + '**. DRAFT cut with sound in out/final.mp4 by **' + at(0.5) + '**. R2 (finals, mix, three critics) ' + at(0.72) + '.' + more + ' Last cut of both formats, mix check, poster and MAKING.md from ' + at(0.92) + '. Give every agent the clock time it returns by.';
+}
+function writeAgents(): string {
+  const about: Record<string, string> = {
+    shot: 'Makes ONE shot of the film in its own folder WORK/shots/ID (real 3D in Blender or three.js, a full LTX-2.5 shot, or their real footage), draft then finals in both formats, with events.json for the sound. Give it: its id, its row of the shot table, its hand-overs, the round (draft or finals), its orders from the board, the clock time it returns by.',
+    kit: 'Rebuilds the business\'s own product, mark and type in 3D once (WORK/kit) so every shot imports the same thing. Give it: which parts the shots need and the time it returns by.',
+    world: 'Brings the real things of the business into the film as geometry, footage and textures (WORK/world): the real place at its coordinates, their footage and photos, their documents and data. Give it: what the idea needs and the time it returns by.',
+    sound: 'Makes the music to the brief\'s grid (round 1), then the effects from every shot\'s events.json, the mix and its proof (later rounds). Give it: the round and the time it returns by.',
+    critic: 'Judges a cut it did not make, beside the reference sheets, and names the weakest second of each shot. Give it: the file to judge and its eye (studio, viewer or truth). Send three at once, one per eye.',
+    truth: 'Checks every word, number, price, name and logo on the finished frames against the dossier and their live page. Give it: the files of both formats.',
+    idea: 'Finds the one idea of the film in four minutes from one angle. Give it: its angle (the place, the product, or the thing they are proud of). Send three at once.',
+  };
+  const fill = (t: string) => t.replaceAll('{WORK}', WORK).replaceAll('{REPO}', REPO).replaceAll('{RUNS}', RUNS).replaceAll('{BIZ}', BIZ).replaceAll('{SLUG}', slug).replaceAll('{REFS}', refsLine());
+  const agents: Record<string, any> = {};
+  for (const k of Object.keys(about)) { const t = readText(join(STUDIO, 'swarm', k + '.md')); if (t) agents[k] = { description: about[k], prompt: fill(t) }; }
+  const f = join(WORK, 'agents.json'); writeFileSync(f, JSON.stringify(agents, null, 1)); return f;
+}
 function assemblePrompt(x: Awaited<ReturnType<typeof inputs>>, minutes: number, start: Date) {
   const deadline = new Date(start.getTime() + minutes * 60000); const half = new Date(start.getTime() + minutes * 30000); const kill = new Date(deadline.getTime() + graceMs(minutes));
   const kind = x.dossier.kind || flag('kind', 'tech'); const template = x.storyboard?.template || (kind === 'tech' ? 'tech-launch' : 'smb-product');
@@ -101,8 +139,12 @@ function assemblePrompt(x: Awaited<ReturnType<typeof inputs>>, minutes: number, 
     existsSync(join(BIZ, 'DEEP.md')) ? '- **Deep research brief: ' + join(BIZ, 'DEEP.md') + '** (printed below; evidence ids dN in ' + join(BIZ, 'deep', 'evidence.json') + ', new photos in ' + join(BIZ, 'deep', 'assets') + '). Where it and the storyboard disagree on a fact, DEEP.md wins; its traps never reach the screen.' : '',
     '- Storyboard: ' + (x.storyboard ? join(BIZ, 'storyboard.json') + ' (director lane; keep its concept, hook, look and evidence)' : 'none yet: you are also the director. Decide the idea from the evidence.'),
     '- **Clock.** Started ' + hhmmss(start) + '. Cap ' + minutes + ' minutes. Complete draft film in out/final.mp4 by **' + hhmmss(half) + '**. Deadline **' + hhmmss(deadline) + '**. The process is killed at ' + hhmmss(kill) + '. Check the clock with date -u.',
+    SOLO ? '' : swarmClock(start, minutes, false),
+    SOLO ? '' : '- **Swarm folders.** WORK/BRIEF.md (your brief to every agent), WORK/BOARD.md (your orders), WORK/shots/ID/ (one per shot agent), WORK/kit, WORK/world, WORK/audio. Agent kinds you can send: shot, kit, world, sound, critic, truth, idea. Reference sheets: ' + refsLine() + '.',
     '- Model routes available right now are in the status files below; re-read them from REPO/status/ if you reach a shot that needs them later.',
+    '- ' + langRule(x.dossier),
     flag('note') ? '- **Director\'s note for this run:** ' + flag('note') : '',
+    SOLO ? '' : '\n' + readText(join(STUDIO, 'SWARM.md')),
     '', readText(join(STUDIO, 'FILM_AGENT.md')),
     '', '# LANES RIGHT NOW (snapshots taken ' + hhmmss(start) + ')', st('audio.md'), st('blender.md'), st('ltx-serve.md'), st('wan-serve.md'), st('editor.md'),
     '', '# DOSSIER (' + x.dossierPath + ')', FENCE + 'json', dj.length > 60000 ? dj.slice(0, 60000) + '\n[cut: read the file for the rest]' : dj, FENCE,
@@ -110,14 +152,15 @@ function assemblePrompt(x: Awaited<ReturnType<typeof inputs>>, minutes: number, 
     x.storyboard ? '\n# STORYBOARD\n' + FENCE + 'json\n' + (sj.length > 30000 ? sj.slice(0, 30000) + '\n[cut]' : sj) + '\n' + FENCE : '',
     '', '# SITE CAPTURE SUMMARY (WORK/capture/site.json, long lists removed)', FENCE + 'json', JSON.stringify(siteSlim, null, 1).slice(0, 14000), FENCE,
     '', '# THE SITE\'S OWN WORDS (WORK/capture/copy.md)', readText(join(WORK, 'capture', 'copy.md'), 14000),
-    '', 'Begin now: write progress.json, look at the captures, decide, and make the film. Your final message is three lines: what the film is, what is weak, minutes used.',
+    '', SOLO ? 'Begin now: write progress.json, look at the captures, decide, and make the film. Your final message is three lines: what the film is, what is weak, minutes used.'
+      : 'Begin now: write progress.json, look at the captures and the reference sheets, write WORK/BRIEF.md and WORK/BOARD.md, and send round 1 (every Agent call with run_in_background false, all of a round in one message). Never end your turn while an agent runs or while time for another round is left. Your final message is four lines: what the film is, how many agents and rounds made it, what is weak, minutes used.',
   ].filter((l) => l !== '').join('\n');
 }
 
 // ---------- Status events (Factory view) ----------
 let webUrl: string | undefined; let webKey: string | undefined;
 function loadWeb() { try { webUrl = readFileSync(join(RUNS, 'env', 'web_url'), 'utf8').trim().replace(/\/$/, ''); } catch {} try { webKey = readFileSync(join(RUNS, 'env', 'web_key'), 'utf8').trim(); } catch {} }
-const state = { started_at: iso(), phase: 'plan', note: 'starting the film agent', shots: [] as any[], tokens_in: 0, tokens_out: 0, cache_read: 0, cache_write: 0, turns: 0, tools: 0, last: '', round: 0, error: undefined as string | undefined, session: undefined as string | undefined };
+const state = { started_at: iso(), phase: 'plan', note: 'starting the film agent', shots: [] as any[], tokens_in: 0, tokens_out: 0, cache_read: 0, cache_write: 0, turns: 0, tools: 0, agents: 0, last: '', round: 0, error: undefined as string | undefined, session: undefined as string | undefined };
 let lastPosted = '';
 async function emit(stage?: string) {
   const map: Record<string, string> = { plan: 'storyboard', sound: 'storyboard', shots: 'shots', edit: 'edit', review: 'edit', done: 'edit', failed: 'failed' };
@@ -127,7 +170,7 @@ async function emit(stage?: string) {
     timings_s: { studio: Math.round((Date.now() - Date.parse(state.started_at)) / 1000) }, costs_usd: {},
     shots_done: done, shots_total: state.shots.length || undefined,
     // additive fields (status/CONTRACT-CHANGES.md): studio mode detail for the Factory view
-    mode: 'studio', substage: state.phase, note: state.note, shots: state.shots.slice(0, 16), round: state.round, tokens: { in: state.tokens_in, out: state.tokens_out, cache_read: state.cache_read }, turns: state.turns,
+    mode: 'studio', substage: state.phase, note: state.note, shots: state.shots.slice(0, 16), round: state.round, swarm: !SOLO, agents: state.agents, tokens: { in: state.tokens_in, out: state.tokens_out, cache_read: state.cache_read }, turns: state.turns,
   };
   const body = JSON.stringify(status); const sig = JSON.stringify({ ...status, updated_at: 0, timings_s: 0, tokens: 0, turns: 0 });
   writeFileSync(join(WORK, 'status.json'), JSON.stringify(status, null, 1));
@@ -163,17 +206,17 @@ async function runAgent(prompt: string, minutes: number, start: Date, resume?: s
   const runId = slug + '.' + start.getTime() + '.' + process.pid; env.GL_STUDIO_RUN = runId;
   const args = ['setsid', '-w', 'hsec', 'exec', '--only', 'CLAUDE_GATEWAY_KEY', '--', 'claude-gateway', 'claude', '-p', '--model', model, '--effort', flag('effort', 'high')!,
     '--output-format', 'stream-json', '--verbose', '--permission-mode', 'dontAsk', '--tools', TOOLS, '--allowed-tools', TOOLS.replaceAll(',', ' '), '--strict-mcp-config',
-    ...(resume ? ['--resume', resume] : []), '--add-dir', REPO, RUNS];
+    ...(SOLO ? [] : ['--agents', writeAgents()]), ...(resume ? ['--resume', resume] : []), '--add-dir', REPO, RUNS];
   const logFile = join(WORK, 'agent.' + start.toISOString().replace(/[:.]/g, '-') + '.jsonl');
   writeFileSync(join(WORK, 'prompt.md'), prompt);
-  log('agent start: model', model, 'cap', minutes, 'min, deadline', hhmmss(new Date(start.getTime() + minutes * 60000)), '\n  log', logFile);
+  log(SOLO ? 'agent start (solo): model' : 'director start (swarm; shot, kit, world, sound, critic, truth and idea agents on the pool\'s subagent model): model', model, 'cap', minutes, 'min, deadline', hhmmss(new Date(start.getTime() + minutes * 60000)), '\n  log', logFile);
   const p = Bun.spawn(args, { cwd: WORK, env, stdin: new Blob([prompt]), stdout: 'pipe', stderr: 'pipe' });
   const killAt = start.getTime() + minutes * 60000 + graceMs(minutes); let killed = false; let exited = false; p.exited.then(() => { exited = true; });
   const tick = setInterval(async () => {
     readProgress(); await emit();
     if (Date.now() > killAt && !killed) { killed = true; log('time cap + grace reached: stopping the agent'); try { process.kill(-p.pid, 'SIGTERM'); } catch { p.kill(); } setTimeout(() => { try { process.kill(-p.pid, 'SIGKILL'); } catch {} }, 8000); }
   }, 3000);
-  const seen = new Map<string, any>(); let result: any; let buf = '';
+  const seen = new Map<string, any>(); let result: any; let buf = ''; const agentOf = new Map<string, string>();
   // a run can give more than one result (the agent wakes again when a background command of its own ends): each result's usage covers only its own turns, so add them up
   const sumU = { input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, turns: 0 };
   const short = (s: unknown, n = 150) => String(s ?? '').replace(/\s+/g, ' ').slice(0, n);
@@ -183,9 +226,14 @@ async function runAgent(prompt: string, minutes: number, start: Date, resume?: s
     if (ev.type === 'system' && ev.subtype === 'init') { state.session = ev.session_id; writeFileSync(join(WORK, 'run.json'), JSON.stringify({ session_id: ev.session_id, started_at: start.toISOString(), minutes, model, log: logFile }, null, 1)); }
     if (ev.type === 'assistant' && ev.message) {
       const m = ev.message; if (m.usage && m.id) seen.set(m.id, m.usage);
+      // a swarm agent's lines carry the Agent call they belong to: show which agent speaks
+      const who = ev.parent_tool_use_id ? '[' + (agentOf.get(ev.parent_tool_use_id) || 'agent') + '] ' : '';
       for (const b of m.content || []) {
-        if (b.type === 'text' && b.text?.trim()) { log('says:', short(b.text, 260)); if (!existsSync(join(WORK, 'progress.json'))) state.note = short(b.text, 160); }
-        if (b.type === 'tool_use') { state.tools++; const i = b.input || {}; const what = i.description || i.command || i.file_path || i.pattern || i.skill || i.url || ''; state.last = b.name + ': ' + short(what, 120); log('  ' + String(b.name).padEnd(5), short(what, 170)); if (!existsSync(join(WORK, 'progress.json'))) state.note = short(i.description || b.name, 160); }
+        if (b.type === 'text' && b.text?.trim()) { log(who + 'says:', short(b.text, 260)); if (!who && !existsSync(join(WORK, 'progress.json'))) state.note = short(b.text, 160); }
+        if (b.type === 'tool_use') { state.tools++; const i = b.input || {}; const what = i.description || i.command || i.file_path || i.pattern || i.skill || i.url || '';
+          if (b.name === 'Agent' || b.name === 'Task') { state.agents++; agentOf.set(b.id, String(i.subagent_type || 'agent') + ' ' + short(i.description, 28)); log('  AGENT ' + state.agents + ' (' + (i.subagent_type || 'agent') + ')', short(i.description, 120)); }
+          else { if (!who) state.last = b.name + ': ' + short(what, 120); log('  ' + who + String(b.name).padEnd(5), short(what, 170)); }
+          if (!who && !existsSync(join(WORK, 'progress.json'))) state.note = short(i.description || b.name, 160); }
       }
       let ti = 0, to = 0, cr = 0, cw = 0; for (const u of seen.values()) { ti += u.input_tokens || 0; to += u.output_tokens || 0; cr += u.cache_read_input_tokens || 0; cw += u.cache_creation_input_tokens || 0; }
       Object.assign(state, { tokens_in: ti, tokens_out: to, cache_read: cr, cache_write: cw, turns: seen.size });
@@ -227,6 +275,19 @@ async function watermark(src: string, dst: string): Promise<string> {
 async function finish(run?: Awaited<ReturnType<typeof runAgent>>, start?: Date, minutes?: number) {
   const problems: string[] = [];
   const final = join(OUT, 'final.mp4'); if (!existsSync(final) && existsSync(join(OUT, 'next.mp4'))) { copyFileSync(join(OUT, 'next.mp4'), final); problems.push('final.mp4 missing, used next.mp4'); }
+  // a swarm run that was stopped before its director cut anything: the shots that exist, in order, with the mix or the music, so a film exists
+  if (!existsSync(final) && !SOLO && existsSync(join(WORK, 'shots'))) {
+    const dir = join(WORK, 'shots'); const pick = (id: string) => ['shot.mp4', 'draft.mp4'].map((f) => join(dir, id, f)).find((f) => existsSync(f) && statSync(f).size > 20000);
+    const order: string[] = (readJson(join(WORK, 'audio', 'cuts.json'))?.scenes || []).map((s: any) => String(s.id)).filter((id: string) => pick(id));
+    const ids = order.length >= 2 ? order : readdirSync(dir).filter((id) => pick(id)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const snd = [join(WORK, 'film', 'public', 'mix.wav'), join(WORK, 'audio', 'mix.wav'), join(WORK, 'audio', 'music.wav'), join(WORK, 'audio', 'music.mp3')].find((f) => existsSync(f));
+    if (ids.length >= 2 && ids.length <= 12) {
+      const ins = ids.flatMap((id) => ['-i', pick(id)!]); const n = ids.length;
+      const fc = ids.map((_, i) => '[' + i + ':v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,setsar=1[v' + i + ']').join(';') + ';' + ids.map((_, i) => '[v' + i + ']').join('') + 'concat=n=' + n + ':v=1:a=0[v]';
+      const r = await sh(['nice', '-n', '10', '/usr/bin/ffmpeg', '-v', 'error', '-y', ...ins, ...(snd ? ['-i', snd] : ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo']), '-filter_complex', fc, '-map', '[v]', '-map', n + ':a', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-ar', '48000', '-b:a', '192k', '-shortest', '-movflags', '+faststart', final], { timeout: 300000 });
+      problems.push(r.ok ? 'the director cut no film: joined the shots that exist (' + ids.join(', ') + ')' + (snd ? '' : ' WITHOUT SOUND') : 'the director cut no film and joining the shots failed: ' + r.err.slice(-200));
+    }
+  }
   let info = existsSync(final) ? await probe(final) : undefined;
   if (!info) problems.push('no out/final.mp4');
   else {
@@ -261,7 +322,7 @@ async function finish(run?: Awaited<ReturnType<typeof runAgent>>, start?: Date, 
   let runUsd: number | undefined = run?.result?.total_cost_usd; const sessionUsd = runUsd;
   try { if (runUsd != null && state.session) { const prev = readFileSync(join(RUNS, 'ledger.jsonl'), 'utf8').split('\n').filter(l => l.includes(state.session)).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(x => x && x.session_id === state.session).pop(); const before = prev ? (prev.session_list_price_usd ?? prev.list_price_usd) : undefined; if (typeof before === 'number' && runUsd >= before) runUsd = +(runUsd - before).toFixed(4); } } catch {}
   const led = { at: iso(), lane: 'studio', stage: 'film', mode: 'studio', slug, ok, minutes: +(wall / 60).toFixed(2), cap_minutes: minutes, killed_at_cap: run?.killed || false, model: run?.model,
-    tokens_in: state.tokens_in, tokens_in_total: state.tokens_in + state.cache_read + state.cache_write, tokens_out: state.tokens_out, cache_read_tokens: state.cache_read, cache_write_tokens: state.cache_write, turns: state.turns, tool_calls: state.tools,
+    tokens_in: state.tokens_in, tokens_in_total: state.tokens_in + state.cache_read + state.cache_write, tokens_out: state.tokens_out, cache_read_tokens: state.cache_read, cache_write_tokens: state.cache_write, turns: state.turns, tool_calls: state.tools, swarm: !SOLO, agents: state.agents, model_usage: run?.result?.modelUsage ? Object.fromEntries(Object.entries(run.result.modelUsage).map(([k, v]: any) => [k, { out: v.outputTokens, in: (v.inputTokens || 0) + (v.cacheReadInputTokens || 0) + (v.cacheCreationInputTokens || 0), usd_list: v.costUSD }])) : undefined,
     list_price_usd: runUsd, session_list_price_usd: sessionUsd, billing: 'Claude gateway (list price shown for scale, not billed per token)', film_s: info?.duration_s, watermark: wm, problems, session_id: state.session };
   if (run) appendFileSync(join(RUNS, 'ledger.jsonl'), JSON.stringify(led) + '\n');
   writeFileSync(join(WORK, 'result.json'), JSON.stringify(led, null, 1));
@@ -281,11 +342,21 @@ else if (cmd === 'film' || cmd === 'revise') {
   const x = await inputs(); const start = new Date(); state.started_at = start.toISOString();
   let prompt: string; let resume: string | undefined;
   if (cmd === 'revise') {
-    resume = readJson(join(WORK, 'run.json'))?.session_id; if (!resume) { console.error('no earlier session in ' + join(WORK, 'run.json')); process.exit(2); }
+    resume = readJson(join(WORK, 'run.json'))?.session_id;
+    // the earlier session lives on the machine that made the film (~/.claude/projects). A revise round that lands on another machine (night line, off-box
+    // workers) cannot resume it: then a new session gets the whole brief, told that the film exists and only the notes are to be worked.
+    const sessionHere = (id: string) => { try { const base = join(process.env.CLAUDE_CONFIG_DIR || join(process.env.HOME || '', '.claude'), 'projects'); return readdirSync(base).some(d => existsSync(join(base, d, id + '.jsonl'))); } catch { return false; } };
+    const lost = !resume || !sessionHere(resume);
+    if (lost && !existsSync(join(OUT, 'final.mp4'))) { console.error('no earlier session and no film in ' + OUT); process.exit(2); }
     const deadline = new Date(start.getTime() + minutes * 60000);
-    prompt = '# REVISION ROUND (director\'s notes)\nThe director watched out/final.mp4. Notes, in order of importance:\n' + (flag('note') || 'Look at the film again with fresh eyes and fix the three weakest things.') + '\n\nIt is ' + hhmmss(start) + '. You have ' + minutes + ' minutes: deadline **' + hhmmss(deadline) + '**, killed at ' + hhmmss(new Date(deadline.getTime() + graceMs(minutes))) + '. The brief may have changed since your run (rendering is on the farm and the GPU, the mix is the audio lane\'s, blockout to LTX control has exact commands, the motion check is a tool): re-read sections 2b, 3, 5, 7 and 11 of ' + join(STUDIO, 'FILM_AGENT.md') + ' before you use them, and the status files in ' + join(REPO, 'status') + ' for any route you call.' + (existsSync(join(BIZ, 'DEEP.md')) ? ' Read ' + join(BIZ, 'DEEP.md') + ' again: the deep researcher may have added evidence since your run.' : '') + ' Keep every shot the notes do not name. Render to out/next.mp4 (bun ' + join(STUDIO, 'tools', 'render.ts') + ' WORK/film WORK/out/next.mp4), run the motion check (look.ts --motion audio/cuts.json) and open its strips, replace out/final.mp4 only when better, update poster.jpg, MAKING.md and progress.json. Stop every background command before your final message.';
+    prompt = '# REVISION ROUND (director\'s notes)\nThe director watched out/final.mp4. Notes, in order of importance:\n' + (flag('note') || 'Look at the film again with fresh eyes and fix the three weakest things.')
+      + (SOLO ? '' : '\n\n**This round is worked by a swarm, and you direct it** (Touko, 4 Dec 15:17 EET: "every video should be worked on by a massive swarm"). You have the Agent tool now, with these agent kinds: shot, kit, world, sound, critic, truth, idea. First read ' + join(STUDIO, 'SWARM.md') + ' whole: section 1 is what the two best films had and is the bar for this round, section 3 says how a revision round and a short run are worked, section 4 how you measure a cut. Then put the notes on WORK/BOARD.md as orders per shot and send the agents: every Agent call with run_in_background false, all agents of a round in one message, never end your turn while one runs. You do not rebuild shots yourself. Reference sheets: ' + refsLine() + '.\n' + swarmClock(start, minutes, true))
+      + '\n\nIt is ' + hhmmss(start) + '. You have ' + minutes + ' minutes: deadline **' + hhmmss(deadline) + '**, killed at ' + hhmmss(new Date(deadline.getTime() + graceMs(minutes))) + '. The brief may have changed since your run (rendering is on the farm and the GPU, the mix is the audio lane\'s, blockout to LTX control has exact commands, the motion check is a tool): re-read sections 2b, 3, 5, 7 and 11 of ' + join(STUDIO, 'FILM_AGENT.md') + ' before you use them, and the status files in ' + join(REPO, 'status') + ' for any route you call.' + (existsSync(join(BIZ, 'DEEP.md')) ? ' Read ' + join(BIZ, 'DEEP.md') + ' again: the deep researcher may have added evidence since your run.' : '') + ' ' + langRule(x.dossier) + ' Keep every shot the notes do not name. Render to out/next.mp4 (bun ' + join(STUDIO, 'tools', 'render.ts') + ' WORK/film WORK/out/next.mp4), run the motion check (look.ts --motion audio/cuts.json) and open its strips, replace out/final.mp4 only when better, update poster.jpg, MAKING.md and progress.json. Stop every background command before your final message.';
+    if (lost) { log('revise: session', resume || '(none)', 'is not on this machine: a new session with the whole brief'); resume = undefined;
+      prompt = assemblePrompt(x, minutes, start) + '\n\n# THIS RUN IS A REVISION ROUND, NOT A NEW FILM (this overrides "Begin now" above)\nThe film was made in an earlier session whose conversation is not available here. What it left is all in WORK: film/ (the Remotion project), out/final.mp4 (the cut the director watched), MAKING.md and progress.json (what was done and why), audio/ and the shots. Do not start a new film and do not change the concept. First read MAKING.md and progress.json, look at frames of out/final.mp4 and at the project in film/, then make exactly the changes the notes below ask for.' + (SOLO ? ' You work this round alone: you have no Agent tool and send no agents. Where the brief gives a job to the swarm, you do it yourself, and only for what the notes name.' : '') + '\n\n' + prompt; }
   } else {
     if (has('fresh')) { for (const f of ['progress.json', 'MAKING.md']) { try { renameSync(join(WORK, f), join(WORK, f + '.prev')); } catch {} } for (const f of ['final.mp4', 'next.mp4', 'poster.jpg', 'preview.mp4']) { try { renameSync(join(OUT, f), join(OUT, 'prev-' + f)); } catch {} } }
+    if (!SOLO && !existsSync(BORN)) writeFileSync(BORN, JSON.stringify({ at: iso(), minutes }) + '\n');
     prompt = assemblePrompt(x, minutes, start);
   }
   await emit('storyboard');

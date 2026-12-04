@@ -196,3 +196,119 @@ export async function listOrders(): Promise<Order[]> {
     window.clearTimeout(timer);
   }
 }
+
+// ---------------------------------------------------------------- live: jobs running now, and payments
+
+export type StepKind = 'received' | 'reading' | 'typed' | 'refused' | 'recut' | 'ready' | 'recorded' | 'failed';
+
+/** A request from an owner's page while the service works on it: each step with the time it happened. */
+export interface Job {
+  id: string;
+  slug: string;
+  name: string;
+  at: string;
+  steps: { k: StepKind; at: string; note?: string }[];
+  done: boolean;
+  seconds?: number;
+}
+
+/** A payment as an owner's page saw it land. */
+export interface Payment {
+  at: string;
+  slug: string;
+  name: string;
+  test: boolean;
+  source: string;
+  license_key?: string;
+}
+
+export interface Live {
+  now: string;
+  jobs: Job[];
+  payments: Payment[];
+}
+
+/** What the service is doing right now. Null when it does not answer. */
+export async function getLive(): Promise<Live | null> {
+  const ctl = new AbortController();
+  const timer = window.setTimeout(() => ctl.abort(), 2000);
+  try {
+    const res = await fetch(`${SHEET_SERVICE}/sheets/live`, { signal: ctl.signal, cache: 'no-store' });
+    if (!res.ok) return null;
+    const body = (await res.json()) as Partial<Live>;
+    if (!Array.isArray(body.jobs) || !Array.isArray(body.payments)) return null;
+    return { now: body.now || new Date().toISOString(), jobs: body.jobs, payments: body.payments };
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+/** Tell the service a payment landed on an owner's page, so our own pages see it at once. */
+export async function postPayment(payment: { slug: string; test: boolean; source: string; at?: string; license_key?: string }): Promise<boolean> {
+  try {
+    const res = await fetch(`${SHEET_SERVICE}/sheets/payments`, { method: 'POST', headers: { 'content-type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(payment) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * An owner without a sheet asked for a change on their page: sent to the service as a note for a person
+ * to read (sheets/server.ts, POST /sheets/feedback/:slug). True only when the service says it kept it.
+ */
+export async function sendFeedback(
+  slug: string,
+  request: { language?: string | null; quoteIndex?: number | null; quote?: string; endCard?: string | null; note?: string; contact?: string }
+): Promise<boolean> {
+  try {
+    const res = await fetch(`${SHEET_SERVICE}/sheets/feedback/${encodeURIComponent(slug)}`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(request),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) return false;
+    const body = await res.json();
+    return Boolean(body?.ok);
+  } catch {
+    return false;
+  }
+}
+
+/** Forget a business's payment (rehearsals). */
+export async function deletePayment(slug: string): Promise<void> {
+  try {
+    await fetch(`${SHEET_SERVICE}/sheets/payments/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+  } catch {
+    // The service is down: there is nothing to forget.
+  }
+}
+
+// ---------------------------------------------------------------- trying a last line (the landing page)
+
+/** What came back for a visitor's own last line: a film to play, or the reason there is none. */
+export type Tried = { status: 'ready'; url: string; seconds: number; at: number | null; line: string } | { status: 'refused' | 'failed'; why: string };
+
+/** A visitor's own last line on a film, cut by the service and kept nowhere. Null when the service does not answer. */
+export async function tryLine(slug: string, text: string): Promise<Tried | null> {
+  const ctl = new AbortController();
+  const timer = window.setTimeout(() => ctl.abort(), 90_000);
+  try {
+    const res = await fetch(`${SHEET_SERVICE}/sheets/try/${encodeURIComponent(slug)}`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ text }),
+      signal: ctl.signal,
+    });
+    if (!res.ok) return null;
+    const out = (await res.json()) as Tried;
+    return out && typeof out.status === 'string' ? out : null;
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}

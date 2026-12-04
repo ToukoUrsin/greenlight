@@ -1,0 +1,1535 @@
+/* The partner side (pages/SellPage.tsx, pages/PartnerPage.tsx): the reseller hub, a partner's member page and a
+   partner's earnings. Set in the studio's own look (styles/paper.css, styles/landing.css): white ground, ink text,
+   grey hairlines, Inter Tight headlines and figures over Inter text, one black pill as the button. No tinted
+   panels, no badges, no cards: sections are divided by air and a hairline, and money is said in large figures.
+   Green is the light itself and nothing else: the small live dot, and a payment that has been confirmed. */
+
+.pt {
+  --pt-max: 1200px;
+  --pt-pad: clamp(20px, 5vw, 64px);
+  --pt-bad: #B4541E;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.pt button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.pt a {
+  color: inherit;
+}
+
+.pt :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.pt-wrap {
+  max-width: calc(var(--pt-max) + 2 * var(--pt-pad));
+  margin: 0 auto;
+  padding: 0 var(--pt-pad);
+}
+
+/* ---------------------------------------------------------------- header */
+
+.pt-top {
+  max-width: calc(var(--pt-max) + 2 * var(--pt-pad));
+  margin: 0 auto;
+  padding: 22px var(--pt-pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pt .pt-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pt-mark img {
+  display: block;
+  flex: none;
+  height: 40px;
+  width: auto;
+}
+
+/* Beside the wordmark: the partner's name, or what this page is. */
+.pt-mark span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 19px/1.2 var(--title);
+  letter-spacing: -0.02em;
+  color: var(--ink-2);
+}
+
+.pt-nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 32px);
+}
+
+.pt .pt-navlink {
+  font-size: 16px;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms;
+}
+
+.pt .pt-navlink:hover {
+  color: var(--ink);
+}
+
+.pt-clock {
+  font-size: 16px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- type */
+
+.pt h1 {
+  margin: 0;
+  font-size: clamp(34px, 4.5vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.pt h2 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.pt h3 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* The small grey line above a headline or a field. */
+.pt-label {
+  display: block;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.pt-lead {
+  margin: 0;
+  max-width: 36em;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.pt-text {
+  margin: 12px 0 0;
+  max-width: 34em;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.pt-text b,
+.pt-lead b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pt-note {
+  margin: 16px 0 0;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.pt-bad {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--pt-bad);
+}
+
+/* The live dot: green with an ink ring, as beside a bought film on the landing page. */
+.pt-live {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pt-live i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  /* level with the first line when the words run to a second */
+  margin-top: calc((1lh - 9px) / 2);
+  border-radius: 50%;
+  background: var(--go);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.pt .pt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  padding: 0 30px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease), background 160ms, box-shadow 160ms, color 160ms;
+}
+
+.pt .pt-btn:hover {
+  background: #232825;
+  transform: translateY(-1px);
+}
+
+.pt .pt-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}
+
+.pt .pt-btn-s {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+
+.pt .pt-btn-xs {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.pt .pt-btn-full {
+  width: 100%;
+}
+
+/* The second button: no fill, a hairline round it. */
+.pt .pt-btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pt .pt-btn-quiet:hover {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.pt .pt-btn-quiet:disabled {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* A word that is a button: "Copy" at the end of a row. */
+.pt .pt-word {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 1px;
+}
+
+.pt .pt-word:hover {
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------------- fields */
+
+.pt-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  transition: border-color 160ms;
+}
+
+.pt-input::placeholder {
+  color: #A9ADA6;
+}
+
+.pt-input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.pt-input[readonly] {
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+}
+
+/* A field and its button on one line. */
+.pt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pt-row .pt-input {
+  flex: 1 1 240px;
+  width: auto;
+}
+
+/* The one line to write: large, on a rule, as the line a visitor writes on the landing page. */
+.pt-line {
+  display: block;
+  margin-top: clamp(22px, 3vw, 34px);
+}
+
+.pt-line > span {
+  display: block;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.pt-line input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0 10px;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  font: 600 clamp(22px, 2.2vw, 30px)/1.2 var(--title);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.pt-line input::placeholder {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- the ledger: figures on hairlines */
+
+.pt-ledger {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-fig {
+  min-width: 0;
+  padding: clamp(22px, 2.8vw, 36px) clamp(18px, 2.6vw, 40px);
+}
+
+.pt-fig:first-child {
+  padding-left: 0;
+}
+
+.pt-fig + .pt-fig {
+  border-left: 1px solid var(--line);
+}
+
+.pt-fig b {
+  display: block;
+  font: 600 clamp(40px, 5.2vw, 76px)/1 var(--title);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pt-fig span {
+  display: block;
+  margin-top: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pt-fig small {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+/* Sums of money are longer than a percentage: a narrow first column for the count, a quieter size for the sums. */
+.pt-ledger-money {
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.pt-ledger-money .pt-fig b {
+  font-size: clamp(36px, 3.9vw, 56px);
+}
+
+/* Rows of a label, a value and sometimes a word to press. */
+.pt-rows {
+  list-style: none;
+  margin: clamp(22px, 2.6vw, 34px) 0 0;
+  padding: 0;
+}
+
+.pt-rows li {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+}
+
+.pt-rows li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-rows li > span:first-child {
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.pt-rows a,
+.pt-rows b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-rows a {
+  text-decoration: none;
+}
+
+.pt-rows a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.pt-rows b {
+  font-weight: 600;
+}
+
+.pt-rows em {
+  font-style: normal;
+  font-size: 15px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* Words to paste somewhere else, set as a quotation. */
+.pt-quote {
+  margin: 14px 0 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pt-url {
+  display: block;
+  margin-top: 14px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: #C9CCD3;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- the hub's opening */
+
+.pt-open {
+  padding: clamp(28px, 4.5vw, 64px) 0 0;
+}
+
+.pt-open h1 {
+  margin-top: 14px;
+}
+
+.pt-open .pt-ledger {
+  margin-top: clamp(36px, 5vw, 72px);
+}
+
+/* One column: the line above, the headline in two lines, what it means under it. */
+.pt-open-one .pt-lead {
+  max-width: 40em;
+}
+
+.pt-open-one .pt-lead {
+  margin-top: clamp(14px, 2vh, 22px);
+}
+
+/* ---------------------------------------------------------------- two ways in, side by side on a hairline */
+
+.pt-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.pt-split > * {
+  min-width: 0;
+  padding: clamp(40px, 5vw, 72px) 0;
+}
+
+.pt-split > :first-child {
+  padding-right: clamp(28px, 4.6vw, 72px);
+}
+
+.pt-split > :last-child {
+  padding-left: clamp(28px, 4.6vw, 72px);
+  border-left: 1px solid var(--line);
+}
+
+.pt-split h2 {
+  margin-top: 10px;
+}
+
+.pt-sub {
+  margin-top: clamp(28px, 3.4vw, 44px);
+  padding-top: clamp(24px, 3vw, 36px);
+  border-top: 1px solid var(--line);
+}
+
+/* Straight under a list of rows the list's own last hairline is the divider. */
+.pt-rows + .pt-sub {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pt-sub .pt-row {
+  margin-top: 18px;
+}
+
+.pt-amount {
+  margin: 18px 0 0;
+  font: 600 clamp(48px, 5.8vw, 88px)/0.94 var(--title);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-amount span {
+  display: block;
+  margin-top: 12px;
+  font: 400 19px/1.4 var(--sans);
+  letter-spacing: 0;
+  color: var(--ink-2);
+  white-space: normal;
+}
+
+.pt-amount span s {
+  color: var(--ink-3);
+}
+
+.pt-points {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+}
+
+.pt-points li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.pt-points li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-points b {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-buy {
+  margin-top: 28px;
+  display: grid;
+  gap: 12px;
+}
+
+.pt-buy .pt-bad,
+.pt-buy .pt-note {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- the vault: every film, in its own tall shape */
+
+.pt-vault {
+  padding: 0 0 clamp(56px, 7vw, 104px);
+}
+
+.pt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px 40px;
+  flex-wrap: wrap;
+  padding-top: clamp(28px, 3vw, 40px);
+  border-top: 1px solid var(--line);
+}
+
+.pt-head p {
+  margin: 0;
+  max-width: 34em;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.pt-filter {
+  margin-top: clamp(22px, 2.6vw, 34px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-tabs {
+  display: flex;
+  gap: 28px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pt .pt-tabs button {
+  margin-bottom: -1px;
+  padding: 0 0 14px;
+  border-bottom: 2px solid transparent;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-3);
+  white-space: nowrap;
+  transition: color 160ms;
+}
+
+.pt .pt-tabs button:hover {
+  color: var(--ink);
+}
+
+.pt .pt-tabs button.on {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.pt-find {
+  flex: 0 1 460px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-bottom: 8px;
+}
+
+.pt-find input,
+.pt-find select {
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.pt-find input {
+  flex: 1 1 auto;
+  padding: 0 16px 0 0;
+}
+
+.pt-find input::placeholder {
+  color: var(--ink-3);
+}
+
+.pt-find select {
+  flex: none;
+  padding: 0 4px 0 16px;
+  border-left: 1px solid var(--line);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.pt-grid {
+  margin-top: clamp(24px, 2.8vw, 40px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(36px, 3.6vw, 52px) clamp(16px, 2vw, 28px);
+}
+
+.pt-film {
+  margin: 0;
+  min-width: 0;
+}
+
+/* The frame keeps the film's own 9:16 shape at every size. */
+.pt .pt-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0B0B0C;
+  box-shadow: 0 0 0 1px rgba(11, 11, 12, 0.06);
+}
+
+.pt-frame img,
+.pt-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pt-frame-hint {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(11, 11, 12, 0.6);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+
+.pt-frame:hover .pt-frame-hint,
+.pt-frame:focus-visible .pt-frame-hint,
+.pt-frame.is-on .pt-frame-hint {
+  opacity: 1;
+}
+
+.pt-film figcaption {
+  margin-top: 11px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.pt-film figcaption b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pt-film figcaption span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-acts {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pt-empty {
+  margin: clamp(24px, 2.8vw, 40px) 0 0;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+/* A row of sample films under a member's offer. */
+.pt-samples {
+  padding: 0 0 clamp(56px, 7vw, 104px);
+}
+
+.pt-samples .pt-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* ---------------------------------------------------------------- the member page */
+
+.pt-hello {
+  padding: clamp(28px, 6vh, 80px) 0 clamp(56px, 7vw, 104px);
+}
+
+.pt-hello-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.pt-hello h1 {
+  margin-top: 14px;
+  max-width: 17em;
+  font-size: clamp(34px, 4.3vw, 62px);
+}
+
+.pt-hello .pt-lead {
+  margin-top: clamp(14px, 2vh, 22px);
+  text-wrap: balance;
+}
+
+/* The address bar: one long pill, the button inside it. */
+.pt-urlbar {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  margin-top: clamp(24px, 3.4vh, 38px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 26px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  background: #fff;
+  transition: box-shadow 160ms;
+}
+
+.pt-urlbar:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.pt-urlbar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 52px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.pt-urlbar input::placeholder {
+  color: #A9ADA6;
+}
+
+.pt .pt-urlbar .pt-btn {
+  flex: none;
+  height: 52px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+/* A film and its offer: the film stands on the left as tall as the window lets it, the letter beside it. */
+.pt-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px var(--pt-pad) clamp(56px, 7vw, 96px);
+}
+
+.pt-stage-film {
+  min-width: 0;
+}
+
+.pt .pt-stage .pt-frame {
+  width: min(100%, 340px);
+  margin: 0 auto;
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(11, 11, 12, 0.05), 0 28px 64px rgba(11, 11, 12, 0.16);
+}
+
+.pt-letter {
+  min-width: 0;
+}
+
+.pt-letter h1 {
+  margin-top: 10px;
+  font-size: clamp(30px, 4.3vw, 54px);
+  line-height: 1.04;
+}
+
+.pt-letter > .pt-text {
+  margin-top: 16px;
+  font-size: clamp(17px, 1.45vw, 20px);
+}
+
+.pt-offer {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.pt-price {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.pt-price b {
+  font: 600 clamp(46px, 6vw, 68px)/1 var(--title);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-price s {
+  font-size: 21px;
+  color: var(--ink-3);
+}
+
+.pt-price span {
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.pt-offer label {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+  max-width: 440px;
+}
+
+.pt-offer label > span {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pt .pt-offer .pt-btn {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 14px;
+}
+
+.pt-offer .pt-points {
+  margin-top: 28px;
+}
+
+/* The storyboard for a store we have not filmed yet: its own picture and colour, slowly moving. */
+.pt-mock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  color: #FFFFFF;
+  text-align: left;
+}
+
+.pt-mock-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.55;
+  animation: pt-zoom 8s ease-in-out infinite alternate;
+}
+
+@keyframes pt-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+
+.pt-mock-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 11, 12, 0.55) 0%, rgba(11, 11, 12, 0.2) 45%, rgba(11, 11, 12, 0.92) 100%);
+}
+
+.pt-mock-site,
+.pt-mock-words,
+.pt-mock-foot {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+}
+
+.pt-mock-site {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pt-mock-site img {
+  position: static;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* The name and the line stand low in the frame, just over the footnote. */
+.pt-mock-words {
+  margin: auto 0 20px;
+}
+
+.pt-mock-words small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.pt-mock-words b {
+  display: block;
+  margin-top: 6px;
+  font: 600 clamp(24px, 2.4vw, 30px)/1.08 var(--title);
+  letter-spacing: -0.025em;
+}
+
+.pt-mock-words span {
+  display: -webkit-box;
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.86;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pt-mock-foot {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12.5px;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+
+/* Under a loaded film: the bar again, small, for another store. */
+.pt-again {
+  padding: 0 0 clamp(48px, 6vw, 88px);
+}
+
+.pt-again-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  padding-top: clamp(28px, 3vw, 40px);
+  border-top: 1px solid var(--line);
+}
+
+.pt-again p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.pt-again .pt-urlbar {
+  margin-top: 0;
+  max-width: 520px;
+}
+
+.pt-again .pt-bad {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Back from the payment: said once, with the green of a confirmed payment. */
+.pt-paid {
+  padding: clamp(20px, 3vw, 40px) 0 0;
+}
+
+.pt-paid-in {
+  padding-bottom: clamp(32px, 4vw, 56px);
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-paid .pt-live {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pt-paid h2 {
+  margin-top: 14px;
+  font-size: clamp(30px, 3.6vw, 50px);
+}
+
+.pt-paid .pt-text {
+  margin-top: 14px;
+  max-width: 40em;
+}
+
+.pt-share {
+  margin-top: clamp(24px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 40px;
+  flex-wrap: wrap;
+}
+
+.pt-share p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+
+.pt-share p b {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- the earnings page */
+
+.pt-table-wrap {
+  margin-top: clamp(18px, 2.2vw, 28px);
+  overflow-x: auto;
+}
+
+.pt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-table th,
+.pt-table td {
+  padding: 14px 24px 14px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pt-table th {
+  padding-top: 0;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.pt-table td:first-child {
+  font-weight: 600;
+  white-space: normal;
+}
+
+.pt-table .is-num {
+  text-align: right;
+}
+
+.pt-table th:last-child,
+.pt-table td:last-child {
+  padding-right: 0;
+}
+
+.pt-orders {
+  padding: 0 0 clamp(56px, 7vw, 104px);
+}
+
+.pt-orders .pt-head {
+  align-items: baseline;
+}
+
+/* ---------------------------------------------------------------- footer */
+
+.pt-foot {
+  padding: 0 0 48px;
+}
+
+.pt-foot-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.pt-foot img {
+  display: block;
+  height: 30px;
+  width: auto;
+}
+
+.pt-foot p {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- wide screens: the film beside its letter */
+
+@media (min-width: 980px) {
+  .pt-stage {
+    grid-template-columns: auto minmax(0, 520px);
+    justify-content: center;
+    align-items: start;
+    column-gap: clamp(56px, 8vw, 128px);
+    padding-top: 28px;
+  }
+
+  .pt-stage-film {
+    position: sticky;
+    top: 28px;
+  }
+
+  .pt .pt-stage .pt-frame {
+    width: auto;
+    height: min(calc(100dvh - 150px), 760px);
+    margin: 0;
+  }
+
+  .pt-letter {
+    padding-top: clamp(20px, 7vh, 84px);
+  }
+}
+
+/* ---------------------------------------------------------------- narrower screens */
+
+@media (max-width: 1100px) {
+  .pt-samples .pt-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .pt-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* In a narrower column the three buttons share the row evenly. */
+  .pt .pt-acts .pt-btn-xs {
+    flex: 1 1 auto;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .pt-filter {
+    flex-direction: column;
+    align-items: stretch;
+    border-bottom: 0;
+  }
+
+  .pt-tabs {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pt-find {
+    flex: none;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 860px) {
+  .pt-split {
+    grid-template-columns: 1fr;
+  }
+
+  .pt-split > :first-child {
+    padding-right: 0;
+  }
+
+  .pt-split > :last-child {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .pt-hello-text {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .pt .pt-btn {
+    height: 56px;
+    padding: 0 24px;
+    font-size: 17px;
+  }
+
+  .pt .pt-btn-s {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 15px;
+  }
+
+  .pt .pt-btn-xs {
+    height: 34px;
+    padding: 0 13px;
+    font-size: 13.5px;
+  }
+
+  .pt-frame-hint {
+    opacity: 1;
+  }
+
+  .pt-samples .pt-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 799px) {
+  .pt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .pt-mark img {
+    height: 34px;
+  }
+
+  .pt-mark {
+    gap: 10px;
+  }
+
+  .pt-mark span {
+    font-size: 16px;
+  }
+
+  .pt-nav {
+    gap: 14px;
+  }
+
+  .pt .pt-navlink,
+  .pt-clock {
+    font-size: 15px;
+  }
+
+  /* The three figures stand under one another, each on its own hairline. */
+  .pt-ledger {
+    grid-template-columns: 1fr;
+    border-bottom: 0;
+  }
+
+  .pt-fig,
+  .pt-fig:first-child {
+    padding: 20px 0 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pt-fig + .pt-fig {
+    border-left: 0;
+  }
+
+  .pt-fig b {
+    font-size: 44px;
+  }
+
+  .pt-fig span {
+    margin-top: 10px;
+  }
+
+  /* The headline finds its own lines on a narrow screen. */
+  .pt h1 br {
+    display: none;
+  }
+
+  .pt-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .pt-rows li > span:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* The address bar opens up: the field, and the button under it at full width. */
+  .pt-urlbar,
+  .pt-again .pt-urlbar {
+    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .pt-urlbar input {
+    height: 56px;
+    padding: 0 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-size: 17px;
+  }
+
+  .pt-urlbar input:focus {
+    border-color: var(--ink);
+  }
+
+  .pt .pt-urlbar .pt-btn {
+    height: 56px;
+    font-size: 17px;
+  }
+
+  .pt-share .pt-btn,
+  .pt-sub .pt-row .pt-btn {
+    flex: 1 1 auto;
+  }
+
+  .pt-samples .pt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On a phone the vault is a list: each film small in its own shape, its name and the three buttons beside it. */
+@media (max-width: 520px) {
+  .pt-vault .pt-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-top: 0;
+  }
+
+  .pt-tabs {
+    gap: 14px;
+  }
+
+  .pt .pt-tabs button {
+    font-size: 15px;
+  }
+
+  .pt-find input,
+  .pt-find select {
+    font-size: 15px;
+  }
+
+  .pt-find select {
+    flex: 0 0 136px;
+    padding-left: 12px;
+  }
+
+  /* The header keeps the wordmark, the partner's name and the clock on one line. */
+  .pt-mark img {
+    height: 30px;
+  }
+
+  .pt-mark span {
+    font-size: 15px;
+  }
+
+  .pt-clock {
+    font-size: 14px;
+  }
+
+  .pt-mark .pt-wide {
+    display: none;
+  }
+
+  /* The orders keep what a partner reads first: whose, how much, their share, paid or not. */
+  .pt-table {
+    font-size: 14.5px;
+  }
+
+  .pt-table th {
+    font-size: 14px;
+  }
+
+  .pt-table th,
+  .pt-table td {
+    padding-right: 12px;
+  }
+
+  .pt-table th:nth-child(2),
+  .pt-table td:nth-child(2) {
+    display: none;
+  }
+
+  .pt .pt-vault .pt-btn-xs {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .pt-vault .pt-film {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 14px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pt-vault .pt-frame {
+    grid-row: 1 / -1;
+  }
+
+  .pt-vault .pt-film figcaption {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+  }
+
+  .pt-vault .pt-film figcaption b {
+    font-size: 17px;
+    white-space: normal;
+  }
+
+  .pt-vault .pt-acts {
+    grid-column: 2;
+    grid-row: 3;
+    margin-top: 14px;
+  }
+
+  .pt-frame-hint {
+    left: 7px;
+    bottom: 7px;
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt * {
+    transition: none !important;
+  }
+
+  .pt-mock-bg {
+    animation: none;
+  }
+}

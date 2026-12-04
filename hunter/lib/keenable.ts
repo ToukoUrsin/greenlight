@@ -2,7 +2,12 @@
 import { readFileSync } from 'fs';
 import { homedir } from 'os';
 
-const KEY = process.env.KEENABLE_API_KEY || JSON.parse(readFileSync(homedir() + '/.keenable/config.json', 'utf8')).api_key;
+let KEY = process.env.KEENABLE_API_KEY || JSON.parse(readFileSync(homedir() + '/.keenable/config.json', 'utf8')).api_key;
+// out of credits: switch once to KEENABLE_FALLBACK_API_KEY when the caller gave one, else fail at once (no 40 s of retries); kstat lets a dossier say that Keenable failed
+// 4.12. 13:00 UTC: with no env key the fallback is ~/.keenable/fallback.json (the second account, written from hsec KEENABLE2_API_KEY), so no caller has to pass it
+const FALLBACK = process.env.KEENABLE_FALLBACK_API_KEY || (() => { try { return JSON.parse(readFileSync(homedir() + '/.keenable/fallback.json', 'utf8')).api_key || ''; } catch { return ''; } })();
+export const kstat = { failed: 0, dry: 0, fallback: false };
+const DRY = /insufficient credits|out of credits|payment required|quota exceeded/i;
 const BASE = 'https://api.keenable.ai';
 
 export interface LedgerEntry { at: string; endpoint: string; arg: string; ms: number; cost_usd: number; ok: boolean; error?: string }
@@ -21,6 +26,7 @@ export async function kpost(ledger: Ledger | null, path: string, body: any, feat
     try {
       const r = await fetch(BASE + path, { method: 'POST', headers: { 'X-API-Key': KEY, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
       status = r.status; text = await r.text();
+      if (status === 402 || (status >= 400 && DRY.test(text.slice(0, 500)))) { kstat.dry++; if (FALLBACK && KEY !== FALLBACK) { KEY = FALLBACK; kstat.fallback = true; continue; } break; }
       if (status === 429 && rl < 10) { rl++; await Bun.sleep(1200 + Math.random() * 2500 + rl * 400); continue; }
       if (status >= 500) { await Bun.sleep(1500 * (attempt + 1)); continue; }
       break;
@@ -31,6 +37,7 @@ export async function kpost(ledger: Ledger | null, path: string, body: any, feat
   const arg = String(body.query || (body.urls || []).join(',') || body.url || '').slice(0, 200);
   ledger?.entries.push({ at: new Date().toISOString(), endpoint: path, arg, ms: Date.now() - t0, cost_usd: cost, ok: status >= 200 && status < 300, error: status >= 300 || !status ? text.slice(0, 300) : undefined });
   ledger?.features.add(feature);
+  if (!(status >= 200 && status < 300)) kstat.failed++;
   if (!(status >= 200 && status < 300)) throw new Error(`keenable ${path} ${status}: ${text.slice(0, 300)}`);
   return j;
 }

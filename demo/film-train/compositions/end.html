@@ -1,0 +1,53 @@
+<template>
+<style>
+@font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:400 900;font-style:normal}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500}
+#root{position:absolute;inset:0;overflow:hidden;background:#0B0D0C;font-family:'Schibsted Grotesk',sans-serif;color:#F3F1EA}
+.h{visibility:hidden}
+.abs{position:absolute}
+.mono{font-family:'Plex Mono GL',monospace;font-weight:500;font-variant-numeric:tabular-nums}
+.T{position:absolute;font-weight:750;letter-spacing:-0.028em;line-height:1.04;margin:0;white-space:nowrap}
+.sub{position:absolute;font-size:36px;font-weight:500;color:#A9ADA6;line-height:1.3}
+.lab{position:absolute;font-family:'Plex Mono GL',monospace;font-weight:500;font-size:28px;letter-spacing:.08em;text-transform:uppercase;color:#2BE47A;white-space:nowrap}
+.lab.amber{color:#E4B62B}
+.chip{position:absolute;left:96px;top:64px;display:flex;align-items:center;gap:16px;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:14px 22px 14px 18px}
+.chip i{width:16px;height:16px;border-radius:50%;background:#2BE47A;box-shadow:0 0 14px rgba(43,228,122,.55)}
+.chip b{font-family:'Plex Mono GL',monospace;font-weight:500;font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#F3F1EA}
+.chip span{font-size:28px;font-weight:500;color:#A9ADA6}
+.fact{position:absolute;left:96px;font-family:'Plex Mono GL',monospace;font-weight:500;font-size:28px;letter-spacing:.02em;color:#F3F1EA;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:12px 20px;white-space:nowrap}
+.fact em{font-style:normal;color:#2BE47A}
+.stamp{position:absolute;right:96px;bottom:56px;font-family:'Plex Mono GL',monospace;font-size:24px;letter-spacing:.04em;color:#737A74;white-space:nowrap}
+.sweep{position:absolute;top:0;left:0;width:4px;height:1080px;background:#2BE47A;box-shadow:0 0 28px 6px rgba(43,228,122,.55);opacity:0}
+.frame916{position:absolute;border-radius:10px;border:1px solid #262B28;overflow:hidden;background:#121514}
+.frame916 video,.frame916 img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+</style>
+<div id="root" data-composition-id="end" data-width="1920" data-height="1080" data-duration="4.300">
+
+<img class="abs" id="end-logo" src="assets/media/logo-white.svg" style="left:660px;top:250px;width:600px">
+<div class="abs h" id="end-t" style="left:0;top:540px;width:1920px;text-align:center;font-size:52px;font-weight:600;letter-spacing:-0.01em">The ad is already made.</div>
+<div class="abs mono h" id="end-u" style="left:0;top:630px;width:1920px;text-align:center;font-size:30px;color:#2BE47A">tomorrowsstudio.com</div>
+<div class="abs mono h" id="end-r" style="left:0;top:760px;width:1920px;text-align:center;font-size:28px;color:#A9ADA6;letter-spacing:.02em">1,168 films passed the critic · 648 businesses mailed · EUR 99 to buy one</div>
+
+<div class="sweep" id="end-sweep"></div>
+</div>
+<script>
+
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const E='expo.out';
+const rise=(s,t,d=0.42,y=24)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0,y:y},{opacity:1,y:0,duration:d,ease:E},t)};
+const fade=(s,t,d=0.3)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0},{opacity:1,duration:d,ease:'power2.out'},t)};
+const slide=(s,t,d=0.5,y=40)=>tl.fromTo(s,{y:y},{y:0,duration:d,ease:E},t);
+const push=(s,t0,t1,a=1,b=1.04)=>tl.fromTo(s,{scale:a},{scale:b,duration:t1-t0,ease:'none'},t0);
+const sweep=(s,t)=>{tl.fromTo(s,{x:0,opacity:1},{x:1920,opacity:1,duration:0.45,ease:'power2.inOut'},t);tl.set(s,{opacity:0},t+0.45)};
+const count=(s,from,to,t,d=0.9)=>{const el=document.querySelector(s);const o={v:from};tl.to(o,{v:to,duration:d,ease:'power2.out',onUpdate:()=>{el.textContent=Math.round(o.v).toLocaleString('en-US')}},t)};
+
+sweep('#end-sweep',0);
+
+tl.fromTo('#end-logo',{scale:0.94},{scale:1,duration:1.2,ease:E},0);fade('#end-t',0.4);fade('#end-u',0.7);fade('#end-r',0.8);
+
+tl.set({}, {}, 4.300);
+window.__timelines["end"] = tl;
+</script>
+</template>

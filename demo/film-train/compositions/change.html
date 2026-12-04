@@ -1,0 +1,59 @@
+<template>
+<style>
+@font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:400 900;font-style:normal}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500}
+#root{position:absolute;inset:0;overflow:hidden;background:#0B0D0C;font-family:'Schibsted Grotesk',sans-serif;color:#F3F1EA}
+.h{visibility:hidden}
+.abs{position:absolute}
+.mono{font-family:'Plex Mono GL',monospace;font-weight:500;font-variant-numeric:tabular-nums}
+.T{position:absolute;font-weight:750;letter-spacing:-0.028em;line-height:1.04;margin:0;white-space:nowrap}
+.sub{position:absolute;font-size:36px;font-weight:500;color:#A9ADA6;line-height:1.3}
+.lab{position:absolute;font-family:'Plex Mono GL',monospace;font-weight:500;font-size:28px;letter-spacing:.08em;text-transform:uppercase;color:#2BE47A;white-space:nowrap}
+.lab.amber{color:#E4B62B}
+.chip{position:absolute;left:96px;top:64px;display:flex;align-items:center;gap:16px;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:14px 22px 14px 18px}
+.chip i{width:16px;height:16px;border-radius:50%;background:#2BE47A;box-shadow:0 0 14px rgba(43,228,122,.55)}
+.chip b{font-family:'Plex Mono GL',monospace;font-weight:500;font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#F3F1EA}
+.chip span{font-size:28px;font-weight:500;color:#A9ADA6}
+.fact{position:absolute;left:96px;font-family:'Plex Mono GL',monospace;font-weight:500;font-size:28px;letter-spacing:.02em;color:#F3F1EA;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:12px 20px;white-space:nowrap}
+.fact em{font-style:normal;color:#2BE47A}
+.stamp{position:absolute;right:96px;bottom:56px;font-family:'Plex Mono GL',monospace;font-size:24px;letter-spacing:.04em;color:#737A74;white-space:nowrap}
+.sweep{position:absolute;top:0;left:0;width:4px;height:1080px;background:#2BE47A;box-shadow:0 0 28px 6px rgba(43,228,122,.55);opacity:0}
+.frame916{position:absolute;border-radius:10px;border:1px solid #262B28;overflow:hidden;background:#121514}
+.frame916 video,.frame916 img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+</style>
+<div id="root" data-composition-id="change" data-width="1920" data-height="1080" data-duration="8.000">
+
+<div class="lab amber" id="change-l" style="left:96px;top:120px">Change request · our own test, on a gift film</div>
+<div class="abs" id="change-q" style="left:96px;top:196px;width:800px;background:#121514;border:1px solid #262B28;border-radius:18px;padding:34px 38px;font-size:44px;font-weight:600;line-height:1.22;letter-spacing:-0.01em">&ldquo;Looks good! Could the button at the end say SHOP THE SNOWPANTS instead of SHOP NOW?&rdquo;</div>
+<h1 class="T h" id="change-t" style="left:96px;top:560px;font-size:92px">Back in <span style="color:#2BE47A">11.9</span> minutes.</h1>
+<div class="sub h" id="change-s" style="left:96px;top:676px;width:820px">The film agent edits the film&rsquo;s code and renders it again. The same critic has to pass it.</div>
+<div class="fact h" id="change-f" style="top:820px">critic <em>7.71</em> → <em>8</em> · both formats · no GPU</div>
+<div class="frame916 h" id="change-b" style="left:1010px;top:150px;width:378px;height:672px"><video id="change-bv" class="clip" src="assets/media/change-before.mp4" data-start="0.500" data-duration="7.400" data-media-start="0.000" data-track-index="0" muted playsinline></video></div>
+<div class="frame916 h" id="change-a" style="left:1446px;top:150px;width:378px;height:672px;border:2px solid #2BE47A"><video id="change-av" class="clip" src="assets/media/change-after.mp4" data-start="3.000" data-duration="4.900" data-media-start="0.000" data-track-index="1" muted playsinline></video></div>
+<div class="lab h" id="change-bl" style="left:1010px;top:842px;color:#A9ADA6">Before</div>
+<div class="lab h" id="change-al" style="left:1446px;top:842px">After · new cut</div>
+
+<div class="sweep" id="change-sweep"></div>
+</div>
+<script>
+
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const E='expo.out';
+const rise=(s,t,d=0.42,y=24)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0,y:y},{opacity:1,y:0,duration:d,ease:E},t)};
+const fade=(s,t,d=0.3)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0},{opacity:1,duration:d,ease:'power2.out'},t)};
+const slide=(s,t,d=0.5,y=40)=>tl.fromTo(s,{y:y},{y:0,duration:d,ease:E},t);
+const push=(s,t0,t1,a=1,b=1.04)=>tl.fromTo(s,{scale:a},{scale:b,duration:t1-t0,ease:'none'},t0);
+const sweep=(s,t)=>{tl.fromTo(s,{x:0,opacity:1},{x:1920,opacity:1,duration:0.45,ease:'power2.inOut'},t);tl.set(s,{opacity:0},t+0.45)};
+const count=(s,from,to,t,d=0.9)=>{const el=document.querySelector(s);const o={v:from};tl.to(o,{v:to,duration:d,ease:'power2.out',onUpdate:()=>{el.textContent=Math.round(o.v).toLocaleString('en-US')}},t)};
+
+sweep('#change-sweep',0);
+
+slide('#change-q',0,0.6,36);fade('#change-b',0.5);fade('#change-bl',0.5);
+rise('#change-t',3.0,0.5,36);fade('#change-a',3.0);fade('#change-al',3.0);fade('#change-s',3.4);rise('#change-f',4.3);
+
+tl.set({}, {}, 8.000);
+window.__timelines["change"] = tl;
+</script>
+</template>

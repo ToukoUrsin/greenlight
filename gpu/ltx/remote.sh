@@ -65,7 +65,7 @@ start() {
   done
   tmux kill-session -t $SESSION 2>/dev/null || true
   cd $W/gl-ltx
-  tmux new -d -s $SESSION "${CUDA_VISIBLE_DEVICES:+CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES }GL_RESTORE_UNTAGGED=${GL_RESTORE_UNTAGGED:-0} GL_NAME=$NAME GL_PORT=$PORT LTX_VERSION=$VER LTX_RETAIN=${LTX_RETAIN:-1} LTX_OFFLOAD=${LTX_OFFLOAD:-none} GL_MODES=${GL_MODES:-} PYTHONUNBUFFERED=1 $W/src/LTX-2/.venv/bin/python -m uvicorn ${GL_APP:-server}:app --host 0.0.0.0 --port $PORT >> $W/logs/server$([ "$PORT" = 8000 ] || echo $PORT).log 2>&1"
+  tmux new -d -s $SESSION "${CUDA_VISIBLE_DEVICES:+CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES }${GL_JOBS:+GL_JOBS=$GL_JOBS }GL_RESTORE_UNTAGGED=${GL_RESTORE_UNTAGGED:-0} GL_NAME=$NAME GL_PORT=$PORT LTX_VERSION=$VER LTX_RETAIN=${LTX_RETAIN:-1} LTX_OFFLOAD=${LTX_OFFLOAD:-none} GL_MODES=${GL_MODES:-} PYTHONUNBUFFERED=1 $W/src/LTX-2/.venv/bin/python -m uvicorn ${GL_APP:-server}:app --host 0.0.0.0 --port $PORT >> $W/logs/server$([ "$PORT" = 8000 ] || echo $PORT).log 2>&1"
   for i in $(seq 1 60); do curl -sf -m 2 localhost:$PORT/v1/health > /dev/null && break; sleep 1; done
   curl -sf -m 3 localhost:$PORT/v1/health || { echo "server did not come up"; tail -20 $W/logs/server.log; exit 5; }
   echo

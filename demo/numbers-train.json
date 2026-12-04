@@ -1,0 +1,221 @@
+{
+ "note": "Written by bun demo/numbers-train.ts. Every value is read at read_at from its source; \"not measured\" means no source exists. No business name, slug or address is in this file.",
+ "read_at": "2026-12-04T14:34:37Z",
+ "thursday_measured_at": "2026-12-03T15:01:22.725Z",
+ "rows": [
+  {
+   "key": "found",
+   "what": "Businesses found",
+   "thursday": "415",
+   "thursday_source": "SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md); same count in demo/numbers.json HUNT_BUSINESSES (measured 2026-12-03 15:01 UTC)",
+   "now": "6,086",
+   "now_source": "count of RUNS/biz/* folders (one per business a hunter wrote a record for), test and stand-in folders left out",
+   "source_written": "2026-12-04T14:26:00Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "5,509 are in the night run's lists (RUNS/pipeline/night/state.json); the hunt file Thursday counted (RUNS/hunter/candidates.jsonl) now holds 1,291 distinct sites. Most of the new ones are online sellers from the ecom crawl (hunter/ecom-*)."
+  },
+  {
+   "key": "researched",
+   "what": "Businesses researched (a dossier on disk)",
+   "thursday": "125",
+   "thursday_source": "SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md); demo/numbers.json DOSSIERS (measured 2026-12-03 15:01 UTC)",
+   "now": "6,072",
+   "now_source": "count of RUNS/biz/*/dossier.json, stand-ins left out (Thursday's rule)",
+   "source_written": "2026-12-04T14:26:00Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "Finished film folders are moved off this disk when it fills, so the count now is a floor."
+  },
+  {
+   "key": "passed",
+   "what": "Films that passed the critic",
+   "thursday": "32 (the form said 35 finished ads)",
+   "thursday_source": "demo/numbers.json FILMS_PASSED (measured 2026-12-03 15:01 UTC); SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md)",
+   "now": "1,682",
+   "now_source": "RUNS/pipeline/night/state.json films with state passed (STATUS.md says 1682 at its last write)",
+   "source_written": "2026-12-04T14:34:21Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "Bar the night ran at: the critic's PASS, score 7 or more, every on-screen text backed, no hard block. Mean score of the passed: 7.78."
+  },
+  {
+   "key": "published",
+   "what": "Films published on an owner page with a buy button",
+   "thursday": "0",
+   "thursday_source": "RUNS/watch/real-money.jsonl: tomorrowsstudio.com was bought 2026-12-03 22:49 UTC, after the submission",
+   "now": "1,680",
+   "now_source": "RUNS/pipeline/night/state.json passed films with publish.state ok",
+   "source_written": "2026-12-04T14:34:21Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "The pages themselves were not fetched by this script: a fetch counts as an owner's open."
+  },
+  {
+   "key": "messages",
+   "what": "Messages written",
+   "thursday": "37",
+   "thursday_source": "demo/numbers.json REACHOUTS (measured 2026-12-03 15:01 UTC); SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md)",
+   "now": "1,173",
+   "now_source": "RUNS/pipeline/night/state.json passed films with reachout.state ok",
+   "source_written": "2026-12-04T14:34:21Z",
+   "read_at": "2026-12-04T14:34:39Z"
+  },
+  {
+   "key": "mailed",
+   "what": "Businesses mailed (the mail really left)",
+   "thursday": "0",
+   "thursday_source": "SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md) (\"none sent\")",
+   "now": "1,128 (1,165 mails sent)",
+   "now_source": "mailq outbox --campaign tomorrows-studio-night, status sent, joined to businesses through RUNS/outreach/sent-night.jsonl",
+   "source_written": "2026-12-04T14:17:19Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "1,280 businesses were handed to the mail queue (sent-night.jsonl); 179 of those mails were cancelled before sending and 3 are in another state (3 queued). Other channels, rows not marked failed: 21 linkedin_message, 20 instagram, 12 linkedin_connect, 1 linkedin, 1 x."
+  },
+  {
+   "key": "opened",
+   "what": "Owners who opened their page",
+   "thursday": "0",
+   "thursday_source": "SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md) (nothing was sent, so nothing could be opened)",
+   "now": "81 (106 first opens on record, 25 of them under a minute after the mail left: machines)",
+   "now_source": "RUNS/outreach/opens.jsonl, rows marked auto left out, against mailq sent_at",
+   "source_written": "2026-12-04T14:28:26Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "An open is a page load, not a play or a click on Buy. Detail: demo/train-learning.md."
+  },
+  {
+   "key": "payments",
+   "what": "Payments and EUR",
+   "thursday": "0 real (CREEM in test mode)",
+   "thursday_source": "SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md)",
+   "now": "1 payments, revenue 10,702 (CREEM live store), 2 transactions listed",
+   "now_source": "bun creem/cli.ts stats and transactions against https://api.creem.io (RUNS/env/creem.json)",
+   "source_written": "2026-12-03T22:32:47Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "CREEM gives revenue in the smallest currency unit; it is 0 either way while there is no payment."
+  },
+  {
+   "key": "per_hour",
+   "what": "Films passed per hour",
+   "thursday": "11.7 (32 films first passed over 2.7 h)",
+   "thursday_source": "RUNS/films/done.jsonl, rows up to the submission at 15:18 UTC: distinct films over the time from the first to the last",
+   "now": "107.3 over the whole run (15.7 h), 0 in the last 60 min",
+   "now_source": "RUNS/pipeline/night/state.json: passed films over the time since started_at; ended_at in the last hour",
+   "source_written": "2026-12-04T14:34:21Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "Thursday's figure is our own division from Thursday's rows; nobody reported it on Thursday."
+  },
+  {
+   "key": "minutes",
+   "what": "Median minutes per film",
+   "thursday": "24.2",
+   "thursday_source": "demo/numbers.json MIN_PER_AD (measured 2026-12-03 15:01 UTC)",
+   "now": "26.9 from its last start to the verdict; 42.3 of stage time over all rounds",
+   "now_source": "RUNS/pipeline/night/state.json passed films minutes; sum of t (stage seconds) over 1887 finished films",
+   "source_written": "2026-12-04T14:34:21Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "Not the same clock on both days: Thursday is the ledger's median per ad, one film at a time by hand; now 180 run at once."
+  },
+  {
+   "key": "gpu_usd",
+   "what": "GPU USD per film",
+   "thursday": "not measured per film ($183.14 of GPU job time over 1409 jobs of every kind)",
+   "thursday_source": "demo/numbers.json GPU_COST (measured 2026-12-03 15:01 UTC)",
+   "now": "0.16 mean over 1887 finished films (sum 305)",
+   "now_source": "RUNS/pipeline/night/state.json gpu_usd of passed and failed films (the shots stage, as gl make counts it)",
+   "source_written": "2026-12-04T14:34:21Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "Job time on the LTX machines, not rented time. Rented: USD/EUR 1451 spent since the watch started, across 4 Verda accounts (RUNS/watch/status.json, mixed currencies added as they are)."
+  },
+  {
+   "key": "in_flight",
+   "what": "Films in flight at once",
+   "thursday": "not measured",
+   "thursday_source": "no source: Thursday's films were started one at a time",
+   "now": "0 now (ceiling 180; the highest ceiling the run set itself was 280)",
+   "now_source": "RUNS/pipeline/night/state.json films with state running, and conc; RUNS/pipeline/night/metrics.jsonl max conc",
+   "source_written": "2026-12-04T14:34:21Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "LTX 2.5 machines answering now: 12; render farm cores: 518 (metrics.jsonl, last row)."
+  },
+  {
+   "key": "rejections",
+   "what": "Critic rejections by reason",
+   "thursday": "not measured",
+   "thursday_source": "no source: Thursday kept no tally of rejected films",
+   "now": "205 of 1,887 ended films: 70 critic FAIL at 7 or more (a sub-score under its floor), 57 score 6 to 7, 40 score under 5, 23 score 5 to 6, 6 legal flag, 5 own name garbled, 2 priority film under its bar, 1 stand-in footage, 1 another brand's product",
+   "now_source": "RUNS/pipeline/night/state.json failed films, why and score read as failKind() in pipeline/night.ts does",
+   "source_written": "2026-12-04T14:34:21Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "Infrastructure fails: none. Not started at all: 566 (515 hunter, 28 no e-mail address found, 11 gate, 9 shop closed or sold out, seen before the, 2 test dir, 1 shop takes a stand against AI or machine)."
+  },
+  {
+   "key": "countries",
+   "what": "Countries reached by mail",
+   "thursday": "0",
+   "thursday_source": "SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md) (nothing was sent)",
+   "now": "8: US 469, unknown 158, GB 147, AU 143, CA 142, IE 43, FI 17, NZ 8, SE 1",
+   "now_source": "mailq outbox (sent) joined to RUNS/outreach/sendlist.json country",
+   "source_written": "2026-12-04T13:31:17Z",
+   "read_at": "2026-12-04T14:34:39Z"
+  },
+  {
+   "key": "bounce",
+   "what": "Bounce rate",
+   "thursday": "none (nothing was sent)",
+   "thursday_source": "SUBMISSION.md of 3.12., line \"Today: ...\" (~/work/arctichack-publish/SUBMISSION.md)",
+   "now": "4.3 % (50 bounces on 1,165 mails sent)",
+   "now_source": "mailq replies tomorrows-studio-night --all, category bounce, over mailq outbox status sent",
+   "source_written": null,
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "All inbound on the campaign: 50 bounce, 24 auto, 8 reply, 3 ooo, 1 referral, 1 not_interested, 1 optout."
+  },
+  {
+   "key": "holds",
+   "what": "Films held back before sending",
+   "thursday": "not measured",
+   "thursday_source": "no source: Thursday had no send step, so no check before it",
+   "now": "524 held and 34 looked at and released (hold-reasons.tsv); 501 on hold.txt now; 33 send rows with a hard block; 514 passed films flagged hold by the film run",
+   "now_source": "RUNS/outreach/hold-reasons.tsv, hold.txt, sendlist.json hard_blocker; RUNS/pipeline/night/state.json hold",
+   "source_written": "2026-12-04T14:27:27Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "The four counts overlap; they are not added up."
+  },
+  {
+   "key": "real_money",
+   "what": "Real money spent (USD)",
+   "thursday": "not measured",
+   "thursday_source": "no source in Thursday's files",
+   "now": "21.58 of a 100 cap",
+   "now_source": "RUNS/watch/real-money.jsonl, sum of usd",
+   "source_written": "2026-12-04T09:06:23Z",
+   "read_at": "2026-12-04T14:34:39Z",
+   "note": "Credits (Verda, Keenable, seats) are not in this row."
+  }
+ ],
+ "learning": {
+  "read_at": "2026-12-04 14:34 UTC",
+  "businesses_mailed": 1127,
+  "owner_opens": 81,
+  "machine_opens": 25,
+  "findings": [
+   "**25 of the 106 recorded first opens came within a minute of the mail leaving, and we count them as machines, not owners.** They came 0.2 to 0.8 min after the mail left; the next fastest open took 1.1 min. That gap is what a mail scanner following the link looks like; the open log has no user agent, so which scanner was not checked. The honest count of owners who opened is at most 81 of 1127 mailed (7.2 %, 95 % interval 5.8 to 8.8 %). Each machine open also got a 48-hour `expires_at` in opens.jsonl (the launch-price window), so 25 windows were opened by no owner; whether the page still uses that window was not checked.",
+   "**Mails that landed in the owner's working day were opened about 2.3 times as often as mails that landed in their evening or night.** Between 09 and 18 local time: 54 of 530 (10.2 %). Outside it: 27 of 597 (4.5 %). Fisher exact p = 0.000; on the settled mails 52 of 448 against 27 of 533, p = 0.000. The far ends: FI 06 to 11 (morning) 16 of 63 (25.4 %) against US 23 to 05 (night) 1 of 102 (1.0 %). What this cannot say: 141 of the 530 daytime mails went to AU, so the hour and the country are one and the same difference in this data. It may be the time of day, or it may be that market."
+  ],
+  "stage": [
+   "\"81 owners opened their page out of 1127 we mailed; our log said 106, and we threw out the 25 that arrived within a minute of sending because those were mail scanners, not people.\"",
+   "\"Mails that reached an owner during their working day were opened 54 of 530 times, against 27 of 597 in the evening and night; nearly all our daytime mails went to Australia, so we do not yet know if it is the hour or the country.\"",
+   "\"The critic's score does not predict who opens, and it should not: the owner has not seen the film before the click, so opens grade our mail, and only plays and payments will grade the film.\""
+  ],
+  "no_difference": [
+   "Sender alias family: sender-B addresses 24 of 257 (9.3 %) against sender-A addresses 22 of 410 (5.4 %), p = 0.059. Not a difference we can state at this reading.",
+   "Critic score of the film: 8.0 and over 23 of 267 (8.6 %) against 7.5 to 7.99 48 of 752 (6.4 %), p = 0.262. No difference we can state.",
+   "Address type: role or not: other local part (a name or a brand word) 45 of 601 (7.5 %) against role address (info@, hello@ ...) 36 of 526 (6.8 %), p = 0.729. No difference we can state.",
+   "Owner name known: owner name known in the dossier 58 of 771 (7.5 %) against no owner name found 23 of 356 (6.5 %), p = 0.620. No difference we can state.",
+   "Segment (hunter): ecom-deadline 10 of 117 (8.5 %) against ecom-marketer 3 of 162 (1.9 %), p = 0.018. No difference we can state.",
+   "Hours since the mail was sent (how long the owner has had): 3 to 6 h ago 36 of 298 (12.1 %) against under 1.5 h ago 2 of 138 (1.4 %), p = 0.000. No difference we can state."
+  ],
+  "charts": [
+   "train-charts/open-rate-by-hours-since-send.png",
+   "train-charts/open-rate-by-country-and-local-time.png",
+   "train-charts/open-rate-by-sender-alias.png",
+   "train-charts/minutes-to-first-open.png"
+  ]
+ }
+}

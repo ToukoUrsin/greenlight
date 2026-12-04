@@ -1,6 +1,7 @@
 // Live site capture with headless Chrome (playwright-core): screenshots (1440 desktop, 390x844 phone @3x), fonts, measured colours, image + logo candidates.
 import { chromium, type Page } from 'playwright-core';
 import { mkdirSync } from 'fs';
+const CHROME = process.env.GL_CHROME || '/usr/bin/google-chrome'; // off the box (hunter/precapture.ts on a Fly machine) the image has Playwright's headless shell instead
 
 const ACCEPT = /^(accept( all)?( cookies)?|allow( all)?( cookies)?|hyväksy( kaikki)?( evästeet)?|salli( kaikki)?|ok|got it|i agree|agree|godkänn( alla)?|acceptera( alla)?|sallin|selvä)$/i;
 async function dismiss(page: Page) {
@@ -25,12 +26,12 @@ export interface SiteCapture { url: string; final_url: string; title: string; de
   images: { src: string; w: number; h: number; alt: string; area: number; header: boolean }[]; logos: { src: string; kind: string; w: number; h: number }[];
   links: { href: string; text: string }[]; shots: { desktop?: string; desktop_full?: string; phone?: string }; error?: string }
 
-export async function captureSite(url: string, outDir: string, opts: { extraPages?: string[] } = {}): Promise<SiteCapture> {
+export async function captureSite(url: string, outDir: string, opts: { extraPages?: string[]; locale?: string } = {}): Promise<SiteCapture> {
   mkdirSync(outDir, { recursive: true });
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars'] });
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars'] });
   const res: SiteCapture = { url, final_url: url, title: '', description: '', fonts: { all: [] }, css_colors: [], images: [], logos: [], links: [], shots: {} };
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'en-US', userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' });
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: opts.locale || 'en-US', userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' });
     const page = await ctx.newPage();
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {});
@@ -100,7 +101,7 @@ export async function captureSite(url: string, outDir: string, opts: { extraPage
 // Visit a few internal pages (shop, products, gallery, menu) and return their images (largest srcset candidate, natural size, painted area).
 export async function collectPageImages(urls: string[]): Promise<{ src: string; w: number; h: number; alt: string; area: number; page: string }[]> {
   if (!urls.length) return [];
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const out: any[] = [];
   try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -118,7 +119,7 @@ export async function collectPageImages(urls: string[]): Promise<{ src: string; 
   return out;
 }
 export async function phoneShots(urls: string[], outDir: string, prefix = 'screenshot-page') {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars'] });
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--hide-scrollbars'] });
   const shots: Record<string, string> = {};
   try {
     const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });

@@ -21,7 +21,7 @@ if [ "$STEP" != "start" ]; then
 fi
 $SSH "umask 077; cat > /root/.gpu_token" < "$RUNS/env/gpu_token"
 rsync -a --delete --exclude __pycache__ -e "ssh -i $KEY -o StrictHostKeyChecking=accept-new" "$HERE/" "root@$IP:/workspace/gl-ltx/"
-$SSH "GL_NAME=$NAME LTX_VERSION=$VER GL_PORT=$PORT GL_MODES=${GL_MODES:-} GL_APP=${GL_APP:-server} LTX_RETAIN=${LTX_RETAIN:-1} LTX_OFFLOAD=${LTX_OFFLOAD:-none} WARM=${WARM:-1} LTX_COMMIT=${LTX_COMMIT:-} GL_RESTORE_UNTAGGED=${GL_RESTORE_UNTAGGED:-0} ${CUDA_VISIBLE_DEVICES:+CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES} bash /workspace/gl-ltx/remote.sh $STEP"
+$SSH "GL_NAME=$NAME LTX_VERSION=$VER GL_PORT=$PORT GL_MODES=${GL_MODES:-} GL_APP=${GL_APP:-server} LTX_RETAIN=${LTX_RETAIN:-1} LTX_OFFLOAD=${LTX_OFFLOAD:-none} WARM=${WARM:-1} LTX_COMMIT=${LTX_COMMIT:-} GL_RESTORE_UNTAGGED=${GL_RESTORE_UNTAGGED:-0} ${CUDA_VISIBLE_DEVICES:+CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES} ${GL_JOBS:+GL_JOBS=$GL_JOBS} bash /workspace/gl-ltx/remote.sh $STEP"
 
 if [ "$STEP" != "setup" ]; then
   H="$(curl -sf -m 5 "http://$IP:$PORT/v1/health")"

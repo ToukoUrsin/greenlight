@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from
 import { dirname, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { ledger, sh } from "../audio/paths.ts";
+import { gated, wait429, RETRIES_429 } from "../audio/elgate.ts";
 
 const REPO = resolve(import.meta.dir, "..");
 const RUNS = process.env.GL_RUNS || "/bulk3/runs/arctichack";
@@ -62,16 +63,20 @@ async function tts(text: string, voice: string, lang: string, model: string): Pr
   const id = sha([text, voice, lang, model, "v1"].join("|"));
   const wav = `${CACHE}/${id}.wav`;
   if (existsSync(wav)) return wav;
-  const body: Record<string, unknown> = { text, model_id: model, voice_settings: { stability: 0.42, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true } };
-  if (model !== "eleven_multilingual_v2") body.language_code = lang;
+  // Eleven v4 (default since 4 Dec 2026; Touko: the multilingual v2 voice sounded like AI speech, worst in Finnish): the language is named, the model's own delivery is left alone.
+  // The stability / style settings below belong to multilingual v2 (--model eleven_multilingual_v2) and are not sent to v3 or v4.
+  const body: Record<string, unknown> = model === "eleven_multilingual_v2" ? { text, model_id: model, voice_settings: { stability: 0.42, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true } } : { text, model_id: model, language_code: lang };
   const bodyFile = `${CACHE}/${id}.req.json`, pcm = `${CACHE}/${id}.pcm`;
   writeFileSync(bodyFile, JSON.stringify(body));
-  const script = 'curl -sS -m 120 -o "$GL_OUT" -w "%{http_code}" -X POST "$GL_URL" -H "xi-api-key: $ELEVENLABS_API_KEY" -H "Content-Type: application/json" --data-binary @"$GL_BODY"';
+  const script = 'curl -sS -m 120 -o "$GL_OUT" -w "%{time_total} %{http_code}" -X POST "$GL_URL" -H "xi-api-key: $ELEVENLABS_API_KEY" -H "Content-Type: application/json" --data-binary @"$GL_BODY"';
   const env = { GL_OUT: pcm, GL_URL: `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=pcm_48000`, GL_BODY: bodyFile };
-  const cmd = process.env.ELEVENLABS_API_KEY ? ["sh", "-c", script] : ["hsec", "exec", "--only", "ELEVENLABS_API_KEY", "--", "sh", "-c", script];
-  const r = await sh(cmd, { env });
-  const status = parseInt(r.out.trim().slice(-3)) || 0;
-  ledger({ kind: "tts", lane: "presenter", model, voice, chars: text.length, status, out: wav });
+  // the account allows 5 ElevenLabs requests at once, shared with music and effects: the request waits for one of the machine's 5 slots (audio/elgate.sh),
+  // and a 429 from a busy account (requests from other machines) waits and goes again instead of failing the line (4 Dec 2026: 13 lines died on a 429)
+  const cmd = process.env.ELEVENLABS_API_KEY ? gated(["sh", "-c", script]) : ["hsec", "exec", "--only", "ELEVENLABS_API_KEY", "--", ...gated(["sh", "-c", script])];
+  const t0 = Date.now(); let r = await sh(cmd, { env }), n429 = 0;
+  let status = parseInt(r.out.trim().slice(-3)) || 0;
+  while (status === 429 && n429 < RETRIES_429) { n429++; await wait429(); r = await sh(cmd, { env }); status = parseInt(r.out.trim().slice(-3)) || 0; }
+  ledger({ kind: "tts", lane: "presenter", model, voice, chars: text.length, status, api_s: parseFloat(r.out.trim().split(" ")[0]) || undefined, total_s: Math.round((Date.now() - t0) / 100) / 10, retries_429: n429 || undefined, out: wav });
   if (status !== 200) { let e = r.err; try { e = readFileSync(pcm, "utf8").slice(0, 400); } catch {} die(`ElevenLabs text-to-speech ${status}: ${e}`); }
   // raw 16-bit mono 48 kHz -> wav (header only, no ffmpeg on the box)
   const data = readFileSync(pcm); const h = Buffer.alloc(44);
@@ -97,7 +102,7 @@ async function main() {
   const why = ruleCheck(text); if (why) die("line refused: " + why);
   const voice = String(a.voice || p.voice); if (!STOCK[voice]) die(`voice ${voice} is not an ElevenLabs premade voice (clones and community voices are not allowed). --list shows the defaults.`);
   const lang = String(a.lang || "en"); if (!["en", "fi"].includes(lang)) die("--lang en|fi");
-  const model = String(a.model || "eleven_multilingual_v2");
+  const model = String(a.model || "eleven_v4");
   const t0 = Date.now();
   const wav = await tts(text, voice, lang, model);
   const speech = wavSeconds(wav);

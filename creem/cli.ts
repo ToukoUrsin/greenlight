@@ -24,6 +24,8 @@ interface PayOpts { email?: string; card?: string; shot?: string; headed?: boole
 /** Drive a CREEM hosted checkout to paid with the documented test card. url is the checkout URL, or (with clickCta) a page whose CTA leads to it.
  *  record: Playwright records the whole run as video (RUNS/review/creem/<tag>.webm; convert off the box, e.g. drun ffmpeg). */
 async function testPay(url: string, opts: PayOpts = {}) {
+  // live mode: never type a test card into a real checkout (CREEM reads that as card testing). Roll back first: creem/switch-mode.sh test
+  if (!/test-api/.test(C.creemConfig().baseUrl)) throw new Error("live mode (" + C.creemConfig().baseUrl + "): test-card payments are off. creem/switch-mode.sh test brings the sandbox back.");
   const t0 = Date.now();
   const { chromium } = await import(process.env.PLAYWRIGHT_PATH ?? "/home/ubuntu/.local/lib/node_modules/playwright/index.mjs");
   const b = await chromium.launch({ headless: !opts.headed });
@@ -53,7 +55,7 @@ async function testPay(url: string, opts: PayOpts = {}) {
     const details = async () => {
       if (!(await p.locator("#email").isVisible().catch(() => false))) return;
       if (await p.locator("#email").isEditable().catch(() => false) && !(await p.locator("#email").inputValue().catch(() => ""))) await p.fill("#email", opts.email ?? freshBuyer());
-      if (await p.locator("#name").isEditable().catch(() => false) && !(await p.locator("#name").inputValue().catch(() => ""))) await p.fill("#name", "Greenlight Test Buyer");
+      if (await p.locator("#name").isEditable().catch(() => false) && !(await p.locator("#name").inputValue().catch(() => ""))) await p.fill("#name", "Test Buyer");
       await p.click("button[type=submit]");
     };
     await details();
@@ -73,7 +75,7 @@ async function testPay(url: string, opts: PayOpts = {}) {
     }
     if (!filled) { await snap("nocard"); throw new Error("card iframe not found (see " + shotDir + "/" + tag + "_nocard.png)"); }
     const holder = p.locator("input[name=cardHolderName]");
-    if (await holder.isVisible().catch(() => false)) await holder.pressSequentially("Greenlight Test Buyer", { delay: 15 });
+    if (await holder.isVisible().catch(() => false)) await holder.pressSequentially("Test Buyer", { delay: 15 });
     await snap("card");
     lap("checkout_filled");
     const startUrl = p.url();

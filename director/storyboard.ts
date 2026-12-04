@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
 import type { Dossier, Storyboard, Shot } from '../contracts/types.ts'
 import { ask, MODELS, usage, costUsd } from './llm.ts'
-import { bizDir, brief, laneNotes, loadDossier, log, prompt, thumbs, writeJson, readJson, deepBrief, brainPriors, planMd, planFile } from './lib.ts'
+import { bizDir, brief, laneNotes, loadDossier, log, prompt, thumbs, writeJson, readJson, deepBrief, brainPriors, planMd, planFile, filmLang } from './lib.ts'
 import { validate, englishQuotes, type Issue } from './validate.ts'
 import { capsText, heroWorks, sceneFile } from './blockout.ts'
 
@@ -72,11 +72,12 @@ function critiqueText(slug: string): string {
   } catch { return '' }
 }
 
-const CLAIMS_SCHEMA = obj({ texts: arr(obj({ where: S, text: S, backed: { type: 'boolean' }, english: { type: 'boolean' }, clean: { type: 'boolean' }, evidence_id: S, reason: S })), hook_paid_off: { type: 'boolean' }, hook_note: S })
+const CLAIMS_SCHEMA = obj({ texts: arr(obj({ where: S, text: S, backed: { type: 'boolean' }, english: { type: 'boolean' }, language_ok: { type: 'boolean' }, clean: { type: 'boolean' }, evidence_id: S, reason: S })), hook_paid_off: { type: 'boolean' }, hook_note: S })
 
 /** A second model reads every word that will be on screen and says whether the dossier carries it. Unbacked words become validator errors. */
 async function claimsCheck(sb: Storyboard, d: Dossier, model: string = MODELS.check): Promise<Issue[]> {
-  const local = !!(sb as any).language && !/^en/i.test((sb as any).language)      // a plan set the film in the business's language: the English check does not apply
+  const L = filmLang(d)
+  const local = L.local || (!!(sb as any).language && !/^en/i.test((sb as any).language))      // the film is in the business's own language (dossier.language, or a plan set it): the English check does not apply
   const texts: { where: string; text: string }[] = []
   for (const s of sb.shots) if (s.overlay && s.overlay.kind !== 'none' && s.overlay.text) texts.push({ where: 'shot ' + s.id + ' overlay ' + s.overlay.kind + (s.overlay.attribution ? ' (attributed to ' + s.overlay.attribution + ')' : ''), text: s.overlay.text })
   texts.push({ where: 'end_card.headline', text: sb.end_card.headline }, { where: 'end_card.cta', text: sb.end_card.cta })
@@ -88,6 +89,7 @@ async function claimsCheck(sb: Storyboard, d: Dossier, model: string = MODELS.ch
       parts: ['DOSSIER:\n' + brief(d), '\nTHE HOOK: ' + sb.hook + '\nWHAT EACH SHOT SHOWS:\n' + plan, '\nWORDS THAT WILL BE ON SCREEN:\n' + texts.map((t, i) => (i + 1) + '. [' + t.where + '] "' + t.text + '"').join('\n'),
         '\nTASK: for each numbered text, decide if the dossier backs it. backed = true when: it is a verbatim cut of a review (quotes), or every factual claim in it (origin, method, price, rating, age, freshness, delivery, availability, superlatives, product names) is stated in the dossier, or it makes no factual claim at all (a business name, a URL, a plain call to action such as "Visit us" or "Order online" when the dossier shows they sell online). backed = false when it states or implies a fact the dossier does not carry, misattributes a quote, uses a quote about another business, or shows a review of the place as if it were about a specific product. Give the evidence id that backs it ("" if none) and a short reason. Return every text, same order, with its where and text unchanged.\n' +
         'english = false when the text is not English (a verbatim customer quote in another language counts as not English; product names, street names and the business name are fine).\n' +
+        'language_ok: this film is in ' + L.name + '. language_ok = false when the text is in another language than ' + L.name + ' and is none of these: the business name, a product, dish or street name, a URL, a line the business itself writes that way on its own site (the dossier shows it), a verbatim customer quote. Otherwise true.\n' +
         'clean = false when the text, as it will stand alone on screen in large type, has a misspelt word, a wrong or doubled word, broken grammar, stacked dots, or reads oddly or two ways out of its context (for example "would turn a vegan out", "draws queus", "currently going"). A quote must be verbatim, so a quote that is not clean has to be replaced by another quote, not fixed. One sentence cut over consecutive shots is one line: read the texts of neighbouring shots together in their order, and a part of such a sentence is clean when the whole sentence reads clean across the cuts (that part may start in lowercase or end without a full stop); it is not clean when no neighbouring shot completes it.\n' +
         'hook_paid_off = false when the hook words that will be ON SCREEN name or praise a specific product (judge only the words on screen, not the rest of the review they were cut from) and neither shot 1 nor shot 2 shows that product (judge from WHAT EACH SHOT SHOWS); true otherwise, and true when the hook is an image. hook_note: one short sentence.'],
     })
@@ -95,6 +97,7 @@ async function claimsCheck(sb: Storyboard, d: Dossier, model: string = MODELS.ch
     for (const t of r.texts ?? []) {
       if (t.backed === false) out.push({ level: 'error', where: t.where, msg: 'claims check: "' + t.text + '" is not backed by the dossier: ' + t.reason + ' Use only words the dossier carries, or drop the claim.' })
       else if (t.clean === false) out.push({ level: 'error', where: t.where, msg: 'claims check: "' + t.text + '" does not read clean on screen (' + t.reason + '). ' + (/quote/.test(t.where) ? 'Choose another review or another cut of this one that reads clean; never fix the words.' : 'Rewrite it.') })
+      else if (L.local && t.language_ok === false) out.push({ level: 'error', where: t.where, msg: 'claims check: "' + t.text + '" is not ' + L.name + '. This film is in ' + L.name + ', the language the business uses with its own customers: write the line in ' + L.name + ', with the words of their own site where they exist.' })
       else if (local) continue
       else if (t.english === false && !/quote/.test(t.where)) out.push({ level: 'error', where: t.where, msg: 'claims check: "' + t.text + '" is not English. All copy that is not a verbatim quote is English.' })
       else if (t.english === false && englishQuotes(d).length) out.push({ level: 'error', where: t.where, msg: 'claims check: the quote "' + t.text + '" is not English and the dossier has English reviews (' + englishQuotes(d).slice(0, 4).map((x: any) => x.evidence_id).join(', ') + '): quote one of those.' })
@@ -123,7 +126,7 @@ function ctx(d: Dossier, template: Template): string {
     ...(brain ? ['WHAT OUR OWN FILMS HAVE TAUGHT US SO FAR (measured by the brain lane from critic scores; a prior, not a rule): ' + brain, ''] : []), prompt('caps'), '', capsText(), '', 'LIVE NOTES FROM THE LANES THAT RENDER THE SHOTS (adapt to what really works):', laneNotes() || '(none yet)'].join('\n')
 }
 
-const FAST_MODEL = process.env.GL_FAST_MODEL || 'claude-fable-5-2'   // SPEC 14:16 EET: Fable 5.2 at high effort everywhere, the live mode too
+const FAST_MODEL = process.env.GL_FAST_MODEL || 'claude-opus-5-5'   // 4 Dec 05:20 UTC: off Fable (seats nearly dry); was 'claude-fable-5-2'. Earlier note:   // SPEC 14:16 EET: Fable 5.2 at high effort everywhere, the live mode too
 export interface Opts { template?: Template; fast?: boolean; out?: string; shots?: number; noPlan?: boolean }   // out: write the result to this path instead of storyboard.json (experiments)
 
 export async function storyboard(slug: string, opts: Opts = {}): Promise<{ storyboard: Storyboard; issues: Issue[]; seconds: number; file: string }> {
@@ -131,7 +134,8 @@ export async function storyboard(slug: string, opts: Opts = {}): Promise<{ story
   const d = loadDossier(slug)
   const template: Template = opts.template ?? (d.kind === 'tech' ? 'tech-launch' : 'smb-product')
   const dir = join(bizDir(slug), 'director')
-  const system = prompt('system')
+  const L = filmLang(d)
+  const system = prompt('system') + (L.local ? '\n\n## LANGUAGE OF THIS FILM: ' + L.name.toUpperCase() + ' (this section wins over every rule above that says English)\nThis business speaks ' + L.name + ' with its own customers (dossier.language), so its film is in ' + L.name + '. Where the rules above say English (the quotes, "every other word on screen is English", "copy is English"), read ' + L.name + '. Every word on screen is ' + L.name + ': the hook, each line, the words around a price, the call to action, the end card. Use the business\'s own words from its site verbatim where they exist (its headline, its product and menu lines); write any new line in plain, natural ' + L.name + ', the way a local shopkeeper says it out loud, never a translation that reads like one. Quotes: choose reviews written in ' + L.name + ' first, verbatim; quote a review in another language only when no ' + L.name + ' review is usable. The business name, product, dish and street names and URLs stay as they are written. Give an English gloss of every worded overlay in overlay.translation: it is for our own reviewers and is never set on screen. Set "language" to "' + L.code + '".\n' : '')
   const C = ctx(d, template)
   const th = thumbs(d, opts.fast ? 6 : 12)
   const allow3d = heroWorks()
@@ -233,7 +237,7 @@ export async function storyboard(slug: string, opts: Opts = {}): Promise<{ story
       parts: [...P, '\nTASK, in two parts, one answer.\nPART 1, art_direction: look closely at their real images above, then write the LOOK for this business: one art direction that Blender blockouts, video model shots and Remotion graphics will all obey, derived from their own photos, brand colours and tone. look.summary (two sentences), lighting, materials (real ones seen in the photos), grade (plain words plus two or three hex colours), motion, type_style, and prompt_style: ONE sentence of at most 28 words that every video model prompt ends with (lens, light, grade, texture; no brand names, no text requests). palette bg, fg, accent as hex from the brand; fonts as Google Fonts family names; images: only the images you use in a shot (a few words per field); why: 1 look decision with its evidence id. LIVE MODE, SPEED MATTERS: every look field except summary and prompt_style is at most 14 words.\n' +
         'PART 2, storyboard (live mode: prompts at most 60 words before the prompt_style sentence, music.prompt two sentences, alt only for the hero shot and type "none" elsewhere, why 3 entries, doubts at most 3 short lines, call to action neutral such as "Visit the site" or "Come and visit" unless the dossier shows online ordering): write the storyboard for this ad inside that look. Pick the strongest of these three angles yourself and say which in "concept": the customer quote as hook; the product as hero; the structure proven by the longest-running competitor ads.\n' + FINAL_TASK] }))
     lookF = both.art_direction; raw = both.storyboard; lookText = lookTextOf(lookF)
-  } else raw = await step('final', () => ask<any>({ label: 'final', model: MODELS.creative, effort: 'high', system, schema: FS, cachePrefix, parts: finalParts }))
+  } else raw = await step('final', () => ask<any>({ label: 'final', model: MODELS.final, effort: 'high', system, schema: FS, cachePrefix, parts: finalParts }))
 
   // 5. CODE VALIDATION, then at most two repair rounds.
   const meta = { concepts, verdicts, ranked, winnerKey, template }
@@ -312,7 +316,7 @@ export function assemble(raw: any, look: any, d: Dossier, template: Template, me
   ]
   const sb: Storyboard = {
     slug: d.slug, template, aspect: '9:16', fps: 30, duration_s: +t.toFixed(3),
-    concept: raw.concept, hook: raw.hook, ...(raw.hook_type ? { hook_type: raw.hook_type } : {}), ...(meta.winnerKey === 'plan' && raw.language && !/^en/i.test(raw.language) ? { language: String(raw.language).toLowerCase().slice(0, 5) } : {}), why,
+    concept: raw.concept, hook: raw.hook, ...(raw.hook_type ? { hook_type: raw.hook_type } : {}), ...(filmLang(d).local ? { language: filmLang(d).code } : meta.winnerKey === 'plan' && raw.language && !/^en/i.test(raw.language) ? { language: String(raw.language).toLowerCase().slice(0, 5) } : {}), why,
     palette: look.palette, fonts: look.fonts, look: look.look,
     music: { mood: raw.music.mood, bpm, prompt: raw.music.prompt, ...(hero ? { drop_s: hero.t0 } : {}) },
     shots,

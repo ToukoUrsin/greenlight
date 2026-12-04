@@ -7,6 +7,7 @@
 //   bun studio/tools/audio.ts peak hit.mp3                            where the loudest transient sits (seconds) so it can be put exactly on a cut
 //   bun studio/tools/audio.ts loud final.mp4                          integrated loudness and true peak
 import { writeFileSync } from 'node:fs';
+import { elFetch } from '../../audio/elgate.ts';
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (n: string, d?: string) => { const i = rest.indexOf('--' + n); return i >= 0 ? rest[i + 1] : d; };
 const pos = rest.filter((a, i) => !a.startsWith('--') && !(rest[i - 1] || '').startsWith('--'));
@@ -21,7 +22,8 @@ function envelope(x: Float32Array, hop: number, win: number) { const n = Math.ma
 
 async function el(path: string, body: unknown, out: string) {
   const key = process.env.ELEVENLABS_API_KEY; if (!key) throw new Error('run under: hsec exec --only ELEVENLABS_API_KEY -- ...');
-  const r = await fetch('https://api.elevenlabs.io' + path, { method: 'POST', headers: { 'xi-api-key': key, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  // elFetch: waits for one of the machine's 5 ElevenLabs slots (audio/elgate.sh) and goes again after a 429, so a busy account never fails the call
+  const r = await elFetch('https://api.elevenlabs.io' + path, { method: 'POST', headers: { 'xi-api-key': key, 'content-type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error('ElevenLabs ' + r.status + ': ' + (await r.text()).slice(0, 400));
   const b = new Uint8Array(await r.arrayBuffer()); writeFileSync(out, b); return b.length;
 }

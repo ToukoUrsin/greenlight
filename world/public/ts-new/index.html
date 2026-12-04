@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>Greenlight: Times Square</title>
+    <!-- Start pre-ready downloads before the JS runs. as="fetch" + crossorigin="anonymous" matches the cors requests of
+         GLTFLoader/FileLoader/fetch() so Chrome reuses them. Keep in sync with AVATAR_FILES (src/crowd/models.ts), the
+         dressing specs (src/dressing/models.ts), src/streets/textures.ts and the car/taxi paths (src/taxis/model.ts,
+         src/traffic/models.ts). Never preload ads/manifest.json (no-cache) or any .mp4 (Range requests). -->
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/human.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/technician.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/taxi-crownvic.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/cars/taxi-crownvic.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/cars/sedan-560sel.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/cars/pickup-sierra.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Female_Adult_01.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Female_Adult_04.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Female_Adult_08.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Female_Adult_12.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Male_Adult_02.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Male_Adult_05.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Male_Adult_09.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Male_Adult_14.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Business_Female_02.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Business_Male_03.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/Police_Male_01.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/anims-m.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="characters/crowd/anims-f.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="textures/streets/asphalt_02_diff.webp" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="textures/streets/asphalt_02_nor_gl.webp" media="(pointer: fine)" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="textures/streets/rectangular_paving_diff.webp" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="textures/streets/rectangular_paving_nor_gl.webp" media="(pointer: fine)" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="textures/streets/concrete_pavement_diff.webp" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="textures/streets/concrete_pavement_nor_gl.webp" media="(pointer: fine)" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/trash-bag.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/cardboard-box.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/trash-can.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/utility-box.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/concrete-barrier.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/crowd-barrier.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/hotdog-cart.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/rat.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/construction-cone.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/construction-fence.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/construction-barrier.glb" />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="models/street/dumpster.glb" />
+    <link rel="icon" href="data:," />
+    <script src="../ts/gl-host.js"></script>
+    <script type="module" crossorigin src="./assets/index-BjIaGMFX.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-DLeQcCOu.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-CUN7o-_i.css">
+  </head>
+  <body>
+    <canvas id="game" tabindex="0"></canvas>
+    <div id="status" hidden></div>
+    <div id="hud">
+      <div id="objective-box" class="panel">
+        <div id="objective">Times Square. Every screen plays a Greenlight ad.</div>
+        <div id="view-mode"></div>
+      </div>
+      <div id="mapbox">
+        <canvas id="minimap" width="200" height="200"></canvas>
+        <div id="area">Times Square</div>
+        <div id="ads" hidden><i></i>ADS PLAYING <b id="ads-n"></b></div>
+      </div>
+      <div id="brand"><span class="gl-logo"><i></i>Greenlight</span></div>
+      <div id="crosshair" hidden></div>
+      <div id="prompt" class="panel" hidden></div>
+      <div id="toast" class="panel" hidden></div>
+      <div id="hint" class="panel"><b>WASD</b> move · <b>Mouse</b> look (click) · <b>Shift</b> run · <b>E</b> use · <b>V</b> first/third person · <b>F1</b> help</div>
+    </div>
+    <div id="panel" class="panel" hidden></div>
+    <div id="help" class="panel" hidden>
+      <h2>Controls</h2>
+      <table>
+        <tr><th></th><th>On foot</th><th>In taxi</th></tr>
+        <tr><td>W A S D</td><td>Move</td><td>Throttle / steer / reverse</td></tr>
+        <tr><td>Mouse</td><td>Look (click to capture, Esc to release)</td><td>Orbit the camera</td></tr>
+        <tr><td>Shift</td><td>Run</td><td>Boost</td></tr>
+        <tr><td>Space</td><td>Jump</td><td>Handbrake</td></tr>
+        <tr><td>E</td><td>Use / enter taxi / enter building</td><td>Get out</td></tr>
+        <tr><td>V</td><td colspan="2">First person / third person</td></tr>
+        <tr><td>H</td><td></td><td>Horn</td></tr>
+        <tr><td>M</td><td colspan="2">Mute all sound</td></tr>
+        <tr><td>F1</td><td colspan="2">This help</td></tr>
+      </table>
+      <p class="dim">F1 or Esc closes this. The map turns with the camera; green dots are doors you can enter, yellow are taxis.</p>
+    </div>
+    <div id="fade"></div>
+  </body>
+</html>

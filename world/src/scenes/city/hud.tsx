@@ -55,7 +55,7 @@ function useReplay(ms: number, run: boolean) {
   const at = (a: number[], total: number) => (t >= 1 ? total : a.length ? Math.min(total, Math.round((upTo(a, now) / a.length) * total)) : Math.round(total * k))
   const tot = day?.totals
   const total = { found: tot?.found ?? series.found.length, pages: tot?.pagesRead ?? series.pages.length, films: tot?.films ?? S.biz.filter((b) => b.film).length }
-  return { now, start, hasPages: !!day, total, found: at(series.found, total.found), pages: at(series.pages, total.pages), films: at(series.films, total.films) }
+  return { now, start, done, hasPages: !!day, total, found: at(series.found, total.found), pages: at(series.pages, total.pages), films: at(series.films, total.films) }
 }
 
 /** one big number with its label; as wide as its final value from the start, so nothing moves while it counts */
@@ -79,7 +79,7 @@ function Counters({ run, out }: { run: boolean; out: boolean }) {
   return (
     <div className={'ch-card ch-counters' + (out ? ' out' : '')}>
       <h1 style={i(0)}>Working since {EET(r.start)}</h1>
-      <p style={i(1)}>Startup Sauna, Espoo. Now {EET(r.now)}.</p>
+      <p style={i(1)}>Startup Sauna, Espoo. <span className={'ch-now' + (r.done ? ' on' : '')}>Now {EET(r.done ? r.now : Date.now())}.</span></p>
       <div className="ch-nums">
         <Num v={r.found} end={r.total.found} label="businesses found" n={2} />
         {r.hasPages && <Num v={r.pages} end={r.total.pages} label="pages read with Keenable" n={3} />}
@@ -90,12 +90,15 @@ function Counters({ run, out }: { run: boolean; out: boolean }) {
 }
 
 function CityLine({ city, out }: { city: CityId; out: boolean }) {
+  // the chain of the whole pitch, in its words: found (day.json, every business the hunt turned up in this city), worth an ad
+  // (the ones kept: the pins), films
   const list = S.biz.filter((b) => b.city === city)
   const films = list.filter((b) => b.film).length
+  const found = Math.max(list.length, S.day?.totals?.perCity?.[city]?.found ?? 0)
   return (
     <div className={'ch-card ch-city' + (out ? ' out' : '')}>
       <h1 style={i(0)}>{CITY_CENTRE[city].name}</h1>
-      <p style={i(1)}>{list.length} businesses found today{films ? ', ' + films + (films === 1 ? ' film' : ' films') + ' finished' : ''}.</p>
+      <p style={i(1)}>{found} found, {list.length} worth an ad{films ? ', ' + films + (films === 1 ? ' film' : ' films') : ''}.</p>
     </div>
   )
 }
@@ -132,12 +135,14 @@ function Ads({ out }: { city: CityId; out: boolean }) {
   return (
     <div className={'ch-card ch-ads' + (out ? ' out' : '')}>
       <h1 style={i(0)}>Their own ads</h1>
-      <p style={i(1)}>Meta Ad Library, read today for every business researched.</p>
+      <p style={i(1)}>Meta Ad Library, read today. All cities.</p>
       <div className="ch-nums">
-        <Num v={Math.round(c.read * ease(0.04, 0.4))} end={c.read} label="businesses researched" n={2} />
-        <Num v={Math.round(c.runs * ease(0.3, 0.7))} end={c.runs} label="run ads" n={3} />
-        <Num v={Math.round(c.video * ease(0.6, 1))} end={c.video} label="have a video ad" n={4} mark />
+        <div className="ch-num" style={i(2)}>
+          <div className="ch-of"><b style={{ minWidth: fmt(c.video).length + 'ch' }}>{fmt(Math.round(c.video * ease(0.45, 1)))}</b><em>of {fmt(Math.round(c.read * ease(0.04, 0.5)))}</em></div>
+          <span><i className="ch-mark" />researched businesses have a video ad</span>
+        </div>
       </div>
+      <p className="ch-cap" style={i(3)}>{c.runs} run ads at all.</p>
     </div>
   )
 }

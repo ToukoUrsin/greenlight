@@ -2,7 +2,7 @@
 // Greenlight conveyor belt.  bun pipeline/gl.ts help
 import { join } from 'path';
 import { RUNS, BIZ, ls, readJSON, readText, writeJSON, round, nonEmpty, exists, mkdirp, nowIso } from './lib/common.ts';
-import { make, ingest, guardReason, gateOf, protectedSlugs, type Mode, type MakeOpts } from './lib/make.ts';
+import { make, ingest, guardReason, gateOf, gateScore, protectedSlugs, type Mode, type MakeOpts } from './lib/make.ts';
 import { findSlugForUrl, slugFromUrl, hostOf, REPO } from './lib/common.ts';
 import { readLedger, LEDGER } from './lib/ledger.ts';
 import { getFleet, setFleetSlots } from './lib/fleet.ts';
@@ -13,6 +13,10 @@ const HELP = `gl: dossier -> storyboard -> music -> shots -> pick -> edit -> cri
   bun pipeline/gl.ts make URL_OR_SLUG [--fast] [--force[=stage,...]] [--standin[=stage,...]] [--real-only] [--shots N] [--slots N] [--no-critique] [--minutes N] [--rounds N]
       default = studio: the studio film agent (Fable 5.2) writes the ad; director critique; studio revise on the critic's notes until it passes
       (max --rounds, default 3); published only when critique PASS and score >= 7.5 with no legal flag, else stage failed (quality gate).
+      --gate N (or env GL_GATE=N) sets the pass score, default 7.5. Under 7.0 the critic's own PASS (mean 7.0, sub-score floors) is not asked for:
+      the score and the hard blocks decide. Hard blocks at any score: legal flag, stand-in footage, another brand's product shown as theirs,
+      the business's own name or wordmark garbled. Env GL_SHOT_ENGINE=ltx25 sends every generated shot to LTX 2.5; GL_NO_STANDIN_SHOTS=1
+      leaves a slot with no real take empty in studio mode instead of filling it with a moving still.
       --fast = live agent order: template edit, 4 shots, i2v from real photos, published first as a draft, critique after.
       Never touches greenlight-films / studio slugs (pipeline/lib/make.ts PROTECTED, RUNS/pipeline/protected.txt) or a bundle with
       studio.bundle.json (unless --studio).
@@ -33,7 +37,7 @@ function parse(argv: string[]) {
   const pos: string[] = []; const f: Record<string, string | true> = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a.startsWith('--')) { const [k, v] = a.slice(2).split('='); if (v !== undefined) f[k] = v; else if (['concurrency', 'shots', 'slots', 'minutes', 'rounds'].includes(k) && argv[i + 1] && !argv[i + 1].startsWith('--')) f[k] = argv[++i]; else f[k] = true; }
+    if (a.startsWith('--')) { const [k, v] = a.slice(2).split('='); if (v !== undefined) f[k] = v; else if (['concurrency', 'shots', 'slots', 'minutes', 'rounds', 'gate'].includes(k) && argv[i + 1] && !argv[i + 1].startsWith('--')) f[k] = argv[++i]; else f[k] = true; }
     else pos.push(a);
   }
   return { pos, f };
@@ -43,8 +47,7 @@ const setOf = (v: string | true | undefined): Set<string> | 'all' | undefined =>
 function makeOpts(f: Record<string, string | true>): MakeOpts {
   // SPEC 13:10: studio is the default; the template edit stays only behind --fast (live agent orders). --template is a hidden test mode.
   const mode: Mode = f.fast ? 'fast' : f.template ? 'normal' : 'studio';
-  if (f.slots) setFleetSlots(Number(f.slots));
-  return { mode, explicitStudio: !!f.studio, noGate: !!f['no-gate'], studioMinutes: f.minutes ? Number(f.minutes) : undefined, studioRounds: f.rounds ? Number(f.rounds) : undefined,
+  if (f.slots) setFleetSlots(Number(f.slots));  return { mode, explicitStudio: !!f.studio, noGate: !!f['no-gate'], studioMinutes: f.minutes ? Number(f.minutes) : undefined, studioRounds: f.rounds ? Number(f.rounds) : undefined,
     force: setOf(f.force), standin: setOf(f.standin), realOnly: !!f['real-only'], shots: f.shots ? Number(f.shots) : mode === 'fast' ? 4 : undefined, noCritique: !!f['no-critique'] };
 }
 
@@ -161,7 +164,7 @@ export function computeStats() {
       note: 'studio film agent (Fable 5.2) per film; tokens at list price, the runs are on the Claude gateway' },
   };
   const st = {
-    at: nowIso(), ads_passing_gate: gatePassed.length, ads_passing_gate_slugs: gatePassed, gate: `critique PASS, score >= ${process.env.GL_GATE || 7.5}, no legal flag, verdict newer than final.mp4`, modes,
+    at: nowIso(), ads_passing_gate: gatePassed.length, ads_passing_gate_slugs: gatePassed, gate: `${gateScore() >= 7 ? 'critique PASS, ' : ''}score >= ${gateScore()}, no hard block (legal flag, stand-ins, another brand's product, own name garbled), verdict newer than final.mp4`, modes,
     studio_failed_gate: totals.filter(t => !t.ok && t.mode === 'studio' && /failed_gate/.test(String(t.note || ''))).length,
     ads_published: pub.length, ads_published_real: real.length, runs: totals.length, runs_failed: totals.filter(t => !t.ok).length,
     minutes_per_ad_median: med(pub.map(a => a.work_s / 60)) !== null ? round(med(pub.map(a => a.work_s / 60))!, 2) : null,
@@ -273,6 +276,8 @@ for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => { for (c
 
 const { pos, f } = parse(process.argv.slice(2));
 const [cmd, arg] = pos;
+// --gate N: the pass score for this run (same as env GL_GATE; default 7.5). gateOf in pipeline/lib/make.ts reads it at call time.
+if (f.gate !== undefined) { const g = Number(f.gate); if (f.gate === true || !(g > 0 && g <= 10)) { console.error('--gate needs a score between 0 and 10'); process.exit(2); } process.env.GL_GATE = String(g); }
 switch (cmd) {
   case 'make': if (!arg) { console.error(HELP); process.exit(2); } await cmdMake(arg, f); break;
   case 'batch': await cmdBatch(f, arg); break;

@@ -85,7 +85,7 @@ export function Revision({ live, on, slug }: { d: R | null; live: ReviseLive | n
   // and the card is finished 1.4 s after the line is fully in (both on half seconds, where the clips have key frames)
   const chg = L?.changeAt ?? 0
   const cardAt = Math.min(Math.round(((L?.changeFullAt ?? chg + 0.3) + 1.4) * 2) / 2, Math.max(0, Math.floor((dur - 0.4) * 2) / 2))
-  useTakes(L?.before, L?.after, on, landed, 0.5, chg - 0.6, cardAt)
+  useTakes(L?.before, L?.after, on, on, 0.5, chg - 0.6, cardAt) // both takes play from the first frame of the beat (judge review 17:30 EET)
   if (!L?.totalSeconds || !L.before || !L.after) return null
 
   const total = L.totalSeconds
@@ -110,13 +110,13 @@ export function Revision({ live, on, slug }: { d: R | null; live: ReviseLive | n
           <div className="st-card" style={{ display: 'inline-block', maxWidth: 540, padding: '24px 30px', borderRadius: '28px 28px 28px 6px' }}>
             <div className="st-name" style={{ fontSize: 30, lineHeight: 1.25, fontWeight: 500 }}>{quote(note)}</div>
           </div>
-          <div className="st-label" style={{ marginTop: 14, fontSize: 22 }}>our test note</div>
+          <div className="st-label" style={{ marginTop: 14, fontSize: 24 }}>our test note</div>
         </div>
         <div className="st-enter" style={enter(4)}>
           <div className="st-num" style={{ whiteSpace: 'nowrap' }}>
             {real >= 60 && <>{Math.floor(real / 60)}<small>min</small>{' '}</>}{real % 60}<small>s</small>
           </div>
-          <div className="st-label" style={{ marginTop: 14, fontSize: 22 }}>note to checked film</div>
+          <div className="st-label" style={{ marginTop: 14, fontSize: 24 }}>note to checked film</div>
         </div>
       </div>
 
@@ -131,8 +131,8 @@ export function Revision({ live, on, slug }: { d: R | null; live: ReviseLive | n
           <div style={{ position: 'absolute', left: '50%', top: '38%', width: 180, height: 6, marginLeft: -90, borderRadius: 999, background: 'var(--l-hair)', overflow: 'hidden' }}>
             <div className="st-bar" style={{ transform: 'scaleX(' + p + ')' }} />
           </div>
-          <div style={{ position: 'absolute', inset: 0, opacity: landed ? 1 : 0, transition: 'opacity .6s cubic-bezier(.2,.8,.2,1)' }}>
-            <Vid src={L.after} on={landed} restart={false} style={{ width: '100%', height: '100%', background: L.afterPoster ? 'url(' + L.afterPoster + ') center / cover' : 'var(--l-bg-2)' }} />
+          <div style={{ position: 'absolute', inset: 0 }}>
+            <Vid src={L.after} on={on} restart={false} style={{ width: '100%', height: '100%', background: L.afterPoster ? 'url(' + L.afterPoster + ') center / cover' : 'var(--l-bg-2)' }} />
           </div>
           <div className={'st-chip' + (landed ? ' ink' : ' quiet')} style={{ position: 'absolute', left: 18, top: 18, fontSize: 22, transition: 'background .6s, color .6s' }}>After</div>
         </div>

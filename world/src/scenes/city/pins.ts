@@ -93,7 +93,7 @@ export class Pins {
     biz.forEach((b, i) => {
       const el = document.createElement('div')
       const ads = b.ownAds
-      el.className = 'cp-pin s-' + b.status + (b.film ? ' has-film' : '') + (ads?.running ? ' runs-ads' : '') + (ads?.hasVideo ? ' video-ad' : '') + (ads ? '' : ' ads-unknown')
+      el.className = 'cp-pin s-' + b.status + (b.film ? ' has-film' : '') + (ads?.running ? ' runs-ads' : '') + (ads?.hasVideo ? ' video-ad' : '') + (ads ? '' : ' ads-unknown') + (b.image ? '' : ' no-img')
       const initial = (b.name.trim()[0] ?? '').toUpperCase()
       const img = (cls: string) => (b.image ? '<img class="' + cls + '" src="' + b.image + '" alt="" decoding="async" loading="eager">' : '<div class="' + cls + ' cp-noimg">' + initial + '</div>')
       el.innerHTML = '<i class="cp-stem"></i><i class="cp-dot"></i><i class="cp-ring"></i><i class="cp-play"></i>'

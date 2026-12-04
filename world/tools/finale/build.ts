@@ -110,12 +110,12 @@ async function rank() {
 // ---------- 2. watermark: the web lane's own preview watermark (web/tools/wm-png.ts), rendered at 1920x1080 ----------
 // sync.ts cuts preview-16x9.mp4 from final-16x9.mp4 scaled to 1280x720 with RUNS/web/wm/wm-1280x720.png on top. We render the very same
 // HTML at the very same 1280x720 layout with deviceScaleFactor 1.5, so the 1920x1080 PNG is that watermark, only sharper.
-function wmHtml(w: number, h: number, font: string) { const s = Math.min(w, h) / 720; const rows = Array.from({ length: 16 }, (_, i) => '<div style="margin-left:' + (i % 2) * 210 * s + 'px">' + Array(8).fill('GREENLIGHT PREVIEW').join('<i></i>') + '</div>').join('')
+function wmHtml(w: number, h: number, font: string) { const s = Math.min(w, h) / 720; const rows = Array.from({ length: 16 }, (_, i) => '<div style="margin-left:' + (i % 2) * 210 * s + 'px">' + Array(8).fill('TOMORROWS STUDIO PREVIEW').join('<i></i>') + '</div>').join('')
   return '<!doctype html><html><head><style>@font-face{font-family:G;src:url(' + font + ') format("woff2");font-weight:400 900}html,body{margin:0;width:' + w + 'px;height:' + h + 'px;overflow:hidden;background:transparent}'
   + '.d{position:absolute;left:' + (-0.9 * Math.max(w, h)) + 'px;top:' + (-0.6 * Math.max(w, h)) + 'px;width:' + 2.8 * Math.max(w, h) + 'px;height:' + 2.2 * Math.max(w, h) + 'px;transform:rotate(-30deg);display:flex;flex-direction:column;justify-content:space-between;font:700 ' + 26 * s + 'px G;letter-spacing:.24em;color:rgba(255,255,255,.2);-webkit-text-stroke:' + s + 'px rgba(0,0,0,.2);white-space:nowrap}'
   + '.d i{display:inline-block;width:' + 90 * s + 'px}'
   + '.c{position:absolute;right:' + 18 * s + 'px;bottom:' + 22 * s + 'px;display:flex;align-items:center;gap:' + 8 * s + 'px;padding:' + 7 * s + 'px ' + 12 * s + 'px ' + 7 * s + 'px ' + 10 * s + 'px;border-radius:' + 999 + 'px;background:rgba(11,13,12,.58);color:#F3F1EA;font:600 ' + 15 * s + 'px/1 G;letter-spacing:.01em}'
-  + '.c b{width:' + 8 * s + 'px;height:' + 8 * s + 'px;border-radius:50%;background:#2BE47A}</style></head><body><div class="d">' + rows + '</div><div class="c"><b></b>Greenlight preview</div></body></html>' }
+  + '.c b{width:' + 8 * s + 'px;height:' + 8 * s + 'px;border-radius:50%;background:#2BE47A}</style></head><body><div class="d">' + rows + '</div><div class="c"><b></b>Tomorrows Studio preview</div></body></html>' }
 async function renderWatermark(dst: string) {
   const src = REPO + '/web/tools/wm-png.ts', fontP = REPO + '/web/public/fonts/schibsted-grotesk-latin-wght-normal.woff2'
   if (fresh(dst, src, fontP)) return true

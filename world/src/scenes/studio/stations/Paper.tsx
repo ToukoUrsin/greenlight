@@ -81,7 +81,7 @@ export function Paper({ d, on }: { d: PaperX | null; on: boolean }) {
   const words = (d.titleShort ?? d.title.split(':')[0]).trim().split(/\s+/)
   const fs = (d.findings ?? []).filter((x) => x.big).slice(0, 2)
   const authors = Array.isArray(d.authors) ? d.authors.join(', ') : d.authors
-  const leaves = (d.spread ?? []).filter((x) => x.img && x.w > 0 && x.h > 0).slice(0, 2)
+  const leaves = (d.spread ?? []).filter((x) => x.img && x.w > 0 && x.h > 0).slice(0, 1) // judge review 17:30 EET: cover, then Figure 1, hold; no turn to the pipeline page
   const opens = leaves.length > 0
   // k0: the cover has turned away. k1: Figure 1 has turned away and Figure 2 shows, for good
   const k0 = opens ? inOut((t - T_OPEN) / TURN) : 0
@@ -100,21 +100,21 @@ export function Paper({ d, on }: { d: PaperX | null; on: boolean }) {
           {proof ? (
             <div className="st-enter" style={enter(2)}>
               <div className="st-num" style={{ fontSize: 120, whiteSpace: 'nowrap' }}>{proof.up}<small> of </small>{proof.of}</div>
-              <div className="st-label" style={{ marginTop: 8, fontSize: 22 }}>products: its pick beats a handheld shot</div>
+              <div className="st-label" style={{ marginTop: 8, fontSize: 24 }}>beat a handheld shot</div>
             </div>
           ) : fs.map((x, i) => {
             const m = /^([+\u2212-]?)(\d+(?:\.(\d+))?)$/.exec(x.big ?? '')
             return (
               <div key={i} className="st-enter" style={enter(2 + i)}>
                 <div className="st-num" style={{ fontSize: 120 }}>{m ? m[1] + count(Number(m[2]), t, T_NUM, D_NUM, m[3]?.length ?? 0) : x.big}</div>
-                <div className="st-label" style={{ marginTop: 8, fontSize: 22 }}>{short(x)}</div>
+                <div className="st-label" style={{ marginTop: 8, fontSize: 24 }}>{short(x)}</div>
               </div>
             )
           })}
           {typeof d.pages === 'number' && d.pages > 0 && (
             <div className="st-enter" style={enter(4)}>
               <div className="st-num" style={{ fontSize: 120 }}>{count(d.pages, t, T_NUM, D_NUM)}</div>
-              <div className="st-label" style={{ marginTop: 8, fontSize: 22 }}>pages</div>
+              <div className="st-label" style={{ marginTop: 8, fontSize: 24 }}>pages</div>
             </div>
           )}
         </div>

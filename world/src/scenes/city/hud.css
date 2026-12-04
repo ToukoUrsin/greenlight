@@ -12,11 +12,18 @@
 .ch-nums { display: flex; gap: 64px; margin-top: 40px; }
 .ch-num { display: flex; flex-direction: column; }
 .ch-num b { display: block; font: 600 128px/.95 var(--l-title, 'Inter Tight', system-ui, sans-serif); letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ch-num span { margin-top: 12px; font: 400 20px/1.2 var(--l-body, 'Inter', system-ui, sans-serif); color: var(--l-ink-2, #5B5F67); white-space: nowrap; }
+.ch-num span { margin-top: 12px; font: 500 26px/1.2 var(--l-body, 'Inter', system-ui, sans-serif); color: var(--l-ink, #0B0B0C); white-space: nowrap; }
+/* the time now comes in only once the count has ended on the real time */
+.ch-now { opacity: 0; transition: opacity .5s ease; }
+.ch-now.on { opacity: 1; }
+/* the ads card: one big number is the proof ("11 of 121 have a video ad"), who runs ads at all is a caption */
+.ch-of { display: flex; align-items: baseline; gap: 22px; }
+.ch-of em { font: 600 72px/1 var(--l-title, 'Inter Tight', system-ui, sans-serif); font-style: normal; letter-spacing: -.035em; color: var(--l-ink, #0B0B0C); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ch-card p.ch-cap { margin-top: 26px; }
 .ch-city h1 { font-size: 96px; }
 /* the legend of the ads beat: the same ink play mark as the pins of the businesses that have a video ad (pins.ts) */
-.ch-mark { display: inline-block; position: relative; width: 22px; height: 22px; margin-right: 9px; vertical-align: -4px; border-radius: 50%; background: var(--l-ink, #0B0B0C); }
-.ch-mark::after { content: ''; position: absolute; left: 8.5px; top: 6px; border: 5px solid transparent; border-left: 8px solid #fff; border-right: 0; }
+.ch-mark { display: inline-block; position: relative; width: 26px; height: 26px; margin-right: 10px; vertical-align: -5px; border-radius: 50%; background: var(--l-ink, #0B0B0C); }
+.ch-mark::after { content: ''; position: absolute; left: 10px; top: 7px; border: 6px solid transparent; border-left: 9px solid #fff; border-right: 0; }
 @keyframes ch-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 @keyframes ch-card-in { from { opacity: 0; transform: rotateY(calc(var(--ty) * 2)) rotateX(calc(var(--tx) * 2)) translateZ(-60px); } to { opacity: 1; transform: rotateY(var(--ty)) rotateX(var(--tx)); } }
 @keyframes ch-drift { from { transform: rotateY(var(--ty)) rotateX(var(--tx)); } to { transform: rotateY(calc(var(--ty) * .86)) rotateX(calc(var(--tx) * 1.5)); } }

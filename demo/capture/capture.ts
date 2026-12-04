@@ -73,7 +73,7 @@ async function shoot(name: string) {
     if (await page.locator('#email').isVisible().catch(() => false)) {
       // a fresh sandbox buyer each run, the same way creem/cli.ts does it
       if (await page.locator('#email').isEditable().catch(() => false)) await page.locator('#email').pressSequentially(o.email || 'gl-test-buyer-' + Date.now().toString(36) + '@example.com', { delay: 18 })
-      if (await page.locator('#name').isEditable().catch(() => false)) await page.locator('#name').pressSequentially('Greenlight Test Buyer', { delay: 18 })
+      if (await page.locator('#name').isEditable().catch(() => false)) await page.locator('#name').pressSequentially('Test Buyer', { delay: 18 })
       await page.click('button[type=submit]').catch(() => {}); await sleep(600)
     }
     let filled = false
@@ -84,7 +84,7 @@ async function shoot(name: string) {
         await f.locator('input[name=number]').pressSequentially((o.card || '4111111111111111').replace(/ /g, ''), { delay: 35, timeout: 3000 }); await f.locator('input[name=expirationDate]').pressSequentially('1230', { delay: 35 }); await f.locator('input[name=cvv]').pressSequentially('123', { delay: 35 }); filled = true } catch { try { await f.fill('input[name=number]', '') } catch {} }
     }
     if (!filled) { await page.screenshot({ path: REVIEW + '/capture-' + 'checkout-nocard.png' }).catch(() => {}); throw new Error('card iframe not found, see ' + REVIEW + '/capture-checkout-nocard.png') }
-    const holder = page.locator('input[name=cardHolderName]'); if (await holder.isVisible().catch(() => false)) await holder.pressSequentially('Greenlight Test Buyer', { delay: 15 })
+    const holder = page.locator('input[name=cardHolderName]'); if (await holder.isVisible().catch(() => false)) await holder.pressSequentially('Test Buyer', { delay: 15 })
     await sleep(500); marks['pay_click'] = now()
     const start = page.url()
     await page.locator('button[type=submit]', { hasText: /Pay/ }).click({ noWaitAfter: true })

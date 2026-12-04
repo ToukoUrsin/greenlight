@@ -21,10 +21,22 @@ const loadWorld = worldMods['./world/WorldLayer.tsx']
 const loadOrbit = orbitMods['./orbit/OrbitLayer.tsx']
 
 // the last beat (Touko 17:13 EET): the all-3D film the pipeline made, full screen, with its own 120 BPM track. The show music hands over
-// on a bar line (heroMusic.handOver), the film starts exactly there; the one word Greenlight lands on the film's final hit
+// on a bar line (heroMusic.handOver), the film starts exactly there; our logo (Tomorrows Studio, Touko 17:26 EET) lands on the film's final hit
 const HAS_FILM = BEATS.some((b) => b.id === 'film')
-const FILM3D = './media/finale/film3d.mp4?v=short1'   // copy of /bulk3/runs/bonkers/final/film-short.mp4 (16.5 s)
+// copy of /bulk3/runs/bonkers/final/film-short.mp4 (16.5 s). film3d-fx.mp4 is the same picture with the film's effects stem only (no music):
+// it plays under Veikka's track. tools: see status/world-finale.md, Rerun the data
+const FILM3D = new URLSearchParams(location.search).get('showmusic') !== 'hero' ? './media/finale/film3d-fx.mp4?v=fx1' : './media/finale/film3d.mp4?v=short1'
 const FILM3D_TAIL_S = 0.5         // the film's final hit is this long before its end (16.0 s of 16.5: the cover shuts to red, the hit, half a second of red)
+// THE SHOW MUSIC FROM TIMES SQUARE ON (Touko 17:32 EET): Veikka's track. It comes in on the picture cut into Times Square, placed so that its drop
+// lands on the frame the camera reaches his player (the backflip); it runs on under the station at speaking level and under the 3D film from its
+// drop again. The ad and the payment keep the hero film's own track. ?showmusic=hero is the state before (hero track to the end, the film's own music)
+const VMUSIC = './media/finale/music-veikka.mp3'
+const V_DROP_S = 26.12            // the drop of the track (measured on the file)
+const V_REACH_S = 3.0             // cut -> the camera is at the player (WorldLayer PLAY_MS)
+const V_ON = new URLSearchParams(location.search).get('showmusic') !== 'hero'
+let vLoaded = false
+const vOK = () => V_ON && vLoaded
+const vStart = (at: number, pos: number, xf = 0) => audio.startMusic(VMUSIC, at, undefined, undefined, pos, xf)
 const ORBIT_UNLOOP_MS = 5000      // orbit starts where the music turns weightless; leaving the loop before its first end puts the final chord 8 s into the beat
 const RESOLVE_LEAD_S = 2          // ArrowRight on orbit: the music jumps to the bar before its final chord, which lands this long after the key
 const SWEEP_MS = 900              // BRAND.md: the reveal is 900 ms
@@ -75,6 +87,7 @@ async function preload() {
   jobs.push(job('pipe', until(() => !!dbg.pipeReady || !!dbg.pipeError, 20000)))
   if (d?.pay) jobs.push(job('site', until(() => link.connected, 8000).then((ok) => { if (!ok) throw new Error('payment stream not open') })))
   if (loadWorld) jobs.push(job('world', loadWorld().then((m) => m.preloadWorld?.())))
+  if (V_ON) jobs.push(job('music-veikka', audio.load(VMUSIC).then(() => { vLoaded = true })))
   if (HAS_FILM) jobs.push(job('film3d', (async () => {
     const r = await fetch(FILM3D); if (!r.ok) throw new Error('3D film ' + r.status)
     await r.arrayBuffer()
@@ -344,7 +357,7 @@ function Finale({ beat, active }: SceneProps) {
     audio.attachFilm(v); audio.resume()
     if (id === 'ad') {
       // fresh take: the film from IN with its watermark. A replayed sale never sticks; a live one stays until the site's unpay
-      audio.stopMusic(); setFilmHidden(false); setResolved(false); S.resolving = false
+      audio.stopMusic(); audio.duckMusic(1, audio.now, 60); setFilmHidden(false); setResolved(false); S.resolving = false
       if (sale?.recorded || !sale) reset()
       audio.setFilm(1, 30)
       // one music: the track starts with the film's first frame (stage cut) or comes in on the cut (film with its own mix)
@@ -357,7 +370,7 @@ function Finale({ beat, active }: SceneProps) {
       return () => { clearTimeout(t); clearTimeout(t2); clearTimeout(t3) }
     }
     if (id === 'pay') {
-      audio.stopMusic(); setFilmHidden(false); setMade(false); setResolved(false); S.resolving = false
+      audio.stopMusic(); audio.duckMusic(1, audio.now, 60); setFilmHidden(false); setMade(false); setResolved(false); S.resolving = false
       if (v.paused) { if (v.ended || v.currentTime < hero.in || v.currentTime >= (v.duration || 1e9) - 0.2) v.currentTime = hero.in + 6; void v.play().catch(() => {}) }
       audio.setFilm(1, 200); heroMusic.join(v, hero.in)
       if (S.pendingSale) { const s = S.pendingSale; S.pendingSale = null; fire(s) }
@@ -369,13 +382,15 @@ function Finale({ beat, active }: SceneProps) {
         // the presenter cut early (or opened ?beat=world): the music hits now and the film fades under it
         const T = audio.now + 0.02
         const tr = one()
-        if (tr) tr.play(T, tr.loopStart); else startMusic(T)   // the drop lands on the cut either way
+        if (vOK()) vStart(T, V_DROP_S - V_REACH_S)             // Veikka's track: its drop lands when the camera reaches the player
+        else if (tr) tr.play(T, tr.loopStart); else startMusic(T)   // the drop lands on the cut either way
         audio.setFilm(0, 160, T)
         if (v.paused && !v.ended) { v.currentTime = Math.min(hero.out, (v.duration || hero.out) - 0.1); void v.play().catch(() => {}) }
       }
       S.cutScheduled = false; S.cutWall = 0; S.cutAudio = 0
       // the ride through the square is the loud part of the show
-      if (heroMusic.owns) heroMusic.track?.setLevel((heroMusic.meta?.gain_db ?? 0) + heroMusic.levels.loud_db, audio.now, 150)
+      if (vOK()) { heroMusic.stop(60); audio.duckMusic(1, audio.now, 120) }
+      else if (heroMusic.owns) heroMusic.track?.setLevel((heroMusic.meta?.gain_db ?? 0) + heroMusic.levels.loud_db, audio.now, 150)
       // no game world loaded: the film stays on its last frame and the music carries on
       return
     }
@@ -384,6 +399,12 @@ function Finale({ beat, active }: SceneProps) {
       audio.setFilm(0, 80)
       setFilmHidden(true); v.pause()
       setResolved(false); S.resolving = false
+      if (vOK()) {
+        heroMusic.stop(60)
+        if (!audio.hasMusic()) vStart(audio.now + 0.02, V_DROP_S)
+        audio.duckMusic(0.5, audio.now + 0.1, 700)   // the presenter speaks over this beat
+        return
+      }
       if (heroMusic.owns) {
         // one music: the same track loops on under the presenter (the music lane sets the speaking level); the last key press resolves it
         const tr = heroMusic.track
@@ -402,16 +423,18 @@ function Finale({ beat, active }: SceneProps) {
       audio.setFilm(0, 80); setFilmHidden(true); v.pause(); setResolved(false); S.resolving = false; setMark3(false); setFilm3On(false)
       clearTimeout(S.orbitTimer); clearTimeout(S.cutTimer)
       if (!f) return
+      const v2 = vOK()
       f.pause(); f.muted = false; f.volume = 1
       try { f.currentTime = 0 } catch { /* not seekable yet */ }
-      // the show music leaves on its next bar line and the film's own track starts exactly there (both 120 BPM); the old lane music just stops
-      audio.stopMusic()
-      const at = heroMusic.owns ? heroMusic.handOver(0.08) : null
-      const wait = at == null ? 0.05 : Math.max(0, at - audio.now)
-      dbg.film3 = { wait: +wait.toFixed(3), handOver: at }
+      // Veikka's track runs on under the film from its drop (the film's own sound off). Without it: the hero track leaves on its next bar line and
+      // the film's own track starts exactly there (both 120 BPM)
+      const at = !v2 && heroMusic.owns ? heroMusic.handOver(0.08) : null
+      const wait = at == null ? 0.06 : Math.max(0, at - audio.now)
+      if (v2) { heroMusic.stop(60); vStart(audio.now + wait, V_DROP_S, 0.05); audio.duckMusic(1, audio.now + wait, 80) } else audio.stopMusic()
+      dbg.film3 = { wait: +wait.toFixed(3), handOver: at, veikka: v2 }
       const t = setTimeout(() => { setFilm3On(true); void f.play().catch(() => { f.muted = true; void f.play().catch(() => {}) }) }, wait * 1000)
       let raf = 0
-      const tick = () => { const dur = f.duration || 0; if (dur && f.currentTime >= dur - FILM3D_TAIL_S) setMark3(true); else raf = requestAnimationFrame(tick) }
+      const tick = () => { const dur = f.duration || 0; if (dur && f.currentTime >= dur - FILM3D_TAIL_S) { setMark3(true); if (v2) audio.duckMusic(0, audio.now + 2.5, 3000) } else raf = requestAnimationFrame(tick) }
       raf = requestAnimationFrame(tick)
       return () => { clearTimeout(t); cancelAnimationFrame(raf); f.pause(); setMark3(false); setFilm3On(false) }
     }
@@ -432,7 +455,8 @@ function Finale({ beat, active }: SceneProps) {
           S.cutScheduled = true
           const lead = S.cutFilm && !v.paused && !v.ended ? Math.max(0.02, S.cutFilm - v.currentTime) : S.cutAudio ? Math.max(0.02, S.cutAudio - audio.now) : Math.max(0.02, (S.cutWall - nowW) / 1000)
           const T = audio.now + lead
-          startMusic(T); audio.setFilm(0, 140, T)
+          if (vOK()) { vStart(T, V_DROP_S - V_REACH_S); heroMusic.track?.setLevel(-80, Math.max(audio.now, T - 0.04), 40) } else startMusic(T)
+          audio.setFilm(0, 140, T)
           S.cutTimer = setTimeout(() => setBeat('world'), lead * 1000)
         }
         // no sale before the end of the film: go round again from IN rather than stop on a black frame
@@ -496,7 +520,7 @@ function Finale({ beat, active }: SceneProps) {
         <div ref={wm} className="fin-wm-wrap" style={{ position: 'absolute', inset: 0, overflow: 'hidden', visibility: paidShown || !showFilm ? 'hidden' : 'inherit' }}>
           {hero?.watermark
             ? <img className="fin-wm" src={hero.watermark} alt="" />
-            : <><div className="fin-wm-css">{Array.from({ length: 40 }, (_, i) => <span key={i}><i />Greenlight</span>)}</div><div className="fin-wm-chip">PREVIEW · greenlight</div></>}
+            : <><div className="fin-wm-css">{Array.from({ length: 40 }, (_, i) => <span key={i}><i />Tomorrows Studio</span>)}</div><div className="fin-wm-chip">PREVIEW · Tomorrows Studio</div></>}
         </div>
         <div ref={sweep} className="fin-sweep" />
       </div>
@@ -514,20 +538,20 @@ function Finale({ beat, active }: SceneProps) {
       {sale && active && id !== 'orbit' && (
         <>
           <div className={'fin-chip' + (stage === 'chip' && (id === 'ad' || id === 'pay') ? ' on' : '')}>
-            <i /><b>€{money(amount)}</b><span>paid · {who}</span>
+            <i /><b>€{money(amount)} paid</b><span>{who}</span>
           </div>
         </>
       )}
       {HAS_FILM && (
         <div className={'fin-film3d' + (film3On ? ' on' : '')} style={{ visibility: active && id === 'film' ? 'visible' : 'hidden' }}>
           <video ref={vid3} src={FILM3D} preload="auto" playsInline />
-          <span className={'fin-film3d-mark' + (mark3 && active && id === 'film' ? ' on' : '')}>Greenlight</span>
+          <img className={'fin-film3d-mark' + (mark3 && active && id === 'film' ? ' on' : '')} src="./brand/tomorrow-studio-logo-white.svg" alt="Tomorrows Studio" />
         </div>
       )}
       {active && id === 'orbit' && Orbit && <div className="fin-orbit"><Orbit active resolved={resolved} /></div>}
       {active && id === 'orbit' && !Orbit && resolved && (
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: '12%', display: 'flex', justifyContent: 'center' }}>
-          <span className="fin-mark" style={{ font: '700 128px/1 var(--l-title)', letterSpacing: '-.035em', color: '#fff' }}>Greenlight</span>
+          <span className="fin-mark" style={{ font: '700 128px/1 var(--l-title)', letterSpacing: '-.035em', color: '#fff' }}>Tomorrows Studio</span>
         </div>
       )}
     </div>

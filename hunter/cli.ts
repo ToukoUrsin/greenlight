@@ -5,7 +5,10 @@
 //   bun hunter/cli.ts ads --segment S[,S2]             (segment pool of long-running competitor ads)
 //   bun hunter/cli.ts quotes|photos|fonts|show SLUG     (append more quotes / photos, download font files, makes-own check)
 //   bun hunter/cli.ts batch FILE [--concurrency 4]        (FILE: lines "URL segment kind city")
-//   bun hunter/cli.ts hunt --segment S --city C [--n 10] [--dossiers K]
+//   bun hunter/cli.ts hunt --segment S --city C [--n 10] [--dossiers K] [--country US|AU]   (US: New York, Boston, San Francisco, Los Angeles; AU: Sydney, Melbourne)
+//   bun hunter/cli.ts discover --country CC --city C --segment S   (lean: web search + plain fetch + Claude gateway; qualified sites with an e-mail go to RUNS/pipeline/night/queue-lean.tsv)
+//   bun hunter/cli.ts dossier URL --lean --country CC --city C --segment S   (lean dossier: Keenable only for one Ad Library read and one review search)
+//   bun hunter/cli.ts owner SLUG[,SLUG]                 (AU / US west: owner or founder name + public e-mail, appended)
 //   bun hunter/cli.ts monitor create|pages|poll|backfill|serve|list
 const argv = process.argv.slice(2);
 if (!process.env.GL_NO_REEXEC && !(process.env.ANTHROPIC_BASE_URL && process.env.ANTHROPIC_API_KEY)) {
@@ -17,7 +20,7 @@ const cmd = argv[0];
 if (cmd === 'dossier') {
   const { buildDossier } = await import('./lib/dossier.ts');
   const { RUNS } = await import('./lib/util.ts');
-  const d = await buildDossier(argv[1], { segment: flag('segment'), kind: flag('kind') as any, city: flag('city'), name: flag('name'), slug: flag('slug'), country: flag('country'), fast: argv.includes('--fast'), force: argv.includes('--force') } as any);
+  const d = await buildDossier(argv[1], { segment: flag('segment'), kind: flag('kind') as any, city: flag('city'), name: flag('name'), slug: flag('slug'), country: flag('country'), fast: argv.includes('--fast'), force: argv.includes('--force'), lean: argv.includes('--lean') } as any);
   console.log(JSON.stringify({ slug: d.slug, name: d.name, path: RUNS + '/biz/' + d.slug + '/dossier.json', reviews: d.reviews.length, images: d.images.length, history: d.history.length, own_ads: d.own_ads, competitor_ads: d.competitor_ads.length, score: d.signals.score, keenable: d.keenable }, null, 1));
 } else if (cmd === 'batch') {
   const { runBatch } = await import('./lib/batch.ts');
@@ -65,6 +68,12 @@ if (cmd === 'dossier') {
   const { ccOf } = await import('./lib/util.ts'); const cc = flag('country') ? ccOf(flag('country')) : 'FI';
   const rs = await Promise.all(segs.map(s => buildAdPool(s, { cc })));
   console.log(JSON.stringify(rs.map(r => ({ segment: r.segment, seconds: r.seconds, keenable: r.keenable, kept: r.ads.length, checked: r.advertisers_checked, top: r.ads.slice(0, 6).map((a: any) => a.advertiser + ' (' + a.advertiser_domain + ') ' + a.days_running + ' d ' + a.format + (a.text ? ' "' + a.text.slice(0, 60) + '"' : '')) })), null, 1));
+} else if (cmd === 'discover') {
+  const { discover } = await import('./lib/lean.ts');
+  console.log(JSON.stringify(await discover({ country: flag('country', 'US')!, city: flag('city')!, segment: flag('segment')!, queue: flag('queue') })));
+} else if (cmd === 'owner') {
+  const { addOwnerMany } = await import('./lib/owner.ts');
+  console.log(JSON.stringify(await addOwnerMany((argv[1] || '').split(',').filter(Boolean)), null, 1));
 } else if (cmd === 'uspins') {
   const { usPins } = await import('./lib/uspins.ts'); console.log(JSON.stringify(usPins(), null, 1));
 } else if (cmd === 'table') {

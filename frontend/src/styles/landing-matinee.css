@@ -1,0 +1,303 @@
+/* The landing page in the Matinee look (brand/concepts/01-matinee.html), laid over landing.css.
+   Cream ground and ink type; titles in Bricolage Grotesque, narrow and heavy, in capitals; text in Archivo;
+   one tomato action; the price as a blush ticket; the promise and the order form on dark and dusk bands.
+   The films stay the most colourful things on the page. */
+
+.ld {
+  --ink: #1C1916;
+  --ink-2: #4B443E;
+  --ink-3: #7D736A;
+  --paper: #F6EDE3;
+  --paper-2: #EFE3D6;
+  --paper-up: #FBF6F0;
+  --line: #E3D6C9;
+  --blush: #EFCDB8;
+  --tomato: #E2552E;
+  --tomato-2: #C9431F;
+  --dusk: #2E5C8C;
+  --m-text: "Archivo", "Inter Var", ui-sans-serif, system-ui, sans-serif;
+  --m-display: "Bricolage Grotesque", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--m-text);
+  font-stretch: 100%;
+}
+
+.ld :focus-visible {
+  outline: 2px solid var(--tomato);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- titles
+   paper.css forces h1-h3 and the big numbers to Inter Tight 600 with !important; these selectors are more specific. */
+
+.ld h1,
+.ld h2,
+.ld .ld-statement,
+.ld .ld-amount,
+.ld .ld-num {
+  font-family: var(--m-display) !important;
+  font-weight: 800 !important;
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+  text-transform: uppercase;
+  letter-spacing: -0.012em;
+}
+
+.ld h1 {
+  line-height: 0.92;
+}
+
+.ld h2 {
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 0.94;
+}
+
+.ld h3 {
+  font-family: var(--m-text) !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.005em;
+}
+
+/* ---------------------------------------------------------------- nav and buttons */
+
+.ld .ld-navlink {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.ld .ld-navlink:hover {
+  color: var(--tomato);
+}
+
+.ld .ld-btn {
+  background: var(--tomato);
+  color: var(--paper);
+  font-family: var(--m-text);
+  font-weight: 800;
+  font-stretch: 80%;
+  font-size: 18px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ld .ld-btn:hover {
+  background: var(--tomato-2);
+}
+
+.ld .ld-btn-s {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+.ld .ld-textlink {
+  font-weight: 700;
+  border-bottom: 2px solid var(--tomato);
+}
+
+.ld .ld-textlink:hover {
+  color: var(--tomato);
+}
+
+.ld .ld-note,
+.ld .ld-statement-note,
+.ld .ld-foot-note {
+  color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------- 1. the opening */
+
+.ld-open2 {
+  background-color: color-mix(in srgb, var(--tint, #EFCDB8) 22%, #F6EDE3);
+}
+
+.ld-open2 h1 {
+  font-size: clamp(48px, 7vw, 112px);
+  margin-top: clamp(22px, 3vh, 36px);
+}
+
+.ld-open2 .ld-lead {
+  color: var(--ink-2);
+}
+
+/* The film row: each tile a little poster with a softer corner and a warm shadow. */
+.ld-row-track img,
+.ld-row-track video,
+.ld-row-track .ld-frame {
+  border-radius: 12px;
+}
+
+/* ---------------------------------------------------------------- 3. the promise: dark band, blush capitals, the yes in tomato */
+
+.ld .ld-promise {
+  background: var(--ink);
+  color: var(--blush);
+}
+
+.ld .ld-statement {
+  max-width: none;
+  font-size: clamp(44px, 7vw, 108px);
+  line-height: 0.92;
+  color: rgba(239, 205, 184, 0.55);
+}
+
+.ld .ld-statement .ld-yes {
+  color: var(--tomato);
+}
+
+.ld .ld-promise .ld-statement-note {
+  margin-top: 22px;
+  color: rgba(239, 205, 184, 0.75);
+  font-size: 18px;
+}
+
+/* ---------------------------------------------------------------- 4. how one ad came to be */
+
+.ld .ld-case-vis {
+  background: var(--blush);
+  border-radius: 14px;
+}
+
+.ld .ld-num {
+  font-size: 84px;
+  line-height: 0.9;
+  color: var(--tomato);
+  margin-bottom: 18px;
+}
+
+.ld .ld-clip-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(28, 25, 22, 0.6);
+}
+
+.ld .ld-clip-own {
+  font-family: var(--m-display);
+  font-weight: 800;
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+}
+
+/* ---------------------------------------------------------------- 5. the price, as a ticket */
+
+.ld .ld-amount {
+  --notch: 16px;
+  --tear: 74%;
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: end;
+  gap: 0 28px;
+  margin-top: 26px;
+  padding: 26px 30px 24px;
+  border-radius: 8px;
+  background: var(--blush);
+  color: var(--ink);
+  font-size: clamp(80px, 10vw, 150px);
+  letter-spacing: 0;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--tear) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--tear) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--tear) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--tear) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+.ld .ld-amount span {
+  font-family: var(--m-text);
+  font-weight: 700;
+  font-stretch: 100%;
+  font-variation-settings: normal;
+  font-size: 12px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(28, 25, 22, 0.62);
+  padding: 0 0 0.6em 22px;
+  border-left: 2px dashed rgba(28, 25, 22, 0.28);
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+}
+
+.ld .ld-buy-steps b {
+  color: var(--tomato);
+}
+
+.ld .ld-points li,
+.ld .ld-faq > div {
+  border-color: var(--line);
+}
+
+/* ---------------------------------------------------------------- questions */
+
+.ld .ld-faq dt {
+  font-weight: 750;
+}
+
+.ld .ld-faq dd {
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------------- the order: a dusk band, the form as a cream card */
+
+.ld .ld-order {
+  background: var(--dusk);
+  color: var(--paper);
+}
+
+.ld .ld-order h2 {
+  color: var(--blush);
+}
+
+.ld .ld-order .ld-lead {
+  color: rgba(246, 237, 227, 0.85);
+}
+
+.ld .ld-form {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.55);
+}
+
+.ld .ld-form input,
+.ld .ld-form textarea {
+  background: #FFFDF9;
+  border-color: var(--line);
+}
+
+.ld .ld-form input:focus,
+.ld .ld-form textarea:focus {
+  border-color: var(--tomato);
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- foot */
+
+.ld .ld-foot {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+/* Section titles at poster size wherever landing.css sets a smaller one. */
+.ld main h2 {
+  font-size: clamp(42px, 5.2vw, 76px) !important;
+  line-height: 0.94 !important;
+}
+
+/* On a narrow phone the long button label in capitals is wider than the screen: let it wrap and keep it inside the page. */
+@media (max-width: 480px) {
+  .ld .ld-btn:not(.ld-btn-s) {
+    max-width: 100%;
+    height: auto;
+    min-height: 56px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+}

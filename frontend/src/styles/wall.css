@@ -2,15 +2,15 @@
    Tokens come from paper.css. Two rows drift in opposite directions on a plane turned into the page. */
 
 .fw {
-  --fw-w: clamp(124px, 12.5vw, 196px);
+  --fw-w: clamp(112px, 10.5vw, 168px);
   --fw-gap: clamp(12px, 1.5vw, 22px);
-  padding: 0 0 clamp(56px, 8vw, 112px);
+  padding: 0 0 clamp(28px, 5vw, 72px);
   overflow: hidden;
 }
 
 .fw-line {
   max-width: calc(1200px + 2 * clamp(20px, 5vw, 64px));
-  margin: 0 auto clamp(22px, 3vw, 40px);
+  margin: 0 auto clamp(4px, 1vw, 14px);
   padding: 0 clamp(20px, 5vw, 64px);
   font: 800 clamp(24px, 3vw, 40px)/1.08 var(--sans);
   letter-spacing: -0.03em;
@@ -21,6 +21,8 @@
 .fw-view {
   perspective: 1700px;
   perspective-origin: 30% 50%;
+  /* The turned plane reaches past its own box at the near end; this keeps its edges and captions whole. */
+  padding: 28px 0 48px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
 }

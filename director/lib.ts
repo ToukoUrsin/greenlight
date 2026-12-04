@@ -7,6 +7,13 @@ import type { Dossier, Storyboard } from '../contracts/types.ts'
 export const REPO = resolve(dirname(new URL(import.meta.url).pathname), '..')
 export const RUNS = process.env.GL_RUNS ?? '/bulk3/runs/arctichack'
 export const bizDir = (slug: string) => join(RUNS, 'biz', slug)
+const LANG_NAMES: Record<string, string> = { en: 'English', fi: 'Finnish', sv: 'Swedish', de: 'German', fr: 'French', es: 'Spanish', it: 'Italian', nl: 'Dutch', da: 'Danish', no: 'Norwegian', nb: 'Norwegian', et: 'Estonian', pt: 'Portuguese', pl: 'Polish' }
+/** The film's language is the language the business uses with its own customers: dossier.language (coordinator 4 Dec 00:56 UTC, after an English ad
+ *  was made for a Finnish summer pub). A film in another language is a hard block. GL_FILM_LANG=en puts every film back to English. */
+export function filmLang(d: any): { code: string; name: string; local: boolean } {
+  const code = String(process.env.GL_FILM_LANG || d?.language || 'en').trim().toLowerCase().slice(0, 2) || 'en'
+  return { code, name: LANG_NAMES[code] || code, local: code !== 'en' }
+}
 export const prompt = (name: string) => readFileSync(join(REPO, 'director', 'prompts', name + '.md'), 'utf8')
 export const readJson = <T>(p: string): T => JSON.parse(readFileSync(p, 'utf8'))
 export function writeJson(p: string, v: unknown) { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, JSON.stringify(v, null, 2) + '\n') }

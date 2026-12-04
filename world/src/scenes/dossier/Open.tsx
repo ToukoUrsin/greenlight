@@ -7,7 +7,7 @@ import { FALLBACK, host, replay, useAnchor, useEntry, useJSON, useLinger, useSte
 import type { Call, Dossier } from './types'
 import { Pipes, type PipeFlow, type PipeStage } from '../../shared/pipes'
 
-const TOTAL = 6000 // replay length, ms
+const TOTAL = 2600 // replay length, ms: every count is final by 4 s (director, judge review 17:30 EET)
 const EASE = 'cubic-bezier(.2,.8,.2,1)'
 
 export function Open({ on, slug }: { on: boolean; slug: string | null }) {
@@ -15,13 +15,17 @@ export function Open({ on, slug }: { on: boolean; slug: string | null }) {
   const n = useEntry(on)
   const live = useLinger(on)
   const M = useMemo(() => (d ? plan(d) : null), [d])
-  const [station, setStation] = useState<string | null>(null)
+  // how many stages the replay has reached, for this entry only: a stage shows 0 until it is reached, then counts up once (counts never restart or go down)
+  const [r, setR] = useState({ n: 0, k: 0 })
+  const report = useMemo(() => (k: number) => setR({ n, k }), [n])
+  const k = on && r.n === n ? r.k : 0
+  const stages = useMemo(() => (M ? M.P.stages.map((s, i) => (i < k ? s : { ...s, count: 0 })) : []), [M, k])
   if (!d || !M) return <div className="dz-beat off" />
   return (
     <div className={'dz-beat' + (on ? '' : ' off')}>
-      {live && n > 0 && <Wall key={n} d={d} on={on} R={M.R} P={M.P} onStation={setStation} />}
+      {live && n > 0 && <Wall key={n} d={d} on={on} R={M.R} P={M.P} onReached={report} />}
       {/* how it was researched: the real calls and what came out, flowing. Mounted from the start (stopped while the beat is off), so entering the beat builds nothing */}
-      <div className="op-pipes"><Pipes stages={M.P.stages} flows={M.P.flows} active={on ? station : null} on={on} /></div>
+      <div className="op-pipes"><Pipes stages={stages} flows={M.P.flows} active={k > 0 ? M.P.ids[k - 1] : null} on={on} /></div>
     </div>
   )
 }
@@ -35,10 +39,10 @@ function plan(d: Dossier) {
   const R = { ...r, callAt, itemAt: [...itemAt].sort((a, b) => a - b), nth }
   const st = [
     { id: 'keenable', label: 'Keenable', count: d.calls.length, unit: 'calls', at: 0 },
-    { id: 'reviews', label: 'Reviews', count: d.review_total, unit: 'read', at: R.nth('review', 0) },
-    { id: 'own', label: 'Their own ads', count: d.own_ads.running, unit: d.own_ads.has_video ? '' : 'no video', at: R.nth('own_ads', 0) },
-    { id: 'rivals', label: "Rivals' ads", count: d.comp_total ?? d.comp_ads.length, unit: 'found', at: R.nth('comp_ad', 0) },
-    { id: 'dossier', label: 'Dossier', count: d.evidence_count, unit: 'facts', at: TOTAL + 700 },
+    { id: 'reviews', label: 'Reviews', count: d.review_total, unit: 'read', at: Math.min(TOTAL - 200, R.nth('review', 0)) },
+    { id: 'own', label: 'Their own ads', count: d.own_ads.running, unit: d.own_ads.has_video ? '' : 'no video', at: Math.min(TOTAL, R.nth('own_ads', 0)) },
+    { id: 'rivals', label: "Rivals' ads", count: d.comp_total ?? d.comp_ads.length, unit: 'found', at: Math.min(TOTAL - 100, R.nth('comp_ad', 0)) },
+    { id: 'dossier', label: 'Dossier', count: d.evidence_count, unit: 'facts', at: TOTAL + 300 },
   ].filter((s) => s.count > 0).sort((a, b) => a.at - b.at)
   const stages: PipeStage[] = st.map(({ id, label, count, unit }) => ({ id, label, count, unit: unit || undefined }))
   const pics = [...d.products.map((p) => p.img), ...d.photos.map((p) => p.img)]
@@ -59,7 +63,7 @@ const DECK = { x: 698, y: 246, w: 1152, h: 284 }
 const box = (b: { x: number; y: number; w: number; h: number }): CSSProperties => ({ left: b.x - DECK.x, top: b.y - DECK.y, width: b.w, height: b.h })
 const mid = (b: { x: number; y: number; w: number; h: number }) => [b.x + b.w / 2, b.y + b.h / 2] as const
 
-function Wall({ d, on, R, P, onStation }: { d: Dossier; on: boolean; R: Plan['R']; P: Plan['P']; onStation: (id: string) => void }) {
+function Wall({ d, on, R, P, onReached }: { d: Dossier; on: boolean; R: Plan['R']; P: Plan['P']; onReached: (k: number) => void }) {
   const root = useRef<HTMLDivElement>(null)
   // the building's place on screen, kept in a ref: each flight starts from where the building is at its launch
   const anchor = useRef({ ...FALLBACK })
@@ -73,7 +77,7 @@ function Wall({ d, on, R, P, onStation }: { d: Dossier; on: boolean; R: Plan['R'
         const a = anchor.current
         // it lands at its own height above the slab (.l-z2 / .l-z3)
         const z = 'translateZ(' + (getComputedStyle(el).getPropertyValue(el.classList.contains('l-z3') ? '--l-z3' : '--l-z2').trim() || '0px') + ')'
-        el.animate([{ opacity: 0, transform: `translate(${(a.x - x).toFixed(0)}px,${(a.y - y).toFixed(0)}px) ${z} scale(.06)` }, { opacity: 1, offset: 0.3 }, { opacity: 1, transform: z }], { duration: 1000, easing: EASE, fill: 'forwards' })
+        el.animate([{ opacity: 0, transform: `translate(${(a.x - x).toFixed(0)}px,${(a.y - y).toFixed(0)}px) ${z} scale(.06)` }, { opacity: 1, offset: 0.3 }, { opacity: 1, transform: z }], { duration: 600, easing: EASE, fill: 'forwards' })
       }, at))
     })
     return () => timers.forEach(clearTimeout)
@@ -82,7 +86,7 @@ function Wall({ d, on, R, P, onStation }: { d: Dossier; on: boolean; R: Plan['R'
   const steps = useSteps(on, R.callAt)
   const done = steps >= d.calls.length
   const reached = useSteps(on, P.at)
-  useEffect(() => { onStation(P.ids[Math.max(0, reached - 1)]) }, [reached, P, onStation])
+  useEffect(() => { onReached(reached) }, [reached, onReached])
   const [inn, setInn] = useState(false)
   useEffect(() => { if (!on) return; const r = requestAnimationFrame(() => requestAnimationFrame(() => setInn(true))); return () => cancelAnimationFrame(r) }, [on])
 
@@ -104,11 +108,11 @@ function Wall({ d, on, R, P, onStation }: { d: Dossier; on: boolean; R: Plan['R'
       <div className="op-deck l-deck" style={{ left: DECK.x, top: DECK.y, width: DECK.w, height: DECK.h }}>
         <div className={'op-plane l-plane is-right' + (inn ? ' is-in' : '')}>
           <div className="op-slab l-z1" />
-          {prods[0] && <div className="op-tile op-fly l-z3" style={box(BIG)} {...fly(...mid(BIG), 300)}><div className="im slow" style={{ backgroundImage: `url(${prods[0].img})` }} /></div>}
+          {prods[0] && <div className="op-tile op-fly l-z3" style={box(BIG)} {...fly(...mid(BIG), 60)}><div className="im slow" style={{ backgroundImage: `url(${prods[0].img})` }} /></div>}
           {prods.slice(1, 4).map((p, i) => (
-            <div key={i} className="op-tile op-fly l-z2" style={box(SMALL[i])} {...fly(...mid(SMALL[i]), R.nth('product', i + 1) + (i + 1) * 130)}><div className="im" style={{ backgroundImage: `url(${p.img})` }} /></div>
+            <div key={i} className="op-tile op-fly l-z2" style={box(SMALL[i])} {...fly(...mid(SMALL[i]), 60 + (i + 1) * 70)}><div className="im" style={{ backgroundImage: `url(${p.img})` }} /></div>
           ))}
-          <div className="op-tile op-brand op-fly l-z2" style={box(SMALL[3])} {...fly(...mid(SMALL[3]), R.nth('brand', 0) + 600)}>
+          <div className="op-tile op-brand op-fly l-z2" style={box(SMALL[3])} {...fly(...mid(SMALL[3]), 340)}>
             <div className="aa" style={{ fontFamily: fam }}>Aa</div>
             <div className="sw">{d.brand.colors.filter((c) => !/^#f{3,6}$/i.test(c)).slice(0, 4).map((c) => <i key={c} style={{ background: c }} />)}</div>
           </div>

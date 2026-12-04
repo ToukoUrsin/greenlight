@@ -1,45 +1,21 @@
-/* Our own console. The owner's pages are paper and sentences; this is software and looks like it:
-   a sidebar, panels, tables, a map. It wears BRAND.md's own dark tokens (one lit dot on a dark
-   stage), with a light set behind a switch. Green still means one thing here: bought, or serving.
-   Numbers and machine-made things are in Plex Mono; text never wears a series colour. */
+/* Our own pages. The same paper, ink and typeface as everything an owner sees, set like the business
+   pages of a newspaper: a row of words across the top, headlines that state the finding, thin ink
+   marks, a source line under every chart. No dark surface, no boxes with shadows, no machine type.
+   Green means one thing: bought, or passed. */
 
 .portal {
-  --c-bg: #0B0D0C;
-  --c-panel: #121514;
-  --c-well: #1B1F1D;
-  --c-line: #262B28;
-  --c-text: #F3F1EA;
-  --c-text-2: #A9ADA6;
-  --c-text-3: #737A74;
-  --c-bar: #A9ADA6;
-  --c-bar-dim: #2C332F;
-  --c-go: #2BE47A;
-  --c-warn: #E4B62B;
-  --c-ring: #0B0D0C;
-
+  --c-up: #FBFAF6;
+  --c-bar: #2B302D;
+  --c-bar-dim: #DDD9CC;
   position: fixed;
   inset: 0;
   z-index: 1;
-  display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-  background: var(--c-bg);
-  color: var(--c-text);
-  font: 400 14px/1.45 var(--sans);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
-}
-
-.portal[data-theme='light'] {
-  --c-bg: #F3F1EA;
-  --c-panel: #FBFAF6;
-  --c-well: #EAE7DC;
-  --c-line: #D9D5C8;
-  --c-text: #0B0D0C;
-  --c-text-2: #4A504B;
-  --c-text-3: #6B716B;
-  --c-bar: #4A504B;
-  --c-bar-dim: #D9D5C8;
-  --c-warn: #7A5D00;
-  --c-ring: #0B0D0C;
 }
 
 .portal button {
@@ -57,325 +33,281 @@
 }
 
 .portal :focus-visible {
-  outline: 2px solid var(--c-text);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 .portal small {
   display: block;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--c-text-3);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-3);
 }
 
-.po-mono {
-  font-family: var(--mono);
-  font-size: 12.5px;
-}
-
-.po-quiet,
-.po-empty {
-  color: var(--c-text-3);
-}
-
-.po-label {
+.portal h2 {
   margin: 0;
-  font: 500 11px/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-text-3);
+  font: 700 22px/1.2 var(--sans);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-/* ---------------------------------------------------------------- the sidebar */
-
-.po-side {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 18px 12px 14px;
-  border-right: 1px solid var(--c-line);
-  background: var(--c-panel);
+.po-quiet {
+  color: var(--ink-3);
 }
 
-.po-brand {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 2px 8px 18px;
+.po-small {
+  font-size: 14px;
 }
 
-.po-mark {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4em;
-  font: 700 16px/1 var(--sans);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.po-mark i {
-  width: 0.58em;
-  height: 0.58em;
-  flex: none;
-  border-radius: 50%;
-  background: var(--c-go);
-  box-shadow: 0 0 0.7em rgba(43, 228, 122, 0.55);
-}
-
-.portal[data-theme='light'] .po-mark i {
-  box-shadow: 0 0 0 1.5px var(--c-text);
-}
-
-.po-kind {
-  font: 500 11px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-text-3);
-}
-
-.po-side nav {
-  display: grid;
-  gap: 2px;
-}
-
-.po-side nav button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: 6px;
-  font-weight: 500;
-  color: var(--c-text-2);
-}
-
-.po-side nav button:hover {
-  background: var(--c-well);
-  color: var(--c-text);
-}
-
-.po-side nav button.on {
-  background: var(--c-well);
-  color: var(--c-text);
-  box-shadow: inset 2px 0 0 var(--c-text);
-}
-
-.po-side nav em {
-  font: 500 11.5px/1 var(--mono);
-  font-style: normal;
-  color: var(--c-text-3);
-}
-
-.po-side-foot {
-  margin-top: auto;
-  padding: 14px 10px 0;
-  border-top: 1px solid var(--c-line);
-  font-size: 12px;
-  color: var(--c-text-3);
-}
-
-.po-side-foot p {
-  margin: 0 0 6px;
-}
-
-.po-led {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 7px;
-  border-radius: 50%;
-  border: 1.5px solid var(--c-text-3);
-  vertical-align: 1px;
-}
-
-.po-led.up {
-  border-color: var(--c-go);
-  background: var(--c-go);
-}
-
-.po-foot-links {
-  display: flex;
-  gap: 14px;
-  padding-top: 4px;
-}
-
-.po-foot-links button,
-.po-foot-links a {
-  color: var(--c-text-2);
+.portal .po-link,
+.po-src a,
+.po-detail a {
+  color: var(--ink-2);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
-/* ---------------------------------------------------------------- the working area */
-
-.po-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
+.portal .po-link:hover {
+  color: var(--ink);
 }
+
+/* ---------------------------------------------------------------- the top row */
 
 .po-top {
+  flex: none;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 14px 24px;
-  border-bottom: 1px solid var(--c-line);
+  align-items: baseline;
+  gap: clamp(20px, 4vw, 56px);
+  padding: 20px clamp(20px, 4vw, 56px) 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.po-top h1 {
-  margin: 0;
-  font: 700 19px/1.2 var(--sans);
-  letter-spacing: -0.015em;
+.po-top .mark {
+  text-decoration: none;
+  padding-bottom: 16px;
 }
 
-.po-top p {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--c-text-3);
+.po-top nav {
+  display: flex;
+  gap: clamp(16px, 2.6vw, 34px);
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.po-top nav button {
+  padding: 0 0 15px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink-3);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.po-top nav button:hover {
+  color: var(--ink);
+}
+
+.po-top nav button.on {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--ink);
 }
 
 .po-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: min(340px, 40vw);
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--c-line);
-  border-radius: 6px;
-  background: var(--c-panel);
-  font-size: 12px;
-  color: var(--c-text-3);
-}
-
-.po-search:focus-within {
-  border-color: var(--c-text-2);
+  flex: none;
+  width: min(240px, 28vw);
+  padding-bottom: 12px;
 }
 
 .po-search input {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+  padding: 4px 0 5px;
   border: 0;
+  border-bottom: 1px solid var(--ink-3);
+  border-radius: 0;
   outline: 0;
   background: transparent;
-  font: 400 13.5px/1 var(--sans);
-  color: var(--c-text);
+  font: 400 16px/1.3 var(--sans);
+  color: var(--ink);
 }
 
 .po-search input::placeholder {
-  color: var(--c-text-3);
+  color: var(--ink-3);
 }
 
-.po-search kbd {
-  padding: 1px 6px;
-  border: 1px solid var(--c-line);
-  border-radius: 4px;
-  font: 500 11px/1.4 var(--mono);
+.po-search input:focus {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 4px;
 }
 
 .po-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 20px 24px 40px;
 }
 
+.po-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(24px, 3.4vw, 44px) clamp(20px, 4vw, 56px) 40px;
+}
+
+.po-end {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px clamp(20px, 4vw, 56px) 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  font-size: 14px;
+  color: var(--ink-3);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+/* With a business open on a wide screen, the page keeps clear of its file. */
+@media (min-width: 1500px) {
+  .portal.with-detail .po-body {
+    padding-right: 480px;
+  }
+}
+
+/* ---------------------------------------------------------------- shared pieces */
+
+.po-lede {
+  margin: 0 0 28px;
+  max-width: 34em;
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.po-lede b {
+  font-weight: 700;
+}
+
+.po-src,
 .po-source {
-  margin: 18px 0 0;
-  font-size: 12px;
-  color: var(--c-text-3);
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
 }
 
-/* ---------------------------------------------------------------- tiles and panels */
-
-.po-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
-  gap: 12px;
+.po-section {
+  margin-top: clamp(40px, 5vw, 68px);
 }
 
-.po-tile,
-.po-panel {
-  border: 1px solid var(--c-line);
-  border-radius: 10px;
-  background: var(--c-panel);
+.po-section:first-child {
+  margin-top: 0;
 }
 
-.po-tile {
-  padding: 14px 16px 15px;
-  min-width: 0;
+.po-sechead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 20px;
 }
 
-.po-value {
+.po-sechead h2 {
+  font-size: clamp(24px, 2.5vw, 31px);
+  letter-spacing: -0.025em;
+  max-width: 26em;
+}
+
+.po-sechead p {
   margin: 8px 0 0;
-  font: 600 27px/1.1 var(--sans);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  max-width: 46em;
+  color: var(--ink-2);
+}
+
+/* Words to pick from, as on the owner's page: the chosen one is in ink and underlined. */
+.po-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  font-size: 16px;
+}
+
+.po-pick.small {
+  font-size: 14px;
+  gap: 2px 14px;
+}
+
+.po-pick button {
+  color: var(--ink-3);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
   white-space: nowrap;
 }
 
-.po-note {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--c-text-2);
+.po-pick button:hover {
+  color: var(--ink);
 }
 
-.po-grid {
+.po-pick button.on {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 2px;
+}
+
+.po-two {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px clamp(32px, 5vw, 72px);
   align-items: start;
 }
 
-.po-grid.po-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.po-grid .po-tall {
-  grid-row: span 2;
-}
-
-.po-panel {
+/* A block on the page: a rule, a headline that says the finding, the thing itself. No box. */
+.po-card {
   min-width: 0;
-  overflow: hidden;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
 }
 
-.po-panel > header {
+.po-two + .po-card,
+.po-card + .po-card {
+  margin-top: 36px;
+}
+
+.po-two > .po-card + .po-card {
+  margin-top: 0;
+}
+
+.po-card > header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px 10px;
-  border-bottom: 1px solid var(--c-line);
+  gap: 4px 20px;
+  margin-bottom: 14px;
 }
 
-.po-panel h2 {
-  margin: 0;
-  font: 600 14px/1.3 var(--sans);
+.po-card > header h2 {
+  font-size: 19px;
+  line-height: 1.25;
+  max-width: 24em;
 }
 
-.po-panel > header span,
-.po-panel > header span button {
-  font-size: 12px;
-  color: var(--c-text-3);
-}
-
-.po-panel > header span button {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.po-aside {
+  font-size: 14px;
+  color: var(--ink-3);
 }
 
 .po-foot {
-  margin: 0;
-  padding: 0 16px 14px;
-  font-size: 12px;
-  color: var(--c-text-3);
+  margin: 12px 0 0;
+  max-width: 44em;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-3);
 }
 
 /* ---------------------------------------------------------------- marks */
@@ -384,88 +316,92 @@
   display: inline-block;
   flex: none;
   box-sizing: border-box;
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  vertical-align: 0;
 }
 
 .po-dot.bought {
-  width: 9px;
-  height: 9px;
-  background: var(--c-go);
-}
-
-.portal[data-theme='light'] .po-dot.bought {
-  box-shadow: 0 0 0 1.5px var(--c-text);
+  width: 10px;
+  height: 10px;
+  background: var(--go);
+  box-shadow: 0 0 0 1.5px var(--ink);
 }
 
 .po-dot.film {
-  background: var(--c-text);
+  background: var(--ink);
 }
 
 .po-dot.making {
-  width: 6px;
-  height: 6px;
-  background: var(--c-text-2);
+  width: 7px;
+  height: 7px;
+  background: var(--ink-3);
 }
 
 .po-dot.found {
-  border: 1.5px solid var(--c-text-3);
+  border: 1.5px solid var(--ink-3);
 }
 
 .po-dot.failed {
   border-radius: 1px;
-  border: 1.5px solid var(--c-warn);
+  border: 1.5px solid var(--warn);
 }
 
-.po-pill {
+.po-stage {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   white-space: nowrap;
 }
 
-/* Ranked bars: one tone, thin, square at the baseline and rounded at the data end. */
+/* Ranked bars: one tone, thin, square at the baseline and rounded at the data end, the number beside. */
 .po-bars {
   display: grid;
-  gap: 9px;
-  padding: 14px 16px;
+  gap: 10px;
 }
 
 .po-bar {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 54px;
+  grid-template-columns: 130px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--c-text-2);
+  gap: 12px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.po-bars.wide .po-bar {
+  grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) auto auto;
 }
 
 .po-bar > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-transform: capitalize;
+}
+
+.po-bar > span:first-child::first-letter {
+  text-transform: uppercase;
 }
 
 .po-bar b {
-  font: 500 12.5px/1 var(--mono);
+  min-width: 2.6em;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  color: var(--c-text);
+  color: var(--ink);
 }
 
-.po-bar b small {
-  display: inline;
-  font: inherit;
-  color: var(--c-text-3);
+.po-bar em {
+  min-width: 7.5em;
+  font-style: normal;
+  font-size: 13.5px;
+  color: var(--ink-3);
 }
 
 .po-track {
   position: relative;
   display: block;
-  height: 8px;
+  height: 9px;
 }
 
 .po-track i {
@@ -476,259 +412,184 @@
 }
 
 .po-track i.lit {
-  background: var(--c-go);
+  background: var(--go);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .po-track i.dim {
   background: var(--c-bar-dim);
 }
 
-.po-track i.over {
-  box-shadow: 2px 0 0 var(--c-panel);
-}
+/* ---------------------------------------------------------------- lists */
 
-/* A meter: the track is a quieter step of the fill, so the share reads across the whole bar. */
-.po-meter {
-  display: inline-grid;
-  grid-template-columns: 84px 38px;
-  align-items: center;
-  gap: 8px;
-}
-
-.po-meter .po-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--c-bar-dim);
-  overflow: hidden;
-}
-
-.po-meter .po-track i {
-  border-radius: 3px;
-}
-
-.po-meter .po-track i.hot {
-  background: var(--c-warn);
-}
-
-.po-meter b {
-  font: 500 12px/1 var(--mono);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-/* ---------------------------------------------------------------- lists on the overview */
-
-.po-todo,
-.po-feed {
+.po-list {
   margin: 0;
-  padding: 6px 0;
+  padding: 0;
   list-style: none;
 }
 
-.po-todo li,
-.po-feed li {
+.po-list li {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 10px;
-  padding: 8px 16px;
-  font-size: 13px;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
 }
 
-.po-feed li {
-  grid-template-columns: 44px 9px minmax(0, 1fr);
-  align-items: baseline;
-  padding: 6px 16px;
+.po-list li:first-child {
+  border-top: 0;
+  padding-top: 4px;
 }
 
-.po-todo li + li {
-  border-top: 1px solid var(--c-line);
+.po-list.tight li {
+  padding: 8px 0;
+  font-size: 15px;
 }
 
-.po-todo time,
-.po-feed time {
-  padding-top: 1px;
-  font: 400 12px/1.5 var(--mono);
+.po-list time {
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
-  color: var(--c-text-3);
+  line-height: 1.7;
+  color: var(--ink-3);
 }
 
-.po-todo b,
-.po-feed b {
+.po-list b {
   font-weight: 600;
 }
 
-.po-feed b {
-  font-weight: 500;
-}
-
-.po-todo button:hover b,
-.po-feed button:hover b {
+.po-list li > button:hover b {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.po-todo li.po-empty {
-  display: block;
+.po-list span {
+  overflow-wrap: anywhere;
 }
 
-.po-feed {
-  max-height: 560px;
-  overflow: auto;
-}
-
-/* The mark beside a happening repeats the stage marks: found is a ring, a film a solid dot, bought the green one. */
-.po-feed i {
-  display: block;
-  box-sizing: border-box;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1.5px solid var(--c-text-3);
-  transform: translateY(-1px);
-}
-
-.po-feed .k-film i {
-  border-color: var(--c-text);
-  background: var(--c-text);
-}
-
-.po-feed .k-bought i {
-  border-color: var(--c-go);
-  background: var(--c-go);
-}
-
-.po-feed .k-change i,
-.po-feed .k-order i {
-  border-radius: 1px;
-  border-color: var(--c-text-2);
+.po-list small span {
+  overflow-wrap: normal;
 }
 
 /* ---------------------------------------------------------------- tables */
 
-.po-tablewrap {
-  border: 1px solid var(--c-line);
-  border-radius: 10px;
-  background: var(--c-panel);
-  overflow: auto;
-  max-height: 100%;
-}
-
-.po-count {
-  margin: 0;
-  padding: 10px 16px;
-  font-size: 12px;
-  color: var(--c-text-3);
-  border-bottom: 1px solid var(--c-line);
-  position: sticky;
-  left: 0;
+.po-scroll {
+  overflow-x: auto;
 }
 
 .po-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .po-table th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 9px 12px;
-  background: var(--c-panel);
-  box-shadow: inset 0 -1px 0 var(--c-line);
-  font: 500 11px/1.3 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 0 14px 9px 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: 13.5px;
+  font-weight: 400;
   text-align: left;
   white-space: nowrap;
-  color: var(--c-text-3);
-}
-
-.po-table th button {
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
+  color: var(--ink-3);
 }
 
 .po-table th button:hover,
 .po-table th[aria-sort='ascending'],
 .po-table th[aria-sort='descending'] {
-  color: var(--c-text);
+  color: var(--ink);
 }
 
 .po-table td {
-  padding: 9px 12px;
-  border-top: 1px solid var(--c-line);
-  vertical-align: middle;
+  padding: 11px 14px 11px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
 }
 
-.po-table th:first-child,
-.po-table td:first-child {
-  padding-left: 16px;
+.po-table th:last-child,
+.po-table td:last-child {
+  padding-right: 0;
 }
 
 .po-table .num {
   text-align: right;
-  font-family: var(--mono);
-  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.po-table th.num button {
-  text-align: right;
+.po-table .nw {
+  white-space: nowrap;
 }
 
 .po-table tbody tr[tabindex] {
   cursor: pointer;
 }
 
-.po-table tbody tr[tabindex]:hover,
-.po-table tbody tr.on {
-  background: var(--c-well);
+.po-table tbody tr[tabindex]:hover b,
+.po-table tbody tr.on b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .po-table b {
   font-weight: 600;
 }
 
-.po-table td.po-empty {
-  padding: 18px 16px;
+.po-table td small {
+  margin-top: 2px;
 }
 
-.po-under {
-  margin-top: 1px;
-  font-family: var(--mono);
+.po-rows td {
+  vertical-align: middle;
 }
 
 .po-who {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-width: 200px;
-}
-
-.po-who span:last-child {
-  min-width: 0;
+  gap: 12px;
+  min-width: 220px;
 }
 
 .po-push {
-  max-width: 260px;
+  max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--c-text-2);
+  color: var(--ink-2);
+}
+
+.po-long {
+  min-width: 300px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.po-ladder tr.later td {
+  color: var(--ink-3);
+}
+
+.po-ladder tr.later b {
+  font-weight: 500;
+}
+
+.po-mini {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.po-mini td,
+.po-mini th {
+  padding-top: 7px;
+  padding-bottom: 7px;
 }
 
 .po-thumb {
   flex: none;
   display: block;
-  width: 26px;
-  height: 46px;
+  width: 27px;
+  height: 48px;
   border-radius: 3px;
   overflow: hidden;
-  background: var(--c-well);
-  box-shadow: 0 0 0 1px var(--c-line);
+  background: #E7E3D7;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .po-thumb img {
@@ -738,80 +599,560 @@
   display: block;
 }
 
-/* ---------------------------------------------------------------- the pipeline board */
+/* ---------------------------------------------------------------- today */
 
-.po-pipeline {
-  padding-bottom: 20px;
+/* Key figures in one row: a label over a number. */
+.po-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(22px, 3.4vw, 46px);
+  margin: 18px 0 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.po-figures dt {
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+.po-figures dd {
+  margin: 1px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.po-figures dd .po-link {
+  color: var(--ink);
+}
+
+.portal h2 > span {
+  margin-left: 6px;
+  font-size: 0.72em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.po-queue td:first-child {
+  width: 52px;
+}
+
+.po-queue td {
+  vertical-align: top;
+}
+
+.po-queue tr:first-child td {
+  padding-top: 4px;
+}
+
+.po-d-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+/* How far the machine got, as one line of figures read left to right. */
+.po-flow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.po-flowstep {
+  position: relative;
+  min-width: 0;
+  padding: 16px 18px 16px 0;
+}
+
+.po-flowstep + .po-flowstep {
+  padding-left: 22px;
+}
+
+/* The step from one figure to the next: a short stroke between them. */
+.po-flowstep + .po-flowstep::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 34px;
+  width: 9px;
+  height: 9px;
+  border-top: 1.5px solid var(--ink-3);
+  border-right: 1.5px solid var(--ink-3);
+  transform: translateX(-9px) rotate(45deg);
+}
+
+.po-flowstep b {
+  display: block;
+  font: 800 clamp(30px, 3.6vw, 46px)/1 var(--sans);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.po-flowstep b.lit {
+  text-decoration: underline;
+  text-decoration-color: var(--go);
+  text-decoration-thickness: 5px;
+  text-underline-offset: 6px;
+}
+
+.po-flowstep.none b {
+  color: var(--ink-3);
+}
+
+.po-flowstep > span {
+  display: block;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.po-flowstep small {
+  margin-top: 3px;
+  font-size: 13.5px;
+}
+
+.po-split {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 40px clamp(32px, 5vw, 76px);
+  margin-top: 30px;
+  align-items: start;
+}
+
+.po-split h2,
+.po-grouped h2 {
+  margin-bottom: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+}
+
+.po-split h2.po-gap {
+  margin-top: 36px;
+}
+
+.po-say {
+  margin: 0 0 10px;
+  max-width: 34em;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+.po-say b {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.po-grouped {
+  margin-top: clamp(36px, 4vw, 56px);
+}
+
+.po-grouped .po-list {
+  columns: 2;
+  column-gap: clamp(32px, 5vw, 76px);
+}
+
+.po-grouped .po-list li {
+  break-inside: avoid;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+
+/* The day as one curve. */
+.po-chart {
+  margin: 0;
+}
+
+.po-chart figcaption h2 {
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  margin-bottom: 12px;
+}
+
+.po-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.po-chart .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.po-chart .tick {
+  font: 400 11.5px var(--sans);
+  fill: var(--ink-3);
+}
+
+.po-chart .line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.po-chart .line.a {
+  stroke: var(--ink);
+}
+
+.po-chart .line.b {
+  stroke: var(--ink-3);
+}
+
+.po-chart .line.c {
+  stroke: var(--ink);
+  stroke-dasharray: 2 5;
+}
+
+.po-chart .end {
+  font: 600 13px var(--sans);
+  fill: var(--ink);
+}
+
+.po-chart .cross {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+
+.po-chart .pt {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+/* What is happening right now on the owners' pages. A new row comes in lit and settles. */
+.po-livenow {
+  margin-bottom: 30px;
+}
+
+.po-liverow {
+  border-bottom: 1px solid var(--line);
+  animation: po-arrive 2.4s ease-out;
+}
+
+@keyframes po-arrive {
+  from { background: rgba(43, 228, 122, 0.28); }
+  to { background: transparent; }
+}
+
+.portal .po-livejob,
+.portal .po-livepay {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  padding: 12px 0;
+}
+
+.po-livenow time {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.po-livenow b {
+  font-weight: 600;
+}
+
+.po-livejob em {
+  float: right;
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.po-livepay .po-dot {
+  margin-right: 8px;
+}
+
+.po-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.po-steps > span + span::before {
+  content: '→';
+  margin: 0 8px;
+  color: var(--ink-3);
+}
+
+.po-steps .ok {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--go);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.po-steps .bad {
+  color: var(--warn);
+}
+
+/* The step being worked on breathes until the next one arrives. */
+.po-steps .current {
+  font-weight: 700;
+  color: var(--ink);
+  animation: po-breathe 1s ease-in-out infinite;
+}
+
+@keyframes po-breathe {
+  50% { opacity: 0.45; }
+}
+
+/* ---------------------------------------------------------------- pipeline */
+
+/* Every business as a row across the day. */
+.po-lanes {
+  display: grid;
+  gap: 0;
+}
+
+.portal .po-lane {
+  display: grid;
+  grid-template-columns: minmax(110px, 190px) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  height: 24px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.po-lane > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portal button.po-lane:hover > span:first-child {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.po-lanetrack {
+  position: relative;
+  height: 100%;
+}
+
+.po-lanetrack u {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+
+.po-lanetrack i {
+  position: absolute;
+  top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 4px;
+}
+
+.po-lanetrack i.research {
+  background: var(--c-bar-dim);
+  box-shadow: 0 0 0 1px #C9C4B5;
+}
+
+.po-lanetrack i.making {
+  background: var(--c-bar);
+}
+
+.po-lanetrack b {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.po-lanetrack b.bought {
+  background: var(--go);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.po-lane.po-axis {
+  height: 22px;
+}
+
+.po-axis .po-lanetrack i {
+  top: 0;
+  height: auto;
+  margin: 0;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.po-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+}
+
+.po-key .k {
+  display: inline-block;
+  width: 22px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 4px;
+  vertical-align: 0;
+}
+
+.po-key .k.research {
+  background: var(--c-bar-dim);
+  box-shadow: 0 0 0 1px #C9C4B5;
+}
+
+.po-key .k.making {
+  background: var(--c-bar);
+}
+
+.po-key .k.film,
+.po-key .k.bought {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.po-key .k.bought {
+  background: var(--go);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+
+.po-times {
+  margin: 0;
+}
+
+.po-times div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.po-times div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.po-times dt {
+  color: var(--ink-2);
+}
+
+.po-times dd {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.po-times dd small {
+  font-weight: 400;
+}
+
+/* ---------------------------------------------------------------- customers */
+
+.po-owner + .po-owner {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.po-owner > p {
+  margin: 0 0 4px;
+}
+
+/* ---------------------------------------------------------------- businesses */
+
+.po-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 36px;
+  margin-bottom: 22px;
+}
+
+.po-count {
+  margin: 0 0 0 auto;
+  font-size: 14px;
+  color: var(--ink-3);
 }
 
 .po-board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(200px, 1fr));
-  gap: 12px;
-  min-height: 100%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
   align-items: start;
 }
 
 .po-board section {
-  border: 1px solid var(--c-line);
-  border-radius: 10px;
-  background: var(--c-panel);
   min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--ink);
 }
 
 .po-board header {
-  padding: 12px 14px 10px;
-  border-bottom: 1px solid var(--c-line);
+  margin-bottom: 10px;
 }
 
 .po-board h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font: 600 14px/1.3 var(--sans);
+  font-size: 18px;
 }
 
 .po-board h2 b {
-  margin-left: auto;
-  font: 500 13px/1 var(--mono);
-  color: var(--c-text-2);
+  font-weight: 400;
+  color: var(--ink-3);
 }
 
 .po-board header p {
-  margin: 3px 0 0;
-  font-size: 12px;
-  color: var(--c-text-3);
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-3);
 }
 
-.po-cards {
+.portal .po-item {
   display: grid;
-  gap: 2px;
-  padding: 6px;
-}
-
-.po-cards .po-empty {
-  margin: 0;
-  padding: 10px 8px;
-  font-size: 12.5px;
-}
-
-.po-card {
-  display: grid !important;
-  grid-template-columns: 26px minmax(0, 1fr) auto;
+  grid-template-columns: 27px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px !important;
-  border-radius: 6px;
-  font-size: 13px;
+  gap: 11px;
+  width: 100%;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
 }
 
-.po-card:hover,
-.po-card.on {
-  background: var(--c-well);
-}
-
-.po-card b {
+.po-item b {
   display: block;
   font-weight: 600;
   overflow: hidden;
@@ -819,29 +1160,26 @@
   white-space: nowrap;
 }
 
-.po-card small {
+.po-item small {
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.po-card em {
-  font: 500 12px/1 var(--mono);
-  font-style: normal;
-  color: var(--c-text-3);
-}
-
-/* ---------------------------------------------------------------- the map */
-
-.po-body.po-map {
-  padding: 0;
-  overflow: hidden;
+.po-item:hover b,
+.po-item.on b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .po-mapwrap {
   position: relative;
-  height: 100%;
-  background: #0B0D0C;
+  height: min(72vh, 760px);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+  background: #EFECE3;
 }
 
 .pm-map {
@@ -852,84 +1190,45 @@
 .pm-wait {
   display: grid;
   place-items: center;
-  color: #737A74;
-  font-size: 13px;
+  font-size: 15px;
+  color: var(--ink-3);
 }
 
 .po-maplegend {
   position: absolute;
-  left: 16px;
-  top: 16px;
-  width: 232px;
+  left: 14px;
+  top: 14px;
+  min-width: 190px;
   padding: 12px 14px;
-  border: 1px solid var(--c-line);
-  border-radius: 10px;
-  background: var(--c-panel);
-  font-size: 13px;
+  border-radius: 6px;
+  background: rgba(251, 250, 246, 0.94);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: 14px;
 }
 
 .po-maplegend p {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 7px 0 0;
-  color: var(--c-text-2);
+  gap: 9px;
+  margin: 0;
+  padding: 3px 0;
+  color: var(--ink-2);
 }
 
-.po-maplegend p.po-label {
-  display: block;
-  margin: 0 0 10px;
-}
-
-.po-maplegend p b {
+.po-maplegend b {
   margin-left: auto;
-  font: 500 12.5px/1 var(--mono);
-  color: var(--c-text);
+  padding-left: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
-.po-maplegend .po-else {
-  display: block;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--c-line);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--c-text-3);
-}
-
-.po-maplegend .po-else button {
-  color: var(--c-text-2);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.po-mapkeys {
-  position: absolute;
-  right: 16px;
-  top: 16px;
-  display: flex;
-  border: 1px solid var(--c-line);
-  border-radius: 6px;
-  background: var(--c-panel);
-  overflow: hidden;
-}
-
-.portal .po-mapkeys button {
-  padding: 7px 14px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--c-text-3);
-}
-
-.portal .po-mapkeys button.on {
-  background: var(--c-well);
-  color: var(--c-text);
-}
-
-/* Pins. The map is always the dark stage, so the pins use the dark tokens in both themes. */
+/* Pins, on paper. The shape says the stage: a green dot is bought, a solid dot a film, a small dot
+   in production, a ring researched, a hollow square failed. */
 .pm-pin {
-  width: 24px;
-  height: 24px;
+  position: relative;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -941,81 +1240,79 @@
 .pm-pin::before {
   content: '';
   box-sizing: border-box;
-  width: 9px;
-  height: 9px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: #F3F1EA;
-  box-shadow: 0 0 0 2px #0B0D0C;
+  background: #0B0D0C;
+  box-shadow: 0 0 0 2px #FBFAF6;
 }
 
 .pm-pin.pm-bought::before {
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
   background: #2BE47A;
-  box-shadow: 0 0 0 2px #0B0D0C, 0 0 16px rgba(43, 228, 122, 0.8);
+  box-shadow: 0 0 0 2px #0B0D0C;
 }
 
 .pm-pin.pm-making::before {
-  width: 7px;
-  height: 7px;
-  background: #A9ADA6;
+  width: 8px;
+  height: 8px;
+  background: #6B716B;
 }
 
 .pm-pin.pm-found::before {
-  background: #0B0D0C;
-  border: 1.5px solid #A9ADA6;
+  background: #FBFAF6;
+  border: 2px solid #4A504B;
   box-shadow: none;
 }
 
 .pm-pin.pm-failed::before {
   border-radius: 1px;
-  background: #0B0D0C;
-  border: 1.5px solid #E4B62B;
+  background: #FBFAF6;
+  border: 2px solid #7A5D00;
   box-shadow: none;
 }
 
 .pm-pin.pm-on::after {
   content: '';
   position: absolute;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 1.5px solid #F3F1EA;
+  border: 2px solid #0B0D0C;
 }
 
-.pm-pin:hover::before {
-  transform: scale(1.25);
+.pm-pin span {
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #FBFAF6;
+  box-shadow: 0 0 0 1px #D9D5C8;
+  font: 600 13px/1.4 var(--sans);
+  color: #0B0D0C;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pm-pin:hover span,
+.pm-pin.pm-on span,
+.pm-pin.pm-bought span {
+  display: block;
 }
 
 .portal .maplibregl-ctrl-group {
-  background: #121514;
-  border: 1px solid #262B28;
-  box-shadow: none;
-}
-
-.portal .maplibregl-ctrl-group button + button {
-  border-top: 1px solid #262B28;
-}
-
-.portal .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-  filter: invert(0.85);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .portal .maplibregl-ctrl-attrib {
-  background: rgba(18, 21, 20, 0.8);
-  color: #737A74;
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
-.portal .maplibregl-ctrl-attrib a {
-  color: #A9ADA6;
-}
-
-.portal .maplibregl-ctrl-attrib-button {
-  filter: invert(0.8);
-}
-
-/* ---------------------------------------------------------------- one business, beside the work */
+/* ---------------------------------------------------------------- one business's file */
 
 .po-detail {
   position: fixed;
@@ -1025,10 +1322,9 @@
   z-index: 20;
   display: flex;
   flex-direction: column;
-  width: min(452px, 100vw);
-  border-left: 1px solid var(--c-line);
-  background: var(--c-panel);
-  box-shadow: -24px 0 60px -30px rgba(0, 0, 0, 0.7);
+  width: min(480px, 100vw);
+  background: var(--c-up);
+  box-shadow: -1px 0 0 var(--line), -30px 0 60px -40px rgba(11, 13, 12, 0.35);
 }
 
 .po-detail > header {
@@ -1036,98 +1332,100 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 18px 14px;
-  border-bottom: 1px solid var(--c-line);
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--line);
 }
 
-.po-detail h2 {
-  margin: 0;
-  font: 700 19px/1.2 var(--sans);
-  letter-spacing: -0.015em;
+.po-detail > header h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
 }
 
 .po-detail > header p {
-  margin: 3px 0 0;
-  font-size: 13px;
-  color: var(--c-text-3);
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--ink-3);
 }
 
-.portal .po-detail > header button,
 .portal .po-btn {
   display: inline-flex;
   align-items: center;
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid var(--c-line);
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--c-text);
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.portal .po-detail > header button:hover,
 .portal .po-btn:hover {
-  background: var(--c-well);
-  border-color: var(--c-text-3);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .po-detail-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 16px 18px 28px;
+  padding: 20px 24px 40px;
 }
 
 .po-d-top {
   display: grid;
-  grid-template-columns: 124px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
 .po-d-top video,
 .po-nofilm {
-  width: 124px;
+  width: 132px;
   aspect-ratio: 9 / 16;
   border-radius: 8px;
   object-fit: cover;
-  background: var(--c-well);
-  box-shadow: 0 0 0 1px var(--c-line);
+  background: #E7E3D7;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .po-nofilm {
   display: grid;
   place-items: center;
-  font-size: 12px;
-  color: #F3F1EA;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.po-nofilm[style] {
+  color: #FBFAF6;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
 }
 
 .po-d-top dl {
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: 11px;
 }
 
 .po-d-top dt {
-  font: 500 11px/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--c-text-3);
+  font-size: 13.5px;
+  color: var(--ink-3);
 }
 
 .po-d-top dd {
-  margin: 2px 0 0;
-  font-size: 13px;
+  margin: 1px 0 0;
+  font-size: 15px;
 }
 
 .po-d-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 16px 0 0;
+  margin: 20px 0 0;
 }
 
 .po-detail h3 {
@@ -1135,132 +1433,233 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin: 24px 0 8px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--c-line);
-  font: 600 13.5px/1.3 var(--sans);
+  margin: 30px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ink);
+  font: 700 17px/1.3 var(--sans);
+  letter-spacing: -0.01em;
 }
 
 .po-detail h3 span {
-  font: 400 12px/1.3 var(--sans);
-  color: var(--c-text-3);
+  font: 400 13.5px/1.3 var(--sans);
+  letter-spacing: 0;
+  color: var(--ink-3);
 }
 
-.po-why,
-.po-reads,
-.po-quotes {
+.po-plain {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 15px;
+  color: var(--ink-2);
 }
 
-.po-why li {
-  padding: 3px 0 3px 14px;
-  position: relative;
-  color: var(--c-text-2);
+.po-plain li {
+  padding: 4px 0;
 }
 
-.po-why li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.72em;
-  width: 5px;
-  height: 1.5px;
-  background: var(--c-text-3);
+.po-plain b {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .po-d-line {
-  margin: 0 0 10px;
-  font-size: 13.5px;
+  margin: 0 0 12px;
+  font-size: 15.5px;
 }
 
-.po-reads li {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 10px;
-  padding: 7px 0;
-  border-top: 1px solid var(--c-line);
+.po-message {
+  margin: 0 0 8px;
+  padding: 12px 0 12px 16px;
+  border-left: 2px solid var(--line);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: var(--ink-2);
 }
 
-.po-reads li:first-child {
-  border-top: 0;
+.po-message b {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
-.po-reads time {
-  padding-top: 1px;
-  font: 400 12px/1.5 var(--mono);
-  color: var(--c-text-3);
+.po-detail .po-bars.wide .po-bar {
+  grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) auto;
 }
 
-.po-reads span {
-  overflow-wrap: anywhere;
+/* ---------------------------------------------------------------- the replay of the day */
+
+/* Off: one quiet button in the corner. On: a bar that says it is a replay, in ink so it cannot be missed. */
+.po-replay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
 }
 
-.po-quotes li {
-  padding: 8px 0 8px 12px;
-  border-left: 2px solid var(--c-line);
-  color: var(--c-text-2);
+.po-replay.off {
+  left: auto;
+  right: clamp(20px, 4vw, 56px);
+  bottom: 18px;
 }
 
-.po-quotes li + li {
-  margin-top: 8px;
+.portal .po-replay.off button {
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.portal .po-replay.off button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.po-replay.on {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px clamp(20px, 4vw, 56px);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+}
+
+.po-replay.on b {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.po-replay.on b span {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.po-replay.on time {
+  min-width: 4.6em;
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.po-replay.on input[type='range'] {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--go);
+}
+
+.portal .po-replay-play,
+.portal .po-replay-leave {
+  padding: 6px 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--paper);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.portal .po-replay-play {
+  min-width: 78px;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.po-replay-speed {
+  display: flex;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.portal .po-replay-speed button {
+  color: #A9ADA6;
+}
+
+.portal .po-replay-speed button.on {
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Room for the bar, so it never covers the last rows. */
+.po-body {
+  padding-bottom: 64px;
+}
+
+/* The replay clock drawn into the charts. */
+.po-chart .nowline {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.po-lanetrack s {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 0;
+  border-left: 1px dashed var(--ink);
+}
+
+/* A film still being made at the replay clock has an open end. */
+.po-lanetrack i.making.open {
+  border-radius: 4px 0 0 4px;
 }
 
 /* ---------------------------------------------------------------- narrower windows */
 
-@media (max-width: 1280px) {
-  .po-grid {
+@media (max-width: 980px) {
+  .po-two,
+  .po-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .po-flow {
+    grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
 
-@media (max-width: 900px) {
-  .portal {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+  .po-flowstep + .po-flowstep {
+    padding-left: 0;
   }
 
-  .po-side {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border-right: 0;
-    border-bottom: 1px solid var(--c-line);
-    overflow-x: auto;
-  }
-
-  .po-brand {
-    padding: 0 4px;
-  }
-
-  .po-kind,
-  .po-side-foot {
+  .po-flowstep + .po-flowstep::before {
     display: none;
   }
 
-  .po-side nav {
-    display: flex;
+  .po-flowstep {
+    border-top: 1px solid var(--line);
   }
 
-  .po-side nav button.on {
-    box-shadow: none;
+  .po-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .po-grid,
-  .po-grid.po-two {
-    grid-template-columns: minmax(0, 1fr);
+  .po-grouped .po-list {
+    columns: 1;
   }
 
-  .po-top p {
+  .po-search {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pm-pin:hover::before {
-    transform: none;
+  .portal * {
+    scroll-behavior: auto;
+  }
+
+  .po-liverow,
+  .po-steps .current {
+    animation: none;
   }
 }

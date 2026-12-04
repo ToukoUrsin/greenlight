@@ -44,15 +44,9 @@ export function Finetune({ d, on }: { d: D | null; on: boolean }) {
       <div style={{ position: 'absolute', left: 0, top: 0, width: COL }}>
         <div className="st-num st-enter" style={{ fontSize: 120, '--d': '.1s' } as CSSProperties}><Count to={d.counts.adsRead} on={on} start={0.05} dur={0.6} /></div>
         <div className="st-sub st-enter" style={{ '--d': '.1s', '--i': 1 } as CSSProperties}>real ads, sorted by how long advertisers kept paying</div>
-        {ch?.big ? (
-          <>
-            <div className="st-num st-enter" style={{ fontSize: 96, marginTop: 12, '--d': '.1s', '--i': 2 } as CSSProperties}><Count to={ch.big.videos} on={on} start={0.1} dur={0.6} /></div>
-            <div className="st-sub st-enter" style={{ marginTop: 10, whiteSpace: 'nowrap', '--d': '.1s', '--i': 3 } as CSSProperties}>videos · {ch.big.businesses.toLocaleString('en-US')} businesses<br />trained a second scorer</div>
-          </>
-        ) : null}
       </div>
-      {d.fineTune?.line ? <div className="st-sub st-enter" style={{ position: 'absolute', left: 0, top: 400, width: COL, marginTop: 0, fontSize: 26, fontWeight: 600, color: 'var(--l-ink)', '--d': '.1s', '--i': 4 } as CSSProperties}>{(() => { const [a, ...r] = d.fineTune.line.split(': '); return r.length ? <>{a}:<br />{r.join(': ')}</> : a })()}</div> : null}
-      <div style={{ position: 'absolute', left: 0, top: 468, width: 300, height: 124, pointerEvents: 'none' }}><Gpu3D on={on} width={300} height={124} /></div>
+      {d.fineTune?.line ? <div className="st-sub st-enter" style={{ position: 'absolute', left: 0, top: 236, width: COL, marginTop: 0, fontSize: 28, fontWeight: 600, color: 'var(--l-ink)', '--d': '.1s', '--i': 4 } as CSSProperties}>{(() => { const [a, ...r] = d.fineTune.line.split(': '); return r.length ? <>{a}:<br />{r.join(': ')}</> : a })()}</div> : null}
+      <div style={{ position: 'absolute', left: 0, top: 330, width: 380, height: 240, pointerEvents: 'none' }}><Gpu3D on={on} width={380} height={240} /></div>
       <div className={'l-plane is-left' + inCls} style={{ position: 'absolute', left: 0, top: CARD_TOP, width: CARD_W, height: CARD_H }}>
         <div className="l-z1" style={{ position: 'absolute', inset: 0 }}>
           <Wall long={d.long} died={d.died} on={on} />
@@ -62,11 +56,11 @@ export function Finetune({ d, on }: { d: D | null; on: boolean }) {
         style={{ position: 'absolute', left: CARD_W + 6, top: CARD_TOP + CARD_H / 2 - 8, '--d': '.5s' } as CSSProperties}><path d="M1 8h39M33 2l7 6-7 6" /></svg>
 
       {/* out: which shots perform (headline and number flat, the swipes on the plane) */}
-      <h1 className="st-h1 st-enter" style={{ position: 'absolute', left: RX, top: 0, whiteSpace: 'nowrap', '--d': '.15s' } as CSSProperties}>It learned <em>which shots perform.</em></h1>
+      <h1 className="st-h1 st-enter" style={{ position: 'absolute', left: RX, top: 0, fontSize: 80, whiteSpace: 'nowrap', '--d': '.15s' } as CSSProperties}>It picks the shot <em>before rendering.</em></h1>
       {ch ? (
         <div className="st-enter" style={{ position: 'absolute', left: RX, top: 112, display: 'flex', alignItems: 'baseline', gap: 22, whiteSpace: 'nowrap', '--d': '.15s', '--i': 2 } as CSSProperties}>
           <div className="st-num" style={{ fontSize: 104 }}>{ch.up} of {ch.of}</div>
-          <div className="st-sub" style={{ marginTop: 0 }}>{ch.label}</div>
+          <div className="st-sub" style={{ marginTop: 0, fontSize: 30 }}>beat a handheld shot</div>
         </div>
       ) : null}
       <div className={'l-plane is-right' + inCls} style={{ position: 'absolute', left: RX, top: ST, width: 3 * SW + 2 * GUT, height: SH }}>
@@ -85,25 +79,23 @@ export function Finetune({ d, on }: { d: D | null; on: boolean }) {
   )
 }
 
-/** The scorer at work: the six ways the same photo was shot, ranked by the description scorer before anything was rendered.
- *  Bars are the score itself from zero (the top score fills the track). The top row is lit, the handheld row at the bottom is grey. */
+/** The scorer at work: the top picks for this photo against the handheld shot, scored by the description scorer before anything
+ *  was rendered. At most three rows; bars are the score itself from zero (the top score fills the track); no decimals on screen. */
 function Rank({ vs, on }: { vs: Version[]; on: boolean }) {
-  const max = Math.max(...vs.map((v) => v.scoreBeforeRender), 0.0001)
-  const P = 30, HEAD = 46, RH = (SH - 2 * P - HEAD) / vs.length
+  const rows = vs.length > 3 ? [vs[0], vs[1], vs[vs.length - 1]] : vs
+  const max = Math.max(...rows.map((v) => v.scoreBeforeRender), 0.0001)
+  const P = 34, HEAD = 76, RH = (SH - 2 * P - HEAD) / rows.length
   return (
     <>
-      <div className="st-label" style={{ position: 'absolute', left: P, top: P, fontSize: 22 }}>Scored before rendering</div>
-      {vs.map((v, i) => {
-        const top = i === 0, low = i === vs.length - 1
-        const ink = top ? 'var(--l-ink)' : low ? 'var(--l-ink-3)' : 'var(--l-ink-2)'
+      <div className="st-label" style={{ position: 'absolute', left: P, top: P, fontSize: 26 }}>Scored before rendering</div>
+      {rows.map((v, i) => {
+        const top = i === 0, low = i === rows.length - 1
+        const ink = top ? 'var(--l-ink)' : 'var(--l-ink-2)'
         return (
           <div key={v.move} className="st-enter" style={{ position: 'absolute', left: P, right: P, top: P + HEAD + i * RH, '--d': '.1s', '--i': i } as CSSProperties}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', whiteSpace: 'nowrap' }}>
-              <div className="st-name" style={{ fontSize: 26, fontWeight: top ? 600 : 500, color: ink }}>{v.label.charAt(0).toUpperCase() + v.label.slice(1)}</div>
-              <div className="st-name" style={{ fontSize: 26, fontWeight: top ? 600 : 500, color: ink, fontVariantNumeric: 'tabular-nums' }}>{v.scoreBeforeRender.toFixed(3)}</div>
-            </div>
-            <div style={{ marginTop: 10, height: 12, borderRadius: 999, background: 'var(--l-bg-2)', overflow: 'hidden' }}>
-              <div className="st-bar" style={{ background: top ? 'var(--l-ink)' : 'var(--l-ink-3)', opacity: top ? 1 : low ? 0.4 : 0.7, transform: 'scaleX(' + (on ? v.scoreBeforeRender / max : 0) + ')', transition: 'transform .5s ' + EASE + ' ' + (0.1 + i * 0.05).toFixed(2) + 's' }} />
+            <div className="st-name" style={{ fontSize: 38, fontWeight: top ? 600 : 500, color: ink, whiteSpace: 'nowrap' }}>{v.label.charAt(0).toUpperCase() + v.label.slice(1)}</div>
+            <div style={{ marginTop: 16, height: 20, borderRadius: 999, background: 'var(--l-bg-2)', overflow: 'hidden' }}>
+              <div className="st-bar" style={{ background: top ? 'var(--l-ink)' : 'var(--l-ink-3)', opacity: top ? 1 : low ? 0.55 : 0.8, transform: 'scaleX(' + (on ? v.scoreBeforeRender / max : 0) + ')', transition: 'transform .5s ' + EASE + ' ' + (0.1 + i * 0.05).toFixed(2) + 's' }} />
             </div>
           </div>
         )

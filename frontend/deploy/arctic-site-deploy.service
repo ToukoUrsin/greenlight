@@ -1,0 +1,18 @@
+# Production follows main: runs frontend/deploy/auto.sh, which puts every push to main that changes the site on tomorrowsstudio.com.
+# Install: cp frontend/deploy/arctic-site-deploy.service ~/.config/systemd/user/ && systemctl --user daemon-reload &&
+#          systemctl --user enable --now arctic-site-deploy
+[Unit]
+Description=Tomorrows Studio: production follows main (pushes to main that change the site go to tomorrowsstudio.com; log /bulk3/runs/arctichack/autodeploy/log; pause: touch /bulk3/runs/arctichack/autodeploy/STOP)
+After=network-online.target
+Wants=hsec.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/work/arctichack
+Environment="HOME=%h" "PATH=%h/.local/bin:%h/bin:/company/bin:/usr/local/bin:/usr/bin:/bin:%h/.bun/bin"
+ExecStart=/usr/bin/bash %h/work/arctichack/frontend/deploy/auto.sh
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target

@@ -79,7 +79,7 @@ export function Lines({ biz, on }: { biz: LinesBiz | null; on: boolean }) {
                 <div className={fill ? 'l-z2' : 'l-z1'} style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '20px 24px', border: '1px solid ' + (fill ? 'var(--l-ink)' : 'var(--l-hair)'), borderRadius: 'var(--l-radius)', background: fill ? 'var(--l-ink)' : 'var(--l-bg)', transition: 'transform .6s ' + EASE + ', background-color .6s ' + EASE + ', border-color .6s ' + EASE + ', box-shadow .6s ' + EASE }}>
                   <div className="st-name" style={{ flex: 1, minWidth: 0, fontSize: 30, lineHeight: 1.2, color: fill ? '#fff' : picked ? 'var(--l-ink-2)' : 'var(--l-ink)', transition: 'color .6s ' + EASE, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{quoted(p.text)}</div>
                   {p.score != null && <div className="st-name" style={{ fontSize: 30, color: fill ? '#fff' : 'var(--l-ink)' }}>{p.score.toFixed(1)}</div>}
-                  {p.chosen && <span className="st-chip" style={{ fontSize: 22, flex: 'none', boxShadow: 'none', opacity: fill ? 1 : 0, transform: fill ? 'none' : 'translateY(8px)', transition: 'opacity .6s ' + EASE + ', transform .6s ' + EASE }}>chosen</span>}
+                  {p.chosen && <span className="st-chip" style={{ fontSize: 22, flex: 'none', boxShadow: 'none', opacity: fill ? 1 : 0, transform: fill ? 'none' : 'translateY(8px)', transition: 'opacity .6s ' + EASE + ', transform .6s ' + EASE }}>chosen direction</span>}
                 </div>
               </div>
             )

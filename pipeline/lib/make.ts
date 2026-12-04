@@ -34,19 +34,62 @@ export function guardReason(slug: string, opts: { explicitStudio?: boolean } = {
   if (studioAgentOn(slug)) return `a studio film agent is working on ${slug} right now`;
 }
 /** the Wall bar (SPEC 13:05 point 7): critique pass, score >= 7.5, no legal flag. Read from critique.json so it survives resumes. */
-export const GATE_SCORE = Number(process.env.GL_GATE || 7.5);
+export const GATE_DEFAULT = 7.5;
+/** the pass score: env GL_GATE, or `--gate N` on gl (which sets GL_GATE); default 7.5. Read at call time. */
+export const gateScore = (): number => { const n = Number(process.env.GL_GATE); return Number.isFinite(n) && n > 0 ? n : GATE_DEFAULT; };
+/** the critic's own PASS needs a mean of 7.0 and its sub-score floors (director/critique.ts), so a pass score set under 7.0 cannot ask for it:
+ *  then the score and the hard blocks decide (Touko 4 Dec 01:00 EET: a film that fails only on score between the pass score and 7.5 is sendable). */
+const needCriticPass = (): boolean => gateScore() >= 7;
 const LEGAL_RE = /third[- ]party|trademark|copyright|recogni[sz]able (person|people|face)|someone else'?s (logo|brand|character)|book cover/i;
-export function gateOf(dir: string): { pass: boolean; score?: number; legal?: string; why: string } {
+const GARBLE_RE = /garbl|mis-?spel|scribbl|gibberish|nonsense|mangled|warp(ed|s)|redrawn|melt(ed|s)|illegible|wrong letters/i;
+const OWN_NAME_RE = /\b(wordmark|logotype|logo|brand name|business name|shop name|company name|(its|their|the business'?s?|the brand'?s?|own) name)\b/i;
+const OTHER_BRAND_RE = /\b(another|a different|a rival|a competitor'?s?|someone else'?s|a third[- ]party)\s+(brand|business|company|shop|maker|roaster|bakery)|\bnot (their|the business'?s?|this business'?s?)( own)? (product|packaging|package|label|brand)|\b(does|do) not (sell|make|carry|stock)\b|\bdoesn'?t (sell|make|carry|stock)\b|\bis not (sold|made) by\b/i;
+/** What stops a film at any score: a legal flag, stand-in footage, another brand's product shown as theirs, the business's own name or wordmark garbled.
+ *  Read from the critic's own `hard` answers when the verdict has them (director/critique.ts since 3 Dec 22:50 UTC), else from its blocker and major notes. */
+export function hardBlocksOf(dir: string, crit?: any): string[] {
+  const c = crit ?? readJSON<any>(join(dir, 'critique.json'), null as any); const out: string[] = [];
+  const st = readJSON<any>(join(dir, 'status.json'), {} as any);
+  const h: any = c?.hard && typeof c.hard === 'object' ? c.hard : null;
+  const said = (v: unknown) => { const s = String(v ?? '').trim(); return s && !/^(no|none|n\/a|clean|ok|false|-)\.?$/i.test(s) ? s.slice(0, 160) : ''; };
+  const txt = (f: any) => String(f.issue || '') + ' ' + String(f.fix || '');
+  const heavy: any[] = (c?.fixes || []).filter((f: any) => f.severity === 'blocker' || f.severity === 'major');
+  const legal = c?.legal ? String(c.legal) : said(h?.legal) || (c?.fixes || []).filter((f: any) => f.severity === 'blocker' && LEGAL_RE.test(txt(f))).map((f: any) => String(f.issue).slice(0, 120))[0];
+  if (legal) out.push('legal flag: ' + legal);
+  // an ad built on pipeline stand-ins (moving stills instead of shots) is not a made ad, whatever the critic says
+  const studio = exists(join(dir, 'studio.bundle.json'));
+  const d = readJSON<any>(join(dir, 'dossier.json'), {} as any); const b = studio ? readJSON<any>(join(dir, 'studio.bundle.json'), {} as any) : {};
+  if (!studio && (st.standins || []).some((s: string) => s !== 'publish')) out.push('stand-ins: ' + st.standins.join(','));
+  else if (d.standin || d.stand_in || b.standin || b.stand_in) out.push('stand-ins: stand-in dossier');
+  else if (said(h?.standin_footage)) out.push('stand-ins: ' + said(h.standin_footage));
+  const other = h ? said(h.other_brand_product) : heavy.filter(f => OTHER_BRAND_RE.test(txt(f))).map(f => String(f.issue).slice(0, 160))[0];
+  if (other) out.push("another brand's product shown as theirs: " + other);
+  const garbled = h ? said(h.name_garbled) : heavy.filter(f => GARBLE_RE.test(txt(f)) && OWN_NAME_RE.test(txt(f))).map(f => String(f.issue).slice(0, 160))[0];
+  if (garbled) out.push('own name or wordmark garbled: ' + garbled);
+  // the film's language is the business's own (dossier.language): copy in another language stops it (director/critique.ts hard.wrong_language, since 4 Dec 01:00 UTC)
+  if (said(h?.wrong_language)) out.push('wrong language: ' + said(h.wrong_language));
+  // their own site says the shop or checkout is closed, or everything the film shows is sold out (director/critique.ts hard.shop_closed, since 4 Dec 02:30 UTC)
+  if (said(h?.shop_closed)) out.push('shop closed or sold out: ' + said(h.shop_closed));
+  return out;
+}
+/** On-screen text the critic could not back (critique.json on_screen_text[].ok === false: not in the dossier, misspelt, cut off). A film with one is
+ *  never offered to an owner (coordinator 4 Dec 00:41 UTC: apothekeco went out at 5 with "six limited-edition fragrances" that nothing backed).
+ *  GL_GATE_TEXT=0 turns the check off. */
+export function unbackedText(dir: string, crit?: any): string[] {
+  if (process.env.GL_GATE_TEXT === '0') return [];
+  const c = crit ?? readJSON<any>(join(dir, 'critique.json'), null as any);
+  return (Array.isArray(c?.on_screen_text) ? c.on_screen_text : []).filter((x: any) => x && x.ok === false)
+    .map((x: any) => '"' + String(x.text ?? '').slice(0, 90) + '"' + (x.note ? ' (' + String(x.note).slice(0, 150) + ')' : ''));
+}
+export function gateOf(dir: string): { pass: boolean; score?: number; legal?: string; hard_blockers?: string[]; unbacked?: string[]; gate?: number; why: string } {
   const c = readJSON<any>(join(dir, 'critique.json'), null as any);
   if (!c) return { pass: false, why: 'no critique' };
   try { if (nonEmpty(join(dir, 'final.mp4')) && statSync(join(dir, 'critique.json')).mtimeMs < statSync(join(dir, 'final.mp4')).mtimeMs - 1000) return { pass: false, score: c.score, why: 'critique is older than final.mp4' }; } catch {}
-  const legal = c.legal ? String(c.legal) : (c.fixes || []).filter((f: any) => f.severity === 'blocker' && LEGAL_RE.test(String(f.issue || '') + ' ' + String(f.fix || ''))).map((f: any) => String(f.issue).slice(0, 120))[0];
+  const hard = hardBlocksOf(dir, c); const gate = gateScore();
+  const legal = hard.find(x => x.startsWith('legal flag: '))?.slice(12);
   const score = typeof c.score === 'number' ? c.score : undefined;
-  // an ad built on pipeline stand-ins (moving stills instead of shots) is not a made ad, whatever the critic says
-  const st = readJSON<any>(join(dir, 'status.json'), {} as any);
-  const standin = !exists(join(dir, 'studio.bundle.json')) && (st.standins || []).some((s: string) => s !== 'publish');
-  const pass = !!c.pass && (score ?? 0) >= GATE_SCORE && !legal && !standin;
-  return { pass, score, legal, why: pass ? `PASS ${score}` : legal ? 'legal flag: ' + legal : !c.pass ? `critic FAIL ${score ?? ''}` : standin ? `stand-ins: ${st.standins.join(',')}` : `score ${score} < ${GATE_SCORE}` };
+  const criticOk = !!c.pass || !needCriticPass(); const unbacked = unbackedText(dir, c);
+  const pass = criticOk && (score ?? 0) >= gate && !hard.length && !unbacked.length;
+  return { pass, score, legal, hard_blockers: hard, unbacked, gate, why: pass ? `PASS ${score}${c.pass ? '' : ` (critic FAIL; pass score ${gate}, no hard block)`}` : hard.length ? hard.join('; ') : !criticOk ? `critic FAIL ${score ?? ''}` : (score ?? 0) < gate ? `score ${score} < ${gate}` : 'unbacked on-screen text: ' + unbacked.join('; ').slice(0, 400) };
 }
 interface StepOut { standin?: boolean; usage?: Usage; note?: string; skip?: boolean }
 
@@ -96,6 +139,7 @@ async function laneOrStandin(ctx: Ctx, stepName: string, lane: Lane, real: () =>
   try { return await real(); }
   catch (e: any) {
     if (ctx.opts.realOnly) throw e;
+    if (stepName === 'storyboard' && process.env.GL_NO_STANDIN_STORYBOARD === '1') throw e;   // night driver: a film on a stand-in storyboard is not a film; fail and retry instead
     const o = await standin(); return { ...o, standin: true, note: `stand-in after ${lane} failed: ${String(e?.message || e).slice(0, 200)}` };
   }
 }
@@ -238,6 +282,17 @@ function routesFor(ctx: Ctx, sb: any, s: any): Route[] {
     if (s.type === 'still' && s.source_image && process.env.GL_FAST_STILLS !== '1') return [{ key: 'i2v-ltx', type: 'i2v', engine: 'ltx', image: s.source_image, prompt, camera: s.camera }];
     return [primary];
   }
+  // GL_SHOT_ENGINE (e.g. ltx25): every generated shot of the film goes to that engine, one take per slot. A blockout or 3d slot becomes
+  // image-to-video from a real photo (the shot's, its alt's, else an unused dossier photo), text-to-video only when there is no photo at all.
+  const forceEngine = process.env.GL_SHOT_ENGINE;
+  if (forceEngine) {
+    if (s.type === 'i2v' && s.source_image) return [{ ...primary, key: 'i2v-' + forceEngine, engine: forceEngine }];
+    if (s.type === 'blockout' || s.type === '3d' || s.type === 'i2v') {
+      const img = s.source_image || s.alt?.source_image || freePhoto(ctx, sb, s.id);
+      return [img ? { key: 'i2v-' + forceEngine, type: 'i2v', engine: forceEngine, image: img, prompt: (s.alt?.type === 'i2v' && s.alt?.prompt) || prompt, camera: s.camera }
+        : { key: 't2v-' + forceEngine, type: 't2v', engine: forceEngine, prompt, camera: s.camera }];
+    }
+  }
   const out = [primary];
   const a = s.alt;
   // the director's alt route, as a second take (skipped in live mode unless it is a cheap still)
@@ -281,7 +336,8 @@ async function yieldToLive(ctx: Ctx) {
 async function renderTakeOnce(ctx: Ctx, sb: any, s: any, rt: Route, out: string): Promise<Take> {
   const fleet = getFleet();
   if (rt.type !== 'still' && rt.type !== 'screen') await yieldToLive(ctx); const img = absAsset(ctx, rt.image); const secs = String(s.dur || 3);
-  const base: FleetJob = { id: `${ctx.slug}-${s.id}-${rt.key}`, cmd: [], inputs: {}, outputs: { take: out }, log: log(ctx, 'shots'), timeoutMs: ctx.mode === 'fast' ? 180_000 : 420_000 };
+  // LTX-2.5 full takes 60 to 110 s a shot plus its queue (the client itself waits up to 60 min): give it the room
+  const base: FleetJob = { id: `${ctx.slug}-${s.id}-${rt.key}`, cmd: [], inputs: {}, outputs: { take: out }, log: log(ctx, 'shots'), timeoutMs: ctx.mode === 'fast' ? 180_000 : rt.engine === 'ltx25' ? Number(process.env.GL_SHOT_TIMEOUT_S || 1500) * 1000 : 420_000 };
   const t0 = performance.now();
   const fin = (r: any, engine: string): Take => ({ engine, file: out, ok: r.code === 0 && nonEmpty(out), seconds: (performance.now() - t0) / 1000, usage: { ...r.usage, ...shotUsage(r) }, error: r.code !== 0 ? tail(r.stderr || r.stdout, 300) : r.missing?.length ? 'no output' : undefined });
   const up = ctx.mode === 'fast' ? [] : ['--upscale', '1080p'];
@@ -316,8 +372,8 @@ async function renderTakeOnce(ctx: Ctx, sb: any, s: any, rt: Route, out: string)
   }
   if (rt.type === 't2v') {   // fallback for a blockout slot whose blockout failed: same prompt, LTX text-to-video
     if (!hasCli('shots')) throw new Error('factory/shots.ts missing');
-    const r = await fleet.run({ ...base, cmd: bun('shots', '--engine', 'ltx', '--mode', 't2v', ...common) });
-    return fin(r, 'ltx');
+    const r = await fleet.run({ ...base, cmd: bun('shots', '--engine', rt.engine || 'ltx', '--mode', 't2v', ...common) });
+    return fin(r, rt.engine || 'ltx');
   }
   if (rt.type === '3d') {
     if (!hasCli('blender') || !supports('blender', 'hero') || !img) throw new Error('blender hero missing or no image');
@@ -366,20 +422,35 @@ async function shotsInner(ctx: Ctx): Promise<StepOut> {
     const cands = readJSON<Record<string, any[]>>(candPath, {});
     let n = 0, standins = 0, failures: string[] = [], gpu_s = 0; const usage: Usage = {};
     ctx.t.set({ shots_total: list.length, shots_done: 0 });
+    // GL_LTX_MAX_SHOTS=N (night driver, 4 Dec 2026: the Verda money is the cap): at most N slots of the film get a generated (GPU) take, the hero product
+    // shots first (then a slot with its own source photo before one without, then board order); takes already made count. Every other slot stays empty
+    // and the film agent builds it from their own photos (camera moves, parallax, type, cuts).
+    const gpuCap = Number(process.env.GL_LTX_MAX_SHOTS || 0); const gpuOff = process.env.GL_LTX_OFF === '1';   // GL_LTX_OFF=1 (night driver, 4 Dec 07:55 UTC: old-list films): no new generated take, the takes already made stay
+    const isGpu = (r: Route) => r.type === 'i2v' || r.type === 't2v' || r.type === 'blockout' || r.type === '3d';
+    let gpuOk: Set<string> | null = null;
+    if ((gpuCap > 0 || gpuOff) && ctx.mode === 'studio' && !wantStandin(ctx, 'shots')) {
+      const heroish = (s: any) => /hero|product|pack ?shot|signature/i.test([s.role, s.beat, s.purpose, s.what, s.note, s.id].filter(x => typeof x === 'string').join(' ')) ? 0 : 1;
+      const want = list.filter((s: any) => routesFor(ctx, board, s).some(isGpu));
+      const have = want.filter((s: any) => nonEmpty(join(ctx.dir, 'shots', s.id + '.mp4')));
+      const ranked = want.filter((s: any) => !have.includes(s)).sort((a: any, b: any) => heroish(a) - heroish(b) || (a.source_image ? 0 : 1) - (b.source_image ? 0 : 1));
+      gpuOk = new Set([...have, ...ranked.slice(0, gpuOff ? 0 : Math.max(0, gpuCap - have.length))].map((s: any) => s.id));
+      appendLine(log(ctx, 'shots'), `# GL_LTX_MAX_SHOTS=${gpuOff ? 'off (GL_LTX_OFF)' : gpuCap}: generated takes for ${[...gpuOk].join(',') || 'none'}; the other ${want.length - gpuOk.size} generated slots are left to the film agent (their photos, camera moves, type)`);
+    }
+    const capped = (s: any) => !!gpuOk && !gpuOk.has(s.id);
     await Promise.all(list.map(async (s: any) => {
       const final = join(ctx.dir, 'shots', s.id + '.mp4');
       const forceThis = forced(ctx, 'shots') || (ctx.opts.force instanceof Set && ctx.opts.force.has('shot:' + s.id));
       if (nonEmpty(final) && !forceThis) { n++; ctx.t.set({ shots_done: n }); return; }
       if (forceThis) for (const f of ls(join(ctx.dir, 'shots'))) if (f.startsWith(s.id + '.')) rmSync(join(ctx.dir, 'shots', f), { force: true });
       const takes: Take[] = [];
-      const routes = wantStandin(ctx, 'shots') ? [] : routesFor(ctx, board, s);
+      const routes = wantStandin(ctx, 'shots') ? [] : capped(s) ? routesFor(ctx, board, s).filter(r => !isGpu(r)) : routesFor(ctx, board, s);
       await Promise.all(routes.map(async route => {
         const out = join(ctx.dir, 'shots', `${s.id}.${route.key}.mp4`);
         try { const t = await renderTake(ctx, board, s, route, out); takes.push(t); if (!t.ok) failures.push(`${s.id}/${route.key}: ${t.error}`); }
         catch (e: any) { failures.push(`${s.id}/${route.key}: ${String(e?.message || e).slice(0, 160)}`); }
       }));
       let ok = takes.filter(t => t.ok);
-      if (!ok.length && s.type === 'blockout' && !wantStandin(ctx, 'shots') && hasCli('shots')) {   // real fallback before any stand-in
+      if (!ok.length && s.type === 'blockout' && !capped(s) && !wantStandin(ctx, 'shots') && hasCli('shots')) {   // real fallback before any stand-in
         const out = join(ctx.dir, 'shots', `${s.id}.t2v-ltx.mp4`);
         try { const t = await renderTake(ctx, board, s, { key: 't2v-ltx', type: 't2v', engine: 'ltx', prompt: s.prompt }, out); t.engine = 'ltx'; takes.push(t); if (t.ok) { ok = [t]; appendLine(log(ctx, 'shots'), `# ${s.id}: blockout failed, LTX t2v from the same prompt kept`); } else failures.push(`${s.id}/t2v-ltx: ${t.error}`); }
         catch (e: any) { failures.push(`${s.id}/t2v-ltx: ${String(e?.message || e).slice(0, 160)}`); }
@@ -387,6 +458,11 @@ async function shotsInner(ctx: Ctx): Promise<StepOut> {
       if (!ok.length && s.type === 'still' && routes.length && routes[0].type !== 'still') {   // live mode tried LTX on a still slot: the director's still is the fallback
         const out = join(ctx.dir, 'shots', `${s.id}.still.mp4`);
         try { const t = await renderTake(ctx, board, s, { key: 'still', type: 'still', image: s.source_image, prompt: s.prompt }, out); takes.push(t); if (t.ok) ok = [t]; } catch (e: any) { failures.push(`${s.id}/still: ${String(e?.message || e).slice(0, 160)}`); }
+      }
+      if (!ok.length && ctx.mode === 'studio' && process.env.GL_NO_STANDIN_SHOTS === '1') {
+        // studio mode, stand-ins off: a slot with no real take stays empty (the film agent shoots its own); no moving still is ever handed to it as footage
+        appendLine(log(ctx, 'shots'), `# ${s.id}: no real take and GL_NO_STANDIN_SHOTS=1: slot left empty`);
+        n++; ctx.t.set({ shots_done: n }); return;
       }
       if (!ok.length) {
         if (ctx.opts.realOnly && routes.length) throw new Error(`shot ${s.id}: no real take (${failures.join('; ')})`);
@@ -470,7 +546,7 @@ async function edit(ctx: Ctx, opts: { draftPublish?: () => Promise<void> } = {})
     if (ctx.mode === 'studio' && !wantStandin(ctx, 'edit')) {
       // "our normal thing" (SPEC 13:10): a Fable film agent writes the ad as code, renders on the farm, looks at its frames. No template fallback.
       if (!hasCli('studio')) throw new Error('studio/cli.ts missing');
-      const r = await run(bun('studio', 'film', ctx.slug, '--minutes', String(ctx.opts.studioMinutes || Number(process.env.GL_STUDIO_MINUTES || 70))), { log: log(ctx, 'edit'), timeoutMs: 6_600_000 });   // SPEC 14:16 EET: 70-minute film pass (+15 % grace + finish)
+      const r = await run(bun('studio', 'film', ctx.slug, '--minutes', String(ctx.opts.studioMinutes || Number(process.env.GL_STUDIO_MINUTES || 70)), ...(process.env.GL_STUDIO_NOTE ? ['--note', process.env.GL_STUDIO_NOTE] : [])), { log: log(ctx, 'edit'), timeoutMs: 6_600_000 });   // GL_STUDIO_NOTE: direction on top of the brief (night driver, per list)   // SPEC 14:16 EET: 70-minute film pass (+15 % grace + finish)
       must(r, 'studio film');
       if (!outputsDone(ctx)) throw new Error('studio film exited 0 but final/preview/poster missing');
       return { usage: r.usage, note: 'studio film agent (Fable 5.2)' };
@@ -500,21 +576,35 @@ async function critiqueOnce(ctx: Ctx) {
   if (r.code !== 0 && r.code !== 2) must(r, 'director critique');       // exit 2 = verdict FAIL, not an error
   const j = r.lastJson?.pass !== undefined ? r.lastJson : readJSON<any>(p, {});
   const fixes: any[] = (j.fixes || []).filter((f: any) => ['blocker', 'major'].includes(f.severity));
-  return { pass: !!j.pass, score: j.score, fixes, tech: j.tech_issues || [], usage: r.usage };
+  return { pass: !!j.pass, score: j.score, fixes, tech: j.tech_issues || [], usage: r.usage, raw: j };
 }
 const critiqueSummary = (c: any) => `${c.pass ? 'PASS' : 'FAIL'} ${c.score ?? ''}${c.tech.length ? ' tech: ' + c.tech.join(', ') : ''}${c.fixes.length ? ` ${c.fixes.length} blocker/major (${[...new Set(c.fixes.map((f: any) => f.lane + ':' + f.shot_id))].join(' ')})` : ''}`;
-const gateOk = (c: { pass: boolean; score?: number }) => !!c.pass && typeof c.score === 'number' && c.score >= GATE_SCORE;
+/** a verdict in hand passes the gate: at the default pass score the critic's PASS and the score; under 7.0 the score and no hard block (see gateOf) */
+const gateOkFor = (ctx: Ctx) => (c: { pass: boolean; score?: number; raw?: any }) => typeof c.score === 'number' && c.score >= gateScore() && (needCriticPass() ? !!c.pass : true) && !hardBlocksOf(ctx.dir, c.raw).length && !unbackedText(ctx.dir, c.raw).length;
 async function critique(ctx: Ctx) {
   const cp = join(ctx.dir, 'critique.json'), fp = join(ctx.dir, 'final.mp4');
   // resume: a verdict on the current final.mp4 is kept; it is only redone when the film changed or its rounds never ran (review 11:08 MAJOR 2)
   const fresh = () => { try { return statSync(cp).mtimeMs >= statSync(fp).mtimeMs - 1000; } catch { return false; } };
-  const settled = () => { const c = readJSON<any>(cp, {} as any); return fresh() && (gateOk(c) || ctx.mode === 'fast' || !!ctx.prev?.fix_round_done); };
+  const gateOk = gateOkFor(ctx);
+  const settled = () => { const c = readJSON<any>(cp, {} as any); return fresh() && (gateOk({ ...c, raw: c }) || ctx.mode === 'fast' || !!ctx.prev?.fix_round_done); };
   await step(ctx, 'critique', settled, async () => {
     if (ctx.opts.noCritique) return { skip: true, note: 'critique off' };
     if (!hasCli('director') || !supports('director', "'critique'")) return { skip: true, note: 'director critique not there yet: not checked' };
     let c: Awaited<ReturnType<typeof critiqueOnce>>;
+    // GL_REVISE_NOTE: a note from the director himself for this film (night line: RUNS/biz/SLUG/night-revise-note.txt). The film is revised on it
+    // whatever its verdict says, and the verdict in hand is used as it is (no second look at a film that is about to change).
+    const dnote = ctx.mode === 'studio' ? String(process.env.GL_REVISE_NOTE || '').trim() : '';
+    // GL_KEEP_VERDICT=1 (the night driver's revise rounds, 4 Dec 10:41 UTC): a verdict in hand that failed the film in hand is used as it is, so the round
+    // revises on its notes and only the changed film is judged. Before this the round began with a new judgement of the unchanged cut, and 192 films
+    // of the night passed on that second opinion alone (RUNS/pipeline/night/rejudged-pass.json).
+    const kept = !dnote && ctx.mode === 'studio' && process.env.GL_KEEP_VERDICT === '1' && fresh() ? readJSON<any>(cp, null as any) : null;
+    const have = dnote && fresh() ? readJSON<any>(cp, null as any) : (kept && typeof kept.score === 'number' && !gateOk({ ...kept, raw: kept }) ? kept : null);
+    if (have && typeof have.score === 'number') c = { pass: !!have.pass, score: have.score, fixes: (have.fixes || []).filter((f: any) => ['blocker', 'major'].includes(f.severity)), tech: have.tech_issues || [], usage: {} as any, raw: have };
+    else {
     try { c = await critiqueOnce(ctx); }
     catch (e: any) { if (ctx.opts.realOnly) throw e; return { skip: true, note: 'critic crashed, not checked: ' + String(e?.message || e).slice(0, 160) }; }
+    }
+    if (dnote && ctx.mode === 'studio' && !ctx.fixRound) return studioRounds(ctx, c, dnote);
     if (gateOk(c) || ctx.mode === 'fast' || ctx.fixRound) return { usage: c.usage, note: critiqueSummary(c) + (gateOk(c) ? '' : ctx.mode === 'fast' ? ' (live mode: published as draft, no fix round)' : '') };
     if (ctx.mode === 'studio') return studioRounds(ctx, c);
     // template (hidden --template mode): one fix round that keeps the shots the critic did not flag (SPEC 13:05 point 7)
@@ -544,28 +634,48 @@ async function critique(ctx: Ctx) {
 }
 
 /** the critic's blockers and majors as one note for the film agent */
-function revisionNote(c: any): string {
+function revisionNote(c: any, dir: string, dnote = ''): string {
   const lines = c.fixes.map((f: any) => `- [${f.severity}${f.shot_id ? ' ' + f.shot_id : ''}${typeof f.t === 'number' ? ' @' + f.t + 's' : ''}] ${f.issue}  FIX: ${f.fix}`);
-  return (`Independent critic (director critique) scored this film ${c.score ?? '?'} / 10, ${c.pass ? 'PASS' : 'FAIL'}; the Wall needs PASS and ${GATE_SCORE}+. Fix every point below, look at your own frames again, then render and finish.\n` + lines.join('\n') + (c.tech.length ? '\nTech: ' + c.tech.join('; ') : '')).slice(0, 4000);
+  const hard = hardBlocksOf(dir, c.raw); const unbacked = unbackedText(dir, c.raw);
+  const text = unbacked.length ? 'ON-SCREEN TEXT THE CRITIC COULD NOT BACK, and this alone stops the film: take each one off the screen, or replace it with words their own site or the dossier states (verbatim, with nothing added: no counts, product names, ingredients, prices or offers that are not written there): ' + unbacked.join('; ') + '. ' : '';
+  const own = dnote ? "THE DIRECTOR'S OWN NOTE FOR THIS ROUND. Do this first; it stands above the critic's points below, and where the two disagree this note wins:\n" + dnote.slice(0, 3000) + '\n\n' : '';
+  return own + (`Independent critic (director critique) scored this film ${c.score ?? '?'} / 10, ${c.pass ? 'PASS' : 'FAIL'}; ${needCriticPass() ? `the Wall needs PASS and ${gateScore()}+` : `it needs ${gateScore()}+ and none of the hard blocks`}. ${hard.length ? 'HARD BLOCKS, fix these first: ' + hard.join('; ') + '. ' : ''}${text}Fix every point below, look at your own frames again, then render and finish. Generated shots: keep the takes this film already has and work with them; ask LTX for a new take only for a shot a point below names as faulty (by its id or its time), one take, and when factory/shots.ts answers that the queue is too long, mend that shot in the edit from their own photos instead of waiting. Both cuts: every fix goes into out/final.mp4 AND out/final-16x9.mp4; a wide cut that still shows a price, line or picture this round removed must not stay (render it again from the fixed source before anything else that is optional). Voice: a re-recorded line counts only when speech-to-text returns it as written, the shop name included.\n` + lines.join('\n') + (c.tech.length ? '\nTech: ' + c.tech.join('; ') : '')).slice(0, 5000);
 }
 /** studio mode: the film agent revises on the critic's notes until the gate passes (max GL_STUDIO_ROUNDS), keeping the best-scoring round */
-async function studioRounds(ctx: Ctx, c1: Awaited<ReturnType<typeof critiqueOnce>>): Promise<StepOut> {
+async function studioRounds(ctx: Ctx, c1: Awaited<ReturnType<typeof critiqueOnce>>, dnote = ''): Promise<StepOut> {
   const max = ctx.opts.studioRounds ?? Number(process.env.GL_STUDIO_ROUNDS || 3);   // revise rounds take 2-10 min; klaush missed by 0.07 after 2
-  let best = c1, usage: Usage = c1.usage || {}; const notes = [`round 1 ${critiqueSummary(c1)}`];
-  ctx.fixRound = true;
-  for (let i = 2; i <= max + 1 && !gateOk(best); i++) {
+  let best = c1, usage: Usage = c1.usage || {}; const notes = [`round 1 ${critiqueSummary(c1)}`]; const gateOk = gateOkFor(ctx);
+  ctx.fixRound = true; ctx.t.set({ revise_pool_miss: undefined } as any);
+  // GL_REVISE_FLOOR: a film that scores under it is not worth a revise round (night line 4 Dec: rounds go to films between 5 and the pass score, and to unbacked text)
+  const floor = Number(process.env.GL_REVISE_FLOOR || 0);
+  let directed = false;
+  if (!dnote && floor > 0 && typeof c1.score === 'number' && c1.score < floor) { ctx.t.set({ fix_round_done: true } as any); return { usage, note: notes[0] + ` -> under ${floor}: no revise round` }; }
+  // a closed or sold-out shop is not something a revise round can fix
+  if (!dnote && hardBlocksOf(ctx.dir, c1.raw).some(x => x.startsWith('shop closed'))) { ctx.t.set({ fix_round_done: true } as any); return { usage, note: notes[0] + ' -> shop closed or sold out: no revise round' }; }
+  for (let i = 2; i <= max + 1 && (!gateOk(best) || (!!dnote && i === 2)); i++) {
     ctx.t.set({ substage: 'fix', round: i } as any);
     snapshotRound(ctx, 'save');   // the best round so far
-    const r = await run(bun('studio', 'revise', ctx.slug, '--note', revisionNote(best), '--minutes', String(process.env.GL_REVISE_MINUTES || 25)), { log: log(ctx, 'critique'), timeoutMs: 2_700_000 });   // 25-minute revisions
-    if (r.code !== 0 || !outputsDone(ctx)) { notes.push(`revise ${i - 1} failed (exit ${r.code})`); snapshotRound(ctx, 'restore'); break; }
+    const first = !!dnote && i === 2;   // the round on the director's own note: longer, and its result replaces the film whatever it scores
+    const reviseOnce = () => run(bun('studio', 'revise', ctx.slug, '--note', revisionNote(best, ctx.dir, first ? dnote : ''), '--minutes', String(first ? (process.env.GL_REVISE_NOTE_MINUTES || 40) : (process.env.GL_REVISE_MINUTES || 25))), { log: log(ctx, 'critique'), timeoutMs: first ? 3_600_000 : 2_700_000 });   // 25-minute revisions
+    // A revise round in which the film agent did no work is not a round. 4 Dec 04:03 to 04:45 UTC, Claude gateway dry: the agent ended at its first call (0.3 min,
+    // 1 turn, no tokens out, exit 0), the critic then hung to its timeout, and 113 films were failed on the verdict of the round before.
+    const idle = () => { const j = readJSON<any>(join(ctx.dir, 'studio', 'result.json'), null as any); return !!j && Number(j.tokens_out || 0) === 0 && Number(j.turns || 0) <= 1; };
+    let r = await reviseOnce();
+    for (let k = 0; k < 2 && (r.code !== 0 || idle()); k++) { appendLine(log(ctx, 'critique'), `# revise round did not run (exit ${r.code}${idle() ? ', the film agent did no work' : ''}): again in 90 s`); await new Promise(res => setTimeout(res, 90_000)); r = await reviseOnce(); }
+    if (r.code !== 0 || idle() || !outputsDone(ctx)) { snapshotRound(ctx, 'restore'); ctx.t.set({ revise_pool_miss: true } as any); throw new Error(`Claude gateway: the revise round did not run in 3 tries (exit ${r.code}${idle() ? ', the film agent did no work' : ''}); the film in hand is the round before`); }
     usage = addUsage(usage, r.usage || {});
-    const c = await critiqueOnce(ctx).catch((e: any) => ({ pass: false, score: undefined, fixes: [], tech: ['critic crashed: ' + String(e?.message || e).slice(0, 80)], usage: {} as Usage }));
+    let c = await critiqueOnce(ctx).catch((e: any) => ({ pass: false, score: undefined, fixes: [], tech: ['critic crashed: ' + String(e?.message || e).slice(0, 80)], usage: {} as Usage, raw: undefined as any }));
+    // a critic that left no verdict is asked again; a revised film is never thrown away for it (until 4 Dec 05:20 UTC the round before was restored and the film failed on its old verdict)
+    for (let k = 0; k < 2 && typeof c.score !== 'number'; k++) { await new Promise(res => setTimeout(res, 60_000)); c = await critiqueOnce(ctx).catch((e: any) => ({ pass: false, score: undefined, fixes: [], tech: ['critic crashed: ' + String(e?.message || e).slice(0, 80)], usage: {} as Usage, raw: undefined as any })); }
+    if (typeof c.score !== 'number') throw new Error('critic crashed after the revise round, no critique of the revised film (3 tries): ' + String(c.tech?.[0] || '').slice(0, 120));
     usage = addUsage(usage, c.usage || {});
     notes.push(`round ${i} ${critiqueSummary(c)}`);
-    if (gateOk(c) || (typeof c.score === 'number' && c.score >= (best.score ?? 0))) best = c;
+    if (first) { best = c; directed = true; ctx.t.set({ revise_note_done: true } as any); }
+    else if (gateOk(c) || (typeof c.score === 'number' && c.score >= (best.score ?? 0))) best = c;
     else { snapshotRound(ctx, 'restore'); notes.push(`kept round ${i - 1} (better)`); }
   }
   ctx.t.set({ fix_round_done: true } as any);
+  if (dnote && !directed) throw new Error("the round on the director's note did not finish: " + notes[notes.length - 1]);
   return { usage, note: notes.join(' -> ') };
 }
 
@@ -588,7 +698,11 @@ export async function ingest(slug: string, which: 'all' | 'preview' = 'all'): Pr
   const dir = bizDir(slug); const fd = new FormData(); let files = 0;
   const add = (rel: string) => { const p = join(dir, rel); if (nonEmpty(p)) { fd.append(rel, Bun.file(p), rel); files++; } };
   for (const f of ['dossier.json', 'storyboard.json', 'status.json', 'preview.mp4', 'poster.jpg', 'MAKING.md', 'critique.json']) add(f);
-  if (which === 'all') {
+  // coordinator 4 Dec 01:46 UTC: upload only what the page serves (the film, previews, posters, the small json). Raw shots, blockouts, wav and mp3 music and the
+  // business's photos filled the 10 GB volume at 295 films (01:31 UTC, every publish failed). GL_INGEST_FULL=1 sends them again.
+  const full = process.env.GL_INGEST_FULL === '1';
+  if (which === 'all' && !full) { add('final.mp4'); for (const f of ['music.json', 'grid.json', 'mix.json']) add('audio/' + f); }
+  if (which === 'all' && full) {
     add('final.mp4');
     for (const f of ls(join(dir, 'shots'))) if (/^[^.]+\.mp4$/.test(f) || f === 'candidates.json') add('shots/' + f);
     for (const id of ls(join(dir, 'blockout'))) for (const f of ['blockout.mp4', 'depth.mp4']) add(`blockout/${id}/${f}`);

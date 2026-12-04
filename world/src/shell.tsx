@@ -62,7 +62,7 @@ function Gate({ state }: { state: 'up' | 'lifting' }) {
   const ready = allReady()
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 100, background: '#FFFFFF', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 36, opacity: state === 'lifting' ? 0 : 1, transition: 'opacity 500ms ease', pointerEvents: state === 'lifting' ? 'none' : 'auto' }}>
-      <div style={{ font: '700 132px/1 var(--l-title)', letterSpacing: '-0.035em', color: 'var(--l-ink)' }}>Greenlight</div>
+      <img src="./brand/tomorrow-studio-logo-ink.svg" alt="Tomorrows Studio" style={{ height: 150, display: 'block' }} />
       <div style={{ display: 'flex', gap: 10 }}>
         {ids.map((id) => <div key={id} style={{ width: 64, height: 5, borderRadius: 3, background: marks[id] === 'ready' ? 'var(--l-ink)' : marks[id] === 'slow' ? 'var(--l-ink-3)' : 'var(--l-hair)', transition: 'background 400ms ease' }} />)}
       </div>

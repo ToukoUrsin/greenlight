@@ -5,9 +5,10 @@ import { SR, sh } from "./paths.ts";
 
 export type Stereo = [Float32Array, Float32Array];
 
+const FF = (process.env.GL_FFMPEG || "ffmpeg").split(" ");   // GL_FFMPEG="REPO/studio/tools/ffgate.sh ffmpeg": decodes and the loudness meter go to the farm (unset: as before)
 export async function decode(path: string, sr = SR, rawS16Stereo = false): Promise<Stereo> {
   const args = rawS16Stereo ? ["-f", "s16le", "-ar", String(sr), "-ac", "2"] : [];
-  const p = Bun.spawn(["ffmpeg", "-v", "error", ...args, "-i", path, "-f", "f32le", "-ac", "2", "-ar", String(sr), "pipe:1"], { stdout: "pipe", stderr: "pipe" });
+  const p = Bun.spawn([...FF, "-v", "error", ...args, "-i", path, "-f", "f32le", "-ac", "2", "-ar", String(sr), "pipe:1"], { stdout: "pipe", stderr: "pipe" });
   const buf = await new Response(p.stdout).arrayBuffer();
   if ((await p.exited) !== 0 || buf.byteLength < 8) throw new Error(`decode failed: ${path} ${await new Response(p.stderr).text()}`);
   const f = new Float32Array(buf, 0, Math.floor(buf.byteLength / 4));
@@ -224,7 +225,7 @@ export function energyCurve(x: Float32Array, sr: number, hopS = 0.05): number[] 
 
 /** Integrated loudness and true peak, measured by ffmpeg ebur128. */
 export async function loudness(path: string): Promise<{ lufs: number; true_peak_db: number; lra: number }> {
-  const r = await sh(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"]);
+  const r = await sh([...FF, "-hide_banner", "-nostats", "-i", path, "-af", "ebur128=peak=true", "-f", "null", "-"]);
   const tail = r.err.slice(r.err.lastIndexOf("Summary:"));
   const g = (re: RegExp) => parseFloat((tail.match(re) || [])[1] ?? "NaN");
   return { lufs: g(/I:\s*(-?[\d.]+) LUFS/), lra: g(/LRA:\s*(-?[\d.]+) LU/), true_peak_db: g(/Peak:\s*(-?[\d.]+) dBFS/) };

@@ -182,6 +182,7 @@
     // first sight of the station compiles its shaders and uploads its textures (5 s stall on WebGL2): do it hidden, ahead of time
     var ctx = g(), n = 0, tries = 0
     var go = function () {
+      if (host.flying || host.playing) { post({ type: 'gl:warm-ride', ok: false, stopped: true, ms: 0 }); return }
       var st = ctx && ctx.scene.getObjectByName('subway-station')
       if (!st) { if (++tries < 50 && W.__subway) setTimeout(go, 100); else post({ type: 'gl:warm-ride', ok: false }); return }
       var was = paused
@@ -193,6 +194,7 @@
         if (++n === 5) setTimeout(function () {
           if (ctx.possessed && ctx.possessed.id === 'gl-warm') ctx.release()
           st.visible = false
+          if (host.flying || host.playing) { post({ type: 'gl:warm-ride', ok: false, stopped: true, ms: 0 }); return }
           warmThrough(was)
         }, 0)
       } })
@@ -203,6 +205,18 @@
   // scene, then back to the street and the spawn. After this nothing on that way is new to the GPU.
   function warmThrough(was) {
     var ctx = g(), sub = W.__subway, t0 = realNow(), done = false, tries = 0
+    // a beat that opens while this hidden ride still runs (a slow laptop, a gate that gave up) must find the player on the square:
+    // stop the ride, take his own way out, put him back at the spawn (again after his 600 ms fade, which ends at the entrance)
+    host.warmStop = function () {
+      if (done) return
+      done = true; host.warming = false
+      setRate(1)
+      var away = false
+      try { var w = sub.state().where; if (w === 'space') { W.__space.exit(); away = true } else if (w !== 'street') { sub.exit(); away = true } } catch (e) { /* his hooks changed */ }
+      home()
+      if (away) setTimeout(home, 1100)
+      post({ type: 'gl:warm-ride', ok: false, stopped: true, ms: Math.round(realNow() - t0) })
+    }
     var fin = function (ok) {
       if (done) return
       done = true; host.warming = false
@@ -212,6 +226,8 @@
     }
     var start = function () {
       var st = sub && sub.state()
+      if (done) return
+      if (host.flying || host.playing) { done = true; post({ type: 'gl:warm-ride', ok: false, stopped: true, ms: 0 }); return }   // the beat is on: no ride now
       if (!sub || !W.__space || !st || st.where !== 'street') { fin(false); return }
       if (!st.train || !W.__space.ready()) { if (++tries < 80) setTimeout(start, 100); else fin(false); return }
       host.warming = true
@@ -238,6 +254,9 @@
   }
   /** his player back at his spawn, facing as at the start, and the camera record back to the one taken there */
   function home() {
+    // his station model can stay hidden after a trip to space although his own flag says it is shown (seen on 02024ae:
+    // root.visible false, state().shown true): the stair then leads into a void. Back home, make the two agree.
+    try { var sr = W.__subway && W.__subway.root && W.__subway.root(); if (sr && W.__subway.state().shown && !sr.visible) sr.visible = true } catch (e) {}
     var ctx = g()
     try {
       var sp = host.spawn
@@ -285,9 +304,11 @@
     host.flying = false
     if (host.fov0 && ctx.camera.fov !== host.fov0) { ctx.camera.fov = host.fov0; ctx.camera.updateProjectionMatrix() }
   }
+  host.playNow = function (on) { play(on) }   // same call as gl:playmode, without the message hop (the parent hands over on an exact frame)
   function play(on) {
     var ctx = g(); if (!ctx) return
     if (on) {
+      if (host.warmStop) host.warmStop()
       setPaused(false)
       release()
       host.playing = true
@@ -338,7 +359,7 @@
     else if (m.type === 'gl:play') setPaused(false)
     else if (m.type === 'gl:mute') { if (ctx && ctx.sfx) ctx.sfx.setMuted(m.muted !== false) }
     else if (m.type === 'gl:billboard') billboard(m)
-    else if (m.type === 'gl:fly') { setPaused(false); fly(m, true) }
+    else if (m.type === 'gl:fly') { if (host.warmStop) host.warmStop(); setPaused(false); fly(m, true) }
     else if (m.type === 'gl:park') fly(m, false)
   })
   // keys never reach his game from our shell (the iframe is inert); belt and braces for a focused frame

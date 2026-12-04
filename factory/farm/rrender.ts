@@ -16,5 +16,7 @@ const server = Bun.serve({ port: 0, hostname: '127.0.0.1', async fetch(req) {
 const i = args.findIndex((a) => a.startsWith('--props='));
 if (i >= 0) { const pf = args[i].slice(8); const pr = JSON.parse(readFileSync(pf, 'utf8')); if (typeof pr.base === 'string' && pr.base) { pr.base = 'http://127.0.0.1:' + server.port; const np = pf + '.farm.json'; writeFileSync(np, JSON.stringify(pr)); args[i] = '--props=' + np; } }
 const editor = process.cwd();
-const p = Bun.spawn(['node', join(editor, 'node_modules/.bin/remotion'), ...args], { stdout: 'inherit', stderr: 'inherit', cwd: editor });
+// the real CLI, not .bin/remotion: on the box that link is studio/tools/remotion-gate.sh, which is not on a farm machine (4.12. 12:45 UTC: every chunk failed in 0.04 s on b12 and cpu1..4)
+const cli = join(editor, 'node_modules/@remotion/cli/remotion-cli.js');
+const p = Bun.spawn(['node', existsSync(cli) ? cli : join(editor, 'node_modules/.bin/remotion'), ...args], { stdout: 'inherit', stderr: 'inherit', cwd: editor });
 const code = await p.exited; server.stop(true); process.exit(code);

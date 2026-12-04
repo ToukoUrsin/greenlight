@@ -23,13 +23,18 @@ export function briefOpening(brief: Brief | null | undefined, lang: Lang): strin
   return ((lang === 'fi' ? brief.opening_fi : brief.opening_en) || '').trim();
 }
 
-/** What the owner asked to change. Kept in this browser under gl.direct.<slug>; the paper trail reads it. */
+/**
+ * What the owner asked to change. Sent to the sheet service (sendFeedback) and kept in this browser under
+ * gl.direct.<slug> as well; the paper trail reads it. `reached` says whether the service took it.
+ */
 export interface DirectRequest {
   at: string;
   language: Lang | null;
   quoteIndex: number | null;
   endCard: string | null;
   note: string;
+  contact?: string;
+  reached?: boolean;
 }
 
 export function readDirect(slug: string): DirectRequest | null {
@@ -160,7 +165,45 @@ export function dayClock(iso: string | null | undefined, lang: Lang): string {
   return `${day}, ${clock(iso)}`;
 }
 
-/** 'la 5.12. klo 14.00' or 'Sat 5 Dec, 14:00', for the launch price deadline. */
+/** The viewer's own time zone and locale, as their browser gives them. Helsinki and English when it gives nothing. */
+function viewer(): { zone: string; locale: string } {
+  let zone = HELSINKI;
+  let locale = 'en-GB';
+  try {
+    zone = Intl.DateTimeFormat().resolvedOptions().timeZone || HELSINKI;
+    locale = (typeof navigator !== 'undefined' && navigator.language) || 'en-GB';
+  } catch {
+    // an old browser: Helsinki
+  }
+  return { zone, locale };
+}
+
+/**
+ * The short name of a time zone at a moment, the way people there write it: 'EST', 'PST', 'AEDT', 'EET',
+ * 'GMT'. A locale that only knows 'GMT-5' is asked again in the English locales that name it.
+ */
+function zoneName(d: Date, zone: string, locale: string): string {
+  const named = (loc: string) => {
+    try {
+      return new Intl.DateTimeFormat(loc, { timeZone: zone, timeZoneName: 'short' }).formatToParts(d).find((p) => p.type === 'timeZoneName')?.value || '';
+    } catch {
+      return '';
+    }
+  };
+  let fallback = '';
+  for (const loc of [locale, 'en-US', 'en-GB', 'en-AU', 'en-NZ', 'en-CA', 'en-IN']) {
+    const n = named(loc);
+    if (n && !/^(GMT|UTC)([+\-\u2212]|$)/.test(n)) return n;
+    if (!fallback && n) fallback = n.replace('UTC', 'GMT');
+  }
+  return fallback;
+}
+
+/**
+ * The launch price deadline. Finnish: 'la 5.12. klo 14.00', Helsinki time, as before. English: in the
+ * viewer's own time zone with its name, so nobody abroad does sums against Helsinki:
+ * 'Sat 5 Dec, 7:00 AM EST' in New York, 'Sat 5 Dec, 23:00 AEDT' in Sydney, 'Sat 5 Dec, 14:00 EET' in Helsinki.
+ */
 export function deadline(iso: string, lang: Lang): string {
   const d = valid(iso);
   if (!d) return '';
@@ -168,8 +211,57 @@ export function deadline(iso: string, lang: Lang): string {
     const day = d.toLocaleDateString('fi-FI', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: HELSINKI });
     return `${day} klo ${clock(iso).replace(':', '.')}`;
   }
-  const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: HELSINKI });
-  return `${day}, ${clock(iso)}`;
+  const { zone, locale } = viewer();
+  try {
+    let h12 = false;
+    try {
+      h12 = Boolean(new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12);
+    } catch {
+      h12 = false;
+    }
+    const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: zone });
+    const time = h12
+      ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: zone })
+      : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zone });
+    return [`${day}, ${time}`, zoneName(d, zone, locale)].filter(Boolean).join(' ');
+  } catch {
+    const day = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: HELSINKI });
+    return `${day}, ${clock(iso)} EET`;
+  }
+}
+
+/**
+ * Rough euro rates for the price cue next to a euro price, written 4.12.2026. Only a cue: CREEM charges
+ * in euros, and the card's bank does the real conversion. Correct these when they drift.
+ */
+const PER_EURO: Record<string, number> = { USD: 1.08, CAD: 1.5, AUD: 1.65, NZD: 1.82, GBP: 0.85 };
+
+/** The currency a viewer abroad counts in, read from their time zone. None for the euro countries. */
+function homeCurrency(zone: string): string | null {
+  if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal|Moncton|Whitehorse|Yellowknife|Iqaluit|Glace_Bay|Goose_Bay|Swift_Current|Dawson_Creek|Fort_Nelson|Rankin_Inlet|Cambridge_Bay|Inuvik)$/.test(zone)) return 'CAD';
+  if (/^(America|US|Pacific\/Honolulu)/.test(zone)) return 'USD';
+  if (/^Australia\//.test(zone)) return 'AUD';
+  if (/^(Pacific\/Auckland|Pacific\/Chatham|NZ)/.test(zone)) return 'NZD';
+  if (/^(Europe\/London|Europe\/Belfast|Europe\/Guernsey|Europe\/Jersey|Europe\/Isle_of_Man|GB)$/.test(zone)) return 'GBP';
+  if (/^(Europe|Atlantic\/(Canary|Madeira|Azores)|Africa\/Ceuta)/.test(zone)) return null;
+  return 'USD';
+}
+
+/**
+ * A rough price in the viewer's own money for English readers abroad: '~$86', '~CA$119', '~A$131',
+ * '~£67'. Empty for Finnish, for a viewer in a euro country, and when the browser cannot say.
+ */
+export function localCue(amount: number, lang: Lang): string {
+  if (lang === 'fi' || !Number.isFinite(amount) || amount <= 0) return '';
+  try {
+    const cur = homeCurrency(viewer().zone);
+    if (!cur || !PER_EURO[cur]) return '';
+    const n = Math.round(amount * PER_EURO[cur]);
+    const text = new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(n);
+    return `~${text}`;
+  } catch {
+    return '';
+  }
 }
 
 export function hostOf(url: string): string {

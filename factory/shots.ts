@@ -89,6 +89,7 @@ export interface ShotResult { file: string; seconds: number; gpu: string; endpoi
  *  held === false after the server's own re-rolls means: do not use this take for a shot where the label must be right. */
 export interface ProductCheck { held?: boolean; score?: number; rolls?: number; keyframes?: string; note?: string }
 const randomSeed = () => 1 + Math.floor(Math.random() * 2147483646);
+const MAX_WAIT_S = Number(process.env.GL_SHOT_MAX_WAIT_S ?? (process.env.GL_WORKER === '1' ? 480 : 0)) || 0;   // see renderShot
 export interface Endpoint { url: string; name: string; engine: Engine; modes: Mode[]; usd_per_h?: number; machine?: string; version?: string; model?: string }
 const machineOf = (e: Endpoint) => e.machine ?? e.name;   // two services can share one GPU machine (arctic-ltx2 and arctic-ltx2-25)
 const ver = (e: Endpoint) => Number(e.version ?? (/(\d+\.\d+)/.exec(e.model ?? '')?.[1]) ?? 0);
@@ -155,7 +156,11 @@ export async function health(ep: Endpoint, ms = 4000): Promise<{ ok: boolean; lo
 async function candidates(engine: Engine | undefined, mode: Mode, avoid: Set<string>, lora?: string, ltx?: string, high = false): Promise<Endpoint[]> {
   const want = lora && lora !== 'none' ? lora.split(':')[0] : undefined;   // prefer machines that already hold this LoRA
   const only = process.env.GL_ENDPOINT;   // testing: pin every shot of this process to one machine by name
-  const eps = endpoints().filter((e) => (engine ? e.engine === engine : e.engine !== 'ltx25') && e.modes.includes(mode) && (!only || e.name === only) && (!ltx || e.engine !== 'ltx' || ver(e) === Number(ltx)));
+  let eps = endpoints().filter((e) => (engine ? e.engine === engine : e.engine !== 'ltx25') && e.modes.includes(mode) && (!only || e.name === only) && (!ltx || e.engine !== 'ltx' || ver(e) === Number(ltx)));
+  // night fleet 4 Dec: LTX-2.3 serves control only. An i2v or t2v shot asked of `ltx` (or of no engine) that no 2.3 or Wan machine
+  // serves goes to LTX-2.5 full, so every product shot of a film lands on ltx25 whichever engine name the caller wrote.
+  if (!eps.length && engine !== 'wan' && engine !== 'ltx25' && (mode === 'i2v' || mode === 't2v') && !want && String(ltx ?? '') !== '2.3')
+    eps = endpoints().filter((e) => e.engine === 'ltx25' && e.modes.includes(mode) && (!only || e.name === only));
   if (!eps.length) throw new Error('no endpoint in ' + EP_DIR + ' serves engine=' + (engine ?? 'any') + ' mode=' + mode);
   const hs = await Promise.all(eps.map((e) => health(e)));
   const recent = recentPicks();
@@ -202,10 +207,11 @@ async function once(ep: Endpoint, req: ShotRequest, mode: Mode, outFile: string,
   if (!r.ok) throw new Error(ep.name + ' POST /v1/shots ' + r.status + ': ' + (await r.text()).slice(0, 400));
   const { id } = (await r.json()) as { id: string };
   const deadline = Date.now() + (req.timeout_s ?? (ep.engine === 'wan' ? 5400 : ep.engine === 'ltx25' ? 3600 : 900)) * 1000;   // wan: full 40-step base model at 720p is ~minutes per shot, plus its queue (wan-full lane, 12:30 UTC)
-  let last = '', misses = 0;
+  let last = '', misses = 0; const t0q = Date.now();
   for (;;) {
     await sleep(1500);
     if (Date.now() > deadline) throw new Error(ep.name + ' shot ' + id + ' timed out');
+    if (MAX_WAIT_S > 0 && req.priority !== 'high' && ep.engine === 'ltx25' && Date.now() - t0q > (MAX_WAIT_S + 300) * 1000) throw Object.assign(new Error(ep.name + ' shot ' + id + ' not done ' + Math.round((Date.now() - t0q) / 60000) + ' min after it was asked (limit ' + Math.round(MAX_WAIT_S / 60) + ' min in the queue plus 5 for the take). No generated take for this slot: build it from their own product photos.'), { giveUp: true });
     let s: any;
     try {
       const pr = await fetch(ep.url + '/v1/shots/' + id, { headers: auth(), signal: AbortSignal.timeout(15_000) });
@@ -237,6 +243,10 @@ export async function renderShot(req: ShotRequest): Promise<ShotResult> {
   // LTX-2.5 is asked for by name (--engine ltx25, or --ltx 2.5); every other call stays on what it used before
   const want25 = String(req.ltx ?? (req.params as any)?.ltx ?? '') === '2.5';
   const engine: Engine | undefined = req.engine ?? (want25 ? 'ltx25' : mode === 'i2v' || mode === 'ingredients' ? undefined : 'ltx');
+  // night line, coordinator 4 Dec 07:55 UTC (GPU money ends about 09:00-09:30): GL_LTX_OFF=1 (old-list films: repairs and returned films) = no generated shot at all,
+  // said at once; GL_LTX_PRIORITY=high (finland list) = this film's shots go to the head of the queue. Both come from the night driver's environment per film.
+  if (process.env.GL_LTX_OFF === '1') throw new Error('No generated shot for this film now (GPU budget): do not ask again. Keep the takes that are in shots/ and build this slot from their own product photos (camera move, parallax, type in the edit).');
+  if (!req.priority && process.env.GL_LTX_PRIORITY === 'high') req.priority = 'high';
   const high = (req.priority ?? (req.params as any)?.priority) === 'high';
   if (!req.prompt) throw new Error('prompt required');
   if (mode === 'control' && !req.control_video && !req.depth_video) throw new Error('control mode needs control_video and/or depth_video');
@@ -249,6 +259,14 @@ export async function renderShot(req: ShotRequest): Promise<ShotResult> {
   for (let attempt = 1; attempt <= tries; attempt++) {
     let ep: Endpoint;
     try { ep = await choose(engine, mode, avoid, req.lora, req.ltx ?? (req.params as any)?.ltx, high); } catch (e) { lastErr = e; await sleep(3000 * attempt); continue; }
+    // The night line never waits long for a generated shot (coordinator 4 Dec 06:19 UTC: the queue stood at 343 shots, 41 minutes). On a film worker
+    // (GL_WORKER=1), or wherever GL_SHOT_MAX_WAIT_S is set, a shot is not sent when the least loaded machine's queue is longer than that many seconds
+    // (default 480 there; 0 = off): the caller gets the reason at once and builds the slot from the business's own photos. The servers have no cancel,
+    // so asking and then giving up would only lengthen the queue for everyone. --priority high is not held back.
+    if (MAX_WAIT_S > 0 && !high && ep.engine === 'ltx25') {
+      const h = await health(ep); const per = /B200/i.test(String(h.raw?.gpu ?? (ep as any).gpu ?? '')) ? 65 : 100; const est = h.ok ? h.load * per : 0;
+      if (est > MAX_WAIT_S) throw new Error('LTX queue too long: ' + h.load + ' shots ahead on the least loaded machine (' + ep.name + '), about ' + Math.round(est / 60) + ' min, over the ' + Math.round(MAX_WAIT_S / 60) + ' min limit. No generated take for this slot now: do not wait or ask again, build it from their own product photos (camera move, parallax, type in the edit).');
+    }
     try {
       const warn: string[] = [];
       const { id, seconds, detail } = await once(ep, req, mode, outFile, seed, warn);
@@ -260,6 +278,7 @@ export async function renderShot(req: ShotRequest): Promise<ShotResult> {
       appendFileSync(USAGE, JSON.stringify({ at: new Date().toISOString(), slug: req.slug, shot: req.shot ?? basename(outFile), engine: ep.engine, mode, gpu: machineOf(ep), gpu_seconds: seconds, usd, seed: usedSeed, upscale: req.upscale || undefined, lora: req.lora, attempts: attempt, model: (detail as any)?.model, product_held: product?.held, warnings: warnings.length || undefined }) + '\n');
       return { file: outFile, seconds, gpu: machineOf(ep), endpoint: ep.url, model: (detail as any)?.model ?? ep.model, engine: ep.engine, id, usd, attempts: attempt, seed: usedSeed, mode, product, warnings: warnings.length ? warnings : undefined, detail };
     } catch (e) {
+      if ((e as any)?.giveUp) throw e;
       lastErr = e; avoid.add(ep.name);
       req.onStatus?.({ endpoint: ep.name, status: 'retry: ' + String((e as Error).message).slice(0, 200) });
       await sleep(1000 * attempt);

@@ -22,7 +22,26 @@ The owner's page says whose it is and has four sections in plain words:
 | Files | Once bought: the clean films, the licence key, the receipt. Before: what will appear there |
 | About you | Their sheet in sentences, each line with where it came from, each correctable. A line we could not find is a question to the owner. `src/pages/AboutYou.tsx` |
 
-Also connected: "No thanks" is sent to the sheet service as a note; a bought page links another owner to the order form; a private link that leads nowhere has its own page; the landing page no longer links to `/studio`, which is ours and is reached by typing its address.
+Also connected: "No thanks" is sent to the sheet service as a note; a bought page links another owner to the order form; a private link that leads nowhere has its own page; no public page links to our own side, which is reached by typing its address.
+
+**Our own side, `/portal` (rebuilt 17:50).** It is an internal tool, written for us and not for a visitor: plain labels, numbers, a queue and links, with no headlines that argue a point and no explanation of our own model. Same paper, ink and typeface as the owner's pages; five words across the top; thin ink charts with direct labels; green only for bought or passed. The footer shows how fresh each data source is. An earlier dark console with tiles and uppercase labels is gone.
+
+| Place | Answers | What is on it |
+|---|---|---|
+| Today | What is waiting for us, and the day's counts | The counts in one line (found, researched, films, passed two critics, messages written, sent, bought); key figures; the queue (requests with a reply link, changes not re-cut, failed films, messages to approve); the day's curve; activity in groups |
+| Pipeline | Where do things get stuck and what does each stage cost | Research per city with the reasons businesses were dropped and the hunt step by step; cost and time per stage; every business as a row across the day (research, production, film); critic scores by dimension and the faults that became craft rules |
+| Businesses | The list | A table, a board by stage, or a light map, in three cities; any business opens its file (why it qualified, the message written for it, the script and critic rounds, competitors' ads, every logged step, the facts kept) |
+| Customers | What has each owner taught us | The trust ladder with how many businesses stand on each step; each owner's changes; which line owners change most; the six decisions the studio learns, each marked as resting on a measurement or a stand-in |
+| Money | Does it pay | Payments, requests, cost per ad against the price, the machines |
+
+**What is live in it, and what is a replay (since 18:00).**
+
+- *Live, for real:* an owner's change shows in Today under "Now" the moment it is sent, step by step with a running clock (received, edit typed, re-cutting, take ready); a payment on an owner's page lands there too and the business turns to Bought everywhere. The sheet service reports this at `GET /sheets/live` and keeps payments (`POST /sheets/payments`, `DELETE /sheets/payments/<slug>`); the portal asks every second.
+- *Payments:* the `W` key is still the test payment, and is now kept by the sheet service, so it survives a reload and shows in the portal. A real CREEM payment is heard as well: while an unpaid owner's page is open it asks the live site whether the business is paid, and for a business whose owner token this machine holds (`public/data/world/owner-tokens.json`, today only Stick With Me Sweets) it fetches the key and the clean films. Do not pay for Stick With Me Sweets before the pitch: it is the pitch's own payment.
+- *Launch price:* the owner's page of Stick With Me Sweets shows the live offer (EUR 79.20 with its code) and its buy link carries the code and the token.
+- *Replay:* the button at the bottom right replays the day's own log. The bar says "Replay of 3 Dec, not live". While it runs, Today's first three counts and the curve, the hunt log, the production rows, the map's pins and a business's log all show that moment. Nothing in it is invented; counts with no time series are blank.
+
+Data: the snapshot, the sheet service, and the day's own records from `world/public/data`, `demo/numbers.json` and `brain/LOOP.md`, copied by `tools/sync_world.sh` into `public/data/world/` (git-ignored). Code: `src/pages/Portal.tsx`, `src/portal/*.tsx`, `src/components/PortalMap.tsx`, `src/data/portal.ts`, `src/data/world.ts`, `src/styles/portal.css`. The full file page at `/studio/<slug>` is unchanged.
 
 Not built: an order from the landing form does not yet open a "being made" page (it needs the sheet service to create a page and the film pipeline to start from an order). The two demo owners and the landing page's example are real businesses that have not seen their ads, so this build is for the stage, not for anything public.
 
@@ -32,7 +51,7 @@ Not built: an order from the landing form does not yet open a "being made" page 
 
 The site takes its look from the pitch screen's own tokens (`world/src/tokens.css`, the light look Touko set at 16:07), so the two cannot drift apart by taste: white ground `#FFFFFF`, second ground `#F6F6F7`, hairline `#E6E7EA`, ink `#0B0B0C`, grey `#5B5F67`; Inter Tight at 600 for headlines and big numbers, Inter for text, no monospace. The fonts are the same two files (`public/fonts/inter-var.woff2`, `inter-tight-var.woff2`). The buy button is one black pill. Green is the light itself: the line that crosses the film when an owner has paid and the dot beside a bought film, and nothing before that. The tokens are the `:root` block at the top of `src/styles/paper.css`; the third grey is a step darker than the screen's because here it also carries 14 px text.
 
-The studio's name is Tomorrow Studio (Touko 3.12.2026 17:00 EET), on every page and in the preview watermark of the films on the site (`tomorrowstudio.fly.dev`). In English a price is written "EUR 99", in Finnish "99 €".
+The studio's name is Tomorrows Studio (Touko 3.12.2026 17:26 EET, spelled as in the logo in `brand/logo/`), on every page and in the preview watermark of the films on the site (`tomorrowstudio.fly.dev`). In English a price is written "EUR 99", in Finnish "99 €".
 
 The business the live demo is about, Stick With Me Sweets (New York), is in the site's snapshot, added from the pitch screen's own data by `tools/add_from_world.py`, with its films mirrored and a checked sheet. It is the first demo owner at `/login` and the example on the landing page. The landing hero becomes that business once its clean film is on this machine; until then the hero is Kaffa, because giving the green light has to reveal a real clean film.
 

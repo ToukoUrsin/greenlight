@@ -9,6 +9,53 @@ Built on 3 December 2026 at the Arctic Express hackathon (NS27 × Iterate × Aal
 - The paper we wrote on what makes an ad sell: [paper/paper.pdf](paper/paper.pdf) (one page: [paper/ONE-PAGER.md](paper/ONE-PAGER.md))
 - The 3-minute live demo, beat by beat: [DEMO.md](DEMO.md)
 
+## What changed since the Ground Hack
+
+Thursday 3.12. is what we submitted at the Ground Hack. This section is what happened between that submission and the train on Friday 4.12.2026. Everything below it is Thursday's text, kept as submitted (it still says "nothing was sent" and "test mode"; this section is the newer truth).
+
+On Thursday the agents made 35 ads and wrote 37 messages, we sent none of them, and the checkout ran in CREEM test mode. Overnight the same pipeline ran by itself as a factory: it found online sellers, made their ads 180 at a time, put each passed ad on the owner's own page at tomorrowsstudio.com with a live EUR 99 checkout, and mailed the owner. By 18:27 EET three customers had paid through the live CREEM checkout.
+
+Numbers read from our run data on 4.12.2026 at 10:07 EET (08:07 UTC), while the run was still going; the payments row was read again at 18:27 EET.
+
+The page we pitch from on Friday night is in [demo/pitch-train](demo/pitch-train) (open `index.html`; the numbers on it are in `pitch.js`). Customers' faces and the screenshots of their messages are left out of this repo.
+
+| | Thursday's submission | Friday 10:07 EET | Read from (in our run folder) |
+|---|---|---|---|
+| Businesses on our lists | 415 | 5,365 | `pipeline/night/state.json`, every business the night run took in |
+| Ads that passed the critic | 35 | 1,185 | same file, state `passed`. 192 more were rejected on quality, 0 failed on infrastructure. Mean critic score of the passed: 7.78 |
+| Ads on an owner's page with a buy button | 0 | 1,182 | same file, `publish.state` ok |
+| Businesses we wrote to | 0 (37 messages written, none sent) | 909 handed to the mail queue | `outreach/sent-night.jsonl`. At 10:00 EET 657 mails had left for 648 businesses; the rest were cancelled before sending or still queued ([demo/NUMBERS-TRAIN.md](demo/NUMBERS-TRAIN.md)) |
+| Owners who opened their page | 0 | 47 first opens on record | `outreach/opens.jsonl`, link previews left out. We count 29 of them as people: 18 came within a minute of the mail leaving, which is a mail scanner ([demo/train-learning.md](demo/train-learning.md)) |
+| Payments | CREEM test mode only | CREEM live store: 3 payments, 3 customers, EUR 233.38 total revenue (read 18:27 EET; 0 at 10:08 EET) | `bun creem/cli.ts stats` |
+| Ads in work at once | one at a time, started by hand | 180 | `pipeline/night/STATUS.md` |
+| Passed ads per hour | not measured | 128.6 over the 9.2 hours of the run | same file |
+| GPU cost per ad (the shots) | not measured per ad | USD 0.17 | same file |
+| Real money spent | not measured | USD 21.58 of a USD 100 cap we set | `watch/real-money.jsonl` |
+
+The full table with the source of every cell, and what the night taught us about who opens: [demo/NUMBERS-TRAIN.md](demo/NUMBERS-TRAIN.md), rebuilt by `bun demo/numbers-train.ts`.
+
+### What is new in the code
+
+- **The night factory**: [pipeline/night.ts](pipeline/night.ts). One driver takes a list of businesses and runs each through research, storyboard, shots, edit, music and the critic. A film is offered only if the critic passes it with a score of 7 or more and every text on screen is backed by the business's own site; 5 to 7 gets one revise round. It sets its own concurrency from the GPU queue and the machine load, and writes its state and a status page as it goes.
+- **Films made off the box**: [pipeline/night-remote.sh](pipeline/night-remote.sh), [pipeline/night-remote-worker.sh](pipeline/night-remote-worker.sh), [pipeline/remote/run-film.sh](pipeline/remote/run-film.sh). Remote workers are set up from nothing, pull a business, make the film and sync it back, so the run is not limited by one machine.
+- **The hunter for online sellers**: [hunter/ecom-cli.ts](hunter/ecom-cli.ts), [hunter/ecom-crawl.mjs](hunter/ecom-crawl.mjs), [hunter/lib/ecom.ts](hunter/lib/ecom.ts), [hunter/lib/owner.ts](hunter/lib/owner.ts), [hunter/lib/lean.ts](hunter/lib/lean.ts). Thursday's hunt read 125 businesses deeply. This one finds small online shops in bulk, reads their own site and product pages, and builds a lean dossier that is enough for an ad.
+- **Publishing**: [pipeline/night-publish.ts](pipeline/night-publish.ts). A passed film is cut for the web and put on the owner's page with no human step.
+- **The owner's page**: [frontend/src/pages/Owner.tsx](frontend/src/pages/Owner.tsx). The link opens the film and one buy button. One price, EUR 99.
+- **The sender and its holds**: [pipeline/night-sender.ts](pipeline/night-sender.ts). On Thursday nothing was sent. Now a mail goes out only if all of these hold: the text is the one the founder approved, we have never contacted the business before, the message carries no warning from its writer (shop closed or sold out, a claim we cannot back, a legal flag), the business is not on the hold list, and the sending mailbox is under its daily cap of 15. One file stops the sender. Every mail has an opt-out line. The film run checks before that whether the shop is open at all: [pipeline/lib/shopopen.ts](pipeline/lib/shopopen.ts).
+- **Real payments**: [creem/switch-mode.sh](creem/switch-mode.sh) moves the site and the CLI between the CREEM sandbox and the live store in one step, with the same command as the way back.
+- **Analytics**: [frontend/src/analytics.ts](frontend/src/analytics.ts), [web/public/ph.js](web/public/ph.js), [pipeline/ph-sync.ts](pipeline/ph-sync.ts). The owner pages report page views, plays and buy clicks to PostHog, and the sync brings them back next to each business.
+- **The watch**: [watch/watch.py](watch/watch.py). A watchdog reads GPU credit, search credit, disk and the real-money ledger every three minutes and raises an alert before any of them runs out. It holds the USD 100 cap on real money.
+
+### What is not in this repo, on purpose
+
+The list of businesses we mailed, the messages, and every address and phone number. The run data stays private, as on Thursday. The code that looks up a named person at a business and the code that sends through personal social accounts are also left out.
+
+### What is still not true
+
+- The three payments (18:27 EET) came from people who asked for a film after our posts on WhatsApp and LinkedIn. No owner we cold-mailed has paid.
+- An open is a page load, not a view of the film. Plays and buy clicks are measured only from Friday morning on, so the night's opens have no play data.
+- The figures above are a morning reading of a run that was still going.
+
 ## What it does
 
 1. **Find.** Keenable search finds small businesses that already run ads. Agents read each site and keep only the ones worth an ad.

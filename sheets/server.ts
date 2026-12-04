@@ -8,13 +8,22 @@
 //   GET    /sheets                 -> { businesses: [{ slug, rev, confidence, pushing, changedAt, edits, lastTake, waiting }] }
 //   POST   /sheets/orders          body { url, contact, note? } -> { ok, at }   (somebody asked for an ad)
 //   GET    /sheets/orders          -> { orders: [{ at, url, contact, note }] }, newest first
+//   POST   /sheets/feedback/:slug  body { language?, quoteIndex?, quote?, endCard?, note?, contact? } -> { ok, at }
+//                                  (an owner without a sheet asked for a change on their page)
+//   GET    /sheets/feedback        -> { feedback: [{ at, slug, name?, ... }] }, newest first
 //   GET    /sheet/:slug            -> { sheet, takes: [{ rev, at, changes, recut, take }] }
 //   POST   /sheet/:slug/edits      body { edits?: Edit[], note?: string }
 //                                  -> { sheet, changes, refused, recut, take }
 //   DELETE /sheet/:slug            -> forgets every revision of that business (for rehearsals)
+//   GET    /sheets/live            -> { now, jobs, payments }: requests running or just finished, with their steps, and payments
+//   POST   /sheets/payments        body { slug, test, source, at?, license_key? } -> { ok }   (a payment landed on an owner's page)
+//   DELETE /sheets/payments/:slug  -> forgets that business's payment (for rehearsals)
+//   POST   /sheets/try/:slug       body { text } -> { status: 'ready', url, seconds, at, line } | { status: 'refused' | 'failed', why }
+//                                  (a visitor's own last line on a film, cut and shown; nothing is kept)
 //
 // Data: sheets/store/<slug>/r<rev>.json (one file per revision), log.jsonl (one line per request),
-// seed.json (where revision 1 came from), and sheets/store/orders.jsonl (one line per order).
+// seed.json (where revision 1 came from), sheets/store/orders.jsonl (one line per order) and
+// sheets/store/feedback.jsonl (one line per change request from a page without a sheet).
 // Nothing here writes outside sheets/store.
 
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -233,6 +242,174 @@ function addOrder(body: any): { ok: true; at: string } | { error: string } {
   return { ok: true, at };
 }
 
+// ---------------------------------------------------------------- feedback: an owner without a sheet asked for a change
+
+// Most businesses (every film the night pipeline made) have no sheet here, so their page sends its
+// change request as a plain note: what they picked and what they wrote, and where to reach them.
+// Nothing is re-cut from it; a person reads it (GET /sheets/feedback, behind the studio key online).
+type Feedback = {
+  at: string; slug: string; name?: string;
+  language?: string; quoteIndex?: number; quote?: string; endCard?: string; note?: string; contact?: string;
+};
+const FEEDBACK = join(STORE, 'feedback.jsonl');
+
+function readFeedback(): Feedback[] {
+  try {
+    return readFileSync(FEEDBACK, 'utf8').split('\n').filter(Boolean).flatMap(l => {
+      try { return [JSON.parse(l) as Feedback]; } catch { return []; }
+    }).reverse();
+  } catch { return []; }
+}
+
+function addFeedback(slug: string, body: any): { ok: true; at: string } | { error: string } {
+  if (!safeSlug(slug)) return { error: 'not a slug' };
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  const language = ['fi', 'en', 'sv'].includes(body?.language) ? String(body.language) : '';
+  const quoteIndex = Number.isInteger(body?.quoteIndex) && body.quoteIndex >= 0 && body.quoteIndex < 50 ? Number(body.quoteIndex) : undefined;
+  const quote = text(body?.quote, 400);
+  const endCard = text(body?.endCard, 200);
+  const note = text(body?.note, 1000);
+  const contact = text(body?.contact, 200);
+  if (!language && quoteIndex === undefined && !quote && !endCard && !note) return { error: 'empty: pick a change or write a note' };
+  const at = new Date().toISOString();
+  const name = bizBySlug.get(slug)?.name;
+  const line: Feedback = {
+    at, slug,
+    ...(name ? { name } : {}),
+    ...(language ? { language } : {}),
+    ...(quoteIndex !== undefined ? { quoteIndex } : {}),
+    ...(quote ? { quote } : {}),
+    ...(endCard ? { endCard } : {}),
+    ...(note ? { note } : {}),
+    ...(contact ? { contact } : {}),
+  };
+  mkdirSync(STORE, { recursive: true });
+  appendFileSync(FEEDBACK, JSON.stringify(line) + '\n');
+  console.log(`feedback ${slug}${contact ? ' (left a contact)' : ''}: ${[language, endCard, note].filter(Boolean).join(' | ').slice(0, 160)}`);
+  return { ok: true, at };
+}
+
+// ---------------------------------------------------------------- the live wall: queue jumps and stage slots
+
+// Somebody on /live asked to be made first (express), for a set of five (pack) or for a stage slot. Kept as a
+// reservation with where to reach them; it turns to confirmed when we have seen the money (POST /sheets/wall/confirm,
+// ours alone online). The public answer (GET /sheets/wall) carries counts and the confirmed stage names only,
+// never a contact. Every reservation is also written to the orders, so the studio page shows it with the rest.
+type WallKind = 'express' | 'pack' | 'stage';
+type WallEntry = { id: string; at: string; kind: WallKind; url: string; host: string; contact: string; name?: string; note?: string; status: 'reserved' | 'confirmed' };
+const WALL = join(STORE, 'wall.jsonl');
+const WALL_MAX = 3000;
+
+function readWall(): WallEntry[] {
+  try {
+    return readFileSync(WALL, 'utf8').split('\n').filter(Boolean).flatMap(l => {
+      try { return [JSON.parse(l) as WallEntry]; } catch { return []; }
+    });
+  } catch { return []; }
+}
+
+function addWall(body: any): { ok: true; id: string; at: string } | { error: string } {
+  const kind = (['express', 'pack', 'stage'] as const).find(k => k === body?.kind);
+  if (!kind) return { error: 'kind: express, pack or stage' };
+  const site = typeof body?.url === 'string' ? body.url.trim() : '';
+  const contact = typeof body?.contact === 'string' ? body.contact.trim() : '';
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+  const bare = site.replace(/^https?:\/\//i, '');
+  if (!bare || bare.length > 200 || !/^[a-z0-9]([a-z0-9-]*\.)+[a-z]{2,}(:\d+)?([/?#]\S*)?$/i.test(bare)) return { error: 'url: the address of the business\'s site, like example.fi' };
+  if (!contact || contact.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact)) return { error: 'contact: an email address we can answer' };
+  const all = readWall();
+  if (all.length >= WALL_MAX) return { error: 'full: write to us instead' };
+  const at = new Date().toISOString();
+  const host = bare.toLowerCase().replace(/^www\./, '').split(/[/?#:]/)[0];
+  const name = text(body?.name, 80);
+  const note = text(body?.note, 500);
+  const url = /^https?:\/\//i.test(site) ? site : `https://${bare}`;
+  const entry: WallEntry = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, at, kind, url, host, contact, ...(name ? { name } : {}), ...(note ? { note } : {}), status: 'reserved' };
+  mkdirSync(STORE, { recursive: true });
+  appendFileSync(WALL, JSON.stringify(entry) + '\n');
+  appendFileSync(ORDERS, JSON.stringify({ at, url, contact, note: `LIVE WALL, ${kind}${name ? `, ${name}` : ''}${note ? `: ${note}` : ''} (wall id ${entry.id})` } satisfies Order) + '\n');
+  console.log(`wall ${kind} ${host} (${entry.id})`);
+  return { ok: true, id: entry.id, at };
+}
+
+function confirmWall(body: any): { ok: true } | { error: string } {
+  const all = readWall();
+  const i = all.findIndex(e => e.id === body?.id);
+  if (i < 0) return { error: 'id: a reservation we hold' };
+  all[i] = { ...all[i], status: body?.status === 'reserved' ? 'reserved' : 'confirmed', ...(typeof body?.name === 'string' && body.name.trim() ? { name: body.name.trim().slice(0, 80) } : {}) };
+  writeFileSync(WALL, all.map(e => JSON.stringify(e)).join('\n') + '\n');
+  return { ok: true };
+}
+
+function publicWall() {
+  const all = readWall();
+  const stage = all.filter(e => e.kind === 'stage');
+  return {
+    now: new Date().toISOString(),
+    queue: all.filter(e => e.kind !== 'stage').length,
+    stage: {
+      confirmed: stage.filter(e => e.status === 'confirmed').map(e => ({ name: e.name || e.host, host: e.host, at: e.at })),
+      reserved: stage.filter(e => e.status === 'reserved').length,
+    },
+    // Real payments an owner's page reported, by name only (never the licence key). The wall checks each against the film site before showing it.
+    bought: readPayments().filter(p => p.test === false).slice(0, 40).map(p => ({ slug: p.slug, name: p.name, at: p.at })),
+    // what happened, without who: the newest 12
+    recent: all.slice(-12).reverse().map(e => ({ kind: e.kind, at: e.at, status: e.status })),
+  };
+}
+
+// ---------------------------------------------------------------- live: what is running now, and payments
+
+// A request from an owner's page while it is being worked on: every step with the time it happened, so our
+// own pages can show it moving. Kept in memory only (the lasting record is log.jsonl); the newest 20.
+type StepKind = 'received' | 'reading' | 'typed' | 'refused' | 'recut' | 'ready' | 'recorded' | 'failed';
+type Job = { id: string; slug: string; name: string; at: string; steps: { k: StepKind; at: string; note?: string }[]; done: boolean; seconds?: number };
+const jobs: Job[] = [];
+
+function startJob(slug: string): Job {
+  const at = new Date().toISOString();
+  const job: Job = { id: `${slug}-${Date.now()}`, slug, name: bizBySlug.get(slug)?.name || slug, at, steps: [{ k: 'received', at }], done: false };
+  jobs.unshift(job);
+  jobs.length = Math.min(jobs.length, 20);
+  return job;
+}
+const step = (job: Job | undefined, k: StepKind, note?: string) => { job?.steps.push({ k, at: new Date().toISOString(), ...(note ? { note } : {}) }); };
+function endJob(job: Job | undefined) {
+  if (!job) return;
+  job.done = true;
+  job.seconds = Math.round((Date.now() - Date.parse(job.at)) / 100) / 10;
+}
+
+// A payment as an owner's page saw it land: a test payment made on the page, or CREEM's own, heard from the live site.
+type Payment = { at: string; slug: string; name: string; test: boolean; source: string; license_key?: string };
+const PAYMENTS = join(STORE, 'payments.jsonl');
+
+function readPayments(): Payment[] {
+  try {
+    return readFileSync(PAYMENTS, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as Payment).reverse();
+  } catch { return []; }
+}
+
+function writePayments(list: Payment[]) {
+  mkdirSync(STORE, { recursive: true });
+  writeFileSync(PAYMENTS, [...list].reverse().map(p => JSON.stringify(p)).join('\n') + (list.length ? '\n' : ''));
+}
+
+/** One payment per business: a second one for the same business replaces the first. */
+function addPayment(body: any): { ok: true; at: string } | { error: string } {
+  const slug = typeof body?.slug === 'string' ? body.slug : '';
+  if (!safeSlug(slug) || !bizBySlug.has(slug)) return { error: 'slug: a business we hold' };
+  const at = typeof body?.at === 'string' && !Number.isNaN(Date.parse(body.at)) ? body.at : new Date().toISOString();
+  const payment: Payment = {
+    at, slug, name: bizBySlug.get(slug)!.name,
+    test: body?.test !== false,
+    source: typeof body?.source === 'string' ? body.source.slice(0, 60) : 'page',
+    ...(typeof body?.license_key === 'string' && body.license_key ? { license_key: body.license_key.slice(0, 80) } : {}),
+  };
+  writePayments([payment, ...readPayments().filter(p => p.slug !== slug)]);
+  return { ok: true, at };
+}
+
 // ---------------------------------------------------------------- edits as they come in over the wire
 
 const LANGS: Lang[] = ['fi', 'en', 'sv'];
@@ -366,6 +543,37 @@ async function takeFor(kind: Recut, slug: string, sheet: Sheet): Promise<Take> {
   return tailTake(slug, sheet);
 }
 
+// ---------------------------------------------------------------- trying a last line (the landing page)
+
+const TRY_MEDIA = join(ROOT, 'frontend', 'public', 'media');
+type Tried = { status: 'ready'; url: string; seconds: number; at: number | null; line: string } | { status: 'refused' | 'failed'; why: string };
+
+/**
+ * A visitor's own last line on a film, cut and shown, and nothing kept: no revision, no log line, the
+ * business's sheet untouched. The take is named by its words (a number no real revision reaches), so the
+ * same line is cut once and served from disk after that.
+ */
+async function tryLine(slug: string, raw: unknown): Promise<Tried> {
+  const line = String(raw ?? '').replace(/\s+/g, ' ').trim();
+  if (!line) return { status: 'refused', why: 'empty' };
+  if (line.length > LIMITS.closing) return { status: 'refused', why: `the line has ${line.length} characters, at most ${LIMITS.closing}` };
+  const base = current(slug);
+  if (!base) return { status: 'refused', why: `no sheet for ${slug}` };
+  let h = 2166136261;
+  for (const c of line) { h ^= c.codePointAt(0)!; h = Math.imul(h, 16777619); }
+  const rev = 900000 + ((h >>> 0) % 90000);
+  const made = () => readJson(join(TRY_MEDIA, slug, 'takes', `r${rev}.json`));
+  const cardAt = (m: any) => (typeof m?.endCardStart === 'number' ? m.endCardStart : null);
+  const before = made();
+  if (before?.closing === line && existsSync(join(TRY_MEDIA, slug, 'takes', `r${rev}.mp4`))) {
+    return { status: 'ready', url: `/media/${slug}/takes/r${rev}.mp4`, seconds: 0, at: cardAt(before), line };
+  }
+  const sheet: Sheet = { ...base, rev, closing: { text: line, source: { by: 'owner', at: new Date().toISOString() } } };
+  const take = await tailTake(slug, sheet);
+  if (take.status !== 'ready') return { status: 'failed', why: take.why };
+  return { status: 'ready', url: take.url, seconds: take.seconds, at: cardAt(made()), line };
+}
+
 // ---------------------------------------------------------------- the two requests
 
 function getSheet(slug: string) {
@@ -391,7 +599,7 @@ function inTurn<T>(slug: string, work: () => Promise<T>): Promise<T> {
   return next;
 }
 
-async function postEdits(slug: string, body: any) {
+async function postEdits(slug: string, body: any, job?: Job) {
   const before = current(slug);
   if (!before) return null;
   const at = new Date().toISOString();
@@ -403,6 +611,7 @@ async function postEdits(slug: string, body: any) {
   let noteWhy: string | undefined;
 
   if (note && !edits.length) {
+    step(job, 'reading', 'the owner\'s note');
     const read = await editsFromNote(note, before);
     edits = read.edits;
     noteSeconds = read.seconds;
@@ -429,7 +638,12 @@ async function postEdits(slug: string, body: any) {
 
   if (sheet.rev !== before.rev) saveRev(slug, sheet);
   const kind = recut(changes);
+  const typed = changes.filter(c => c.field !== 'note');
+  if (typed.length) step(job, 'typed', typed.map(c => c.field).join(', '));
+  if (refused.length) step(job, 'refused', refused.map(r => r.why).join('; ').slice(0, 160));
+  if (kind === 'tail') step(job, 'recut', 'new end card');
   const take = await takeFor(kind, slug, sheet);
+  step(job, take.status, take.status === 'ready' ? `${Math.round(take.seconds * 10) / 10} s` : take.why.slice(0, 160));
 
   const line: LogLine = { at, rev: sheet.rev, edits: { edits: body?.edits ?? null, note: note || null, read_from_note: noteSeconds === undefined ? null : edits.filter(e => e.op !== 'note') }, changes, refused, recut: kind, take, ...(noteSeconds === undefined ? {} : { note_seconds: noteSeconds }) };
   mkdirSync(dirOf(slug), { recursive: true });
@@ -473,6 +687,45 @@ const server = Bun.serve({
         }
         return json({ error: 'not found' }, 404);
       }
+      if (req.method === 'GET' && url.pathname === '/sheets/feedback') return json({ feedback: readFeedback() });
+      const fb = /^\/sheets\/feedback\/([^/]+)$/.exec(url.pathname);
+      if (fb && req.method === 'POST') {
+        let slug = '';
+        try { slug = decodeURIComponent(fb[1]); } catch { return json({ error: 'not a slug' }, 400); }
+        let body: any;
+        try { body = JSON.parse(await req.text()); } catch { return json({ error: 'the body is JSON: { language?, quoteIndex?, quote?, endCard?, note?, contact? }' }, 400); }
+        const done = addFeedback(slug, body);
+        return 'error' in done ? json(done, 400) : json(done);
+      }
+      if (req.method === 'GET' && url.pathname === '/sheets/wall') return json(publicWall());
+      if (req.method === 'GET' && url.pathname === '/sheets/wall/all') return json({ wall: readWall().reverse() });
+      if (req.method === 'POST' && (url.pathname === '/sheets/wall' || url.pathname === '/sheets/wall/confirm')) {
+        let body: any;
+        try { body = JSON.parse(await req.text()); } catch { return json({ error: 'the body is JSON: { kind, url, contact, name?, note? }' }, 400); }
+        const done = url.pathname === '/sheets/wall' ? addWall(body) : confirmWall(body);
+        return 'error' in done ? json(done, 400) : json(done);
+      }
+      if (req.method === 'GET' && url.pathname === '/sheets/live') return json({ now: new Date().toISOString(), jobs, payments: readPayments() });
+      if (url.pathname === '/sheets/payments' && req.method === 'POST') {
+        let body: any;
+        try { body = JSON.parse(await req.text()); } catch { return json({ error: 'the body is JSON: { slug, test, source }' }, 400); }
+        const done = addPayment(body);
+        return 'error' in done ? json(done, 400) : json(done);
+      }
+      const pay = /^\/sheets\/payments\/([^/]+)$/.exec(url.pathname);
+      if (pay && req.method === 'DELETE') {
+        const slug = decodeURIComponent(pay[1]);
+        writePayments(readPayments().filter(p => p.slug !== slug));
+        return json({ ok: true, forgot: slug });
+      }
+      const tr = /^\/sheets\/try\/([^/]+)$/.exec(url.pathname);
+      if (tr && req.method === 'POST') {
+        const slug = decodeURIComponent(tr[1]);
+        if (!safeSlug(slug)) return json({ error: 'not a slug' }, 400);
+        let body: any;
+        try { body = JSON.parse(await req.text()); } catch { return json({ error: 'the body is JSON: { text }' }, 400); }
+        return json(await tryLine(slug, body?.text));
+      }
       if (req.method === 'GET' && url.pathname === '/sheets') return json(listSheets());
       const m = /^\/sheet\/([^/]+)(\/edits)?$/.exec(url.pathname);
       if (m) {
@@ -485,8 +738,13 @@ const server = Bun.serve({
         if (req.method === 'POST' && m[2]) {
           let body: any;
           try { body = await req.json(); } catch { return json({ error: 'the body is JSON: { edits?: Edit[], note?: string }' }, 400); }
-          const done = await inTurn(slug, () => postEdits(slug, body));
-          return done ? json(done) : json({ error: `no sheet for ${slug}` }, 404);
+          const job = startJob(slug);
+          try {
+            const done = await inTurn(slug, () => postEdits(slug, body, job));
+            return done ? json(done) : json({ error: `no sheet for ${slug}` }, 404);
+          } finally {
+            endJob(job);
+          }
         }
         if (req.method === 'DELETE' && !m[2]) {
           rmSync(dirOf(slug), { recursive: true, force: true });

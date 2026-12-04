@@ -19,7 +19,7 @@ type FindData = {
   city: string; totals: Record<string, Tot>; events: Ev[]; ticker?: { x: string; src: string }[]; warm?: string[]
   pipes?: { stages: (PipeStage & { src: string })[]; flows: (PipeFlow & { n: number | null; src: string })[] }
 }
-type Tile = { slug: string; img: string; hero: boolean; x: number; y: number; at: number }
+type Tile = { slug: string; img: string | null; name: string; hero: boolean; x: number; y: number; at: number }
 
 const PLANE = { x: 716, y: 812, w: 1092, h: 188 }   // the tilted plane with the tiles, inside the sheet's content column
 const PAD = 14, GAP = 8, ROWS = 2
@@ -41,8 +41,8 @@ class Guard extends Component<{ flat: ReactNode; children: ReactNode }, { bad: b
 const fmt = (n: number) => (n < 1000 ? String(n) : String(n).replace(/\B(?=(\d{3})+$)/g, ','))
 
 function prep(d: FindData, hero: string | null) {
-  // a tile needs a real picture of the business: the ones without one are counted (headline, stations) but get no tile
-  const keeps = d.events.filter((e) => e.k === 'keep' && e.slug && e.img)
+  // one tile for every kept business; one without a real picture gets a clean tile with its initial, never a made-up picture
+  const keeps = d.events.filter((e) => e.k === 'keep' && e.slug)
   const n = keeps.length
   const cols = Math.max(1, Math.ceil(n / ROWS))
   const cw = (PLANE.w - 2 * PAD - (cols - 1) * GAP) / cols, ch = (PLANE.h - 2 * PAD - (ROWS - 1) * GAP) / ROWS
@@ -53,7 +53,7 @@ function prep(d: FindData, hero: string | null) {
   let k = hi >= 0 ? 1 : 0
   const tiles: Tile[] = keeps.map((e, i) => {
     const cell = i === hi ? 0 : k++
-    return { slug: e.slug!, img: e.img!, hero: i === hi, x: PAD + (cell % cols) * (cw + GAP), y: PAD + Math.floor(cell / cols) * (ch + GAP), at: TILE_T0 + TILE_SPAN * (0.5 * (n > 1 ? i / (n - 1) : 0) + 0.5 * (acc ? real[i] / acc : 0)) }
+    return { slug: e.slug!, img: e.img || null, name: e.x || e.slug!, hero: i === hi, x: PAD + (cell % cols) * (cw + GAP), y: PAD + Math.floor(cell / cols) * (ch + GAP), at: TILE_T0 + TILE_SPAN * (0.5 * (n > 1 ? i / (n - 1) : 0) + 0.5 * (acc ? real[i] / acc : 0)) }
   })
   const h = tiles.find((t) => t.hero) || null
   const he = hi >= 0 ? keeps[hi] : null
@@ -111,7 +111,7 @@ function Run({ d, on, hero }: { d: FindData; on: boolean; hero: string | null })
         <div className={'fd-plane l-plane is-right' + (step >= 3 ? ' is-in' : '')}>
           <div className="fd-tray l-z1" />
           {p.tiles.map((t) => (
-            <div key={t.slug} className={t.hero ? 'fd-tile hero l-z3' : 'fd-tile l-z2'} style={{ left: t.x, top: t.y, width: p.cw, height: p.ch, animationDelay: Math.round(t.at) + 'ms' }}><img src={t.img} alt="" /></div>
+            <div key={t.slug} className={t.hero ? 'fd-tile hero l-z3' : 'fd-tile l-z2'} style={{ left: t.x, top: t.y, width: p.cw, height: p.ch, animationDelay: Math.round(t.at) + 'ms' }}>{t.img ? <img src={t.img} alt="" /> : <span className="fd-ini">{t.name.trim().slice(0, 1).toUpperCase()}</span>}</div>
           ))}
         </div>
       </div>

@@ -113,7 +113,7 @@ function ends(x: Float32Array) {
   return { end_s: round((last + 1) * 0.05), audible_end_s: round((aud + 1) * 0.05) };
 }
 
-function grade(m: MusicInfo, planned: { bpm: number; drop_s: number }) {
+export function grade(m: MusicInfo, planned: { bpm: number; drop_s: number }) {
   const beat = 60 / planned.bpm;
   const bpmErr = Math.abs(m.bpm - planned.bpm) / planned.bpm, dropErr = Math.abs(m.drop_s - planned.drop_s), frac = m.drop_s / m.duration_s;
   const tail = m.audible_end_s !== undefined ? round(Math.max(0, m.duration_s - m.audible_end_s)) : undefined;   // silence before the film ends

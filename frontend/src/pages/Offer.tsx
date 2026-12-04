@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Business, UnlockInfo } from '../types';
-import { checkoutUrl, fetchUnlock, posterImageUrl, previewVideoUrl, widePreviewUrl } from '../data/live';
+import { checkoutUrl, checkoutWithToken, fetchUnlock, posterImageUrl, previewVideoUrl, widePreviewUrl } from '../data/live';
 import { localMediaUrl } from '../data/localMedia';
-import { fetchOffer, type LaunchOffer } from '../data/offer';
+import { fetchLivePage, type LaunchOffer } from '../data/offer';
+import { pageBeacon, sessionId } from '../data/events';
+import { track } from '../analytics';
 import {
   briefOpening,
   dayClock,
@@ -12,6 +14,7 @@ import {
   filmSeconds,
   formatSeconds,
   letterDate,
+  localCue,
   quotableFreshLine,
   readDirect,
   writeDirect,
@@ -20,7 +23,7 @@ import {
   placeOf,
   tradeOf,
 } from '../data/facts';
-import { COPY, LIST_PRICE_EUR, STUDIO, type Lang } from '../copy';
+import { COPY, LIST_PRICE_EUR, PACK_PRICE_EUR, PACK_SIZE, STUDIO, type Lang } from '../copy';
 import { Film } from '../components/Film';
 import { FilmStrip, FrameStill, clockOf } from '../components/FilmStrip';
 import { AboutYou } from './AboutYou';
@@ -30,6 +33,7 @@ import '../styles/owner.css';
 import {
   SHEET_SERVICE,
   getSheet,
+  sendFeedback,
   ownerWords,
   readyTakes,
   sendEdits,
@@ -141,6 +145,10 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
   const [compare, setCompare] = useState(false); // two versions side by side
   // Read once: a wide screen gets the console (rail, player, inspector), a phone the stacked page.
   const desk = useRef(window.matchMedia('(min-width: 1024px)').matches).current;
+  // What happens on this page, told to the live site once each (data/events.ts): open, play, half, nearly all, buy pressed.
+  const beacon = useMemo(() => pageBeacon(b.slug), [b.slug]);
+  const mutedNow = useRef(muted);
+  mutedNow.current = muted;
 
   // Asked once when the page opens: the clean film and the real key for a business
   // known as paid (so they are loaded before any wipe), the launch offer, and
@@ -164,7 +172,12 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
     setCompare(false);
     getSheet(b.slug).then((r) => live && setRecord(r));
     fetchUnlock(b.slug).then((u) => live && setUnlock(u));
-    fetchOffer(b.slug).then((o) => live && setOffer(o));
+    // One read of the live page: the launch offer, and the page token that lets this page's events count.
+    fetchLivePage(b.slug).then((page) => {
+      if (!live) return;
+      setOffer(page.offer);
+      beacon.setToken(page.pageToken);
+    });
     const probe = document.createElement('video');
     probe.preload = 'metadata';
     probe.muted = true;
@@ -174,7 +187,7 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
       live = false;
       probe.removeAttribute('src');
     };
-  }, [b.slug]);
+  }, [b.slug, beacon]);
 
   // A forwarded link should preview as their own film, and a private page stays out of search.
   useEffect(() => {
@@ -195,6 +208,59 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
   }, [b.slug, b.name, t]);
 
   const paid = Boolean(b.paid);
+
+  // The checkout link, with the launch code and the owner's token when we hold them.
+  const [tokenHref, setTokenHref] = useState('');
+  // The 5-pack's checkout. Never with the launch code: that code is for the single ad, and CREEM refusing it would spend it.
+  const [packHref, setPackHref] = useState('');
+  useEffect(() => {
+    let live = true;
+    setTokenHref('');
+    setPackHref('');
+    checkoutWithToken(b.slug, offer?.code).then((href) => live && setTokenHref(href));
+    checkoutWithToken(b.slug).then((href) => live && setPackHref(`${href}${href.includes('?') ? '&' : '?'}plan=pack`));
+    return () => {
+      live = false;
+    };
+  }, [b.slug, offer?.code]);
+
+  // The film played (with sound or without), half of it was seen, and nearly all of it. Only the film in
+  // the frame counts (not the strip's stills), and only while the page is in front of someone.
+  useEffect(() => {
+    const host = filmRef.current;
+    if (!host) return;
+    const filmOf = (e: Event) => (e.target instanceof HTMLVideoElement && e.target.closest('.film-wrap') ? e.target : null);
+    const onPlaying = (e: Event) => {
+      if (!filmOf(e)) return;
+      if (mutedNow.current) beacon.once('play', 0);
+      else beacon.once('play', 1, 'play-sound');
+    };
+    const onTime = (e: Event) => {
+      const v = filmOf(e);
+      if (!v || !Number.isFinite(v.duration) || v.duration <= 0 || document.visibilityState !== 'visible') return;
+      const seen = v.currentTime / v.duration;
+      if (seen >= 0.5) beacon.once('progress', 50);
+      if (seen >= 0.9) beacon.once('complete', 100);
+    };
+    // Media events do not bubble; listening in the capture phase hears every video inside the film.
+    host.addEventListener('playing', onPlaying, true);
+    host.addEventListener('timeupdate', onTime, true);
+    return () => {
+      host.removeEventListener('playing', onPlaying, true);
+      host.removeEventListener('timeupdate', onTime, true);
+    };
+  }, [beacon]);
+  // Sound turned on: the film is being watched, not just playing.
+  useEffect(() => {
+    if (!muted) beacon.once('play', 1, 'play-sound');
+  }, [muted, beacon]);
+
+  // When the page turns paid while it is open, ask again for the key and the clean films.
+  const wasPaid = useRef(paid);
+  useEffect(() => {
+    if (paid && !wasPaid.current) fetchUnlock(b.slug).then((u) => u && setUnlock(u));
+    wasPaid.current = paid;
+  }, [paid, b.slug]);
 
   // One green button at a time: the bar at the bottom of a phone shows only while the
   // button in the letter is off screen.
@@ -284,7 +350,12 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
   const secs = seconds ? String(Math.round(seconds)) : '';
   const price = offer ? offer.price_eur : LIST_PRICE_EUR;
   const priceText = euro(price, lang);
-  const goHref = checkoutUrl(b.slug) + (offer ? `?code=${encodeURIComponent(offer.code)}` : '');
+  // The tab's session rides along to the checkout (web/server.ts passes it to CREEM), so a payment can be tied to its visit.
+  const withSession = (href: string) => `${href}${href.includes('?') ? '&' : '?'}s=${encodeURIComponent(sessionId())}`;
+  const goHref = withSession(tokenHref || checkoutUrl(b.slug) + (offer ? `?code=${encodeURIComponent(offer.code)}` : ''));
+  const packGoHref = withSession(packHref || `${checkoutUrl(b.slug)}?plan=pack`);
+  const startCheckout = () => beacon.once('checkout_start', price, 'checkout-single');
+  const cue = localCue(price, lang);
 
   // The clean film: the server's signed stream, else the copy mirrored to this machine,
   // so a bought film stays clean even while the live site is restarting.
@@ -359,6 +430,8 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
     setSaidNo('sending');
     const out = await sendEdits(b.slug, { edits: [{ op: 'note', text: o.noThanksNote }] });
     setSaidNo(out ? 'done' : 'idle');
+    // PostHog hears every "no thanks", also when the sheet service had nowhere to keep it
+    track('no_thanks', { slug: b.slug, delivered: !!out });
   };
 
   // The files as a list: a picture of each, what it is, and the way to get it. Before the ad is
@@ -456,7 +529,7 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
           </button>
           {/* One green button at a time: this one shows only while the section with the price is closed. */}
           {!paid && tab !== 'ad' && (
-            <a className="go-btn c-buy" href={goHref} target="_blank" rel="noopener">
+            <a className="go-btn c-buy" href={goHref} target="_blank" rel="noopener" onClick={startCheckout}>
               {t.buy(priceText)}
             </a>
           )}
@@ -486,7 +559,11 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
               {requests.map((r, i) => {
                 const n = r.take?.status === 'ready' ? takes.findIndex((k) => k.rev === r.rev) + 1 : 0;
                 const first = r.changes.find((c) => c.field !== 'note');
-                const own = (n > 0 && words[n]) || ownerWords(r.changes) || first?.to || '';
+                // On the rail a version is named by what changed in it, not by the sentence that asked for it.
+                const own =
+                  (first?.field === 'language' && first.to ? t.direct.languages[first.to as Lang] || first.to : first?.to) ||
+                  ownerWords(r.changes) ||
+                  '';
                 return n > 0 ? (
                   <button type="button" key={r.rev} className={`c-ver ${n === version ? 'on' : ''}`} aria-pressed={n === version} onClick={() => pickVersion(n)}>
                     <FrameStill src={takes[n - 1].url} />
@@ -524,7 +601,8 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
                 <figure className="cmp">
                   <TakeFilm key={cmpTake.url} url={cmpTake.url} muted={muted} onToggleSound={() => setMuted((m) => !m)} />
                   <figcaption>
-                    <b>{t.direct.version(numberOf(cmpTake.rev))}</b> {cmpTake.words}
+                    <b>{t.direct.version(numberOf(cmpTake.rev))}</b>{' '}
+                    {requests.find((r) => r.rev === cmpTake.rev)?.changes.find((c) => c.field !== 'note')?.to || cmpTake.words}
                   </figcaption>
                 </figure>
               </>
@@ -620,11 +698,12 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
               <div className="buy">
                 <div className="price">
                   <b>{priceText}</b>
+                  {cue && <span className="cue">{cue}</span>}
                   {offer && <s>{euro(offer.list_eur, lang)}</s>}
                   <span>{t.onePayment}</span>
                 </div>
                 {offer && <p className="offer-line">{t.launch(priceText, deadline(offer.expires_at, lang))}</p>}
-                <a ref={buyRef} className="go-btn" href={goHref} target="_blank" rel="noopener">
+                <a ref={buyRef} className="go-btn" href={goHref} target="_blank" rel="noopener" onClick={startCheckout}>
                   {t.buy(priceText)}
                 </a>
                 <p className="reassure">{t.reassure}</p>
@@ -633,6 +712,28 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
                 <p className="get">{t.gets[0]}</p>
                 {hasWide && <p className="get">{t.getsWide}</p>}
                 <p className="get">{t.gets[1]}</p>
+              </div>
+            ) : null}
+
+            {/* More than one: the 5-pack, quiet under the order card. The single ad keeps the one green button. */}
+            {!paid ? (
+              <div className="pack">
+                <p className="pack-title">{t.packTitle}</p>
+                <p className="aside">
+                  {t.packLine(
+                    [euro(PACK_PRICE_EUR, lang), localCue(PACK_PRICE_EUR, lang) && `(${localCue(PACK_PRICE_EUR, lang)})`].filter(Boolean).join(' '),
+                    euro(PACK_PRICE_EUR / PACK_SIZE, lang)
+                  )}
+                </p>
+                <a
+                  className="line-btn"
+                  href={packGoHref}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => beacon.once('checkout_start', PACK_PRICE_EUR, 'checkout-pack')}
+                >
+                  {t.packBuy(euro(PACK_PRICE_EUR, lang))}
+                </a>
               </div>
             ) : (
               <div className="yours">
@@ -801,7 +902,7 @@ export function Offer({ business: b, brief, lang, onLang, wiping, onHome }: Offe
       {!paid && (
         <div className={`buybar ${buyInView ? 'is-away' : ''}`} aria-hidden={buyInView}>
           <b>{priceText}</b>
-          <a className="go-btn" href={goHref} target="_blank" rel="noopener" tabIndex={buyInView ? -1 : 0}>
+          <a className="go-btn" href={goHref} target="_blank" rel="noopener" tabIndex={buyInView ? -1 : 0} onClick={startCheckout}>
             {t.buy(priceText)}
           </a>
         </div>
@@ -821,37 +922,61 @@ function ReplySlip({ business: b, lang }: { business: Business; lang: Lang }) {
   const quotes = (b.reviews || []).slice(0, 3);
   const endCards = endCardOptions(b);
   const [sent, setSent] = useState<DirectRequest | null>(null);
+  // Where the last request stands: on its way, with us, or only in this browser.
+  const [status, setStatus] = useState<'sending' | 'reached' | 'local'>('local');
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState<Lang | null>(null);
   const [quoteIndex, setQuoteIndex] = useState<number | null>(null);
   const [endCard, setEndCard] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [contact, setContact] = useState('');
 
   useEffect(() => {
     const stored = readDirect(b.slug);
     setSent(stored);
+    setStatus(stored?.reached ? 'reached' : 'local');
     setOpen(false);
     setLanguage(stored?.language ?? null);
     setQuoteIndex(stored?.quoteIndex ?? null);
     setEndCard(stored?.endCard ?? null);
     setNote(stored?.note ?? '');
+    setContact(stored?.contact ?? '');
   }, [b.slug]);
 
   const empty = language === null && quoteIndex === null && endCard === null && !note.trim();
 
+  // Kept in this browser first, then sent. The page says it reached us only when the service says so.
+  const deliver = async (request: DirectRequest) => {
+    writeDirect(b.slug, { ...request, reached: false });
+    setSent(request);
+    setStatus('sending');
+    const ok = await sendFeedback(b.slug, {
+      language: request.language,
+      quoteIndex: request.quoteIndex,
+      quote: request.quoteIndex !== null ? quotes[request.quoteIndex]?.quote : undefined,
+      endCard: request.endCard,
+      note: request.note || undefined,
+      contact: request.contact || undefined,
+    });
+    if (ok) writeDirect(b.slug, { ...request, reached: true });
+    setSent((now) => (now === request ? { ...request, reached: ok } : now));
+    setStatus(ok ? 'reached' : 'local');
+  };
+
   const send = (e: React.FormEvent) => {
     e.preventDefault();
     if (empty) return;
-    const request: DirectRequest = {
+    setOpen(false);
+    deliver({
       at: new Date().toISOString(),
       language,
       quoteIndex,
       endCard,
       note: note.trim(),
-    };
-    writeDirect(b.slug, request);
-    setSent(request);
-    setOpen(false);
+      contact: contact.trim(),
+    });
+    // PostHog hears every change request too, also when the sheet service does not answer
+    track('change_request', { slug: b.slug, language, quote_index: quoteIndex, end_card: endCard, note: note.trim(), contact_given: !!contact.trim(), kept: 'sheet_service' });
   };
 
   if (sent && !open) {
@@ -879,12 +1004,26 @@ function ReplySlip({ business: b, lang }: { business: Business; lang: Lang }) {
             </li>
           )}
         </ul>
-        <p className="aside">
-          {d.thanks}{' '}
-          <button type="button" className="link" onClick={() => setOpen(true)}>
-            {d.change}
-          </button>
+        <p className="aside" role="status">
+          {status === 'sending' ? d.slipSending : status === 'reached' ? d.received : d.notReached}{' '}
+          {status === 'local' && (
+            <button type="button" className="link" onClick={() => deliver({ ...sent, at: new Date().toISOString() })}>
+              {d.retry}
+            </button>
+          )}{' '}
+          {status !== 'sending' && (
+            <button type="button" className="link" onClick={() => setOpen(true)}>
+              {d.change}
+            </button>
+          )}
         </p>
+        {status === 'local' && STUDIO.email && (
+          <p className="aside">
+            <a className="link" href={`mailto:${STUDIO.email}?subject=${encodeURIComponent(b.name)}`}>
+              {d.writeUs(STUDIO.email)}
+            </a>
+          </p>
+        )}
       </div>
     );
   }
@@ -969,6 +1108,18 @@ function ReplySlip({ business: b, lang }: { business: Business; lang: Lang }) {
           onChange={(e) => setNote(e.target.value)}
           placeholder={d.notePlaceholder}
           maxLength={240}
+        />
+      </label>
+
+      <label className="slip-row">
+        <span className="slip-label">{d.contact}</span>
+        <input
+          type="text"
+          value={contact}
+          onChange={(e) => setContact(e.target.value)}
+          placeholder={d.contactPlaceholder}
+          autoComplete="email"
+          maxLength={200}
         />
       </label>
 
@@ -1171,7 +1322,7 @@ function DirectSheet({
     return (
       <div className={answer || lost ? 'slip' : undefined}>
         {!answer && !lost && <p className="aside">{d.free}</p>}
-        {lost && <p className="aside">{d.thanks}</p>}
+        {lost && <p className="aside">{d.notReached}</p>}
         {answer && (
           <div role="status">
             {answer.changes.length === 0 && answer.refused.length === 0 && <p className="aside">{d.nothingChanged}</p>}

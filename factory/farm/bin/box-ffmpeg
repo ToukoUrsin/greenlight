@@ -1,0 +1,26 @@
+#!/bin/bash
+# Box-wide ffmpeg (Touko 4.12.2026 14:01 EET: everything except the agents themselves runs off the box). ~/.local/bin/ffmpeg is a copy of this file,
+# so every "ffmpeg" that a T3 agent or one of its scripts starts passes through studio/tools/ffgate.sh:
+#   a whole-file decode, analysis or encode runs on the CPU farm (Verda CPU nodes and the idle cores of the GPU machines) and its output comes back to the same path;
+#   single-frame seeks and whatever the gate cannot ship (pipes, concat lists, font or LUT files, image sequences out, several outputs) run here, at most 8 at once, nice 10.
+# Stays here as well: inputs over 400 MB in total (the trip costs more than the job) and an output that exists without -y (ffmpeg must refuse it itself).
+# Off for one call: GL_OFFBOX=0 ffmpeg ...    Off for the whole box: touch ~/.config/offbox/ffmpeg-off    The real binary: /usr/bin/ffmpeg
+# Log of the farm calls: /bulk3/runs/arctichack/offbox/gate.log. After a change here: cp factory/farm/bin/box-ffmpeg ~/.local/bin/ffmpeg
+REAL=/usr/bin/ffmpeg
+GATE=/home/ubuntu/work/arctichack/studio/tools/ffgate.sh
+[ -n "$GL_FF_GATED" ] && exec "$REAL" "$@"
+[ "$GL_OFFBOX" = 0 ] && exec "$REAL" "$@"
+[ -e "$HOME/.config/offbox/ffmpeg-off" ] && exec "$REAL" "$@"
+[ -x "$GATE" ] || exec "$REAL" "$@"
+case "$(readlink "/proc/$$/fd/8" 2>/dev/null)" in /tmp/greenlight-ff-slot-*) exec "$REAL" "$@";; esac   # ffgate.sh called us from one of its own local slots
+nin=0; size=0; yes=0; prev=""
+for a in "$@"; do
+  if [ "$prev" = "-i" ]; then nin=$((nin+1)); [ -f "$a" ] && size=$(( size + $(stat -Lc %s "$a" 2>/dev/null || echo 0) )); fi
+  [ "$a" = "-y" ] && yes=1
+  prev="$a"
+done
+[ "$nin" = 0 ] && exec "$REAL" "$@"                        # -version, -encoders ...: nothing to gate
+export GL_FF_GATED=1 GL_FF_SLOTS="${GL_FF_SLOTS:-8}" GL_FF_FARM_LIMIT="${GL_FF_FARM_LIMIT:-900}"
+last="${@: -1}"
+if [ "$size" -gt 400000000 ] || { [ "$yes" = 0 ] && [ -e "$last" ] && [ "$last" != "-" ]; }; then GL_OFFBOX=0 exec "$GATE" ffmpeg "$@"; fi
+exec "$GATE" ffmpeg "$@"

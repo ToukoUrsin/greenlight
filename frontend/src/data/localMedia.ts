@@ -9,13 +9,23 @@ let local = new Set<string>();
 /** Call once before the first render. Never throws: no mirror just means no local files. */
 export async function initLocalMedia(): Promise<void> {
   try {
-    const res = await fetch('/media/manifest.json', { cache: 'no-store' });
+    const res = await fetch('/media/manifest.json', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
     if (!res.ok) return;
     const list: unknown = await res.json();
-    if (Array.isArray(list)) local = new Set(list.filter((x): x is string => typeof x === 'string'));
+    // Added to what is known, not swapped for it: an owner's page may have seeded its own files first.
+    if (Array.isArray(list)) for (const x of list) if (typeof x === 'string') local.add(x);
   } catch {
     // The dev server answers a missing manifest with index.html; that lands here.
   }
+}
+
+/**
+ * One business's mirrored files, as /data/biz/<slug>.json lists them. An owner's page knows its own
+ * films this way without the whole manifest.
+ */
+export function seedLocalMedia(slug: string, files: unknown): void {
+  if (!Array.isArray(files)) return;
+  for (const f of files) if (typeof f === 'string' && f && !f.includes('/')) local.add(`${slug}/${f}`);
 }
 
 /** '/media/<slug>/<file>' when that file is mirrored, otherwise null. */

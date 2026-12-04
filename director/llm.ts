@@ -3,7 +3,11 @@ import Anthropic from '@anthropic-ai/sdk'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 
-export const MODELS = { creative: 'claude-fable-5-2', check: 'claude-fable-5-2', cheap: 'claude-fable-5-2' } as const   // SPEC 14:16 EET: Fable 5.2 at high effort for every call
+// 4 Dec 00:41 UTC (coordinator): the Fable seats ran dry at 00:00 UTC. Fable 5.2 only where it decides quality: the final storyboard call and the
+// critique. Every other call (look, concepts, judges, claims check, repair, pick, hooktype, rescene) runs on Opus 5.5 at high effort.
+// To turn it back: GL_MODEL_REST=claude-fable-5-2. GL_MODEL_FINAL and GL_MODEL_CRITIQUE set the two Fable calls.
+const REST_MODEL = process.env.GL_MODEL_REST || 'claude-opus-5-5'
+export const MODELS = { creative: REST_MODEL, check: REST_MODEL, cheap: REST_MODEL, final: process.env.GL_MODEL_FINAL || 'claude-fable-5-2', critique: process.env.GL_MODEL_CRITIQUE || 'claude-fable-5-2' }
 export type Effort = 'low' | 'medium' | 'high'
 
 /** Re-run this process inside the Claude gateway when no pool credentials are in the environment. Call first in a CLI. */
@@ -34,10 +38,13 @@ function toBlocks(parts: (Part | string)[], cachePrefix = 0): Anthropic.ContentB
   if (cachePrefix > 0 && cachePrefix <= blocks.length) (blocks[cachePrefix - 1] as any).cache_control = { type: 'ephemeral' }
   return blocks
 }
+// a string cut in the middle of an emoji leaves half a surrogate pair, and the API then refuses the whole request body ("unexpected end of hex escape"):
+// 4 Dec 2026, a dossier quote ending in half an emoji turned the storyboard of a film into a stand-in
+const wf = (s: string): string => typeof (s as any).toWellFormed === 'function' ? (s as any).toWellFormed() : s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD')
 function toBlocks0(parts: (Part | string)[]): Anthropic.ContentBlockParam[] {
   return parts.map((p): Anthropic.ContentBlockParam => {
-    if (typeof p === 'string') return { type: 'text', text: p }
-    if ('text' in p) return { type: 'text', text: p.text }
+    if (typeof p === 'string') return { type: 'text', text: wf(p) }
+    if ('text' in p) return { type: 'text', text: wf(p.text) }
     const ext = p.image.toLowerCase().split('.').pop()
     const media_type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
     return { type: 'image', source: { type: 'base64', media_type, data: readFileSync(p.image).toString('base64') } }
@@ -56,16 +63,34 @@ export function parseJson<T>(text: string): T {
 
 let formatOk: boolean | null = null   // does the proxy accept output_config.format?
 
-export async function ask<T>(o: { label: string; model: string; effort?: Effort; system?: string; parts: (Part | string)[]; schema?: Record<string, unknown>; max_tokens?: number; cachePrefix?: number }): Promise<T> {
+type AskOpts = { label: string; model: string; effort?: Effort; system?: string; parts: (Part | string)[]; schema?: Record<string, unknown>; max_tokens?: number; cachePrefix?: number }
+// 4 Dec 05:20 UTC (coordinator): the Fable seats run dry again. Between 04:20 and 04:45 UTC critiques on Fable hung until their 18 minute stage timeout and
+// 113 films were failed on the verdict of the round before. A Fable call that answers 429/5xx, loses its connection or makes no end in GL_FABLE_WALL_MS
+// (8 min) is asked again on Opus 5.5 (GL_MODEL_FALLBACK) instead of stalling or failing. The usage line names the model that answered.
+const FALLBACK = process.env.GL_MODEL_FALLBACK || 'claude-opus-5-5'
+const poolish = (e: any) => { const s = Number(e?.status); return s === 429 || s >= 500 || e instanceof Anthropic.APIConnectionError || /abort|timed? ?out|auth_unavailable|overloaded|rate_limit|ECONNRESET|socket|fetch failed|terminated/i.test(String(e?.name || '') + ' ' + String(e?.message || e)) }
+export async function ask<T>(o: AskOpts): Promise<T> {
+  if (o.model === FALLBACK || process.env.GL_NO_FALLBACK === '1') return askOnce<T>(o)
+  try { return await askOnce<T>(o, { maxRetries: 1, wallMs: Number(process.env.GL_FABLE_WALL_MS || 8 * 60_000) }) }
+  catch (e: any) {
+    if (!poolish(e)) throw e
+    console.error('! [llm] ' + o.label + ': ' + o.model + ' did not answer (' + String(e?.message || e).replace(/\s+/g, ' ').slice(0, 140) + '): asking ' + FALLBACK)
+    return askOnce<T>({ ...o, model: FALLBACK })
+  }
+}
+async function askOnce<T>(o: AskOpts, lim: { maxRetries?: number; wallMs?: number } = {}): Promise<T> {
   const t0 = Date.now()
   const run = async (useFormat: boolean) => {
+    const ac = new AbortController(); const timer = lim.wallMs ? setTimeout(() => ac.abort(), lim.wallMs) : null
+    try {
     const output_config: any = { effort: o.effort ?? 'high' }
     if (useFormat && o.schema) output_config.format = { type: 'json_schema', schema: o.schema }
     const stream = client().messages.stream({
-      model: o.model, max_tokens: o.max_tokens ?? 64000, system: o.system, output_config,
+      model: o.model, max_tokens: o.max_tokens ?? 64000, system: o.system ? wf(o.system) : o.system, output_config,
       messages: [{ role: 'user', content: toBlocks(o.parts, o.cachePrefix) }],
-    })
-    return stream.finalMessage()
+    }, { signal: ac.signal, ...(lim.maxRetries != null ? { maxRetries: lim.maxRetries } : {}) })
+    return await stream.finalMessage()
+    } finally { if (timer) clearTimeout(timer) }
   }
   let msg: Anthropic.Message
   const hint = o.schema ? '\n\nReturn ONLY one JSON object matching this JSON Schema, no prose, no code fence:\n' + JSON.stringify(o.schema) : ''

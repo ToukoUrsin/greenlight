@@ -128,7 +128,7 @@ function Board({ d, on }: { d: PeopleData; on: boolean }) {
               {kinds.map((g, k) => (
                 <span key={g.key} ref={g.chosen ? chosenRef : undefined} className="pp-chip-w dz-land" style={{ animationDelay: T_ICONS + k * ICON_GAP + 'ms' }}>
                   <span className={'pp-chip' + (picked ? (g.chosen ? ' pick' : ' rest') : '')} style={{ animationDelay: T_CHECK + k * CHECK + 'ms' }}>
-                    <Icon type={g.type} />{KIND[g.key]}{g.n > 1 && <b>{g.n}</b>}
+                    {g.key !== 'x' && <Icon type={g.type} />}{g.key === 'x' ? 'X.com' : KIND[g.key]}{g.n > 1 && <b>{g.n}</b>}
                   </span>
                 </span>
               ))}
@@ -137,7 +137,7 @@ function Board({ d, on }: { d: PeopleData; on: boolean }) {
           <div className="pp-phone-w dz-land" style={{ animationDelay: '260ms' }}>
             {picked && <i ref={dockRef} className="pp-dock" />}
             <div className="pp-phone l-z1">
-              {!picked && <div className="pp-try">{kinds.map((g, k) => <span key={g.key} style={{ animationDelay: T_CHECK + k * CHECK + 'ms' }}><Icon type={g.type} size={112} /></span>)}</div>}
+              {!picked && <div className="pp-try">{kinds.map((g, k) => g.key === 'x' ? null : <span key={g.key} style={{ animationDelay: T_CHECK + k * CHECK + 'ms' }}><Icon type={g.type} size={112} /></span>)}</div>}
               {picked && (
                 <>
                   <div className="pp-acct dz-land" style={{ animationDelay: '160ms' }}>

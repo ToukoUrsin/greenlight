@@ -10,7 +10,7 @@
 //  - products with a kept photo first, workshops / gift cards / events last; city normalised
 import { Ledger, search } from './keenable.ts';
 import { claude, parseJson, imageBlock, HAIKU } from './llm.ts';
-import { RUNS, now, host, norm, pool, daysSince, ccOf, usArea, inArea, areaOk, streetOk, nominatim, type CC } from './util.ts';
+import { RUNS, now, host, norm, pool, daysSince, ccOf, usArea, inArea, areaOk, streetOk, nominatim, areaOf, geocodeAU, type CC } from './util.ts';
 import { readPool, buildAdPool } from './ads.ts';
 import { SEGMENTS } from './hunt.ts';
 import { existsSync, readFileSync, writeFileSync, renameSync, copyFileSync, readdirSync } from 'fs';
@@ -60,8 +60,11 @@ export async function refreshDossier(slug: string, o: { geo?: boolean; ads?: boo
   const evById = (id?: string) => d.evidence.find((e: any) => e.id === id);
   d.facts ||= {};
   if ((o as any).country && ccOf((o as any).country) === 'US' && ccOf(d) !== 'US') { d.country = 'US'; changes.push('country US'); }
-  const cc = ccOf(d); const area = cc === 'US' ? usArea(d.city) : undefined;
+  if ((o as any).country && ccOf((o as any).country) === 'AU' && ccOf(d) !== 'AU') { d.country = 'AU'; changes.push('country AU'); }
+  const cc = (o as any).country && !['FI', 'US', 'AU'].includes(ccOf((o as any).country)) ? ccOf((o as any).country) : ccOf(d); const area = areaOf(cc, d.city);
   if (cc === 'US') { d.country = 'US'; d.language = 'en'; }
+  if (cc === 'AU') { d.country = 'AU'; d.language = 'en'; }
+  { const oc = (o as any).country ? ccOf((o as any).country) : cc; if (oc !== 'FI' && oc !== 'US' && oc !== 'AU') { d.country = oc; d.language = 'en'; } }
   // ---- segment: infer when the caller gave none (other lanes run `dossier URL` bare) ----
   if (llm && d.kind === 'smb' && (!d.segment || d.segment === 'unknown')) {
     const keys = Object.keys(SEGMENTS);
@@ -105,16 +108,17 @@ export async function refreshDossier(slug: string, o: { geo?: boolean; ads?: boo
 
   const tasks: Promise<any>[] = [];
   // ---- US dossier whose own ads were read in another country's Ad Library (built before --country US): read them again with country=US ----
-  if (cc === 'US' && o.ads !== false && d.kind === 'smb' && (!/country=US/.test(d.own_ads?.source_url || '') || !/keyword_exact_phrase/.test(d.own_ads?.source_url || '') || d.own_ads?.read_ok === false || !d.own_ads?.domain_read)) tasks.push((async () => {
+  const reCC = new RegExp('country=' + cc);
+  if (cc !== 'FI' && o.ads !== false && d.kind === 'smb' && (!reCC.test(d.own_ads?.source_url || '') || !/keyword_exact_phrase/.test(d.own_ads?.source_url || '') || d.own_ads?.read_ok === false || !d.own_ads?.domain_read)) tasks.push((async () => {
     const { readAds } = await import('./dossier.ts');
-    const r = await readAds(L, ev, d.name, d.segment || 'unknown', 'smb', log, host(d.url), true, 'US').catch(() => null);
-    const prevUS = /country=US/.test(d.own_ads?.source_url || '') && d.own_ads?.read_ok !== false ? (d.own_ads?.ads || []) : [];
+    const r = await readAds(L, ev, d.name, d.segment || 'unknown', 'smb', log, host(d.url), true, cc).catch(() => null);
+    const prevUS = reCC.test(d.own_ads?.source_url || '') && d.own_ads?.read_ok !== false ? (d.own_ads?.ads || []) : [];
     if (r?.own && prevUS.length) { // never lose an ad a hunter already verified in the US Library: union by Library ID
       const ids = new Set(r.own.ads.map((a: any) => String(a.id || a.library_id))); const keep = prevUS.filter((a: any) => (a.id || a.library_id) && !ids.has(String(a.id || a.library_id)));
       if (keep.length) { r.own.ads.push(...keep); r.own.running = Math.max(r.own.running + keep.length, d.own_ads?.running || 0); r.own.has_video_ads = r.own.has_video_ads || keep.some((a: any) => a.format === 'video'); (r.own as any).kept_from_previous = keep.length; }
       else if ((d.own_ads?.running || 0) > r.own.running) { r.own.running = d.own_ads.running; (r.own as any).kept_from_previous = 'count'; } }
-    if (r?.own) { d.own_ads_dropped = [...(d.own_ads_dropped || []), { ...d.own_ads, reason: 'read in the ' + ((d.own_ads?.source_url || '').match(/country=([A-Z]+)/)?.[1] || '?') + ' Ad Library; replaced by country=US' }]; d.own_ads = r.own; d.signals.no_video_ads = !r.own.has_video_ads;
-      d.signals.why = (d.signals.why || []).filter((w: string) => !/Meta Ad Library \(|Meta ads but no video|Already runs video ads/.test(w)); d.signals.why.unshift(r.own.has_video_ads ? 'Already runs video ads (' + r.own.running + ' ads)' : r.own.running === 0 ? 'No ads running in the Meta Ad Library (US)' : 'Runs ' + r.own.running + ' Meta ads but no video'); changes.push('own ads re-read (US): ' + r.own.running); }
+    if (r?.own) { d.own_ads_dropped = [...(d.own_ads_dropped || []), { ...d.own_ads, reason: 'read in the ' + ((d.own_ads?.source_url || '').match(/country=([A-Z]+)/)?.[1] || '?') + ' Ad Library; replaced by country=' + cc }]; d.own_ads = r.own; d.signals.no_video_ads = !r.own.has_video_ads;
+      d.signals.why = (d.signals.why || []).filter((w: string) => !/Meta Ad Library \(|Meta ads but no video|Already runs video ads/.test(w)); d.signals.why.unshift(r.own.has_video_ads ? 'Already runs video ads (' + r.own.running + ' ads)' : r.own.running === 0 ? 'No ads running in the Meta Ad Library (' + cc + ')' : 'Runs ' + r.own.running + ' Meta ads but no video'); changes.push('own ads re-read (' + cc + '): ' + r.own.running); }
   })());
   // ---- trigger check ----
   if (llm && d.signals?.trigger && !d.signals.trigger_checked) tasks.push((async () => {
@@ -147,30 +151,33 @@ export async function refreshDossier(slug: string, o: { geo?: boolean; ads?: boo
   })());
   // ---- geo: street-level or nothing ----
   const isCentroid = d.lat != null && CENTROIDS.some(([a, c]) => Math.abs(d.lat - a) < 1e-4 && Math.abs(d.lon - c) < 1e-4);
-  const outside = cc === 'US' && d.lat != null && (!inArea(area, d.lat, d.lon) || !areaOk(area, d.facts?.address, String(d.facts?.geocoder || '').replace(/^nominatim:\s*/, '')));
-  const weakGeo = d.kind === 'smb' && (cc === 'US' ? (d.lat == null || outside || !['street-number', 'street'].includes(d.facts.geo_precision)) : (d.lat == null || isCentroid || !/\d/.test(d.facts.address || '') || /nominatim:\s+\d|nominatim:\s+Helsinki/.test(d.facts.geocoder || '')) && d.facts.geo_precision !== 'street-number');
+  const outside = cc !== 'FI' && d.lat != null && (!inArea(area, d.lat, d.lon) || !areaOk(area, d.facts?.address, String(d.facts?.geocoder || '').replace(/^nominatim:\s*/, '')));
+  const weakGeo = d.kind === 'smb' && (cc !== 'FI' ? (d.lat == null || outside || !['street-number', 'street'].includes(d.facts.geo_precision)) : (d.lat == null || isCentroid || !/\d/.test(d.facts.address || '') || /nominatim:\s+\d|nominatim:\s+Helsinki/.test(d.facts.geocoder || '')) && d.facts.geo_precision !== 'street-number');
   if (o.geo !== false && weakGeo) tasks.push((async () => {
     let addr = /\d/.test(d.facts.address || '') ? d.facts.address : undefined; let src = d.facts.address_source || d.url;
     if (!addr) {
-      const r = await search(L, cc === 'US' ? d.name + ' ' + (d.city || '') + ' ' + (area?.st || '') + ' street address' : d.name + ' ' + (d.city || 'Helsinki') + ' osoite address', { max_results: 8, snippet_max_length: 600 }).catch(() => null);
+      const r = await search(L, cc !== 'FI' ? d.name + ' ' + (d.city || '') + ' ' + (area?.st || '') + ' street address' : d.name + ' ' + (d.city || 'Helsinki') + ' osoite address', { max_results: 8, snippet_max_length: 600 }).catch(() => null);
       const res = (r?.results || []).filter((y: any) => norm(y.title + ' ' + y.snippet).includes(norm(d.name).split(' ')[0]));
       if (res.length) { const x = parseJson<any>(await claude('Find the street address (street name + number, postal code, city) of the business "' + d.name + '" (' + host(d.url) + ') in these search results. Only an address clearly given for this business; null if none.\n' + res.map((y: any, i: number) => i + ' ' + y.url + '\n' + y.title + '\n' + y.snippet).join('\n\n') + '\nJSON {"address": string|null, "i": index of the result it came from}', { model: HAIKU, max_tokens: 300 }).catch(() => '')) || {};
         if (x.address && /\d/.test(x.address) && res[x.i]) { addr = x.address; src = res[x.i].url; } }
     }
     let g: any = null;
     if (addr && cc === 'US') { // US: "123 Main St, Brooklyn, NY 11201"; street-level and inside the city area, else no pin
-      const parts = addr.replace(/,?\s*(\b(suite|ste|unit|apt|fl|floor)\b\.?\s*#?\s*[\w-]+|#\s*[\w-]+)/gi, '').replace(/\([^)]*\)/g, ' ').replace(/\s+,/g, ',').replace(/\s+/g, ' ').trim().split(',').map((s: string) => s.trim()).filter(Boolean); const first = parts[0]; const zip = (addr.match(/\b\d{5}\b/) || [])[0]; const loc = parts.find((p: string, i: number) => i > 0 && !/\d{5}/.test(p) && !/^(NY|MA|New York|Massachusetts|USA|US|United States)$/i.test(p) && !/^(suite|ste|apt|unit|fl|floor|#)/i.test(p)) || area?.city || d.city;
+      const parts = addr.replace(/,?\s*(\b(suite|ste|unit|apt|fl|floor)\b\.?\s*#?\s*[\w-]+|#\s*[\w-]+)/gi, '').replace(/\([^)]*\)/g, ' ').replace(/\s+,/g, ',').replace(/\s+/g, ' ').trim().split(',').map((s: string) => s.trim()).filter(Boolean); const first = parts[0]; const zip = (addr.match(/\b\d{5}\b/) || [])[0]; const loc = parts.find((p: string, i: number) => i > 0 && !/\d{5}/.test(p) && !/^(NY|MA|CA|New York|Massachusetts|California|USA|US|United States)$/i.test(p) && !/^(suite|ste|apt|unit|fl|floor|#)/i.test(p)) || area?.city || d.city;
       for (const q of [zip ? first + ', ' + zip : '', first + ', ' + loc + ', ' + (area?.state || ''), addr].filter(Boolean)) { g = await geocode(q, 'US'); if (g && (g.precision === 'street-number' || g.precision === 'street') && inArea(area, g.lat, g.lon) && areaOk(area, g.display) && streetOk(q, g.addr)) break; g = null; }
       if (!g) addr = undefined as any;
     }
-    if (addr && cc !== 'US') { const first = addr.split(',')[0].trim(); const sn = (first.match(/^(.+?\s\d+)/) || [])[1]; const pc = (addr.match(/\b\d{5}\b/) || [])[0];
+    if (addr && cc === 'AU') { // AU: "45 King St, Newtown NSW 2042"; street-level and inside Greater Sydney / Melbourne, else no pin
+      g = await geocodeAU(addr, area, { suburb: d.facts?.locality }); if (!g) addr = undefined as any;
+    }
+    if (addr && cc === 'FI') { const first = addr.split(',')[0].trim(); const sn = (first.match(/^(.+?\s\d+)/) || [])[1]; const pc = (addr.match(/\b\d{5}\b/) || [])[0];
       const variants = [sn && pc ? sn + ', ' + pc : '', sn ? sn + ', ' + (d.city || 'Helsinki') : ''].filter(Boolean);
       for (const q of variants) { g = await geocode(q); if (g && (g.precision === 'street-number' || g.precision === 'street')) break; g = null; await Bun.sleep(1100); }
     }
-    if (addr && !g && cc !== 'US') { const clean = addr.replace(/\b([A-H]|rak\.?|LH|krs)\s*\d*\b(?=[ ,])/gi, ' ').replace(/\s+\d+\s*(?=,)/, m => m).replace(/\s+/g, ' ');
+    if (addr && !g && cc === 'FI') { const clean = addr.replace(/\b([A-H]|rak\.?|LH|krs)\s*\d*\b(?=[ ,])/gi, ' ').replace(/\s+\d+\s*(?=,)/, m => m).replace(/\s+/g, ' ');
       for (const q of [addr, clean, clean.replace(/\b\d{5}\b,?/, ''), clean.split(',')[0] + ', ' + (d.city || 'Helsinki')]) { g = await geocode(q); if (g && g.precision !== 'city' && g.precision !== 'district') break; await Bun.sleep(1100); } }
     if (g && (g.precision === 'street-number' || g.precision === 'street')) { d.lat = g.lat; d.lon = g.lon; d.facts.address = addr; d.facts.address_source = src; d.facts.geocoder = 'nominatim: ' + g.display; d.facts.geo_precision = g.precision; d.facts.geo_evidence_id = ev('Address: ' + addr, src, host(src), src === d.url ? 'keenable-fetch' : 'keenable-search'); changes.push('geo ' + g.precision + ' ' + addr); }
-    else if (cc === 'US') { if (d.lat != null) changes.push('geo removed (not street-level inside ' + (area?.city || d.city) + ')'); delete d.lat; delete d.lon; d.facts.geo_precision = 'city'; }
+    else if (cc !== 'FI') { if (d.lat != null) changes.push('geo removed (not street-level inside ' + (area?.city || d.city) + ')'); delete d.lat; delete d.lon; d.facts.geo_precision = 'city'; }
     else if (d.lat != null && /^nominatim:\s+\d{5}/.test(d.facts.geocoder || '')) { d.facts.geo_precision = 'postcode'; changes.push('geo postcode-level kept'); }
     else if (isCentroid || d.lat == null || /Helsinki, (Suomi|Finland)$/.test(d.facts.geocoder || '')) { if (d.lat != null) changes.push('geo removed (city-level only)'); delete d.lat; delete d.lon; d.facts.geo_precision = 'city'; }
     else { d.facts.geo_precision = 'district'; changes.push('geo district-level kept'); }
@@ -178,7 +185,7 @@ export async function refreshDossier(slug: string, o: { geo?: boolean; ads?: boo
   await Promise.all(tasks);
 
   // ---- competitor ads from the segment pool ----
-  if (o.ads !== false && d.kind === 'smb' && d.segment && d.segment !== 'unknown' && !readPool(d.segment, cc) && !(o as any).fast && cc !== 'US') { log('building ad pool for ' + d.segment); await buildAdPool(d.segment, { log }).catch(e => log('ad pool failed ' + e)); }
+  if (o.ads !== false && d.kind === 'smb' && d.segment && d.segment !== 'unknown' && !readPool(d.segment, cc) && !(o as any).fast && cc === 'FI') { log('building ad pool for ' + d.segment); await buildAdPool(d.segment, { log }).catch(e => log('ad pool failed ' + e)); }
   const P = o.ads !== false ? readPool(d.segment, cc) : null;
   if (P?.ads?.length) {
     const dn = host(d.url); const mine = (a: any) => a.advertiser_domain === dn || dn.endsWith(a.advertiser_domain) || a.advertiser_domain.endsWith(dn);

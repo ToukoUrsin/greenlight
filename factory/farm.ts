@@ -13,22 +13,34 @@ import { join, resolve, dirname, isAbsolute, basename } from 'node:path';
 
 const RUNS = process.env.GL_RUNS || '/bulk3/runs/arctichack';
 const REPO = resolve(import.meta.dir, '..');
-const FARM = join(RUNS, 'farm');
+// the machine lists and the slots are one place for the whole box: other projects set GL_RUNS for their own files (epic, bonkers) and have no gpu/machines.json,
+// so every ffmpeg of theirs died here and ran on the box (4.12., found 14:10 UTC)
+const FARM_RUNS = existsSync(join(RUNS, 'gpu/machines.json')) ? RUNS : '/bulk3/runs/arctichack';
+const FARM = join(FARM_RUNS, 'farm');
 const KEY = process.env.HOME + '/.ssh/verda_render_20260922';
 const RHOME = '/workspace/farm';
 const RESERVE = 6;                       // cores always left free on every machine
 // GPU render machines (Blender Cycles/EEVEE on the GPU, `blender --gpu`): kept out of the CPU pool so CPU jobs never slow their renders
-const GPU_MACHS = (process.env.GL_FARM_GPU || 'arctic-cycles').split(',').filter(Boolean);
+const GPU_MACHS = (process.env.GL_FARM_GPU || 'arctic-cycles,arctic-cycles2,arctic-cycles3,arctic-cycles5,arctic-cycles6,arctic-cycles7').split(',').filter(Boolean);
 const SKIP = new Set([...(process.env.GL_FARM_SKIP || 'arctic-3d').split(',').filter(Boolean), ...GPU_MACHS]);
 const ONLY = process.env.GL_FARM_ONLY ? new Set(process.env.GL_FARM_ONLY.split(',')) : null;
-type Mach = { name: string; ip: string; cores?: number };
-const CORES: Record<string, number> = { 'arctic-ft1': 44, 'arctic-ft2': 44, 'arctic-ltx1': 30, 'arctic-ltx2': 30, 'arctic-video': 30, 'arctic-train': 22, 'arctic-3d': 22 };
+// user/port/key/sudo: machines that are not root@ip:22 with the Verda key (Boat sandboxes: user "user", own port and key, sudo for apt)
+type Mach = { name: string; ip: string; cores?: number; user?: string; port?: number; key?: string; sudo?: boolean };
+const CORES: Record<string, number> = { 'arctic-b13': 150, 'arctic-h33': 44, 'arctic-h34': 44, 'arctic-h35': 44, 'arctic-h36': 44, 'arctic-cycles4': 60, 'arctic-ft1': 44, 'arctic-ft2': 44, 'arctic-ltx1': 30, 'arctic-ltx2': 30, 'arctic-ltx3': 30, 'arctic-ltx4': 30, 'arctic-ltx5': 30, 'arctic-ltx6': 30, 'arctic-ltx7': 30, 'arctic-b8': 150, 'arctic-f1': 60, 'arctic-q1': 120, 'arctic-q2': 120, 'arctic-q3': 120, 'arctic-q4': 120, 'arctic-b9': 150, 'arctic-q6': 120, 'arctic-q7': 120, 'arctic-q9': 120, 'arctic-d2': 60, 'arctic-q12': 120, 'arctic-q13': 120, 'arctic-d3': 60, 'arctic-q15': 120, 'arctic-q16': 120, 'arctic-q25': 120, 'arctic-e1': 120, 'arctic-t1': 40, 'arctic-q23': 120, 'arctic-b12': 150, 'arctic-d6': 60, 'arctic-d7': 60, 'arctic-q20': 120, 'arctic-q21': 120, 'arctic-d5': 60, 'arctic-q19': 120, 'arctic-b10': 150, 'arctic-q17': 120, 'arctic-q18': 120, 'arctic-d4': 60, 'arctic-s9': 30, 'arctic-s10': 30, 'arctic-q14': 120, 'arctic-s1': 30, 'arctic-s2': 30, 'arctic-s3': 30, 'arctic-s4': 30, 'arctic-d1': 60, 'arctic-ltx14': 30, 'arctic-ltx19': 30, 'arctic-ltx20': 30, 'arctic-ltx29': 30, 'arctic-ltx30': 30, 'arctic-video': 30, 'arctic-train': 22, 'arctic-3d': 22 };
 function machines(): Mach[] {
-  const all = JSON.parse(readFileSync(join(RUNS, 'gpu/machines.json'), 'utf8')) as Mach[];
-  return all.filter((m) => !SKIP.has(m.name) && (!ONLY || ONLY.has(m.name))).map((m) => ({ ...m, cores: CORES[m.name] ?? 16 }));
+  // RUNS/farm/machines.json: CPU-only farm machines that are not part of the GPU fleet (Verda CPU nodes, Boat sandboxes); same shape, plus cores/user/port/key/sudo
+  let extra: Mach[] = []; try { extra = JSON.parse(readFileSync(join(FARM, 'machines.json'), 'utf8')) as Mach[]; } catch {}
+  // the GPU lanes rewrite gpu/machines.json while we read it: a half-written file is read again, not thrown at every caller
+  let gpu: Mach[] = []; for (let i = 0; ; i++) { try { gpu = JSON.parse(readFileSync(join(FARM_RUNS, 'gpu/machines.json'), 'utf8')) as Mach[]; break; } catch (e) { if (i >= 8) throw e; Bun.sleepSync(120); } }
+  const all = [...gpu, ...extra];
+  return all.filter((m) => !SKIP.has(m.name) && ((m as any).farm !== false || ONLY?.has(m.name)) && (!ONLY || ONLY.has(m.name))).map((m) => ({ ...m, cores: CORES[m.name] ?? m.cores ?? 16 }));   // farm:false = not in the pool yet; GL_FARM_ONLY=NAME still reaches it (setup, tests)
 }
 mkdirSync(join(FARM, 'slots'), { recursive: true }); mkdirSync('/tmp/glfarm-ssh', { recursive: true });
-const SSHO = ['-i', KEY, '-o', 'StrictHostKeyChecking=accept-new', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=15', '-o', 'ControlMaster=auto', '-o', 'ControlPath=/tmp/glfarm-ssh/%h', '-o', 'ControlPersist=20m'];
+// what killed a farm call, with its arguments: RUNS/farm/errors.log (the gates log only one line of it)
+const errLog = (e: any) => { try { appendFileSync(join(FARM, 'errors.log'), new Date().toISOString() + ' ' + String(e?.stack ?? e).split('\n').slice(0, 5).join(' | ').slice(0, 700) + ' ONLY=' + (process.env.GL_FARM_ONLY || '') + ' SKIP=' + (process.env.GL_FARM_SKIP || '') + ' argv=' + process.argv.slice(2).join(' ').slice(0, 300) + '\n'); } catch {} };
+process.on('uncaughtException', (e) => { errLog(e); console.error(e); process.exit(1); });
+process.on('unhandledRejection', (e) => { errLog(e); console.error(e); process.exit(1); });
+const SSHO = ['-i', KEY, '-o', 'StrictHostKeyChecking=accept-new', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=15', '-o', 'ControlMaster=auto', '-o', 'ControlPath=/tmp/glfarm-ssh/s2-%h', '-o', 'ControlPersist=20m'];
 const q = (s: string) => "'" + s.replace(/'/g, "'\\''") + "'";
 
 async function run(argv: string[], opts: { input?: string; quiet?: boolean; inherit?: boolean } = {}): Promise<{ code: number; out: string }> {
@@ -38,17 +50,22 @@ async function run(argv: string[], opts: { input?: string; quiet?: boolean; inhe
   return { code, out: o + e };
 }
 async function runEnv(argv: string[], env: Record<string, string>) { const p = Bun.spawn(argv, { env: { ...process.env, ...env }, stdout: 'pipe', stderr: 'pipe' }); const [o, e, code] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]); return { code, out: o + e }; }
-const ssh = (m: Mach, cmd: string, opts: { inherit?: boolean; input?: string } = {}) => run(['ssh', ...SSHO, 'root@' + m.ip, cmd], opts);
-const RSH = 'ssh ' + SSHO.join(' ');
+const dest = (m: Mach) => (m.user || 'root') + '@' + m.ip;
+const sshO = (m: Mach) => { let o = m.key ? SSHO.map((x) => (x === KEY ? m.key! : x)) : SSHO; if (m.port) o = [...o.map((x) => (x.startsWith('ControlPath=') ? 'ControlPath=/tmp/glfarm-ssh/s2-%h-%p' : x)), '-p', String(m.port)]; return o; };
+const asRoot = (m: Mach, cmd: string) => (m.sudo ? 'sudo -n bash -c ' + q(cmd) : cmd);
+const ssh = (m: Mach, cmd: string, opts: { inherit?: boolean; input?: string } = {}) => run(['ssh', ...sshO(m), dest(m), cmd], opts);
+const rsh = (m: Mach) => 'ssh ' + sshO(m).join(' ');
+// not root there: the path's parent dirs (/home, /bulk3 ...) are not ours to set times or modes on
+const rel = (m: Mach) => (m.user && m.user !== 'root' ? ['--relative', '--no-implied-dirs', '--omit-dir-times'] : ['--relative']);
 async function push(m: Mach, paths: string[]) {
   if (!paths.length) return;
-  const r = await run(['rsync', '-a', '--relative', '--partial', '-e', RSH, ...paths, 'root@' + m.ip + ':/']);
+  const r = await run(['rsync', '-a', ...rel(m), '--partial', '-e', rsh(m), ...paths, dest(m) + ':/']);
   if (r.code) throw new TransportError('rsync push to ' + m.name + ' failed: ' + r.out.slice(-400));
 }
 async function pull(m: Mach, paths: string[]) {
   for (const p of paths) {
     mkdirSync(dirname(p.replace(/\/$/, '')), { recursive: true });
-    const r = await run(['rsync', '-a', '-e', RSH, 'root@' + m.ip + ':' + p, p.endsWith('/') ? p : dirname(p) + '/']);
+    const r = await run(['rsync', '-a', '-e', rsh(m), dest(m) + ':' + p, p.endsWith('/') ? p : dirname(p) + '/']);
     if (r.code) throw new TransportError('rsync pull ' + p + ' from ' + m.name + ' failed: ' + r.out.slice(-300));
   }
 }
@@ -67,10 +84,16 @@ function slots(): { file: string; machine: string; cores: number; pid: number }[
 }
 async function loads(ms: Mach[]): Promise<Record<string, number>> {
   const cache = join(FARM, 'load.json'); let c: any = {}; try { c = JSON.parse(readFileSync(cache, 'utf8')); } catch {}
-  if (c.at && Date.now() - c.at < 4000) return c.load;
-  const load: Record<string, number> = {};
-  await Promise.all(ms.map(async (m) => { const r = await Promise.race([ssh(m, 'cat /proc/loadavg'), Bun.sleep(8000).then(() => ({ code: 1, out: '' }))]); load[m.name] = r.code ? 1e9 : +r.out.split(' ')[0]; }));
-  writeFileSync(cache, JSON.stringify({ at: Date.now(), load })); return load;
+  if (c.at && Date.now() - c.at < 4000 && ms.every((m) => m.name in c.load)) return c.load;
+  // a machine that did not answer is left alone for 15 s, then 30, 60 ... up to 5 min (a spot node Verda took back made every pick wait up to 8 s behind the pick lock;
+  // 5 min at the first miss took b12, cpu3 and cpu4 out on 4.12. 13:49 UTC for one probe that sshd dropped in a burst)
+  const load: Record<string, number> = {}; const down: Record<string, number> = c.down || {}; const fails: Record<string, number> = c.fails || {};
+  await Promise.all(ms.map(async (m) => {
+    if (down[m.name] && Date.now() - down[m.name] < Math.min(300000, 15000 * 2 ** ((fails[m.name] || 1) - 1))) { load[m.name] = 1e9; return; }
+    const r = await Promise.race([ssh(m, 'cat /proc/loadavg'), Bun.sleep(8000).then(() => ({ code: 1, out: '' }))]);
+    if (r.code) { down[m.name] = Date.now(); fails[m.name] = (fails[m.name] || 0) + 1; load[m.name] = 1e9; } else { delete down[m.name]; delete fails[m.name]; load[m.name] = +r.out.split(' ')[0]; }
+  }));
+  writeFileSync(cache, JSON.stringify({ at: Date.now(), load, down, fails })); return load;
 }
 async function lock<T>(fn: () => Promise<T>): Promise<T> {
   const l = join(FARM, 'pick.lock');
@@ -97,17 +120,21 @@ async function acquire(cores: number, avoid: Set<string>, prefer?: (m: Mach) => 
 }
 
 // ---------- GPU machines (blender --gpu) ----------
+const GPU_REAL = +(process.env.GL_FARM_GPU_REAL || 8);   // renders really running per card, whoever started them; above it new jobs queue
 const GPU_SLOTS = +(process.env.GL_FARM_GPU_SLOTS || 6);   // concurrent renders per GPU machine (96 GB card); more queue
 function gpuMachines(): Mach[] {
-  const all = JSON.parse(readFileSync(join(RUNS, 'gpu/machines.json'), 'utf8')) as Mach[];
+  const all = JSON.parse(readFileSync(join(FARM_RUNS, 'gpu/machines.json'), 'utf8')) as Mach[];
   return all.filter((m) => GPU_MACHS.includes(m.name)).map((m) => ({ ...m, cores: CORES[m.name] ?? 30 }));
 }
+// real Blender jobs per GPU machine, counted on the machine itself: launchers on other hosts (film workers) keep their own slot files, so slot counts alone
+// sent every one of them to the first machine in the list (4.12. 14:10 UTC: 12 renders on arctic-cycles, none on arctic-cycles3)
+let gpuBusy: Record<string, number> = {}; let gpuCount: Record<string, number> = {};   // gpuCount: cards per machine (arctic-cycles6 has 4; a Cycles job uses them all)
 async function gpuUp(ms: Mach[]): Promise<Record<string, boolean>> {
   const cache = join(FARM, 'gpu-up.json'); let c: any = {}; try { c = JSON.parse(readFileSync(cache, 'utf8')); } catch {}
-  if (c.at && Date.now() - c.at < 15000 && ms.every((m) => m.name in c.up)) return c.up;
-  const up: Record<string, boolean> = {};
-  await Promise.all(ms.map(async (m) => { const r = await Promise.race([ssh(m, 'nvidia-smi -L >/dev/null && test -x ' + RHOME + '/blender/blender && echo UP'), Bun.sleep(10000).then(() => ({ code: 1, out: '' }))]); up[m.name] = r.code === 0 && r.out.includes('UP'); }));
-  writeFileSync(cache, JSON.stringify({ at: Date.now(), up })); return up;
+  if (c.at && Date.now() - c.at < 15000 && ms.every((m) => m.name in c.up)) { gpuBusy = c.busy ?? {}; gpuCount = c.gpus ?? {}; return c.up; }
+  const up: Record<string, boolean> = {}; const busy: Record<string, number> = {}; const gpus: Record<string, number> = {};
+  await Promise.all(ms.map(async (m) => { const r = await Promise.race([ssh(m, 'nvidia-smi -L >/dev/null && test -x ' + RHOME + '/blender/blender && echo UP; echo BUSY=$(pgrep -fc "^' + RHOME + '/blender/blender ") NGPU=$(nvidia-smi -L | wc -l)'), Bun.sleep(10000).then(() => ({ code: 1, out: '' }))]); up[m.name] = r.out.includes('UP'); busy[m.name] = +(/BUSY=(\d+)/.exec(r.out)?.[1] ?? 0); gpus[m.name] = Math.max(1, +(/NGPU=(\d+)/.exec(r.out)?.[1] ?? 1)); }));
+  gpuBusy = busy; gpuCount = gpus; writeFileSync(cache, JSON.stringify({ at: Date.now(), up, busy, gpus })); return up;
 }
 // a slot on a live GPU machine (queues while all GPU_SLOTS are taken); null when no GPU machine is up -> caller falls back to the CPU farm
 async function acquireGpu(avoid: Set<string>): Promise<{ m: Mach; release: () => void } | null> {
@@ -116,7 +143,7 @@ async function acquireGpu(avoid: Set<string>): Promise<{ m: Mach; release: () =>
     const ms = gpuMachines().filter((m) => !avoid.has(m.name)); if (!ms.length) return null;
     const up = await gpuUp(ms); const live = ms.filter((m) => up[m.name]); if (!live.length) return null;
     const got = await lock(async () => {
-      const sl = slots(); const cand = live.map((m) => ({ m, n: sl.filter((s) => s.machine === m.name).length })).filter((c) => c.n < GPU_SLOTS).sort((a, b) => a.n - b.n);
+      const sl = slots(); const cand = live.map((m) => { const n = sl.filter((s) => s.machine === m.name).length; const g = gpuCount[m.name] ?? 1; return { m, n, g, load: (Math.max(n, gpuBusy[m.name] ?? 0) + Math.random() * 0.5) / g }; }).filter((c) => c.n < GPU_SLOTS * c.g && (gpuBusy[c.m.name] ?? 0) < GPU_REAL * c.g).sort((a, b) => a.load - b.load);
       if (!cand.length) return null;
       const m = cand[0].m; const f = join(FARM, 'slots', m.name + '-' + process.pid + '-' + Math.random().toString(36).slice(2, 8) + '.json');
       writeFileSync(f, JSON.stringify({ machine: m.name, cores: 0, gpu: true, pid: process.pid, at: new Date().toISOString(), cmd: process.argv.slice(2).join(' ').slice(0, 300) }));
@@ -129,6 +156,9 @@ async function acquireGpu(avoid: Set<string>): Promise<{ m: Mach; release: () =>
 
 // ---------- remote env ----------
 const ENV = 'export PATH=' + RHOME + '/bin:$PATH HOME=' + RHOME + '/home; mkdir -p ' + RHOME + '/home; ';
+// a GPU job gets ONE card: the one with the least memory in use (plus jitter, so jobs that start together spread). Without it every Cycles job on a
+// 4-card machine opened all 4 cards: 40 jobs filled 4 x 96 GB and ran 5 to 10 times slower (arctic-cycles6, 4.12. 15:26 UTC). GL_FARM_GPU_ALL=1 keeps all cards.
+const GPU_PIN = process.env.GL_FARM_GPU_ALL ? '' : 'G=$(nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits 2>/dev/null | awk -F", " -v s=$RANDOM \'BEGIN{srand(s)} {print $2 + rand()*8000, $1}\' | sort -n | head -n 1 | cut -d" " -f2); [ -n "$G" ] && export CUDA_VISIBLE_DEVICES=$G; ';
 
 type Job = { ins: string[]; outs: string[]; cmd: string[]; cores: number; cwd: string; kind: string; prep?: (m: Mach) => Promise<void>; remote?: (m: Mach) => string; prefer?: (m: Mach) => number; gpu?: boolean };
 async function runJob(job: Job): Promise<number> {
@@ -146,10 +176,10 @@ async function runJob(job: Job): Promise<number> {
       const cmd = job.remote ? job.remote(m) : job.cmd.map(q).join(' ');
       t = Date.now();
       const mk = [job.cwd, ...job.outs.map((o) => (o.endsWith('/') ? o : dirname(o)))].map(q).join(' ');
-      const remoteCmd = ENV + 'mkdir -p ' + mk + ' && cd ' + q(job.cwd) + ' && nice -n 10 ' + cmd;
+      const remoteCmd = ENV + (job.gpu ? GPU_PIN : '') + 'mkdir -p ' + mk + ' && cd ' + q(job.cwd) + ' && nice -n 10 ' + cmd;
       let r = await ssh(m, remoteCmd, { inherit: true });
       // 255 = ssh itself failed (mux session refused, connection dropped): once more on the same machine without the shared connection
-      if (r.code === 255) r = await run(['ssh', ...SSHO.map((o) => (o.startsWith('ControlPath=') ? 'ControlPath=none' : o)), 'root@' + m.ip, remoteCmd], { inherit: true });
+      if (r.code === 255) r = await run(['ssh', ...sshO(m).map((o) => (o.startsWith('ControlPath=') ? 'ControlPath=none' : o)), dest(m), remoteCmd], { inherit: true });
       const run_s = (Date.now() - t) / 1000;
       if (r.code === 255) throw new TransportError('ssh to ' + m.name + ' failed');
       t = Date.now(); if (r.code === 0 || job.outs.length) { try { await pull(m, job.outs); } catch (e) { if (r.code === 0) throw e; } } xfer += (Date.now() - t) / 1000;
@@ -193,7 +223,7 @@ async function prepRemotion(m: Mach, bundle: string, proj = EDITOR) {
   if (!r.out.includes('BUNDLE_OK') && existsSync(bundle)) {
     // one push at a time per machine and bundle (flock on the box); the ones that waited find everything there and rsync only compares
     const lock = '/tmp/glfarm-ssh/push-' + Bun.hash(m.name + ':' + bundle).toString(36) + '.lock';
-    const pr = await run(['flock', lock, 'rsync', '-a', '--relative', '--partial', '-e', RSH, bundle, 'root@' + m.ip + ':/']);
+    const pr = await run(['flock', lock, 'rsync', '-a', ...rel(m), '--partial', '-e', rsh(m), bundle, dest(m) + ':/']);
     if (pr.code) throw new TransportError('rsync push of the bundle to ' + m.name + ' failed: ' + pr.out.slice(-400));
     await ssh(m, 'touch ' + q(mark));
     // offbox, 3.12.2026 15:13 UTC: with a new bundle pushed, drop this film's older bundle copies on this machine that the box no longer has (render.ts keeps the 3 newest there)
@@ -251,7 +281,9 @@ function ffmpegJob(p: ReturnType<typeof parse>): Job {
   const a = p.cmd; const ins = new Set(p.ins), outs = new Set(p.outs);
   a.forEach((x, i) => { if (a[i - 1] !== '-i') return; const p = abs(x); if (isFile(p)) ins.add(statSync(p).isDirectory() ? p + '/' : p); else if (/%\d*d|\*/.test(basename(p)) && isFile(dirname(p))) ins.add(dirname(p) + '/'); });
   const last = a[a.length - 1]; if (last && !last.startsWith('-') && !/^(pipe:|\/dev\/null$)/.test(last) && a[a.length - 2] !== '-i' && !outs.size) outs.add(abs(last));
-  return { kind: 'ffmpeg', ins: [...ins], outs: [...outs], cmd: ['ffmpeg', ...a], cores: p.cores || 8, cwd: p.cwd };
+  let big = '', bigSize = 0; for (const f of ins) { try { const s = statSync(f.replace(/\/$/, '')); if (s.isFile() && s.size > bigSize) { big = f; bigSize = s.size; } } catch {} }
+  const prefer = bigSize > 20e6 ? (m: Mach) => Number(BigInt(Bun.hash(big + '|' + m.name)) % 1000n) : undefined;
+  return { kind: 'ffmpeg', ins: [...ins], outs: [...outs], cmd: ['ffmpeg', ...a], cores: p.cores || 8, cwd: p.cwd, prefer };
 }
 
 // ---------- setup ----------
@@ -259,14 +291,17 @@ const APT = 'libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 l
 async function setup(m: Mach) {
   const t0 = Date.now(); const log: string[] = [];
   const step = async (name: string, f: () => Promise<any>) => { const t = Date.now(); try { await f(); log.push(name + ' ' + ((Date.now() - t) / 1000).toFixed(1) + 's'); } catch (e: any) { log.push(name + ' FAILED ' + String(e?.message ?? e).slice(0, 300)); } };
-  await step('dirs', async () => { const r = await ssh(m, 'mkdir -p ' + RHOME + '/bin ' + RHOME + '/cache ' + RHOME + '/home'); if (r.code) throw new Error(r.out); });
+  await step('dirs', async () => { const own = m.sudo ? 'sudo -n mkdir -p ' + RHOME + ' /bulk /bulk2 /bulk3 /envs /t3data /company /home/ubuntu && sudo -n chown $(id -un): ' + RHOME + ' /bulk /bulk2 /bulk3 /envs /t3data /company /home/ubuntu && sudo -n chmod 755 /home/ubuntu && ' : '';
+    const r = await ssh(m, own + 'mkdir -p ' + RHOME + '/bin ' + RHOME + '/cache ' + RHOME + '/home'); if (r.code) throw new Error(r.out); });
   await step('apt', async () => {
-    const r = await ssh(m, 'dpkg -s ' + APT.split(' ').join(' ') + ' >/dev/null 2>&1 && echo HAVE || (export DEBIAN_FRONTEND=noninteractive; nice -n 10 apt-get -o DPkg::Lock::Timeout=300 install -y -q --no-install-recommends ' + APT + ' >' + RHOME + '/apt.log 2>&1 || (apt-get -o DPkg::Lock::Timeout=300 update -q >>' + RHOME + '/apt.log 2>&1 && nice -n 10 apt-get -o DPkg::Lock::Timeout=300 install -y -q --no-install-recommends ' + APT + ' >>' + RHOME + '/apt.log 2>&1) && echo INSTALLED || (tail -5 ' + RHOME + '/apt.log; exit 1))');
+    const r = await ssh(m, asRoot(m, 'dpkg -s ' + APT.split(' ').join(' ') + ' >/dev/null 2>&1 && echo HAVE || (export DEBIAN_FRONTEND=noninteractive; nice -n 10 apt-get -o DPkg::Lock::Timeout=300 install -y -q --no-install-recommends ' + APT + ' >' + RHOME + '/apt.log 2>&1 || (apt-get -o DPkg::Lock::Timeout=300 update -q >>' + RHOME + '/apt.log 2>&1 && nice -n 10 apt-get -o DPkg::Lock::Timeout=300 install -y -q --no-install-recommends ' + APT + ' >>' + RHOME + '/apt.log 2>&1) && echo INSTALLED || (tail -5 ' + RHOME + '/apt.log; exit 1))'));
     if (r.code) throw new Error(r.out.slice(-300));
   });
-  await step('node+bun', async () => { const r = await run(['rsync', '-a', '-e', RSH, '/usr/bin/node', '/usr/local/bin/bun', 'root@' + m.ip + ':' + RHOME + '/bin/']); if (r.code) throw new Error(r.out); });
-  await step('blender', async () => { const r = await run(['rsync', '-a', '--delete', '-e', RSH, process.env.HOME + '/.local/opt/blender-5.2.3-linux-x64/', 'root@' + m.ip + ':' + RHOME + '/blender/']); if (r.code) throw new Error(r.out.slice(-300)); });
-  await step('farm scripts', async () => { const r = await run(['rsync', '-a', '-e', RSH, join(import.meta.dir, 'farm/rrender.ts'), 'root@' + m.ip + ':' + RHOME + '/']); if (r.code) throw new Error(r.out); });
+  // sshd defaults (MaxSessions 10, MaxStartups 10:30:100, PerSourceMaxStartups 20) drop connections when 40 jobs start at once: the calls past 10 leave the shared connection and 1 in 4 was refused
+  await step('sshd limits', async () => { const r = await ssh(m, asRoot(m, "printf 'MaxSessions 40\\nMaxStartups 1000:30:2000\\nPerSourceMaxStartups 1000\\n' > /etc/ssh/sshd_config.d/00-farm.conf && sshd -t && (systemctl reload ssh 2>/dev/null || systemctl reload sshd)")); if (r.code) throw new Error(r.out.slice(-300)); });
+  await step('node+bun', async () => { const r = await run(['rsync', '-a', '-e', rsh(m), '/usr/bin/node', '/usr/local/bin/bun', dest(m) + ':' + RHOME + '/bin/']); if (r.code) throw new Error(r.out); });
+  await step('blender', async () => { const r = await run(['rsync', '-a', '--delete', '-e', rsh(m), process.env.HOME + '/.local/opt/blender-5.2.3-linux-x64/', dest(m) + ':' + RHOME + '/blender/']); if (r.code) throw new Error(r.out.slice(-300)); });
+  await step('farm scripts', async () => { const r = await run(['rsync', '-a', '-e', rsh(m), join(import.meta.dir, 'farm/rrender.ts'), dest(m) + ':' + RHOME + '/']); if (r.code) throw new Error(r.out); });
   await step('remotion node_modules + bundle', async () => { const b = readdirSync(join(RUNS, 'prod/editor')).filter((d) => d.startsWith('bundle-') && existsSync(join(RUNS, 'prod/editor', d, 'index.html'))).map((d) => join(RUNS, 'prod/editor', d)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0]; await prepRemotion(m, b ?? '/nonexistent'); });
   const v = await ssh(m, ENV + 'node --version; bun --version; ffmpeg -version | head -1; ' + RHOME + '/blender/blender --version 2>/dev/null | head -1; ldd ' + q(join(EDITOR, 'node_modules/.remotion/chrome-headless-shell/linux64/chrome-headless-shell-linux64/chrome-headless-shell')) + ' | grep -c "not found"; df -h / | tail -1; du -sh ' + RHOME + ' ' + EDITOR + ' 2>/dev/null');
   return { machine: m.name, seconds: +((Date.now() - t0) / 1000).toFixed(1), steps: log, check: v.out.trim().split('\n') };
@@ -277,7 +312,7 @@ const APT_GPU = 'libxi6 libxxf86vm1 libxrender1 libgl1 libegl1 libsm6 libice6 li
 async function setupGpu(m: Mach) {
   const t0 = Date.now();
   const a = await ssh(m, 'mkdir -p ' + RHOME + '/bin ' + RHOME + '/home && (dpkg -s ' + APT_GPU + ' >/dev/null 2>&1 || (export DEBIAN_FRONTEND=noninteractive; apt-get -o DPkg::Lock::Timeout=300 install -y -q --no-install-recommends ' + APT_GPU + ' >' + RHOME + '/apt.log 2>&1 || (apt-get update -q >>' + RHOME + '/apt.log 2>&1 && apt-get -o DPkg::Lock::Timeout=300 install -y -q --no-install-recommends ' + APT_GPU + ' >>' + RHOME + '/apt.log 2>&1)))');
-  const b = await run(['rsync', '-a', '--delete', '-e', RSH, process.env.HOME + '/.local/opt/blender-5.2.3-linux-x64/', 'root@' + m.ip + ':' + RHOME + '/blender/']);
+  const b = await run(['rsync', '-a', '--delete', '-e', rsh(m), process.env.HOME + '/.local/opt/blender-5.2.3-linux-x64/', dest(m) + ':' + RHOME + '/blender/']);
   const v = await ssh(m, RHOME + '/blender/blender --version 2>/dev/null | head -1; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader');
   return { machine: m.name, gpu: true, seconds: +((Date.now() - t0) / 1000).toFixed(1), apt: a.code, blender_rsync: b.code, check: v.out.trim().split('\n') };
 }
@@ -290,7 +325,8 @@ if (sub === 'setup') {
 } else if (sub === 'status') {
   const ms = machines(); const ld = await loads(ms); const sl = slots();
   const gs = gpuMachines(); const up = await gpuUp(gs);
-  console.log(JSON.stringify([...ms.map((m) => ({ machine: m.name, cores: m.cores, load1: ld[m.name], farm_jobs: sl.filter((s) => s.machine === m.name).length, farm_cores: sl.filter((s) => s.machine === m.name).reduce((a, s) => a + s.cores, 0) })),
+  // a machine that does not answer (a spot host Verda took back) counts 0 cores and 0 load: a load of 1e9 made the night driver hold every start
+  console.log(JSON.stringify([...ms.map((m) => ld[m.name] >= 1e8 ? { machine: m.name, cores: 0, load1: 0, up: false, farm_jobs: sl.filter((s) => s.machine === m.name).length, farm_cores: 0 } : ({ machine: m.name, cores: m.cores, load1: ld[m.name], farm_jobs: sl.filter((s) => s.machine === m.name).length, farm_cores: sl.filter((s) => s.machine === m.name).reduce((a, s) => a + s.cores, 0) })),
     ...gs.map((m) => ({ machine: m.name, gpu: true, up: up[m.name], gpu_jobs: sl.filter((s) => s.machine === m.name).length, gpu_slots: GPU_SLOTS }))], null, 1));
 } else if (sub === 'ad') {
   // bun factory/farm.ts ad SLUG [--draft] [--chunks=N] [--concurrency=N]: the editor's render with every Remotion chunk on the farm.

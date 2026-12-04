@@ -46,8 +46,8 @@ export default function OrbitLayer({ active, resolved }: OrbitLayerProps) {
       </div>
       <div className="orbit-sun" />
       <div className="orbit-cover" />
-      <div className="orbit-mark" role="img" aria-label="Greenlight">
-        <span className="orbit-word">Greenlight</span>
+      <div className="orbit-mark" role="img" aria-label="Tomorrows Studio">
+        <span className="orbit-word">Tomorrows Studio</span>
       </div>
     </div>
   )

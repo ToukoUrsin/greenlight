@@ -49,7 +49,7 @@ const Q = new URLSearchParams(location.search)
 // the GPU browser (which has no WebGPU adapter; his bloom pass renders black on WebGL2, so no bloom). ?tsargs=a,b adds flags;
 // tsargs=day drops night, tsargs=webgpu lets his build pick WebGPU (its 'high' quality: bloom, more traffic; untested here).
 const TS_EXTRA = (Q.get('tsargs') || '').split(',').filter(Boolean)
-const TS_ARGS = ['nohud', 'nocityaudio', 'notitle', ...(TS_EXTRA.includes('webgpu') ? [] : ['webgl']), ...(TS_EXTRA.includes('day') ? [] : ['night']), ...TS_EXTRA.filter((a) => a !== 'day' && a !== 'webgpu')]
+const TS_ARGS = ['nohud', 'nocityaudio', 'notitle', 'nosw', ...(TS_EXTRA.includes('webgpu') ? [] : ['webgl']), ...(TS_EXTRA.includes('night') ? ['night'] : []), ...TS_EXTRA.filter((a) => a !== 'day' && a !== 'night' && a !== 'webgpu')]   // day is the default (Touko 17:51 EET); ?tsargs=night is the night look
 // ?ts=next loads the newer build synced beside the working one (public/ts-next, tools/finale/ts-sync.sh with GL_TS_NAME=ts-next);
 // ?ts=next&tsride=native also hands the ride to that build's own subway -> ISS sequence (see PROTOCOL.md: gl:ride).
 // THE SWITCH (one word): 'native' makes public/ts-next with Veikka's own subway ride the default; 'ours' is public/ts + subway.ts.
@@ -62,7 +62,10 @@ const TS_Q = Q.get('ts')
 const WORLD_MODE = 'play' as 'play' | 'ride'
 const PLAY = Q.get('world') === 'play' || (Q.get('world') !== 'ride' && WORLD_MODE === 'play')
 const PLAY_MS = 3000
-const TS_DIR = TS_Q === 'next' || (TS_Q !== 'ours' && (TS_DEFAULT === 'native' || PLAY)) ? 'ts-next' : 'ts'
+// THE BUILD play mode uses (one word): 'ts-new' is Veikka's newest head (63bbd2c: new station, walkable ISS, 2 ad atlases),
+// 'ts-next' the one before (721281f). ?ts=new / ?ts=next force either; ?ts=ours is public/ts.
+const PLAY_DIR = 'ts-head' as 'ts-head' | 'ts-new' | 'ts-next'
+const TS_DIR = TS_Q === 'head' ? 'ts-head' : TS_Q === 'new' ? 'ts-new' : TS_Q === 'next' ? 'ts-next' : TS_Q === 'ours' ? 'ts' : PLAY ? PLAY_DIR : TS_DEFAULT === 'native' ? 'ts-next' : 'ts'
 const RIDE_NATIVE = !PLAY && TS_DIR === 'ts-next' && (TS_Q === 'next' ? Q.get('tsride') === 'native' : true)
 // his ride is 12.5 s on his clock; his clock runs this much faster while it lasts (8 s on ours). ?tsrate=1 is his own pace
 const RIDE_RATE = Number(Q.get('tsrate')) || 1.56
@@ -209,7 +212,7 @@ const S = {
   /** dev: a fixed beat time (seconds), set by window.__glWorldSeek(t); null runs the real clock */
   freeze: null as number | null,
   /** debug state for screenshots and the lead's checks (kept truthful) */
-  state: { ready: false, warm: false, active: false, takeover: false, station: false, t: 0, frames: 0, mirrored: 0, film: '', hero: '', subway: 'none' as 'none' | 'loading' | 'ready' | 'fallback', build: TS_DIR, mode: (PLAY ? 'play' : 'ride') as 'play' | 'ride', playing: false, left: '', ride: 'ours' as 'ours' | 'native', native: false, paused: true, takeoverMs: -1, stationMs: -1, error: '' },
+  state: { ready: false, warm: false, active: false, takeover: false, station: false, t: 0, frames: 0, mirrored: 0, film: '', hero: '', subway: 'none' as 'none' | 'loading' | 'ready' | 'fallback', build: TS_DIR, mode: (PLAY ? 'play' : 'ride') as 'play' | 'ride', playing: false, left: '', activeAt: -1, flipAt: -1, flip: false, ride: 'ours' as 'ours' | 'native', native: false, paused: true, takeoverMs: -1, stationMs: -1, error: '' },
 }
 declare global { interface Window { __glWorld?: typeof S.state } }
 window.__glWorld = S.state
@@ -387,6 +390,7 @@ export default function WorldLayer({ active, film, onTakeover, onStation }: Worl
     if (!active) return
     const T = WORLD_TIMING
     const t0 = performance.now()
+    S.state.activeAt = t0; S.state.flipAt = -1; S.state.flip = false
     const clock = () => S.freeze ?? FROZEN ?? (performance.now() - t0) / 1000
     let dead = false, raf = 0, took = false, stationed = false, flying = false, worldOff = false, videoOk = false, synced = false, playing = false, played = false
     let size = { w: 0, h: 0 }, fv = { w: 0, h: 0 }, mirrored0 = S.state.mirrored
@@ -444,7 +448,14 @@ export default function WorldLayer({ active, film, onTakeover, onStation }: Worl
       const h = host()
       if (h) h.onFrame = null
       v.pause(); v.style.visibility = 'hidden'
-      send({ type: 'gl:playmode', on: true })
+      // his player has the picture from this very call on, and goes straight into his backflip (a build without one: nothing happens)
+      const hp = h as unknown as { playNow?: (on: boolean) => void } | null
+      if (hp?.playNow) hp.playNow(true); else send({ type: 'gl:playmode', on: true })
+      try {
+        const flip = (S.frame?.contentWindow as unknown as { backflip?: () => void } | null)?.backflip
+        if (typeof flip === 'function') { flip(); S.state.flip = true }
+      } catch { /* his build changed */ }
+      S.state.flipAt = performance.now()
       S.dock!.style.cssText = DOCK_PLAY
       S.frame!.removeAttribute('inert'); S.frame!.style.pointerEvents = 'auto'
       focusGame()
@@ -587,11 +598,22 @@ export default function WorldLayer({ active, film, onTakeover, onStation }: Worl
     }
     raf = requestAnimationFrame(tick)
     tick()
+    // the hand-over on the clock, not on the next frame: PLAY_MS after the beat opened (the music's drop is timed to it)
+    // director 18:02 EET: in play mode the shell's arrows and Space are held from the moment the beat opens (a second press in the first 3 s skipped Times Square); PageDown / PageUp still move
+    if (PLAY && live) useShow.getState().set({ hold: true })
+    const exact = PLAY && live ? window.setTimeout(() => { if (took) handOver() }, Math.max(0, PLAY_MS - (performance.now() - t0))) : 0
+    // Times Square is left by PageDown / PageUp / Enter only, from its first frame: an arrow or Space in the 3 s before the hand-over
+    // skipped the whole beat (Touko, deployed v6, 18:01 EET)
+    const held = PLAY && live
+    if (held) useShow.getState().set({ hold: true })
     return () => {
       dead = true
+      clearTimeout(exact)
       cancelAnimationFrame(raf)
       removeEventListener('message', onMsg)
       giveBack()
+      if (held) useShow.getState().set({ hold: false })
+      if (PLAY) useShow.getState().set({ hold: false })   // also when the beat was left before the hand-over
       const h = host()
       if (h) { h.onFrame = null; h.clock = () => 0 }
       S.state.takeover = false; S.state.active = false

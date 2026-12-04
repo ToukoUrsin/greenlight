@@ -150,6 +150,22 @@ const scene = (id: string, css: string, body: string, js: string) => {
   const d = dur(id)
   fs.writeFileSync(C + '/' + id + '.html', '<template>\n<style>\n' + CSS + '\n' + css + '\n</style>\n<div id="root" data-composition-id="' + id + '" data-width="1920" data-height="1080" data-duration="' + f3(d) + '">\n' + body + '\n</div>\n<script>\nwindow.__timelines = window.__timelines || {};\n' + HELP + js + '\ntl.set({}, {}, ' + f3(d) + ');\nwindow.__timelines["' + id + '"] = tl;\n</script>\n</template>\n')
 }
+// The Tomorrows Studio wordmark, animated like the boot loader of the Times Square game (timesquare/index.html: boot-in, boot-drop, boot-hop, boot-bounce), written as GSAP so the render can seek it.
+const LOGO_SRC = fs.readFileSync(HERE + 'logo-boot.svg', 'utf8')
+const LOGO_VB = LOGO_SRC.match(/viewBox="([^"]+)"/)![1]
+const LOGO_P = [...LOGO_SRC.matchAll(/<path( class="dot")? style="--n:(\d+)(?:;--l:(\d+))?" d="([^"]+)"\/>/g)].map((m) => ({ dot: !!m[1], n: +m[2], l: +(m[3] ?? 1), d: m[4] }))
+if (LOGO_P.length < 10) throw new Error('logo-boot.svg: paths not read')
+const logoSvg = (p: string, w: number) => '<svg id="' + p + '-svg" viewBox="' + LOGO_VB + '" width="' + w + '" style="overflow:visible;flex:none;fill:' + B.paper + '" data-layout-ignore>' + LOGO_P.map((q, i) => '<path id="' + p + '-p' + i + '"' + (q.dot ? ' style="fill:' + B.go + ';filter:drop-shadow(0 0 18px rgba(43,228,122,.7))"' : '') + ' d="' + q.d + '"/>').join('') + '</svg>'
+type LK = [number, number, number, number, (number | null)?, string?]
+const logoK = (a: LK[]) => '[' + a.map(([du, y, sx, sy, op, ease]) => '{y:' + y + ',scaleX:' + sx + ',scaleY:' + sy + (op != null ? ',opacity:' + op : '') + ',duration:' + du + ",ease:'" + (ease || 'power2.out') + "'}").join(',') + ']'
+const logoJs = (p: string, t: number, avail: number) => LOGO_P.map((q, i) => {
+  const s = "'#" + p + '-p' + i + "'"
+  let js = 'tl.set(' + s + ",{transformOrigin:'50% 100%',opacity:0," + (q.dot ? 'y:-300,scaleX:0.8,scaleY:1.3' : 'y:60,scaleX:0.3,scaleY:0.3') + '},0);'
+  js += 'tl.to(' + s + ',{keyframes:' + (q.dot ? logoK([[0.36, 0, 0.85, 1.2, 1, 'power2.in'], [0.12, 0, 1.4, 0.65], [0.144, -30, 0.92, 1.1], [0.176, 0, 1, 1, null, 'power2.in']]) : logoK([[0.28, -20, 0.9, 1.18, 1], [0.16, 0, 1.14, 0.86, null, 'power2.in'], [0.16, -6, 0.97, 1.04], [0.2, 0, 1, 1, null, 'power2.in']])) + '},' + f3(t + (q.dot ? 0.85 : q.n * 0.05 + q.l * 0.1)) + ');'
+  for (let k = 0; 1.2 + 11 * 0.085 + 1.0 + k * 2.4 <= avail; k++) { const st = t + 1.2 + q.n * 0.085 + k * 2.4
+    js += 'tl.to(' + s + ',{keyframes:' + (q.dot ? logoK([[0.144, 6, 1.3, 0.7], [0.288, -150, 0.85, 1.2], [0.264, 0, 1.45, 0.6, null, 'power2.in'], [0.12, -22, 0.95, 1.06], [0.144, 0, 1, 1, null, 'power2.in']]) : logoK([[0.144, 3, 1.07, 0.93], [0.24, -30, 0.93, 1.09], [0.24, 0, 1.08, 0.92, null, 'power2.in'], [0.12, -4, 0.98, 1.02], [0.12, 0, 1, 1, null, 'power2.in']])) + '},' + f3(st) + ');' }
+  return js
+}).join('')
 const chip = (id: string, n: string, name: string, desc: string, style = '') => '<div class="chip" id="' + id + '-chip" style="' + style + '"><i></i><b>' + n + ' ' + esc(name) + '</b><span>' + tok(desc) + '</span></div>'
 
 // ================================================================ 1 COLD OPEN: the ad, full screen, its own sound, no explanation
@@ -166,10 +182,10 @@ const chip = (id: string, n: string, name: string, desc: string, style = '') => 
   scene('black',
     '#black-lines{position:absolute;left:240px;top:378px}#black-lines p{font-size:88px;font-weight:750;letter-spacing:-0.03em;line-height:1.18;margin:0;visibility:hidden;white-space:nowrap}' +
     '#black-logo{position:absolute;left:0;top:0;width:1920px;height:1080px;display:flex;align-items:center;justify-content:center;gap:38px;visibility:hidden}#black-dot{width:84px;height:84px;border-radius:50%;background:' + B.go + ';box-shadow:0 0 60px rgba(43,228,122,.55)}#black-word{font-size:150px;font-weight:700;letter-spacing:-0.02em;line-height:1}' +
-    '#black-sub{position:absolute;left:0;width:1920px;top:690px;text-align:center;font-size:40px;font-weight:500;color:' + B.paper2 + ';visibility:hidden}',
-    '<div id="black-lines">' + L.map((x, i) => '<p id="black-l' + i + '">' + esc(x) + '</p>').join('') + '</div>\n<div id="black-logo"><div id="black-dot"></div><div id="black-word">Greenlight</div></div>\n<div id="black-sub">' + esc(film.black.sub) + '</div>',
+    '#black-sub{position:absolute;left:0;width:1920px;top:770px;text-align:center;font-size:40px;font-weight:500;color:' + B.paper2 + ';visibility:hidden}',
+    '<div id="black-lines">' + L.map((x, i) => '<p id="black-l' + i + '">' + esc(x) + '</p>').join('') + '</div>\n<div id="black-logo"><div id="black-dot" style="display:none"></div>' + logoSvg('black', 760) + '</div>\n<div id="black-sub">' + esc(film.black.sub) + '</div>',
     L.map((_, i) => "show('#black-l" + i + "'," + f3(t[i]) + ");").join('') +
-    "hide('#black-lines p'," + f3(lightOn) + ");show('#black-logo'," + f3(lightOn) + ");tl.fromTo('#black-dot',{scale:0,opacity:0},{scale:1,opacity:1,duration:0.42,ease:E}," + f3(lightOn) + ");tl.fromTo('#black-word',{opacity:0,x:-30},{opacity:1,x:0,duration:0.42,ease:E}," + f3(lightOn + 0.12) + ");" +
+    "hide('#black-lines p'," + f3(lightOn) + ");show('#black-logo'," + f3(lightOn) + ");tl.fromTo('#black-dot',{scale:0,opacity:0},{scale:1,opacity:1,duration:0.42,ease:E}," + f3(lightOn) + ");" + logoJs('black', lightOn, dur('black') - lightOn) +
     "rise('#black-sub'," + f3(said('v01', 'makes', 'black', lightOn + 1.2)) + ");")
 }
 // ================================================================ 3 THE HUNT: the businesses it found (their own photos), then everything public about one of them
@@ -371,10 +387,11 @@ const adsMachines = (): any[] => { const f: any = J(RUNS + '/learn/ads-round1/ma
 {
   const d = dur('close')
   sfx.push({ id: 'whoosh', at: start['close'], vol: 0.35 })
-  const tN = fr(said('v15', 'everything', 'close', 5.0) - 0.3), tL = fr(said('v16', 'greenlight', 'close', 9.6) - 0.2)
+  const tN = fr(said('v15', 'everything', 'close', 5.0) - 0.3), tL = fr(said('v16', 'tomorrows', 'close', 9.6) - 0.2)
   const N = film.close.numbers as { v: string; l: string }[]
   const R2 = film.close.row as string
-  N.forEach((_, i) => sfx.push({ id: 'tick', at: start['close'] + tN + 0.2 + i * bed.beat_s / 2, vol: 0.5 }))
+  const gp = slot('gameplay').ok
+  if (!gp) N.forEach((_, i) => sfx.push({ id: 'tick', at: start['close'] + tN + 0.2 + i * bed.beat_s / 2, vol: 0.5 }))
   sfx.push({ id: 'hit', at: start['close'] + tL, vol: 0.6 })
   // the reach-out the agent wrote for the featured business (director 14:00 EET): shown, never sent. Text verbatim from reachout.json, the {link} filled with the private page.
   let term = ['', '', '']
@@ -395,7 +412,7 @@ const adsMachines = (): any[] => { const f: any = J(RUNS + '/learn/ads-round1/ma
     const rl = (cls: string, s: string) => '<div class="rl ' + cls + '">' + esc(s) + '</div>'
     const tl = (cls: string, s: string) => '<div class="tl ' + cls + '">' + esc(s) + '</div>'
     const bizName = J(RUNS + '/biz/' + ro.slug + '/dossier.json', {})?.name || ro.slug
-    const msg = String(ro.message_en || '').replace(/\{link\}/gi, (numbers.WEB_URL?.value || 'greenlight-arctic.fly.dev') + '/v/' + ro.slug)
+    const msg = String(ro.message_en || '').replace(/\{link\}/gi, (numbers.WEB_URL?.value || 'greenlight-arctic.fly.dev') + '/v/' + ro.slug).replace(/\bGreenlight\b/g, 'Tomorrows Studio')
     const paras = msg.split(/\n\s*\n|\n/).map((x: string) => x.trim()).filter(Boolean)
     if (!paras.length) throw new Error('no message_en')
     term = [rl('b', bizName + ' \u00b7 ' + people.length + ' people found \u00b7 ' + chans.length + ' ways to reach them') +
@@ -404,15 +421,18 @@ const adsMachines = (): any[] => { const f: any = J(RUNS + '/learn/ads-round1/ma
       rl('hi', 'Chosen: the ' + (chosenP ? en(chosenP.role) : en(ch.role || '')) + ', by ' + (CT[ch.channel] || ch.channel)) + rl('b', redact(String(ch.why).replace(/\s*\([^)]*\)/g, '').split(/;\s|\.\s|,\s(?:while|so that)\s/)[0].replace(/\.$/, '')) + '.'),
       paras.map((p: string) => rl(/EUR|\u20ac/.test(p) ? 'hi' : 'c', redact(p))).join('')]
   } catch (e: any) { problems.push('reach-out not usable: ' + film.close.reachout + ' (' + e.message + ')') }
+  // the Times Square game, played on its dev server (Touko 17:46 EET): full frame behind the numbers and the logo
+  const gpCss = gp ? '#close-gp{left:0;top:0;width:1920px;height:1080px;visibility:hidden}#close-scrim{position:absolute;inset:0;visibility:hidden;background:linear-gradient(180deg,rgba(11,13,12,0) 72%,rgba(11,13,12,.5) 100%)}#close-dim{position:absolute;inset:0;visibility:hidden;background:rgba(11,13,12,.86)}#close-B{display:none}#close-gpcap{position:absolute;left:64px;top:56px;padding:14px 24px;border-radius:12px;background:rgba(11,13,12,.8);font-size:34px;font-weight:650;letter-spacing:-0.01em;white-space:nowrap;visibility:hidden}#close-nrow{position:absolute;left:0;width:1920px;top:830px;text-align:center;font-size:28px;color:' + B.paper + ';white-space:nowrap;visibility:hidden}' : ''
   scene('close', '#close-term{position:absolute;left:96px;top:168px;width:1728px;display:grid;grid-template-columns:780px 1fr;column-gap:56px;row-gap:0}#close-t0{grid-row:1 / span 2}#close-t2{border-radius:10px;border:1px solid ' + B.line + ';background:' + B.ink2 + ';padding:26px 32px}#close-t2 .rl{font-size:26px;line-height:1.38}#close-t0 .tl{font-size:25px}#close-t0 .tl.wrap{white-space:normal}#close-h{position:absolute;left:96px;top:64px;font-size:48px;font-weight:700;letter-spacing:-0.02em}#close-hs{position:absolute;right:96px;top:92px;font-size:26px;color:' + B.warn + '}' +
     '.rl{font-size:29px;line-height:1.42;margin-bottom:10px}.rl.c{color:' + B.paper + '}.rl.b{color:' + B.paper2 + '}.rl.hi{color:' + B.go + ';font-weight:600}.tl{font-family:"Plex Mono GL",monospace;font-size:26px;line-height:1.52;white-space:nowrap}.tl.c{color:' + B.paper + '}.tl.b{color:' + B.paper2 + '}.tl.hi{color:' + B.go + '}.tl.ok{color:' + B.go + ';margin-top:6px}.tl.no{color:' + B.warn + ';margin-top:6px}.tb{visibility:hidden;margin-bottom:22px}.tb:last-child{margin-bottom:6px}' +
     '#close-nums{position:absolute;left:96px;top:300px;width:1728px;display:flex;justify-content:space-between}.close-n{width:410px;visibility:hidden}.close-n .T{font-size:112px}.close-n div.l{font-size:32px;font-weight:500;color:' + B.paper2 + ';margin-top:14px}#close-row{position:absolute;left:96px;top:640px;font-size:28px;color:' + B.paper2 + ';visibility:hidden;white-space:nowrap}#close-B{top:120px}#close-made{position:absolute;left:96px;top:170px;font-size:56px;font-weight:700;letter-spacing:-0.025em;visibility:hidden}' +
-    '#close-logo{position:absolute;left:0;top:380px;width:1920px;display:flex;align-items:center;justify-content:center;gap:38px;visibility:hidden}#close-dot{width:84px;height:84px;border-radius:50%;background:' + B.go + ';box-shadow:0 0 60px rgba(43,228,122,.55)}#close-word{font-size:150px;font-weight:700;letter-spacing:-0.02em;line-height:1}#close-tag{position:absolute;left:0;width:1920px;top:600px;text-align:center;font-size:52px;font-weight:500;visibility:hidden}#close-url{position:absolute;left:0;width:1920px;top:720px;text-align:center;font-size:32px;color:' + B.paper2 + ';visibility:hidden}',
+    '#close-logo{position:absolute;left:0;top:270px;width:1920px;display:flex;align-items:center;justify-content:center;gap:38px;visibility:hidden}#close-dot{width:84px;height:84px;border-radius:50%;background:' + B.go + ';box-shadow:0 0 60px rgba(43,228,122,.55)}#close-word{font-size:150px;font-weight:700;letter-spacing:-0.02em;line-height:1}#close-tag{position:absolute;left:0;width:1920px;top:600px;text-align:center;font-size:52px;font-weight:500;visibility:hidden}#close-url{position:absolute;left:0;width:1920px;top:720px;text-align:center;font-size:32px;color:' + B.paper2 + ';visibility:hidden}' + gpCss,
     '<div class="lay" id="close-A"><div id="close-h">' + esc(film.close.reach_line) + '</div><div id="close-hs" class="mono">' + esc(film.close.reach_sub) + '</div><div id="close-term">' + term.map((t, i) => '<div class="tb" id="close-t' + i + '">' + t + '</div>').join('') + '</div></div>\n' +
+    (gp ? '<div class="media" id="close-gp" data-layout-ignore>' + media('close-gpv', 'gameplay', tN, d - tN, { from: film.close.gameplay_from ?? 0 }) + '</div><div id="close-scrim" data-layout-ignore></div><div id="close-gpcap" data-layout-ignore>' + esc(film.close.gameplay_cap || '') + '</div>\n' : '') +
     '<div class="lay" id="close-B"><div id="close-made">' + esc(film.close.made) + '</div><div id="close-nums">' + N.map((n, i) => '<div class="close-n" id="close-n' + i + '"><div class="T mono">' + tok(n.v) + '</div><div class="l">' + tok(n.l) + '</div></div>').join('') + '</div><div id="close-row" class="mono">' + tok(R2) + '</div></div>\n' +
-    '<div class="lay" id="close-C"><div id="close-logo"><div id="close-dot"></div><div id="close-word">Greenlight</div></div><div id="close-tag">' + esc(film.close.tagline) + '</div><div id="close-url" class="mono">' + tok(film.close.url) + '</div></div>',
-    "show('#close-A',0);show('#close-t0',0.15);show('#close-t1'," + f3(0.6) + ");show('#close-t2'," + f3(1.3) + ");hide('#close-A'," + f3(tN) + ");show('#close-B'," + f3(tN) + ");rise('#close-made'," + f3(tN + 0.05) + ");" + N.map((_, i) => "rise('#close-n" + i + "'," + f3(tN + 0.2 + i * bed.beat_s / 2) + ");").join('') + "rise('#close-row'," + f3(tN + 0.8) + ");" +
-    "hide('#close-B'," + f3(tL) + ");show('#close-C'," + f3(tL) + ");show('#close-logo'," + f3(tL) + ");tl.fromTo('#close-dot',{scale:0,opacity:0},{scale:1,opacity:1,duration:0.42,ease:E}," + f3(tL) + ");tl.fromTo('#close-word',{opacity:0,x:-30},{opacity:1,x:0,duration:0.42,ease:E}," + f3(tL + 0.12) + ");rise('#close-tag'," + f3(said('v16', 'the', 'close', tL + 0.9)) + ");fade('#close-url'," + f3(tL + 2.2) + ");")
+    '<div class="lay" id="close-C">' + (gp ? '<div id="close-dim" data-layout-ignore></div><div id="close-nrow" class="mono" data-layout-ignore>' + N.map((n) => tok(n.v) + ' ' + tok(n.l.split(' · ')[0])).join(' &nbsp;·&nbsp; ') + '</div>' : '') + '<div id="close-logo"><div id="close-dot" style="display:none"></div>' + logoSvg('close', 620) + '</div><div id="close-tag">' + esc(film.close.tagline) + '</div><div id="close-url" class="mono">' + tok(film.close.url) + '</div></div>',
+    "show('#close-A',0);show('#close-t0',0.15);show('#close-t1'," + f3(0.6) + ");show('#close-t2'," + f3(1.3) + ");hide('#close-A'," + f3(tN) + ");" + (gp ? "show('#close-gp'," + f3(tN) + ");show('#close-scrim'," + f3(tN) + ");fade('#close-gpcap'," + f3(tN + 0.35) + ");" : '') + "show('#close-B'," + f3(tN) + ");rise('#close-made'," + f3(tN + 0.05) + ");" + N.map((_, i) => "rise('#close-n" + i + "'," + f3(tN + 0.2 + i * bed.beat_s / 2) + ");").join('') + "rise('#close-row'," + f3(tN + 0.8) + ");" +
+    "hide('#close-B'," + f3(tL) + ");show('#close-C'," + f3(tL) + ");show('#close-logo'," + f3(tL) + ");tl.fromTo('#close-dot',{scale:0,opacity:0},{scale:1,opacity:1,duration:0.42,ease:E}," + f3(tL) + ");" + logoJs('close', tL, d - tL) + (gp ? "hide('#close-gpcap'," + f3(tL) + ");fade('#close-dim'," + f3(tL) + ",0.35);fade('#close-nrow'," + f3(tL + 1.7) + ");" : '') + "rise('#close-tag'," + f3(said('v16', 'the', 'close', tL + 0.9)) + ");fade('#close-url'," + f3(tL + 2.2) + ");")
 }
 // ================================================================ captions (for a muted autoplay): the voice, two short lines at most
 {

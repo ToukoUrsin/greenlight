@@ -90,8 +90,9 @@ export function fastGrid(sp: ReturnType<typeof spectral>, ts: ReturnType<typeof 
 
 const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
 
-export async function analyze(wav: string, opts: { expectDrop?: number; hintBpm?: number; fps?: number; fast?: boolean } = {}): Promise<MusicInfo> {
-  const [st, a1arr, loud] = await Promise.all([decode(wav), opts.fast ? Promise.resolve([null]) : allin1([wav]).catch((e) => { console.error("[audio] allin1 error", e); return [null]; }), loudness(wav)]);
+// a1: an All-In-One result the caller already has for this audio (the music library: audio/library.ts): no ssh, no new run
+export async function analyze(wav: string, opts: { expectDrop?: number; hintBpm?: number; fps?: number; fast?: boolean; a1?: any } = {}): Promise<MusicInfo> {
+  const [st, a1arr, loud] = await Promise.all([decode(wav), opts.fast ? Promise.resolve([null]) : opts.a1 ? Promise.resolve([opts.a1]) : allin1([wav]).catch((e) => { console.error("[audio] allin1 error", e); return [null]; }), loudness(wav)]);
   const a1 = a1arr[0];
   const x = mono(st), duration = x.length / SR;
   const sp = spectral(x, SR, 2048, 480, 150);

@@ -15,7 +15,8 @@ const pos: string[] = []; const opt: Record<string, string> = {};
 for (let i = 0; i < head.length; i++) { const a = head[i]; if (a.startsWith('--')) { const [k, v] = a.slice(2).split('='); if (v !== undefined) opt[k] = v; else if (['draft', 'box'].includes(k)) opt[k] = '1'; else opt[k] = head[++i]; } else pos.push(a); }
 if (pos.length < 2) { console.error('usage: bun studio/tools/render.ts FILM_DIR OUT.mp4 [--audio FILE|none] [--chunks 12] [--comp Film] [--frames N] [--draft] [--box] [-- remotion flags]'); process.exit(2); }
 const FILM = resolve(pos[0]); const OUT = resolve(pos[1]);
-const comp = opt.comp || 'Film'; const draft = !!opt.draft; const box = !!opt.box;
+const worker = process.env.GL_WORKER === '1';   // a film worker machine of the night line (pipeline/night-remote.sh): bundle and chunks render on that machine, never on the farm or the box
+const comp = opt.comp || 'Film'; const draft = !!opt.draft; const box = !!opt.box || worker;
 const plan = existsSync(join(FILM, 'src/plan.ts')) ? readFileSync(join(FILM, 'src/plan.ts'), 'utf8') : '';
 const fps = +(plan.match(/export const FPS\s*=\s*(\d+)/)?.[1] ?? 30);
 const frames = +(opt.frames || plan.match(/export const DURATION_FRAMES\s*=\s*(\d+)/)?.[1] || 0);
@@ -61,7 +62,9 @@ const res = await Promise.all(chunks.map(async (c) => {
   }
   boxChunks++; log('chunk ' + c.i + ' on the box');
   // box fallback must never flood the box (Touko 15:43 EET): two box chunks at a time for ALL films (global locks), 2 tabs, cores 56-71, nice 15
-  const r = await sh(['flock', '/tmp/greenlight-boxrender-' + (c.i % 2) + '.lock', 'taskset', '-c', '56-71', 'nice', '-n', '15', 'node', join(SCAFFOLD, 'node_modules/@remotion/cli/remotion-cli.js'), ...args.map((a) => a === '--concurrency=4' ? '--concurrency=2' : a)], {}, SCAFFOLD);
+  const r = worker
+    ? await sh(['flock', '/tmp/greenlight-boxrender-' + (c.i % Math.max(1, +(process.env.GL_RENDER_LOCAL_SLOTS || 2))) + '.lock', 'nice', '-n', '10', 'node', join(SCAFFOLD, 'node_modules/@remotion/cli/remotion-cli.js'), ...args], {}, SCAFFOLD)   // worker: GL_RENDER_LOCAL_SLOTS chunks at once for all films there, 4 tabs each
+    : await sh(['flock', '/tmp/greenlight-boxrender-' + (c.i % 2) + '.lock', 'taskset', '-c', '56-71', 'nice', '-n', '15', 'node', join(SCAFFOLD, 'node_modules/@remotion/cli/remotion-cli.js'), ...args.map((a) => a === '--concurrency=4' ? '--concurrency=2' : a)], {}, SCAFFOLD);
   if (r.code || !existsSync(out)) throw new Error('chunk ' + c.i + ' failed on the box too: ' + r.out.slice(-800));
   return out;
 })).catch((e) => { console.error(String(e.message ?? e)); process.exit(1); });

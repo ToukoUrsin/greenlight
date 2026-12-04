@@ -1,0 +1,378 @@
+/* The owner's page (pages/Owner.tsx): the film, one price, one button. White ground, ink text, one black pill. */
+
+.op {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.op-top {
+  flex: none;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.op-top img {
+  height: 15px;
+  width: auto;
+  opacity: 0.9;
+}
+
+.op-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px 20px;
+}
+
+.op-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+
+/* On a phone the whole film and the button under it fit on the first screen. */
+.op .film-frame.op-film {
+  width: auto;
+  height: min(calc(100svh - 300px), 660px);
+  min-height: 300px;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  background: #0b0b0c;
+  box-shadow: 0 24px 60px -30px rgba(11, 11, 12, 0.45);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.op .film-frame.op-film.wide {
+  height: auto;
+  min-height: 0;
+  width: min(100%, 900px);
+  aspect-ratio: 16 / 9;
+}
+
+.op-film video {
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+}
+
+.op-film.is-playing video {
+  opacity: 1;
+}
+
+.op .film-frame.op-film.need-tap {
+  background-size: cover;
+  background-position: center;
+}
+
+/* Shown when the phone did not start the film by itself. */
+.op-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  padding-left: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.op-sound {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 10px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  animation: op-nudge 2.4s ease-in-out 1.2s 3;
+}
+
+.op-mute {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(11, 11, 12, 0.5);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.op-film:hover .op-mute {
+  opacity: 1;
+}
+
+@keyframes op-nudge {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+.op-fmt {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-2);
+}
+
+.op-fmt button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.op-fmt button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.op-side {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+.op-side h1 {
+  margin: 0;
+  font-size: clamp(24px, 6vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.op-made {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.op-made b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.op-buy,
+.op-line-btn {
+  display: block;
+  margin-top: 16px;
+  padding: 17px 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 140ms var(--ease), background 140ms ease;
+}
+
+.op-buy:hover {
+  background: #000;
+  transform: translateY(-1px);
+}
+
+.op-buy:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.op-buy:focus-visible,
+.op-line-btn:focus-visible,
+.op-fmt button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.op-line-btn {
+  margin-top: 10px;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.op-until {
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.op-note {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.op-note + .op-note {
+  margin-top: 4px;
+}
+
+.op-note a {
+  color: var(--ink);
+}
+
+.op-key {
+  margin: 18px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.op-key code {
+  color: var(--ink);
+  font-family: var(--mono);
+  word-break: break-all;
+}
+
+.op-key button {
+  border: 0;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.op-foot {
+  flex: none;
+  padding: 14px 20px 18px;
+  color: var(--ink-3);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* A wide screen: the film on the left, the words and the button beside it. */
+@media (min-width: 900px) {
+  .op-top {
+    height: 64px;
+    justify-content: flex-start;
+    padding: 0 var(--gutter);
+  }
+
+  .op-top img {
+    height: 17px;
+  }
+
+  .op-main {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(40px, 6vw, 96px);
+    padding: 0 var(--gutter) 24px;
+  }
+
+  .op-main.is-wide {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .op .film-frame.op-film {
+    height: min(calc(100svh - 190px), 780px);
+  }
+
+  .op .film-frame.op-film.wide {
+    width: min(calc((100svh - 400px) * 16 / 9), 960px, 100%);
+  }
+
+  .op-side {
+    max-width: 380px;
+    text-align: left;
+  }
+
+  .op-main.is-wide .op-side {
+    text-align: center;
+  }
+
+  .op-side h1 {
+    font-size: clamp(30px, 3vw, 42px);
+  }
+
+  .op-made {
+    font-size: 18px;
+    margin-top: 10px;
+  }
+
+  .op-buy {
+    margin-top: 26px;
+  }
+
+  .op-key {
+    justify-content: flex-start;
+  }
+
+  .op-main.is-wide .op-key {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-sound {
+    animation: none;
+  }
+
+  .op-film video {
+    transition: none;
+  }
+}

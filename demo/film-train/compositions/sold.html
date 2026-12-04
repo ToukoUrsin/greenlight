@@ -1,0 +1,56 @@
+<template>
+<style>
+@font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-grotesk-latin-wght-normal.woff2') format('woff2');font-weight:400 900;font-style:normal}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Plex Mono GL';src:url('assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2');font-weight:500}
+#root{position:absolute;inset:0;overflow:hidden;background:#0B0D0C;font-family:'Schibsted Grotesk',sans-serif;color:#F3F1EA}
+.h{visibility:hidden}
+.abs{position:absolute}
+.mono{font-family:'Plex Mono GL',monospace;font-weight:500;font-variant-numeric:tabular-nums}
+.T{position:absolute;font-weight:750;letter-spacing:-0.028em;line-height:1.04;margin:0;white-space:nowrap}
+.sub{position:absolute;font-size:36px;font-weight:500;color:#A9ADA6;line-height:1.3}
+.lab{position:absolute;font-family:'Plex Mono GL',monospace;font-weight:500;font-size:28px;letter-spacing:.08em;text-transform:uppercase;color:#2BE47A;white-space:nowrap}
+.lab.amber{color:#E4B62B}
+.chip{position:absolute;left:96px;top:64px;display:flex;align-items:center;gap:16px;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:14px 22px 14px 18px}
+.chip i{width:16px;height:16px;border-radius:50%;background:#2BE47A;box-shadow:0 0 14px rgba(43,228,122,.55)}
+.chip b{font-family:'Plex Mono GL',monospace;font-weight:500;font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:#F3F1EA}
+.chip span{font-size:28px;font-weight:500;color:#A9ADA6}
+.fact{position:absolute;left:96px;font-family:'Plex Mono GL',monospace;font-weight:500;font-size:28px;letter-spacing:.02em;color:#F3F1EA;background:rgba(11,13,12,.86);border:1px solid #262B28;border-radius:10px;padding:12px 20px;white-space:nowrap}
+.fact em{font-style:normal;color:#2BE47A}
+.stamp{position:absolute;right:96px;bottom:56px;font-family:'Plex Mono GL',monospace;font-size:24px;letter-spacing:.04em;color:#737A74;white-space:nowrap}
+.sweep{position:absolute;top:0;left:0;width:4px;height:1080px;background:#2BE47A;box-shadow:0 0 28px 6px rgba(43,228,122,.55);opacity:0}
+.frame916{position:absolute;border-radius:10px;border:1px solid #262B28;overflow:hidden;background:#121514}
+.frame916 video,.frame916 img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+</style>
+<div id="root" data-composition-id="sold" data-width="1920" data-height="1080" data-duration="3.500">
+
+<div class="lab amber" id="sold-l" style="left:96px;top:150px">Sales · CREEM live store · read 2026-12-04 08:00 UTC</div>
+<div class="abs" id="sold-row" style="left:96px;top:220px;display:flex;align-items:baseline;gap:44px;white-space:nowrap">
+  <div style="font-weight:750;font-size:340px;letter-spacing:-0.04em;line-height:1;color:#E4B62B">0</div>
+  <div style="font-weight:750;font-size:120px;letter-spacing:-0.028em;line-height:1">sold so far.</div>
+</div>
+<div class="sub h" id="sold-s" style="left:96px;top:590px;font-size:44px">The checkout is live. 29 owners have opened their page.</div>
+<div class="T h" id="sold-n" style="left:96px;top:800px;font-size:64px">How it works<span style="color:#737A74"> · from Thursday&rsquo;s film</span></div>
+
+<div class="sweep" id="sold-sweep"></div>
+</div>
+<script>
+
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const E='expo.out';
+const rise=(s,t,d=0.42,y=24)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0,y:y},{opacity:1,y:0,duration:d,ease:E},t)};
+const fade=(s,t,d=0.3)=>{tl.set(s,{visibility:'visible'},t);tl.fromTo(s,{opacity:0},{opacity:1,duration:d,ease:'power2.out'},t)};
+const slide=(s,t,d=0.5,y=40)=>tl.fromTo(s,{y:y},{y:0,duration:d,ease:E},t);
+const push=(s,t0,t1,a=1,b=1.04)=>tl.fromTo(s,{scale:a},{scale:b,duration:t1-t0,ease:'none'},t0);
+const sweep=(s,t)=>{tl.fromTo(s,{x:0,opacity:1},{x:1920,opacity:1,duration:0.45,ease:'power2.inOut'},t);tl.set(s,{opacity:0},t+0.45)};
+const count=(s,from,to,t,d=0.9)=>{const el=document.querySelector(s);const o={v:from};tl.to(o,{v:to,duration:d,ease:'power2.out',onUpdate:()=>{el.textContent=Math.round(o.v).toLocaleString('en-US')}},t)};
+
+sweep('#sold-sweep',0);
+
+slide('#sold-row',0,0.6,46);fade('#sold-s',0.6);rise('#sold-n',1.6);
+
+tl.set({}, {}, 3.500);
+window.__timelines["sold"] = tl;
+</script>
+</template>

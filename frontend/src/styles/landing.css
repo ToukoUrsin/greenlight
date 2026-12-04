@@ -705,3 +705,881 @@
     font-size: 14px;
   }
 }
+
+/* ---------------------------------------------------------------- how one ad came to be: a worked example
+   Three steps, each with the real thing above it: what was read, the film, the page its owner gets. */
+
+.ld-case-sub {
+  margin: 14px 0 0;
+  max-width: 34em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  color: var(--ink-2);
+}
+
+.ld-case {
+  list-style: none;
+  margin: clamp(28px, 4vw, 48px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 36px);
+}
+
+.ld-case li {
+  min-width: 0;
+}
+
+.ld-case .ld-num {
+  margin: 26px 0 12px;
+  font-size: 40px;
+}
+
+.ld-case.is-plain li {
+  border-top: 1.5px solid var(--ink);
+}
+
+.ld-case p {
+  margin: 10px 0 0;
+  color: var(--ink-2);
+}
+
+.ld-case-open {
+  margin-top: 18px;
+}
+
+.ld-case-vis {
+  height: 560px;
+  border-radius: 16px;
+  background: var(--paper-2);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* What was read, set like clippings: the source in small type, the words large. */
+.ld-case-vis.ld-clip {
+  display: block;
+  padding: clamp(22px, 2.4vw, 34px);
+}
+
+.ld-case .ld-clip-label {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.ld-case .ld-clip-label + blockquote,
+.ld-case .ld-clip-own {
+  margin-top: 8px;
+}
+
+.ld-case .ld-clip-own {
+  margin-bottom: 30px;
+  font: 600 clamp(26px, 2.5vw, 36px)/1.1 var(--title);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.ld-case blockquote {
+  margin: 0 0 22px;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.ld-case blockquote cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+
+.ld-case-film figure {
+  margin: 0;
+  text-align: center;
+}
+
+.ld-case-film video {
+  display: block;
+  height: 468px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #101312;
+  box-shadow: 0 1px 2px rgba(11, 11, 12, 0.05), 0 18px 48px rgba(11, 11, 12, 0.14);
+}
+
+.ld-case-film figcaption {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* The phone keeps its own size and is shown smaller, so the page inside it stays a real phone page. */
+.ld-case-page .ld-phone {
+  flex: none;
+  transform: scale(0.72);
+}
+
+/* What happens when you buy: three short steps on one line. */
+.ld-next {
+  margin-top: clamp(36px, 5vw, 64px);
+  padding: clamp(22px, 2.6vw, 32px) clamp(22px, 3vw, 40px);
+  border-radius: 16px;
+  background: var(--paper-2);
+  display: grid;
+  grid-template-columns: minmax(0, 0.5fr) minmax(0, 2fr);
+  gap: 16px clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+
+.ld-next ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px clamp(20px, 3vw, 44px);
+}
+
+.ld-next li {
+  display: flex;
+  gap: 12px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.ld-next b {
+  flex: none;
+  font: 600 18px/1.4 var(--title);
+  color: var(--ink);
+}
+
+/* Eight questions read better a little closer together. */
+.ld-faq > div {
+  min-width: 0;
+}
+
+@media (max-width: 980px) {
+  .ld-case {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+
+  .ld-case-vis {
+    height: auto;
+    min-height: 0;
+  }
+
+  .ld-case-film {
+    padding: 28px 0;
+  }
+
+  .ld-case-film video {
+    height: min(468px, 110vw);
+  }
+
+  .ld-case-page {
+    height: 530px;
+  }
+
+  .ld-next,
+  .ld-next ol {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================================================================ reel first
+   The page opens on the work. One wide film across the full width, then the words, then every film flat.
+   Only the opening headline is large; the sections under it speak in a quieter size and sit closer together. */
+
+.ld-reel-frame {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: min(74vh, 800px);
+  overflow: hidden;
+  background: #0B0B0C;
+  cursor: pointer;
+}
+
+.ld .ld-reel-frame {
+  background: #0B0B0C;
+}
+
+.ld-reel-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ld-reel-sound {
+  position: absolute;
+  left: var(--ld-pad);
+  bottom: 18px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(11, 11, 12, 0.55);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.ld-reel-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  font-size: 16px;
+  color: var(--ink-3);
+}
+
+.ld-reel-cap p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.ld-reel-cap b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ld-reel-on span {
+  font-variant-numeric: tabular-nums;
+}
+
+.ld-reel-on .ld-navlink {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The words under the reel: the headline on the left in two lines, what it means and the one button on the right. */
+.ld-intro {
+  padding: clamp(36px, 5vw, 72px) 0 clamp(48px, 6vw, 88px);
+}
+
+.ld-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 88px);
+  align-items: start;
+}
+
+.ld-intro h1 {
+  margin: 0;
+  font-size: clamp(40px, 5.2vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.ld-intro .ld-lead {
+  margin-top: 6px;
+}
+
+/* A quieter scale for everything after the opening. */
+.ld .ld-section {
+  padding: clamp(48px, 6vw, 88px) 0;
+}
+
+.ld .ld-section + .ld-section {
+  padding-top: 0;
+}
+
+.ld .ld-section h2,
+.ld .ld-order h2 {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+/* Every film, flat. */
+.ld-sheet {
+  padding-top: 0 !important;
+}
+
+.ld-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px 40px;
+  flex-wrap: wrap;
+  padding-top: clamp(28px, 3vw, 40px);
+  border-top: 1px solid var(--line);
+}
+
+.ld-sheet-head p {
+  margin: 0;
+  max-width: 34em;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.ld-sheet-grid {
+  margin-top: clamp(22px, 2.6vw, 36px);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(20px, 2.2vw, 32px) clamp(10px, 1.2vw, 18px);
+}
+
+.ld-sheet-film {
+  margin: 0;
+  min-width: 0;
+}
+
+.ld-sheet-frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper-2);
+}
+
+.ld-sheet-frame img,
+.ld-sheet-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ld-sheet-film figcaption {
+  margin-top: 9px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+.ld-sheet-film figcaption b {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ld-sheet-more {
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
+/* The promise, said once and not shouted. */
+.ld .ld-promise {
+  padding: clamp(44px, 5vw, 72px) 0;
+}
+
+.ld-promise .ld-statement {
+  max-width: none;
+  font-size: clamp(30px, 3.8vw, 54px);
+  line-height: 1.06;
+}
+
+.ld-promise .ld-statement span {
+  display: inline;
+}
+
+.ld-promise .ld-statement-note {
+  margin-top: 18px;
+}
+
+/* Buying it: the film to try on the left, the price and what comes with it on the right. */
+.ld-buy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+  padding-top: clamp(40px, 5vw, 72px);
+  border-top: 1px solid var(--line);
+}
+
+.ld-buy-film .gh {
+  --gh-h: min(60vh, 620px);
+}
+
+.ld-buy-text .ld-amount {
+  margin: 18px 0 0;
+  font-size: clamp(64px, 7vw, 104px);
+}
+
+.ld-buy-text .ld-amount span {
+  margin-top: 10px;
+}
+
+.ld-buy-steps {
+  list-style: none;
+  margin: clamp(22px, 2.6vw, 34px) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ld-buy-steps li {
+  display: flex;
+  gap: 14px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.ld-buy-steps b {
+  flex: none;
+  width: 1.2em;
+  font: 600 19px/1.4 var(--title);
+  color: var(--ink-3);
+}
+
+.ld-buy-text h3 {
+  margin-top: clamp(26px, 3vw, 40px);
+  font-size: 18px;
+}
+
+.ld-buy-text .ld-points {
+  margin: 12px 0 0;
+}
+
+.ld-buy-text .ld-points li {
+  padding: 12px 0;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 1100px) {
+  .ld-sheet-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .ld-intro-grid,
+  .ld-buy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ld-sheet-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* On a phone the reel plays the tall cut, the one made for phones. */
+@media (max-width: 700px) {
+  .ld-reel-frame {
+    aspect-ratio: 9 / 16;
+    max-height: 76vh;
+  }
+
+  .ld-sheet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The reel never crops a film: its own words sit near the edges. On a wide screen the film stands whole
+   in a dark band, as on a cinema screen. */
+.ld-reel-frame video {
+  object-fit: contain;
+}
+
+.ld-reel-sound {
+  left: auto;
+  right: var(--ld-pad);
+}
+
+/* The opening headline is two lines, and stays two lines. */
+.ld-intro-grid {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.ld-intro h1 {
+  font-size: clamp(34px, 4.5vw, 66px);
+  line-height: 1.02;
+  text-wrap: wrap;
+}
+
+@media (min-width: 861px) {
+  .ld-intro h1 {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .ld-reel-frame video {
+    object-fit: cover;
+  }
+}
+
+/* The sound hint sits top right, clear of the film's own words and its preview mark. */
+.ld-reel-sound {
+  top: 18px;
+  bottom: auto;
+}
+
+/* On a narrow screen the opening is one column again (the two-column rule above comes later in the file). */
+@media (max-width: 860px) {
+  .ld-intro-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================================================================ the opening, second version
+   The studio's own wordmark carries the first screen: large, animated once (components/LogoAnimation.tsx,
+   Veikka's artwork and animation). Under it the headline in two lines, the reason, one button. Then the work
+   as a row of small films in their own tall shape, drifting past the lower edge of the screen. No large
+   video: a small film shows the picture, a blown-up one shows the watermark. */
+
+.ld-top.ld-top-bare {
+  justify-content: flex-end;
+}
+
+.ld-open2 {
+  padding: clamp(4px, 1.5vh, 20px) 0 clamp(40px, 5vw, 72px);
+  overflow: hidden;
+}
+
+.ld-open2-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ld-open2-logo {
+  width: clamp(240px, 30vw, 430px);
+  height: auto;
+  color: var(--ink);
+}
+
+.ld-open2 h1 {
+  margin: clamp(26px, 3.6vh, 44px) 0 0;
+  font-size: clamp(34px, 4.3vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.ld-open2 .ld-lead {
+  margin: clamp(14px, 2vh, 22px) auto 0;
+  max-width: 36em;
+  font-size: clamp(17px, 1.35vw, 20px);
+}
+
+.ld-open2 .ld-actions {
+  margin-top: clamp(20px, 3vh, 32px);
+  justify-content: center;
+  align-items: center;
+}
+
+.ld-open2 .ld-note {
+  margin-top: 16px;
+}
+
+/* The row of films. */
+.ld-row {
+  margin-top: clamp(30px, 5vh, 56px);
+}
+
+.ld-row-view {
+  overflow: hidden;
+}
+
+.ld-row-track,
+.ld-row-again {
+  display: flex;
+  gap: clamp(10px, 1.1vw, 16px);
+}
+
+.ld-row-track {
+  width: max-content;
+  padding-left: clamp(10px, 1.1vw, 16px);
+  animation: ld-row-drift 80s linear infinite;
+}
+
+.ld-row-view:hover .ld-row-track {
+  animation-play-state: paused;
+}
+
+.ld-row .ld-sheet-film {
+  flex: none;
+  width: clamp(132px, 12.2vw, 190px);
+}
+
+/* The track holds the films twice; moving it by half its width brings the second copy where the first began. */
+@keyframes ld-row-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - clamp(5px, 0.55vw, 8px))); }
+}
+
+.ld-row-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 40px;
+  flex-wrap: wrap;
+  margin-top: clamp(22px, 3vw, 36px);
+}
+
+.ld-row-cap p {
+  margin: 0;
+  max-width: 40em;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+@media (max-width: 860px) {
+  .ld-open2-text {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .ld-open2 .ld-lead {
+    margin-left: 0;
+  }
+
+  .ld-open2 .ld-actions {
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-row-track {
+    animation: none;
+  }
+
+  .ld-row-view {
+    overflow-x: auto;
+  }
+
+  .ld-row-again {
+    display: none;
+  }
+}
+
+/* The reason under the headline breaks into even lines, so no single word is left on the last one. */
+.ld-open2 .ld-lead {
+  text-wrap: balance;
+}
+
+/* ================================================================ the page reacts to the work
+   The opening carries a soft wash of the colour of the film passing the middle of the row (or the one
+   under the pointer). The colour is the business's own; the page sets it as --tint on the page root. */
+
+.ld {
+  --tint: #FFFFFF;
+}
+
+.ld-top.ld-top-bare {
+  position: relative;
+  z-index: 2;
+}
+
+/* The wash runs up under the header, so the first screen is one field of colour. */
+.ld-open2 {
+  margin-top: -92px;
+  padding-top: calc(92px + clamp(4px, 1.5vh, 20px));
+  background-color: color-mix(in srgb, var(--tint) 14%, #FFFFFF);
+  transition: background-color 1100ms ease;
+}
+
+/* ================================================================ direct it yourself
+   One film, one line to write, one button. The film stands on the left at its own shape; on the right the
+   field and what came back. */
+
+.ld-direct-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
+}
+
+.ld-direct-film {
+  margin: 0;
+}
+
+.ld .ld-direct-frame {
+  display: block;
+  position: relative;
+  height: min(66vh, 620px);
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0B0B0C;
+  box-shadow: 0 1px 2px rgba(11, 11, 12, 0.05), 0 28px 64px rgba(11, 11, 12, 0.16);
+  cursor: pointer;
+}
+
+.ld-direct-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ld-direct-sound,
+.ld-direct-busy {
+  position: absolute;
+  left: 12px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(11, 11, 12, 0.6);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.ld-direct-sound {
+  top: 12px;
+  left: auto;
+  right: 12px;
+}
+
+.ld-direct-busy {
+  bottom: 12px;
+}
+
+.ld-direct-film figcaption {
+  margin-top: 12px;
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.ld-direct-film figcaption b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ld-direct-text .ld-lead {
+  margin-top: 14px;
+  max-width: 30em;
+}
+
+.ld-direct-text form {
+  margin-top: clamp(22px, 3vw, 34px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 16px;
+}
+
+.ld-direct-text label {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.ld-direct-text label > span:first-child {
+  display: block;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.ld-direct-field {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.ld-direct-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0 10px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 600 clamp(22px, 2.2vw, 30px)/1.2 var(--title);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.ld-direct-field input::placeholder {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.ld-direct-field i {
+  flex: none;
+  font-style: normal;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.ld-direct-try {
+  margin: 20px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+.ld .ld-direct-chip {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: background 160ms;
+}
+
+.ld .ld-direct-chip:hover {
+  background: #ECEDEF;
+}
+
+.ld .ld-direct-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ld-direct-says {
+  min-height: 1.6em;
+  margin: 18px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ld-direct-says .ld-navlink {
+  margin-left: 6px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ld-direct-text .ld-note {
+  margin-top: 6px;
+  max-width: 34em;
+}
+
+@media (max-width: 860px) {
+  .ld-direct-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ld .ld-direct-frame {
+    height: auto;
+    width: min(100%, 320px);
+  }
+
+  .ld-open2 {
+    margin-top: -84px;
+    padding-top: calc(84px + 4px);
+  }
+}
